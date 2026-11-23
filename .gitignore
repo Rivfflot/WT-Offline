@@ -1,0 +1,36 @@
+# Never commit game files (copyright, size). The build reads them from a game folder.
+*.vromfs.bin
+*.vromfs.bin.orig
+aces.exe
+aces*.exe
+*.dll
+*.pak
+*.dxp.bin
+*.grp
+*.yup
+
+# Build output and unpacked game scripts
+/build/
+/out/
+**/dist/
+**/unpacked/
+
+# Node
+node_modules/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Saves, logs, local runtime data
+/data/
+/saves/
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
