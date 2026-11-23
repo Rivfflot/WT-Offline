@@ -11,3 +11,4 @@ export { BlkFormatError } from './errors.ts';
 export { BlkLabel, decodeBlk, encodeBlk, type SharedNameContext } from './binary/format.ts';
 export { parseSharedNameMap, type SharedNameMap } from './shared-name-map.ts';
 export { ensureBlock, findBlock, findParam, setParam, visitParams } from './tree.ts';
+export { formatBlkText } from './text/format-text.ts';

@@ -7,10 +7,12 @@
  * certain (https://auth.gaijinent.com/login.php); the others are matched by name to the
  * addresses in the executable's string table.
  *
- * The host keys replace the host of every other login-related address, so those requests
- * stay on this machine as well.
+ * The host keys replace only the host name of every login-related address and keep the
+ * address's port (yuplay2 YuSession::updateApiHost sets the host part). They therefore get
+ * the bare loopback address: "127.0.0.1:<port>" would turn the local login URL into
+ * http://127.0.0.1:<port>:<port>/..., which the game rejects as malformed.
  */
-import { hostPort, localUrl, LOOPBACK, type LocalEndpoint } from './local-endpoint.ts';
+import { localUrl, LOOPBACK, type LocalEndpoint } from './local-endpoint.ts';
 
 const URL_DEFAULTS: ReadonlyArray<readonly [key: string, host: string, path: string]> = [
   ['loginURL', 'auth.gaijinent.com', '/login.php'],
@@ -26,7 +28,7 @@ const HOST_KEYS = ['authHost', 'ssoHost', 'storeApiHost', 'authFallbackHost'];
 export function loginOverrides(endpoint: LocalEndpoint): ReadonlyArray<readonly [key: string, value: string]> {
   return [
     ...URL_DEFAULTS.map(([key, host, path]) => [key, localUrl(endpoint, host, path)] as const),
-    ...HOST_KEYS.map((key) => [key, hostPort(endpoint)] as const),
+    ...HOST_KEYS.map((key) => [key, LOOPBACK] as const),
     ['fallbackIP', LOOPBACK],
   ];
 }

@@ -8,6 +8,7 @@ import { join, resolve, sep } from 'node:path';
 
 export const GAME_FILES = {
   charPack: 'char.vromfs.bin',
+  mainPack: 'aces.vromfs.bin',
   executable: join('win64', 'aces.exe'),
 } as const;
 

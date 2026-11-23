@@ -46,9 +46,9 @@ def _check_patches(args: argparse.Namespace) -> int:
         problem = disagreement(definition)
         if problem:
             mismatched += 1
-            print(f"  assembly disagrees with stored bytes: {definition.identifier}: {problem}")
+            print(f"  source disagrees with stored bytes: {definition.identifier}: {problem}")
     if not mismatched:
-        print("  every patch's assembly source compiles to its stored bytes")
+        print("  every patch's source (assembly or data text) encodes to its stored bytes")
 
     plan = plan_patches(PeImage(args.exe.read_bytes()), definitions)
     print(plan.describe())

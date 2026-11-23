@@ -27,12 +27,26 @@ def assemble(lines: tuple[str, ...] | list[str]) -> bytes:
     return bytes(encoding)
 
 
+def encode_data(data: dict, length: int) -> bytes:
+    """Encode a data edit's text and pad it with zero bytes to `length`."""
+    try:
+        encoded = str(data["text"]).encode(str(data["encoding"]))
+    except (KeyError, LookupError) as error:
+        raise DefinitionError(f"data edit needs a valid 'encoding' and 'text': {error}") from error
+    if len(encoded) > length:
+        raise DefinitionError(f"data text is {len(encoded)} bytes, longer than the {length}-byte edit")
+    return encoded + bytes(length - len(encoded))
+
+
 def disagreement(definition: PatchDefinition) -> str | None:
-    """Why a definition's assembly source and stored bytes differ, or None if they agree."""
-    if not definition.edit.asm:
-        return "no assembly source recorded for the stored bytes"
-    compiled = assemble(definition.edit.asm)
+    """Why a definition's source (assembly or data text) and stored bytes differ, or None if they agree."""
+    if definition.edit.data is not None:
+        source, compiled = "data text", encode_data(definition.edit.data, len(definition.edit.payload))
+    elif definition.edit.asm:
+        source, compiled = "assembly", assemble(definition.edit.asm)
+    else:
+        return "no assembly source or data text recorded for the stored bytes"
     if compiled != definition.edit.payload:
-        return (f"assembly compiles to {compiled.hex()} but the stored bytes are "
+        return (f"{source} encodes to {compiled.hex()} but the stored bytes are "
                 f"{definition.edit.payload.hex()}")
     return None

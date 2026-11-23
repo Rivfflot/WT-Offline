@@ -10,7 +10,27 @@
  * Everything else (file patterns, placeholders such as "https://not.used", DNS server IPs)
  * is left as it is.
  */
+import { visitParams, type BlkBlock } from '@wto/blk';
 import { hostPort, localUrl, LOOPBACK, type LocalEndpoint } from './local-endpoint.ts';
+
+export interface AddressChange {
+  readonly path: string;
+  readonly before: string;
+  readonly after: string;
+}
+
+/** Rewrite every server address among the string parameters of `root`, in place. */
+export function redirectAddresses(root: BlkBlock, endpoint: LocalEndpoint, pathPrefix: readonly string[] = []): AddressChange[] {
+  const changes: AddressChange[] = [];
+  visitParams(root, (param, path) => {
+    if (param.value.type !== 'string') return;
+    const rewritten = rewriteAddress(param.value.value, endpoint);
+    if (rewritten === null || rewritten === param.value.value) return;
+    changes.push({ path: [...pathPrefix, ...path, param.name].join('/'), before: param.value.value, after: rewritten });
+    param.value = { type: 'string', value: rewritten };
+  });
+  return changes;
+}
 
 /** gaijin.ops is Gaijin's internal domain, used by the internal test environments. */
 const GAIJIN_DOMAINS = ['gaijin.net', 'gaijinent.com', 'warthunder.com', 'gaijin.ops'];
