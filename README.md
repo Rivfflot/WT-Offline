@@ -8,5 +8,6 @@
 
 | 目录 | 内容 |
 |---|---|
-| `tools/` | Python 工具：数据包读写、exe 补丁引擎 |
+| `packages/` | TypeScript（npm workspace）：BLK 编解码、数据包读写、exe 补丁应用、构建流程，以后还有本地服务和启动器 |
+| `tools/` | Python 开发端工具：数据包读写、exe 补丁引擎（特征码生成、汇编核对） |
 | `exe-patches/` | exe 补丁定义 |

@@ -1,0 +1,19 @@
+{
+  "name": "wto",
+  "private": true,
+  "description": "War Thunder offline project: local services emulating Gaijin's servers, and the build pipeline for the game copy.",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "5.9"
+  }
+}
