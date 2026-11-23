@@ -8,7 +8,3 @@
 
 | 目录 | 内容 |
 |---|---|
-| `backend/` | 本地服务（TypeScript） |
-| `client/` | 对原版文件的改动记录 |
-| `exe-patches/` | exe 补丁定义 |
-| `tools/` | Python 工具：数据包读写、构建、exe 补丁引擎、脚本检查、静态分析 |
