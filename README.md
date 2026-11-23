@@ -8,3 +8,5 @@
 
 | 目录 | 内容 |
 |---|---|
+| `tools/` | Python 工具：数据包读写、exe 补丁引擎 |
+| `exe-patches/` | exe 补丁定义 |

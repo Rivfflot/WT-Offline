@@ -1,0 +1,42 @@
+{
+  "id": "startup/skip-resource-archive-signature-check",
+  "title": "让资源包签名校验直接返回通过",
+
+  "program_behaviour": {
+    "stock": "挂载 .vromfs.bin 资源包时，程序调用一个函数校验包尾的 256 字节签名。返回 0（不合法）时，调用方跳到失败分支，这个包不会被挂载。",
+    "patched": "这个校验函数一进去就返回「通过」，不再读取签名。"
+  },
+
+  "derivation": {
+    "requirement": "功能清单 A「离线启动」。服务地址写在 char.vromfs.bin 的 config/network.blk 里（implementation notes），要把它们指向本地服务，就要重新打包这个数据包。",
+    "cause": "签名用 Gaijin 的私钥生成，我们无法为重新打包的内容生成有效签名。校验失败是运行时的硬拦截：包不会被挂载。",
+    "lighter_options_ruled_out": [
+      "原生自带：校验在挂载路径上无条件执行，没有跳过它的配置项。",
+      "本地服务：不适用。程序挂载本地数据包时不联网。",
+      "客户端脚本：不适用。脚本本身也在数据包里，而且挂载发生在脚本运行之前。"
+    ],
+    "conclusion": "只能改 exe。",
+    "if_not_applied": "重新打包的 char.vromfs.bin 不会被挂载，客户端拿不到指向本地服务的地址。"
+  },
+
+  "why_this_site": [
+    "校验函数的返回值直接控制流程：调用方是 call、test al,al、je 失败分支。让函数立即返回 1，就等于「签名通过」。",
+    "改函数入口只需要 3 字节、一个位置；改调用点要动 3 处。改一处更小、更稳。",
+    "打了补丁后这个函数不再调用任何东西，是个立即返回的叶子函数，所以不需要补异常展开信息。"
+  ],
+
+  "features": ["A-离线启动"],
+  "requires": [],
+  "evidence": [
+    "2.61.0.37 原版 aces.exe：校验函数 0x4073d30 在挂载路径上无条件调用，返回 0 时调用方跳到失败分支。",
+    "已在 2.61.0.37 上实测：打补丁后，重新打包的数据包可以正常挂载。"
+  ],
+  "verified_on": ["2.61.0.37"],
+
+  "edit": {
+    "offset": 0,
+    "asm": ["mov al, 1", "ret"],
+    "bytes": "b001c3",
+    "expect_original": "415741"
+  }
+}
