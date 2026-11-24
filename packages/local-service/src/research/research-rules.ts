@@ -1,0 +1,28 @@
+/**
+ * The static facts research and purchase rules use, loaded once at start-up from the
+ * player's game files.
+ */
+import type { DatasetCache } from '../game-data/datasets/dataset-cache.ts';
+import { crewSlotPrices, eraRequirements, type CrewSlotPrices, type EraRequirements } from '../game-data/datasets/rank-settings.ts';
+import { researchPointsPerGoldenEagle } from '../game-data/datasets/research-point-rate.ts';
+import { vehicleCatalogue } from '../game-data/datasets/vehicle-catalogue.ts';
+import { vehicleUnlocks, type UnlockDefinition } from '../game-data/datasets/vehicle-unlocks.ts';
+import { TechTree } from './tech-tree.ts';
+
+export interface ResearchRules {
+  readonly techTree: TechTree;
+  readonly eraRequirements: EraRequirements;
+  readonly vehicleUnlocks: readonly UnlockDefinition[];
+  readonly crewSlotPrices: CrewSlotPrices;
+  readonly researchPointsPerGoldenEagle: number;
+}
+
+export function loadResearchRules(datasets: DatasetCache): ResearchRules {
+  return {
+    techTree: new TechTree(datasets.load(vehicleCatalogue)),
+    eraRequirements: datasets.load(eraRequirements),
+    vehicleUnlocks: datasets.load(vehicleUnlocks),
+    crewSlotPrices: datasets.load(crewSlotPrices),
+    researchPointsPerGoldenEagle: datasets.load(researchPointsPerGoldenEagle),
+  };
+}

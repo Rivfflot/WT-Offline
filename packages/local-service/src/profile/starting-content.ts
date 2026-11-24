@@ -24,6 +24,7 @@
 import type { BlkBlock } from '@wto/blk';
 import type { ReserveVehicle } from '../game-data/datasets/reserve-vehicles.ts';
 import type { ShopBranches } from '../game-data/datasets/shop-branches.ts';
+import { vehicleTypeOfBranch } from '../research/vehicle-types.ts';
 import { openRanksUpTo } from './profile-eras.ts';
 import { addOwnedVehicle } from './profile-hangar.ts';
 import { recordMissionCompleted } from './profile-mission-progress.ts';
@@ -40,7 +41,7 @@ export interface StartingContent {
 export function applyStartingContent(profile: BlkBlock, content: StartingContent): void {
   for (const vehicle of content.reserveVehicles) addOwnedVehicle(profile, vehicle.name);
   for (const [country, branches] of Object.entries(content.branches)) {
-    for (const branch of branches) openRanksUpTo(profile, country, branch, FIRST_RANK);
+    for (const branch of branches) openRanksUpTo(profile, country, vehicleTypeOfBranch(branch), FIRST_RANK);
   }
   for (const tutorial of DIFFICULTY_GATING_TUTORIALS) recordMissionCompleted(profile, tutorial, HIGHEST_DIFFICULTY);
 }

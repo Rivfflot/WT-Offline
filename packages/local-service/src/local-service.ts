@@ -9,17 +9,12 @@ import { CharService } from './char/char-service.ts';
 import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
 import { multiplayerMissions } from './game-data/datasets/multiplayer-missions.ts';
-import { reserveVehicles } from './game-data/datasets/reserve-vehicles.ts';
-import { shopBranches } from './game-data/datasets/shop-branches.ts';
 import { shopCountries } from './game-data/datasets/shop-countries.ts';
 import { GameFiles } from './game-data/game-files.ts';
 import { GameModes } from './game-modes/game-modes.ts';
 import { LoginService } from './login/login-service.ts';
 import { matchingRequests } from './matching/matching-requests.ts';
-import { PlayerProfiles } from './profile/player-profiles.ts';
-import { profileUpgrades } from './profile/profile-upgrades.ts';
-import type { StartingContent } from './profile/starting-content.ts';
-import { SaveStore } from './saves/save-store.ts';
+import { setUpProfiles } from './profiles-setup.ts';
 import { createPortListener } from './server/port-listener.ts';
 import { Router } from './server/router.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
@@ -47,16 +42,14 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   // Static data first, before the port opens.
   const datasets = new DatasetCache(options.dataFolder, gameFiles, report);
   const gameModes = new GameModes(datasets.load(multiplayerMissions), datasets.load(shopCountries), report);
-  const startingContent: StartingContent = { reserveVehicles: datasets.load(reserveVehicles), branches: datasets.load(shopBranches) };
+  const { profiles, research } = setUpProfiles(options.dataFolder, gameFiles, datasets);
   gameFiles.releasePacks();
 
-  const saves = new SaveStore(options.dataFolder, profileUpgrades(startingContent));
-  const profiles = new PlayerProfiles(saves, gameFiles, startingContent);
   // One store for both services: accounts registered at sign-in must be visible to char.
   const accounts = new AccountStore(options.dataFolder);
   const router = new Router([
     new LoginService(accounts),
-    new CharService(actionTable({ profiles, accounts })),
+    new CharService(actionTable({ profiles, accounts, research })),
     new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);

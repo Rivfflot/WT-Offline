@@ -35,6 +35,23 @@ export function setGoldenEagles(profile: BlkBlock, amount: number): void {
   setParam(profile, GOLD, { type: 'int', value: amount });
 }
 
+/** A price in both currencies. */
+export type Price = Balance;
+
+export function canAfford(profile: BlkBlock, price: Price): boolean {
+  const balance = balanceOf(profile);
+  return balance.silverLions >= price.silverLions && balance.goldenEagles >= price.goldenEagles;
+}
+
+/** Pay a price the player can afford (callers check canAfford first): silver lions count as spent, golden eagles leave the balance. */
+export function pay(profile: BlkBlock, price: Price): void {
+  requireAmount(price.silverLions, Number.MAX_SAFE_INTEGER);
+  requireAmount(price.goldenEagles, MAX_GOLD);
+  if (!canAfford(profile, price)) throw new RangeError('the player cannot afford this price');
+  if (price.silverLions > 0) setParam(profile, SPENT, { type: 'int64', value: BigInt(numberParam(profile, SPENT) + price.silverLions) });
+  if (price.goldenEagles > 0) setGoldenEagles(profile, numberParam(profile, GOLD) - price.goldenEagles);
+}
+
 function numberParam(profile: BlkBlock, name: string): number {
   const value = findParam(profile, name)?.value;
   if (value?.type === 'int64') return Number(value.value);

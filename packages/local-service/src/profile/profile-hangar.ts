@@ -16,6 +16,10 @@ export function ownsVehicle(profile: BlkBlock, vehicle: string): boolean {
   return hangar !== undefined && findBlock(hangar, vehicle) !== undefined;
 }
 
+export function ownedVehicles(profile: BlkBlock): Set<string> {
+  return new Set((findBlock(profile, HANGAR)?.blocks ?? []).map((owned) => owned.name));
+}
+
 /** Add the vehicle to the owned vehicles; nothing changes when the player owns it already. */
 export function addOwnedVehicle(profile: BlkBlock, vehicle: string): void {
   const hangar = ensureBlock(profile, HANGAR);

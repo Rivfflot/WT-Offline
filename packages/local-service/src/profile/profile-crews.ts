@@ -18,8 +18,27 @@ const VEHICLES = 'aircrafts';
 const TRAINED = 'trained';
 const CURRENT = 'current';
 
+const CREW_NAME = /^c(\d+)$/;
+
 export function crewOf(profile: BlkBlock, crewId: number): BlkBlock | undefined {
   return profile.blocks.find((block) => block.name === CREWS)?.blocks.find((crew) => crew.name === `c${crewId}`);
+}
+
+export function crewCountOf(profile: BlkBlock, country: string): number {
+  return (profile.blocks.find((block) => block.name === CREWS)?.blocks ?? []).filter((crew) => crewCountry(crew) === country).length;
+}
+
+/** Add an empty crew for the country, numbered after every existing crew; returns its id. */
+export function addCrew(profile: BlkBlock, country: string): number {
+  const crews = ensureBlock(profile, CREWS);
+  const id = crews.blocks.reduce((highest, crew) => Math.max(highest, Number(CREW_NAME.exec(crew.name)?.[1] ?? -1)), -1) + 1;
+  crews.blocks.push({ name: `c${id}`, params: [{ name: 'country', value: { type: 'string', value: country } }], blocks: [{ name: VEHICLES, params: [], blocks: [] }] });
+  return id;
+}
+
+function crewCountry(crew: BlkBlock): string | undefined {
+  const value = crew.params.find((param) => param.name === 'country')?.value;
+  return value?.type === 'string' ? value.value : undefined;
 }
 
 /** Leave the crew's slot empty; the vehicles it is trained for stay trained. */

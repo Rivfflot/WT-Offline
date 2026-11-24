@@ -11,6 +11,11 @@ export function numberField(block: BlkBlock | undefined, name: string): number |
   return value?.type === 'int' || value?.type === 'real' ? value.value : undefined;
 }
 
+export function boolField(block: BlkBlock | undefined, name: string): boolean | undefined {
+  const value = block && findParam(block, name)?.value;
+  return value?.type === 'bool' ? value.value : undefined;
+}
+
 /** Every string value of a repeated parameter, in order. */
 export function stringList(block: BlkBlock | undefined, name: string): string[] {
   if (!block) return [];

@@ -27,6 +27,18 @@ const UNLOCKS = 'unlocks';
 const UNLOCK = 'unlock';
 const ITEM = 'item';
 
+/** The unlocks recorded as earned. */
+export function earnedUnlocks(profile: BlkBlock): Set<string> {
+  const unlocks = profile.blocks.find((block) => block.name === UNLOCKS);
+  const earned = new Set<string>();
+  for (const unlock of unlocks?.blocks ?? []) {
+    const name = unlockName(unlock);
+    const flag = findParam(unlock, 'earned')?.value;
+    if (name !== undefined && flag?.type === 'bool' && flag.value) earned.add(name);
+  }
+  return earned;
+}
+
 /** Record the unlock as earned, rewriting an existing entry for it. */
 export function addUnlock(profile: BlkBlock, name: string): void {
   const unlocks = ensureBlock(profile, UNLOCKS);
