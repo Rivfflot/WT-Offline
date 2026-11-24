@@ -15,6 +15,7 @@ import { vehicleUnlocks, type UnlockDefinition } from '../game-data/datasets/veh
 import { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { unlockPrices } from '../game-data/datasets/unlock-prices.ts';
 import { UnlockShop } from '../unlocks/unlock-purchase.ts';
+import { clanEconomy, type ClanEconomy } from '../game-data/datasets/clan-economy.ts';
 import { itemCatalogue } from '../game-data/datasets/item-catalogue.ts';
 import { externalItemSources } from '../game-data/datasets/external-item-sources.ts';
 import { storeBundles } from '../game-data/datasets/store-bundles.ts';
@@ -47,6 +48,8 @@ export interface ResearchRules {
   readonly inventory: InventoryCatalogue;
   /** Classic trophies: SL supply chests and GE vehicle prize-pool direct purchases. */
   readonly trophies: TrophyCatalogue;
+  /** Squadron creation, upgrade and member-limit economy from warpoints.blk. */
+  readonly clanEconomy: ClanEconomy;
 }
 
 export function loadResearchRules(datasets: DatasetCache): ResearchRules {
@@ -67,5 +70,6 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames),
     inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs),
     trophies: new TrophyCatalogue(vehicles, classicItemDefs),
+    clanEconomy: datasets.load(clanEconomy),
   };
 }

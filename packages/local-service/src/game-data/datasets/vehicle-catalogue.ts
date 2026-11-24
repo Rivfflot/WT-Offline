@@ -54,11 +54,15 @@ export interface CatalogueVehicle {
   readonly onlyShownWhenOwned: boolean;
   /** shop.blk marketplaceItemdefId (vehicles traded as coupons on the market, implementation notes). */
   readonly marketplaceItemdefId?: number;
+  /** wpcost.blk openCostGold (early GE buyout price for squadron vehicles, implementation notes). */
+  readonly openCostGold: number;
+  /** wpcost.blk minOpenCostGold (minimum GE buyout floor for squadron vehicles, implementation notes). */
+  readonly minOpenCostGold: number;
 }
 
 export const vehicleCatalogue: Dataset<readonly CatalogueVehicle[]> = {
   id: 'vehicle-catalogue',
-  version: 3,
+  version: 4,
   extract: (source) => {
     const shopEntries = new Map<string, BlkBlock>();
     for (const country of source.readBlk('char.vromfs.bin', SHOP).blocks) {
@@ -91,6 +95,8 @@ function catalogueVehicle(vehicle: BlkBlock, shopEntry: BlkBlock | undefined): C
     parts: shopEntry ? shopEntry.params.flatMap((param) => (param.name === 'slaveUnit' && param.value.type === 'string' && param.value.value ? [param.value.value] : [])) : [],
     onlyShownWhenOwned: boolField(shopEntry, 'showOnlyWhenBought') ?? false,
     ...(marketplaceItemdefId !== undefined ? { marketplaceItemdefId } : {}),
+    openCostGold: numberField(vehicle, 'openCostGold') ?? 0,
+    minOpenCostGold: numberField(vehicle, 'minOpenCostGold') ?? 0,
   };
 }
 

@@ -13,10 +13,12 @@
  */
 import { setParam, type BlkBlock } from '@wto/blk';
 import type { Account } from '../accounts/account-store.ts';
+import type { ClanStore } from '../clans/clan-store.ts';
 import { serverTimeNow } from './server-time.ts';
 
-export function clientProfile(saved: BlkBlock, account: Account): BlkBlock {
+export function clientProfile(saved: BlkBlock, account: Account, clans?: ClanStore): BlkBlock {
   const profile = structuredClone(saved);
+  clans?.syncProfile(profile, account);
   setParam(profile, 'charDrivenNick', { type: 'string', value: account.nick });
   setParam(profile, 'serverTime', { type: 'int64', value: serverTimeNow() });
   return profile;

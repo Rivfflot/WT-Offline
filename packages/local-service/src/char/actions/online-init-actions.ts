@@ -4,6 +4,7 @@
  */
 import { emptyBlock } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
+import type { ClanStore } from '../../clans/clan-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { CharActionHandler } from '../char-action.ts';
@@ -31,19 +32,19 @@ export function initialMeta(): CharActionHandler {
  * performAction (0x295ef0) reads it into the client's profile with the profile serializer
  * (0x917740) when it is not empty.
  */
-export function entitlementsFull(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
-  return profileAnswer(profiles, accounts);
+export function entitlementsFull(profiles: PlayerProfiles, accounts: AccountStore, clans?: ClanStore): CharActionHandler {
+  return profileAnswer(profiles, accounts, clans);
 }
 
 /** cln_legacy_get_userdata: the whole profile (ClientEconomicState::loadOnline, aces.exe 0x2a23b0). */
-export function legacyUserData(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
-  return profileAnswer(profiles, accounts);
+export function legacyUserData(profiles: PlayerProfiles, accounts: AccountStore, clans?: ClanStore): CharActionHandler {
+  return profileAnswer(profiles, accounts, clans);
 }
 
-function profileAnswer(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+function profileAnswer(profiles: PlayerProfiles, accounts: AccountStore, clans?: ClanStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => ({
     kind: 'data',
-    blk: clientProfile(profiles.profileOf(account.userId), account),
+    blk: clientProfile(profiles.profileOf(account.userId), account, clans),
   }));
 }
 

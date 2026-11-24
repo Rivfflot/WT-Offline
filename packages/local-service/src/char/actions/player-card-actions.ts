@@ -12,10 +12,12 @@
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
+import type { ClanStore } from '../../clans/clan-store.ts';
 import { chooseTitle, saveAppearance } from '../../player-card/player-card-rules.ts';
 import { currentShowcaseView, saveShowcase, showcasesAnswer } from '../../player-card/showcase-rules.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import { appearance, chosenTitle } from '../../profile/profile-appearance.ts';
+import { clanMembershipOf } from '../../profile/profile-clan.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { stringParam } from './payload-params.ts';
@@ -46,18 +48,51 @@ export function showcasesAction(profiles: PlayerProfiles, accounts: AccountStore
     ({ kind: 'data', blk: showcasesAnswer(profiles.profileOf(account.userId), rules.techTree) }));
 }
 
-export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules, clans?: ClanStore): CharActionHandler {
   return (context) => withAccount(context, accounts, () => {
     const list = (context.payload ? stringParam(context.payload, 'usersList') : undefined) ?? context.headerParam('usersList');
     if (list === undefined) return { kind: 'error', code: 'BAD_PARAMS' };
     const blocks = list.split(';').filter((uid) => uid !== '').map((uid): BlkBlock => {
       const account = accounts.byUserId(uid);
-      if (!account) return { name: uid, params: [{ name: 'failed', value: { type: 'bool', value: true } }], blocks: [] };
+      if (!account) {
+        const npc = clans?.npcMemberByUid(uid);
+        if (!npc) return { name: uid, params: [{ name: 'failed', value: { type: 'bool', value: true } }], blocks: [] };
+        const npcFields: [string, string][] = [
+          ['nick', npc.member.nick],
+          ['pilotIcon', npc.member.npcPilotIcon ?? 'cardicon_default'],
+          ['title', npc.member.npcTitle ?? ''],
+          ['clanTag', npc.clan.tag],
+          ['clanName', npc.clan.name],
+          ['background', ''],
+          ['frame', npc.member.npcFrame ?? ''],
+          ['shcType', npc.member.npcShowcaseUnit ? 'favorite_unit' : 'none'],
+        ];
+        const npcBlocks: BlkBlock[] = npc.member.npcShowcaseUnit
+          ? [{
+            name: 'showcase',
+            params: [{ name: 'unit', value: { type: 'string', value: npc.member.npcShowcaseUnit } }],
+            blocks: [],
+          }]
+          : [{ name: 'showcase', params: [], blocks: [] }];
+        return {
+          name: uid,
+          params: npcFields.map(([name, value]): BlkParam => ({ name, value: { type: 'string', value } })),
+          blocks: npcBlocks,
+        };
+      }
       const profile = profiles.profileOf(account.userId);
+      clans?.syncProfile(profile, account);
+      const clanInfo = clanMembershipOf(profile);
+      const inClan = clanInfo.clanId !== '-1';
       const looks = appearance(profile);
       const fields: [string, string][] = [
-        ['nick', account.nick], ['pilotIcon', looks.pilotIcon ?? ''], ['title', chosenTitle(profile)],
-        ['background', looks.background ?? ''], ['frame', looks.frame ?? ''],
+        ['nick', account.nick],
+        ['pilotIcon', looks.pilotIcon ?? ''],
+        ['title', chosenTitle(profile)],
+        ['clanTag', inClan ? clanInfo.clanTag : ''],
+        ['clanName', inClan ? clanInfo.clanName : ''],
+        ['background', looks.background ?? ''],
+        ['frame', looks.frame ?? ''],
       ];
       const { type, showcase } = currentShowcaseView(profile, rules.techTree);
       fields.push(['shcType', type]);
