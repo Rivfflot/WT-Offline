@@ -14,7 +14,7 @@
 import type { Socket } from 'node:net';
 import type { TrafficLog } from '../traffic-log/traffic-log.ts';
 import { encodePacket, PacketReader } from './matching-frame.ts';
-import { answerTo, asPing, asRequest, decodeMessage, encodeMessage, pingAnswer, type MatchingMessage } from './matching-message.ts';
+import { answerTo, asPing, asRequest, decodeMessage, encodeMessage, notifyMessage, pingAnswer, type MatchingMessage } from './matching-message.ts';
 import type { MatchingRequestTable, MatchingSessionControl } from './matching-requests.ts';
 import { messageLogText } from './message-redaction.ts';
 import { EnvelopeReader, sealEnvelope } from './session-crypto/encrypted-envelope.ts';
@@ -22,6 +22,7 @@ import { EnvelopeReader, sealEnvelope } from './session-crypto/encrypted-envelop
 export class MatchingService {
   readonly #requests: MatchingRequestTable;
   readonly #log: TrafficLog;
+  readonly #sessions = new Set<MatchingSession>();
 
   constructor(requests: MatchingRequestTable, log: TrafficLog) {
     this.#requests = requests;
@@ -30,6 +31,8 @@ export class MatchingService {
 
   accept(socket: Socket, connectionId: number): void {
     const session = new MatchingSession(socket, connectionId, this.#requests, this.#log);
+    this.#sessions.add(session);
+    socket.on('close', () => this.#sessions.delete(session));
     socket.on('data', (chunk: Buffer) => {
       try {
         session.receive(chunk);
@@ -39,6 +42,12 @@ export class MatchingService {
       }
     });
     socket.on('error', () => socket.destroy());
+  }
+
+  /** Push a matching notification (such as mrpc.generic_notify) to every active client session. */
+  broadcastNotify(name: string, data: Record<string, unknown>): void {
+    const message = notifyMessage(name, data);
+    for (const session of this.#sessions) session.pushNotify(message, name);
   }
 }
 
@@ -112,6 +121,12 @@ class MatchingSession {
   #send(message: MatchingMessage): void {
     const packet = encodePacket(encodeMessage(message));
     this.#socket.write(this.#sessionKey ? sealEnvelope(this.#sessionKey, packet) : packet);
+  }
+
+  pushNotify(message: MatchingMessage, summaryName: string): void {
+    if (!this.#sessionKey || this.#socket.destroyed) return;
+    this.#record('out', message, `notify ${summaryName} (encrypted)`, false);
+    this.#send(message);
   }
 
   #record(direction: 'in' | 'out', message: MatchingMessage, summary: string, unhandled: boolean): void {

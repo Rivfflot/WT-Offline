@@ -10,12 +10,13 @@
  * native/wto-net/build.ps1, and its settings wto_ws.cfg). The stock folder is only read.
  * The launcher will run the same steps at every launch, with the port the player chose.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { rebuildCharPack } from './char-pack.ts';
 import { patchExecutable } from './executable.ts';
 import { assertWritableCopy, GAME_FILES } from './game-copy.ts';
+import { rebuildGuiPack } from './gui-pack.ts';
 import { rebuildMainPack } from './main-pack.ts';
 import { localEndpoint } from './network/local-endpoint.ts';
 import { NETWORK_HOOK_LIBRARY, networkHookSettings } from './network/network-hook.ts';
@@ -63,8 +64,12 @@ function main(): number {
   console.log(`settings.blk: ${mainPack.addresses.length} address(es) now point to ${endpoint.host}:${endpoint.port}`);
   for (const change of mainPack.addresses) console.log(`  ${change.path}: ${change.before} -> ${change.after}`);
 
+  const guiPack = rebuildGuiPack(readFileSync(join(values.game, GAME_FILES.guiPack)), endpoint);
+  console.log('gui.vromfs.bin: local URLs bypass external SSO redirect');
+
   writeOutput(values.out, GAME_FILES.charPack, charPack.pack);
   writeOutput(values.out, GAME_FILES.mainPack, mainPack.pack);
+  writeOutput(values.out, GAME_FILES.guiPack, guiPack);
   writeOutput(values.out, GAME_FILES.executable, executable.executable);
   const executableFolder = dirname(GAME_FILES.executable);
   writeOutput(values.out, join(executableFolder, NETWORK_HOOK_LIBRARY), readFileSync(hookLibraryPath));
@@ -76,6 +81,7 @@ function main(): number {
 function writeOutput(folder: string, relativePath: string, content: Uint8Array): void {
   const path = join(folder, relativePath);
   mkdirSync(dirname(path), { recursive: true });
+  rmSync(path, { force: true });
   writeFileSync(path, content);
   console.log(`wrote ${path}`);
 }

@@ -17,15 +17,25 @@ import { buyAircraft, buySlot } from './purchase-actions.ts';
 import { convertExp, resetResearchable, setResearchable } from './research-actions.ts';
 import { setStartingInfo } from './starting-info-actions.ts';
 import { activateBoosterAction, activateDiscountAction, applySpareItemAction, buyItemAction, startWagerAction } from './item-actions.ts';
+import {
+  buyTrophyAction,
+  consumeInventoryItemAction,
+  inventoryExchangeAction,
+  multiConsumeInventoryItemsAction,
+  purchaseInventoryItemAction,
+  recycleItemsAction,
+} from './inventory-actions.ts';
 import { buyEntitlementAction, entitlementsPriceEx } from './store-actions.ts';
 
 export interface ActionDependencies {
   readonly profiles: PlayerProfiles;
   readonly accounts: AccountStore;
   readonly research: ResearchRules;
+  readonly notifyInventoryChanged?: () => void;
 }
 
 export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharActionHandler> {
+  const notifyInventory = deps.notifyInventoryChanged ?? (() => {});
   return new Map<string, CharActionHandler>([
     ['cln_get_initial_meta', initialMeta()],
     ['cln_upd_entitlements_full', entitlementsFull(deps.profiles, deps.accounts)],
@@ -65,5 +75,11 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_get_entitlements_price_ex', entitlementsPriceEx(deps.research)],
     ['cln_buy_entitlement', buyEntitlementAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_entitlement_and_get_reward_for_day', buyEntitlementAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_consume_inventory_item', consumeInventoryItemAction(deps.profiles, deps.accounts, deps.research, notifyInventory)],
+    ['cln_multi_consume_inventory_item_json', multiConsumeInventoryItemsAction(deps.profiles, deps.accounts, deps.research, notifyInventory)],
+    ['cln_inventory_purchase_item', purchaseInventoryItemAction(deps.profiles, deps.accounts, deps.research, notifyInventory)],
+    ['cln_recycle_items', recycleItemsAction(deps.profiles, deps.accounts, deps.research, notifyInventory)],
+    ['cln_inventory_exchange_items', inventoryExchangeAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_buy_trophy', buyTrophyAction(deps.profiles, deps.accounts, deps.research)],
   ]);
 }

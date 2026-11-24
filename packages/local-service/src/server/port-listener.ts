@@ -19,6 +19,7 @@ import type { Router } from './router.ts';
 
 export interface PortListener {
   readonly server: Server;
+  readonly matching: MatchingService;
   /** Drop every open connection (on shutdown; the game keeps some open indefinitely). */
   destroyConnections(): void;
 }
@@ -62,6 +63,7 @@ export function createPortListener(router: Router, matchingRequests: MatchingReq
 
   return {
     server,
+    matching,
     destroyConnections: () => {
       for (const socket of open) socket.destroy();
     },

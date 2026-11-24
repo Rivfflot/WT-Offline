@@ -12,8 +12,11 @@ import { multiplayerMissions } from './game-data/datasets/multiplayer-missions.t
 import { shopCountries } from './game-data/datasets/shop-countries.ts';
 import { GameFiles } from './game-data/game-files.ts';
 import { GameModes } from './game-modes/game-modes.ts';
+import { InventoryService } from './inventory/inventory-service.ts';
+import { MarketplaceService } from './inventory/marketplace-service.ts';
 import { LoginService } from './login/login-service.ts';
 import { matchingRequests } from './matching/matching-requests.ts';
+import type { MatchingService } from './matching/matching-service.ts';
 import { setUpProfiles } from './profiles-setup.ts';
 import { createPortListener } from './server/port-listener.ts';
 import { Router } from './server/router.ts';
@@ -49,14 +52,20 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
 
   // One store for all services: accounts registered at sign-in must be visible everywhere.
   const accounts = new AccountStore(options.dataFolder);
+  let matching: MatchingService | undefined;
+  const notifyInventoryChanged = () => matching?.broadcastNotify('mrpc.generic_notify', { from: 'inventory', func: 'changed' });
+
   const router = new Router([
     new StoreService(accounts, profiles, research.store),
+    new MarketplaceService(accounts, profiles, research.inventory, notifyInventoryChanged),
+    new InventoryService(accounts, profiles, research.inventory),
     new LoginService(accounts),
-    new CharService(actionTable({ profiles, accounts, research })),
+    new CharService(actionTable({ profiles, accounts, research, notifyInventoryChanged })),
     new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);
   const listener = createPortListener(router, matchingRequests({ gameModes }), log, loadOrCreateCredentials(options.dataFolder));
+  matching = listener.matching;
   await listen(listener.server, options.port);
   return {
     logFolder: log.folder,

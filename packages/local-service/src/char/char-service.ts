@@ -37,7 +37,12 @@ export class CharService implements Service {
     const payload = decodeRequestPayload(request.body);
     const handler = this.#actions.get(action);
     const answer: CharAnswer = handler
-      ? handler({ userId: header(request, 'uidhint'), payload: payload.blk, headerParam: (name) => header(request, name.toLowerCase()) })
+      ? handler({
+        userId: header(request, 'uidhint'),
+        payload: payload.blk,
+        rawText: payload.text,
+        headerParam: (name) => header(request, name.toLowerCase()),
+      })
       : { kind: 'data', blk: emptyBlock() };
     const response = toResponse(answer);
     return {

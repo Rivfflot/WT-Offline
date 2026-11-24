@@ -11,6 +11,7 @@ import { encodeDataAnswer } from './char-payload.ts';
 
 export type CharAnswer =
   | { readonly kind: 'data'; readonly blk: BlkBlock }
+  | { readonly kind: 'json'; readonly data: unknown }
   | { readonly kind: 'done' }
   | { readonly kind: 'error'; readonly code: string };
 
@@ -18,6 +19,10 @@ export function toResponse(answer: CharAnswer): ServiceResponse {
   switch (answer.kind) {
     case 'data':
       return { status: 200, headers: BINARY, body: encodeDataAnswer(answer.blk), logNotes: { responseText: formatBlkText(answer.blk) } };
+    case 'json': {
+      const body = JSON.stringify(answer.data);
+      return { status: 200, headers: JSON_HEADERS, body, logNotes: { responseText: body } };
+    }
     case 'done':
       return { status: 200, headers: TEXT, body: '!OK' };
     case 'error':
@@ -26,4 +31,5 @@ export function toResponse(answer: CharAnswer): ServiceResponse {
 }
 
 const BINARY = { 'content-type': 'application/octet-stream' };
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
 const TEXT = { 'content-type': 'text/plain' };

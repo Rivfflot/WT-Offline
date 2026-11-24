@@ -20,6 +20,8 @@ export const MessageKind = {
 
 /** Value of "type" in the client's requests (0x44e9fcd). */
 export const REQUEST_TYPE = 52;
+/** Value of "type" in server push notifications (0x44eaba6 -> 0x44ec1ba). */
+export const NOTIFY_TYPE = 49;
 
 export interface MatchingMessage {
   readonly kind: number;
@@ -93,4 +95,9 @@ export function asRequest(message: MatchingMessage): MatchingRequest | undefined
  */
 export function answerTo(request: MatchingRequest, result: Record<string, unknown>): MatchingMessage {
   return { kind: MessageKind.Answer, json: { id: request.id, type: request.type, data: { data: result } } };
+}
+
+/** Server notification (any packet kind != 0x1b, type 49; aces.exe 0x44eaba6..0x44ec1d5). */
+export function notifyMessage(name: string, data: Record<string, unknown>): MatchingMessage {
+  return { kind: MessageKind.Request, json: { type: NOTIFY_TYPE, data: { name, data } } };
 }

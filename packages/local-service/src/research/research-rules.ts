@@ -16,8 +16,11 @@ import { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { unlockPrices } from '../game-data/datasets/unlock-prices.ts';
 import { UnlockShop } from '../unlocks/unlock-purchase.ts';
 import { itemCatalogue } from '../game-data/datasets/item-catalogue.ts';
+import { externalItemSources } from '../game-data/datasets/external-item-sources.ts';
 import { storeBundles } from '../game-data/datasets/store-bundles.ts';
 import { unitNames } from '../game-data/datasets/unit-names.ts';
+import { InventoryCatalogue } from '../inventory/itemdef-catalogue.ts';
+import { TrophyCatalogue } from '../inventory/trophy-catalogue.ts';
 import { ItemCatalogue } from '../items/item-catalogue.ts';
 import { StoreCatalogue } from '../store/store-catalogue.ts';
 import { TechTree } from './tech-tree.ts';
@@ -40,10 +43,16 @@ export interface ResearchRules {
   readonly items: ItemCatalogue;
   /** Paid store catalogue: GE packs, SL packs, Premium Account, vehicle packs. */
   readonly store: StoreCatalogue;
+  /** External inventory itemdefs, supply chests, recycle recipes, and marketplace coupons. */
+  readonly inventory: InventoryCatalogue;
+  /** Classic trophies: SL supply chests and GE vehicle prize-pool direct purchases. */
+  readonly trophies: TrophyCatalogue;
 }
 
 export function loadResearchRules(datasets: DatasetCache): ResearchRules {
   const vehicles = datasets.load(vehicleCatalogue);
+  const classicItemDefs = datasets.load(itemCatalogue);
+  const localizedUnitNames = datasets.load(unitNames);
   return {
     techTree: new TechTree(vehicles),
     eraRequirements: datasets.load(eraRequirements),
@@ -54,7 +63,9 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     decor: new DecorShop(datasets.load(decorCatalogue)),
     crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
     unlocks: new UnlockShop(datasets.load(unlockPrices)),
-    items: new ItemCatalogue(datasets.load(itemCatalogue)),
-    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), datasets.load(unitNames)),
+    items: new ItemCatalogue(classicItemDefs),
+    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames),
+    inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs),
+    trophies: new TrophyCatalogue(vehicles, classicItemDefs),
   };
 }

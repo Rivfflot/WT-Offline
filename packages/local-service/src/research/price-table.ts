@@ -37,6 +37,7 @@
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
 import type { DecorShop } from '../decor/decor-purchase.ts';
+import type { TrophyCatalogue } from '../inventory/trophy-catalogue.ts';
 import type { ItemCatalogue } from '../items/item-catalogue.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import type { UnlockShop } from '../unlocks/unlock-purchase.ts';
@@ -50,12 +51,21 @@ export function priceTable(rules: ResearchRules): BlkBlock {
   return {
     name: '',
     params: [],
-    blocks: [{
-      name: COMMON_SECTION,
-      params: [],
-      blocks: [vehicleSection(rules.techTree, rules.equipment), ...decorSections(rules.decor), skillPackSection(rules.crew),
-        unlockSection(rules.unlocks), itemSection(rules.items)],
-    }],
+    blocks: [
+      {
+        name: COMMON_SECTION,
+        params: [],
+        blocks: [
+          vehicleSection(rules.techTree, rules.equipment),
+          ...decorSections(rules.decor),
+          skillPackSection(rules.crew),
+          unlockSection(rules.unlocks),
+          itemSection(rules.items),
+          trophyPriceSection(rules.trophies),
+        ],
+      },
+      rules.trophies.definitionsBlk(),
+    ],
   };
 }
 
@@ -117,4 +127,12 @@ function unlockSection(unlocks: UnlockShop): BlkBlock {
 
 function itemSection(items: ItemCatalogue): BlkBlock {
   return { name: 'items', params: [], blocks: items.forSale().map((item) => ({ name: item.name, params: priceParams(item.silverLions, item.goldenEagles), blocks: [] })) };
+}
+
+function trophyPriceSection(trophies: TrophyCatalogue): BlkBlock {
+  return {
+    name: 'trophy',
+    params: [],
+    blocks: trophies.all().map((trophy) => ({ name: trophy.id, params: priceParams(trophy.silverLions, trophy.goldenEagles), blocks: [] })),
+  };
 }

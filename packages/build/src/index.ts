@@ -6,6 +6,7 @@
 export { NETWORK_CONFIG_PATH, rebuildCharPack, type CharPackResult } from './char-pack.ts';
 export { patchExecutable, type ExecutableResult } from './executable.ts';
 export { assertWritableCopy, GAME_FILES } from './game-copy.ts';
+export { URL_SCRIPT_PATH, rebuildGuiPack } from './gui-pack.ts';
 export { ENGINE_SETTINGS_PATH, rebuildMainPack, type MainPackResult } from './main-pack.ts';
 export { redirectAddresses, type AddressChange } from './network/address-rewrite.ts';
 export { hostPort, localEndpoint, localUrl, type LocalEndpoint } from './network/local-endpoint.ts';

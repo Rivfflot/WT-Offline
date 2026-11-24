@@ -66,11 +66,13 @@ export interface ItemDefinition {
   readonly spare?: SpareConditions;
   readonly wager?: WagerLimits;
   readonly discount?: DiscountDefinition;
+  /** External inventory craft-part itemdef id granted on recycling (299000..299004; implementation notes). */
+  readonly recycleItemResult?: number;
 }
 
 export const itemCatalogue: Dataset<readonly ItemDefinition[]> = {
   id: 'item-catalogue',
-  version: 1,
+  version: 2,
   extract: (source) => source.readBlk('char.vromfs.bin', ITEMS).blocks.flatMap(itemOf),
 };
 
@@ -81,6 +83,7 @@ function itemOf(entry: BlkBlock): ItemDefinition[] {
   const lifetimeHoursAfterActivation = positive(numberField(entry, 'expiredTimeHAfterActivation'));
   const expiresAt = utcTime(stringField(entry, 'expiredAt'));
   const purchaseFeature = stringField(entry, 'purchase_feature');
+  const recycleItemResult = positive(numberField(entry, 'recycleItemResult'));
   const spare = spareOf(blockAt(entry, 'universalSpareParams'));
   const wager = wagerOf(blockAt(entry, 'wagerParams'));
   const discount = discountOf(blockAt(entry, 'personalDiscountsParams'));
@@ -95,6 +98,7 @@ function itemOf(entry: BlkBlock): ItemDefinition[] {
     ...(lifetimeHours !== undefined ? { lifetimeHours } : {}),
     ...(lifetimeHoursAfterActivation !== undefined ? { lifetimeHoursAfterActivation } : {}),
     ...(expiresAt !== undefined ? { expiresAt } : {}),
+    ...(recycleItemResult !== undefined ? { recycleItemResult } : {}),
     ...(spare ? { spare } : {}),
     ...(wager ? { wager } : {}),
     ...(discount ? { discount } : {}),
