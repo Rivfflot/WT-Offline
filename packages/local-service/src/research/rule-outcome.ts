@@ -8,7 +8,9 @@ export type Refusal =
   /** The price the client offered is not the current price. */
   | 'PRICE_CHANGED'
   | 'NOT_ENOUGH_MONEY'
-  | 'NOT_ENOUGH_RESEARCH_POINTS';
+  | 'NOT_ENOUGH_RESEARCH_POINTS'
+  /** A crew does not have the skill points the upgrade costs. */
+  | 'NOT_ENOUGH_SKILL_POINTS';
 
 export type RuleOutcome = { readonly ok: true } | { readonly ok: false; readonly refusal: Refusal };
 

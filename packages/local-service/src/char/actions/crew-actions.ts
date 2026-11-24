@@ -21,26 +21,39 @@ import type { AccountStore } from '../../accounts/account-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import { assignCrewSlots, canAssignCrewSlots, trainCrewKeepingSlot, type CrewSlotAssignment } from '../../profile/crew-slots.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
+import { trainingFee } from '../../crew/crew-training.ts';
+import { canAfford, pay } from '../../profile/profile-currency.ts';
+import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
 import { readCrewSlots } from './crew-slots-payload.ts';
 
-export function bulkTrainCrews(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+export function bulkTrainCrews(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const assignments = context.payload && readCrewSlots(context.payload);
-    if (!assignments || !canAssignCrewSlots(profiles.profileOf(account.userId), assignments)) return { kind: 'error', code: 'BAD_PARAMS' };
-    const profile = profiles.update(account.userId, (saved) => assignCrewSlots(saved, assignments));
+    const current = profiles.profileOf(account.userId);
+    if (!assignments || !canAssignCrewSlots(current, assignments)) return { kind: 'error', code: 'BAD_PARAMS' };
+    const fee = trainingFee(current, rules.crew, assignments);
+    if (!canAfford(current, fee)) return { kind: 'error', code: 'NOT_ENOUGH_MONEY' };
+    const profile = profiles.update(account.userId, (saved) => {
+      pay(saved, fee);
+      assignCrewSlots(saved, assignments);
+    });
     return { kind: 'data', blk: clientProfile(profile, account) };
   });
 }
 
-export function trainCrew(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+export function trainCrew(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const request = context.payload && readTrainCrew(context.payload);
     if (!request || (request.keepCurrent && request.vehicle === '')) return { kind: 'error', code: 'BAD_PARAMS' };
     const { keepCurrent, ...assignment } = request;
-    if (!canAssignCrewSlots(profiles.profileOf(account.userId), [assignment])) return { kind: 'error', code: 'BAD_PARAMS' };
+    const current = profiles.profileOf(account.userId);
+    if (!canAssignCrewSlots(current, [assignment])) return { kind: 'error', code: 'BAD_PARAMS' };
+    const fee = trainingFee(current, rules.crew, [assignment]);
+    if (!canAfford(current, fee)) return { kind: 'error', code: 'NOT_ENOUGH_MONEY' };
     const profile = profiles.update(account.userId, (saved) => {
+      pay(saved, fee);
       if (keepCurrent) trainCrewKeepingSlot(saved, assignment);
       else assignCrewSlots(saved, [assignment]);
     });

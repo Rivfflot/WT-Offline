@@ -21,6 +21,7 @@
  *     skins{ "<vehicle>/<skin>"{ cost:i costGold:i } }   decorations (get_skin_cost_*, 0x17a8910...)
  *     decals{ <decal>{ ... } }
  *     attachable{ <attachable>{ ... } }
+ *     skills{ <pack>{ costGold:i } }                     skill point packs (0x916380)
  *   }
  *
  * Every entry is read as cost:i (silver lions), costGold:i (golden eagles), discount:i (percent
@@ -31,6 +32,7 @@
  * attachable.blk), the same the purchase rules charge.
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
+import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
 import type { DecorShop } from '../decor/decor-purchase.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import type { TechTree } from './tech-tree.ts';
@@ -38,7 +40,7 @@ import type { TechTree } from './tech-tree.ts';
 /** The top-level block every client lookup falls back to (0x908e28). */
 const COMMON_SECTION = 'Common';
 
-export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue, decor: DecorShop): BlkBlock {
+export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue, decor: DecorShop, crew: CrewSkillCatalogue): BlkBlock {
   const vehicles: BlkBlock[] = [];
   for (const vehicle of techTree.all()) {
     const entry: BlkBlock = { name: vehicle.name, params: priceParams(vehicle.silverLions, vehicle.goldenEagles), blocks: [] };
@@ -57,7 +59,7 @@ export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue, de
     }
     if (entry.blocks.length || vehicle.silverLions > 0 || vehicle.goldenEagles > 0) vehicles.push(entry);
   }
-  const common: BlkBlock = { name: COMMON_SECTION, params: [], blocks: [{ name: 'aircrafts', params: [], blocks: vehicles }, ...decorSections(decor)] };
+  const common: BlkBlock = { name: COMMON_SECTION, params: [], blocks: [{ name: 'aircrafts', params: [], blocks: vehicles }, ...decorSections(decor), skillPackSection(crew)] };
   return { name: '', params: [], blocks: [common] };
 }
 
@@ -85,4 +87,8 @@ function decorSections(decor: DecorShop): BlkBlock[] {
     section.blocks.push({ name: price.key, params: priceParams(price.silverLions, price.goldenEagles), blocks: [] });
   }
   return [...sections.values()];
+}
+
+function skillPackSection(crew: CrewSkillCatalogue): BlkBlock {
+  return { name: 'skills', params: [], blocks: [...crew.packs()].map((pack) => ({ name: pack.name, params: priceParams(0, pack.goldenEagles), blocks: [] })) };
 }

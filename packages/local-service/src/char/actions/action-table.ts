@@ -6,6 +6,7 @@ import type { CharActionHandler } from '../char-action.ts';
 import { acceptEula } from './agreement-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
 import { buyAllModificationsAction, buyModificationAction, buySparesAction, enableModificationsAction } from './modification-actions.ts';
+import { purchaseSkillPointsAction, specializeCrewAction, upgradeCrewAction } from './crew-skill-actions.ts';
 import { buyResourceAction } from './decor-actions.ts';
 import { saveDecorLayoutsAction } from './decor-layout-actions.ts';
 import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
@@ -27,8 +28,8 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_legacy_get_userdata', legacyUserData(deps.profiles, deps.accounts)],
     ['cln_accept_eula', acceptEula(deps.profiles, deps.accounts)],
     ['cln_set_starting_info', setStartingInfo(deps.profiles, deps.accounts)],
-    ['cln_bulk_train_aircraft', bulkTrainCrews(deps.profiles, deps.accounts)],
-    ['cln_train_aircraft', trainCrew(deps.profiles, deps.accounts)],
+    ['cln_bulk_train_aircraft', bulkTrainCrews(deps.profiles, deps.accounts, deps.research)],
+    ['cln_train_aircraft', trainCrew(deps.profiles, deps.accounts, deps.research)],
     ['cln_set_researchable', setResearchable(deps.profiles, deps.accounts, deps.research)],
     ['cln_reset_researchable', resetResearchable(deps.profiles, deps.accounts, deps.research)],
     ['cln_convert_exp', convertExp(deps.profiles, deps.accounts, deps.research)],
@@ -39,6 +40,9 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_buy_all_modification', buyAllModificationsAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_spare_aircrafts', buySparesAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts)],
+    ['cln_upgrade_crew', upgradeCrewAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_purchase_skill_points', purchaseSkillPointsAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_specialize_crew', specializeCrewAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_resource', buyResourceAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_save_decals', saveDecorLayoutsAction(deps.profiles, deps.accounts, 'decals')],
     ['cln_save_attachables', saveDecorLayoutsAction(deps.profiles, deps.accounts, 'attachables')],

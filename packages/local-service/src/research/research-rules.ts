@@ -7,6 +7,8 @@ import { crewSlotPrices, eraRequirements, type CrewSlotPrices, type EraRequireme
 import { researchPointsPerGoldenEagle } from '../game-data/datasets/research-point-rate.ts';
 import { vehicleCatalogue } from '../game-data/datasets/vehicle-catalogue.ts';
 import { decorCatalogue } from '../game-data/datasets/decor-catalogue.ts';
+import { crewSkillData } from '../game-data/datasets/crew-skills.ts';
+import { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
 import { vehicleEquipment } from '../game-data/datasets/vehicle-equipment.ts';
 import { DecorShop } from '../decor/decor-purchase.ts';
 import { vehicleUnlocks, type UnlockDefinition } from '../game-data/datasets/vehicle-unlocks.ts';
@@ -23,6 +25,8 @@ export interface ResearchRules {
   readonly equipment: EquipmentCatalogue;
   /** Decorations for sale. */
   readonly decor: DecorShop;
+  /** Crew skills, skill point packs, training prices. */
+  readonly crew: CrewSkillCatalogue;
 }
 
 export function loadResearchRules(datasets: DatasetCache): ResearchRules {
@@ -34,5 +38,6 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     researchPointsPerGoldenEagle: datasets.load(researchPointsPerGoldenEagle),
     equipment: new EquipmentCatalogue(datasets.load(vehicleEquipment)),
     decor: new DecorShop(datasets.load(decorCatalogue)),
+    crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
   };
 }
