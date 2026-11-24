@@ -16,6 +16,7 @@ import { priceEx } from './price-actions.ts';
 import { buyAircraft, buySlot } from './purchase-actions.ts';
 import { convertExp, resetResearchable, setResearchable } from './research-actions.ts';
 import { setStartingInfo } from './starting-info-actions.ts';
+import { activateBoosterAction, activateDiscountAction, applySpareItemAction, buyItemAction, startWagerAction } from './item-actions.ts';
 
 export interface ActionDependencies {
   readonly profiles: PlayerProfiles;
@@ -55,5 +56,10 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_buy_resource', buyResourceAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_save_decals', saveDecorLayoutsAction(deps.profiles, deps.accounts, 'decals')],
     ['cln_save_attachables', saveDecorLayoutsAction(deps.profiles, deps.accounts, 'attachables')],
+    ['cln_buy_item', buyItemAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_set_current_booster', activateBoosterAction(deps.profiles, deps.accounts)],
+    ['cln_set_current_personal_discount', activateDiscountAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_set_current_wager', startWagerAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_apply_spare_item', applySpareItemAction(deps.profiles, deps.accounts, deps.research)],
   ]);
 }

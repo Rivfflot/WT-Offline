@@ -15,6 +15,8 @@ import { vehicleUnlocks, type UnlockDefinition } from '../game-data/datasets/veh
 import { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { unlockPrices } from '../game-data/datasets/unlock-prices.ts';
 import { UnlockShop } from '../unlocks/unlock-purchase.ts';
+import { itemCatalogue } from '../game-data/datasets/item-catalogue.ts';
+import { ItemCatalogue } from '../items/item-catalogue.ts';
 import { TechTree } from './tech-tree.ts';
 
 export interface ResearchRules {
@@ -31,6 +33,8 @@ export interface ResearchRules {
   readonly crew: CrewSkillCatalogue;
   /** Unlocks for sale: ship flags, profile icons and frames, awards. */
   readonly unlocks: UnlockShop;
+  /** Classic items: boosters, personal discounts, contracts, universal spares. */
+  readonly items: ItemCatalogue;
 }
 
 export function loadResearchRules(datasets: DatasetCache): ResearchRules {
@@ -44,5 +48,6 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     decor: new DecorShop(datasets.load(decorCatalogue)),
     crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
     unlocks: new UnlockShop(datasets.load(unlockPrices)),
+    items: new ItemCatalogue(datasets.load(itemCatalogue)),
   };
 }

@@ -4,18 +4,27 @@
  *
  *   node packages/local-service/src/save-cli.ts --game <game folder> --data <data folder>
  *        --player <login or user id> [--silver <n>] [--gold <n>] [--free-rp <n>]
+ *        [--give-item <item>[:<pieces>]]...
  *
- * --free-rp sets the free research points. Without any amount it
- * only prints the balance. The edit is written to the save; the
- * game shows it after its next profile update (any action, or signing in again).
+ * --free-rp sets the free research points. --give-item gives classic
+ * items from config/items.blk, as a reward would; it can be repeated.
+ * Without any change it only prints the balance. The edit is written to the save; the game
+ * shows it after its next profile update (any action, or signing in again).
  */
 import { parseArgs } from 'node:util';
 import { AccountStore } from './accounts/account-store.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
 import { GameFiles } from './game-data/game-files.ts';
+import type { ItemDefinition } from './game-data/datasets/item-catalogue.ts';
+import { grantItem } from './items/item-grants.ts';
 import { balanceOf, setGoldenEagles, setSilverLions } from './profile/profile-currency.ts';
+import { ownedItems } from './profile/profile-items.ts';
 import { freeResearchPoints, setFreeResearchPoints } from './profile/profile-research-points.ts';
+import { serverTimeNow } from './profile/server-time.ts';
 import { setUpProfiles } from './profiles-setup.ts';
+
+const USAGE = 'usage: save-cli.ts --game <game folder> --data <data folder> --player <login or user id> '
+  + '[--silver <n>] [--gold <n>] [--free-rp <n>] [--give-item <item>[:<pieces>]]...';
 
 function main(): number {
   const { values } = parseArgs({
@@ -26,10 +35,11 @@ function main(): number {
       silver: { type: 'string' },
       gold: { type: 'string' },
       'free-rp': { type: 'string' },
+      'give-item': { type: 'string', multiple: true },
     },
   });
   if (!values.game || !values.data || !values.player) {
-    console.error('usage: save-cli.ts --game <game folder> --data <data folder> --player <login or user id> [--silver <n>] [--gold <n>] [--free-rp <n>]');
+    console.error(USAGE);
     return 2;
   }
   const silver = optionalAmount(values.silver);
@@ -39,7 +49,6 @@ function main(): number {
     console.error('--silver, --gold and --free-rp take a whole number of 0 or more');
     return 2;
   }
-
   const accounts = new AccountStore(values.data);
   const account = accounts.byLogin(values.player) ?? accounts.byUserId(values.player);
   if (!account) {
@@ -48,17 +57,32 @@ function main(): number {
   }
   const gameFiles = new GameFiles(values.game);
   const datasets = new DatasetCache(values.data, gameFiles, () => {});
-  const { profiles } = setUpProfiles(values.data, gameFiles, datasets);
-
-  const profile = silver === undefined && gold === undefined && freeRp === undefined
+  const { profiles, research } = setUpProfiles(values.data, gameFiles, datasets);
+  const gifts: { item: ItemDefinition; pieces: number }[] = [];
+  for (const request of values['give-item'] ?? []) {
+    const [name = '', piecesText = '1'] = request.split(':');
+    const item = research.items.item(name);
+    const pieces = optionalAmount(piecesText);
+    if (!item || !pieces) {
+      console.error(`--give-item: no classic item "${name}", or pieces not a whole number of 1 or more`);
+      return 2;
+    }
+    gifts.push({ item, pieces });
+  }
+  const changes = silver !== undefined || gold !== undefined || freeRp !== undefined || gifts.length > 0;
+  const profile = !changes
     ? profiles.profileOf(account.userId)
     : profiles.update(account.userId, (saved) => {
       if (silver !== undefined) setSilverLions(saved, silver);
       if (gold !== undefined) setGoldenEagles(saved, gold);
       if (freeRp !== undefined) setFreeResearchPoints(saved, freeRp);
+      const now = serverTimeNow();
+      for (const gift of gifts) grantItem(saved, gift.item, gift.pieces, now);
     });
   const balance = balanceOf(profile);
   console.log(`${account.login} (${account.userId}): ${balance.silverLions} silver lions, ${balance.goldenEagles} golden eagles, ${freeResearchPoints(profile)} free research points`);
+  const items = ownedItems(profile);
+  if (items.length) console.log(`items: ${items.map((item) => `${item.id} x${item.count}`).join(', ')}`);
   return 0;
 }
 

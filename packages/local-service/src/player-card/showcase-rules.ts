@@ -43,6 +43,18 @@ const STORED_FIELDS: Readonly<Record<string, Readonly<Record<string, string>>>> 
   tank_footballer: {},
 };
 
+/**
+ * Fields every answer carries for a type even before the player saved it: the client keeps each
+ * type's block as a table and assigns some fields with `=`, which fails on a missing slot
+ * (favorite_unit's saveUnit does `showcase.unit = <unit>`; the unit picker broke on it).
+ */
+const DEFAULT_FIELDS: Readonly<Record<string, readonly BlkParam[]>> = {
+  favorite_unit: [
+    { name: 'unit', value: { type: 'string', value: '' } },
+    { name: 'difficulty', value: { type: 'string', value: 'arcade' } },
+  ],
+};
+
 /** The client's unit type names (scripts unit/unitTypesList.nut). */
 const SHOWCASE_UNIT_TYPE: Partial<Record<VehicleType, string>> = {
   Aircraft: 'aircraft', Tank: 'tank', Ship: 'ship', Helicopter: 'helicopter', Boat: 'boat',
@@ -61,42 +73,48 @@ export function saveShowcase(profile: BlkBlock, request: BlkBlock): RuleOutcome 
   if (type === ACE_OF_SPADES) {
     const filter = request.blocks.find((block) => block.name === ACED_FILTER);
     const saved = savedShowcases(profile).find((block) => block.name === ACE_OF_SPADES);
-    if (saved) saved.blocks = filter ? [{ ...filter, blocks: [] }] : [];
+    // An empty filter is still a saved choice (show nothing), unlike no filter at all.
+    if (saved) saved.blocks = [filter ? { ...filter, blocks: [] } : { name: ACED_FILTER, params: [], blocks: [] }];
   }
   return ACCEPTED;
 }
 
-/** The cln_get_showcases answer: current:t and one block per saved showcase type. */
+/** The cln_get_showcases answer: current:t and one block per showcase type, saved or not. */
 export function showcasesAnswer(profile: BlkBlock, techTree: TechTree): BlkBlock {
   return {
     name: '',
     params: [{ name: 'current', value: { type: 'string', value: currentShowcase(profile) } }],
-    blocks: savedShowcases(profile).map((saved) => clientView(profile, techTree, saved)),
+    blocks: Object.keys(STORED_FIELDS).map((type) => clientView(profile, techTree, type)),
   };
 }
 
 /** The current showcase for cln_get_users_terse_info: its type and its block named "showcase". */
 export function currentShowcaseView(profile: BlkBlock, techTree: TechTree): { type: string; showcase: BlkBlock } {
   const type = currentShowcase(profile);
-  const saved = savedShowcases(profile).find((block) => block.name === type);
-  const view = saved ? clientView(profile, techTree, saved) : { name: type, params: [], blocks: [] };
-  return { type, showcase: { ...view, name: 'showcase' } };
+  return { type, showcase: { ...clientView(profile, techTree, type), name: 'showcase' } };
 }
 
-function clientView(profile: BlkBlock, techTree: TechTree, saved: BlkBlock): BlkBlock {
-  if (saved.name !== ACE_OF_SPADES) return { name: saved.name, params: saved.params, blocks: [] };
-  const chosen = new Set((saved.blocks.find((block) => block.name === ACED_FILTER)?.params ?? [])
+function clientView(profile: BlkBlock, techTree: TechTree, type: string): BlkBlock {
+  const saved = savedShowcases(profile).find((block) => block.name === type);
+  if (type !== ACE_OF_SPADES) {
+    const params = saved?.params ?? [];
+    const defaults = (DEFAULT_FIELDS[type] ?? []).filter((field) => !params.some((param) => param.name === field.name));
+    return { name: type, params: [...defaults, ...params], blocks: [] };
+  }
+  // Before the player saves a filter, every category with an ace is shown.
+  const filter = saved?.blocks.find((block) => block.name === ACED_FILTER);
+  const chosen = filter && new Set(filter.params
     .flatMap((param) => param.value.type === 'string' ? [`${param.value.value}/${param.name.replace(/^country_/, '')}`] : []));
   const shown = new Map<string, Map<string, number>>();
   const hidden = new Map<string, Map<string, number>>();
   for (const [key, count] of acedVehicleCounts(profile, techTree)) {
-    const [type, country] = key.split('/') as [string, string];
-    const target = chosen.has(key) ? shown : hidden;
-    let byCountry = target.get(type);
-    if (!byCountry) target.set(type, byCountry = new Map());
+    const [unitType, country] = key.split('/') as [string, string];
+    const target = !chosen || chosen.has(key) ? shown : hidden;
+    let byCountry = target.get(unitType);
+    if (!byCountry) target.set(unitType, byCountry = new Map());
     byCountry.set(country, count);
   }
-  return { name: saved.name, params: [], blocks: [countBlock('aced_units', shown), countBlock('aced_units_hidden', hidden)] };
+  return { name: type, params: [], blocks: [countBlock('aced_units', shown), countBlock('aced_units_hidden', hidden)] };
 }
 
 /** "<unit type>/<country without the country_ prefix>" -> vehicles a crew is an ace on. */

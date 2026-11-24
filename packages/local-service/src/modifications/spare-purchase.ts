@@ -11,7 +11,7 @@ import { setSpareCount, spareCount } from '../profile/profile-vehicle-state.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import type { EquipmentCatalogue } from './equipment-catalogue.ts';
 
-const MAX_SPARE_AMOUNT = 100;
+export const MAX_SPARE_AMOUNT = 100;
 
 export function buySpares(profile: BlkBlock, catalogue: EquipmentCatalogue, vehicle: string, amount: number, offered: Price): RuleOutcome {
   const spare = catalogue.vehicle(vehicle)?.spare;
