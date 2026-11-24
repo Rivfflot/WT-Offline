@@ -1,6 +1,6 @@
 /**
- * Rebuild a data pack with one of its BLK documents edited. Every other file of the pack is
- * kept byte for byte. The edited document is stored self-contained (it no longer depends on
+ * Rebuild a data pack with some of its BLK documents edited. Every other file of the pack is
+ * kept byte for byte. Edited documents are stored self-contained (they no longer depend on
  * the pack's shared name map), which the game accepts in every loading mode
  *.
  */
@@ -12,14 +12,28 @@ export interface PackEditResult<T> {
   readonly report: T;
 }
 
+/** One BLK document of the pack and the change to make to it. */
+export interface BlkEdit {
+  readonly path: string;
+  readonly edit: (root: BlkBlock) => void;
+}
+
 export function editPackBlk<T>(stockPack: Uint8Array, blkPath: string, edit: (root: BlkBlock) => T): PackEditResult<T> {
+  let report: T | undefined;
+  const pack = editPackBlks(stockPack, [{ path: blkPath, edit: (root) => { report = edit(root); } }]);
+  return { pack, report: report as T };
+}
+
+export function editPackBlks(stockPack: Uint8Array, edits: readonly BlkEdit[]): Uint8Array {
   const archive = readArchive(stockPack);
   const dictionary = findDictionary(archive);
   const names = archive.files.has(NAME_MAP_PATH) ? parseSharedNameMap(getFile(archive, NAME_MAP_PATH), dictionary).names : [];
-  const root = decodeBlk(getFile(archive, blkPath), { names, dictionary });
-  const report = edit(root);
-  putFile(archive, blkPath, encodeBlk(root));
-  return { pack: writeArchive(archive), report };
+  for (const { path, edit } of edits) {
+    const root = decodeBlk(getFile(archive, path), { names, dictionary });
+    edit(root);
+    putFile(archive, path, encodeBlk(root));
+  }
+  return writeArchive(archive);
 }
 
 /** The pack's zstd dictionary, if it has one. */
