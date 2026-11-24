@@ -7,7 +7,8 @@
  *   0x44e9bc0, kind passed to the sender at 0x44ea3b9).
  * - The client sorts what it receives by kind (matching::ClientImpl::handleServerPacket,
  *   0x44e7540): kind 0x1b goes to the answer queue, handled at 0x44ec4b0, which finds the
- *   pending request by "id", treats a missing or zero "error" as success and passes "data" on;
+ *   pending request by "id", treats a missing or zero "error" as success and passes "data" on
+ *   (the result itself is inside it, see answerTo);
  *   every other kind is a server notification (0x44eab40). Every message needs a "type",
  *   otherwise the client drops it ("bad message. type not set").
  */
@@ -62,6 +63,15 @@ export function asRequest(message: MatchingMessage): MatchingRequest | undefined
   };
 }
 
-export function answerTo(request: MatchingRequest, data: Record<string, unknown>): MatchingMessage {
-  return { kind: MessageKind.Answer, json: { id: request.id, type: request.type, data } };
+/**
+ * The answer's result sits one level deeper than "data", mirroring the request envelope:
+ * {"id", "type", "data": {"data": <result>}}. The answer handler (0x44ec4b0) passes the
+ * message's "data" to the request's completion wrapper (0x44f1c00, set by the request sender
+ * 0x44e9bc0), which logs "got response on …" and hands that object's own "data" to the
+ * caller; for script requests (matching_call, 0x46e1e70) that is the table the UI script
+ * receives, with "error" added (0x46e5ee0). local verification: a result placed directly in "data"
+ * reached the script as an empty table.
+ */
+export function answerTo(request: MatchingRequest, result: Record<string, unknown>): MatchingMessage {
+  return { kind: MessageKind.Answer, json: { id: request.id, type: request.type, data: { data: result } } };
 }
