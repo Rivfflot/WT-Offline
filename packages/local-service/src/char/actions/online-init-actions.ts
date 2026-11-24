@@ -2,9 +2,10 @@
  * Char actions of the online initialisation after sign-in, up to the profile
  *.
  */
-import { emptyBlock } from '@wto/blk';
+import { emptyBlock, setParam } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';
+import type { CloudSettingsStore } from '../../cloud-settings/cloud-settings-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { CharActionHandler } from '../char-action.ts';
@@ -14,12 +15,19 @@ import { withAccount } from './account-context.ts';
  * cln_get_initial_meta: server-side metadata the client reads in GameSaveData's initial-meta
  * handling (aces.exe 0xeb5f60). binaryDataMetainfo lists server-side binary files the client
  * must fetch and compare by hash; the local service has none, so the list is empty and no
- * downloads follow.
+ * downloads follow. generalBlkMeta carries the cloud-settings schema and saved versions/hashes
+ *.
  */
-export function initialMeta(): CharActionHandler {
-  return () => {
+export function initialMeta(accounts?: AccountStore, cloudSettings?: CloudSettingsStore): CharActionHandler {
+  return (context) => {
     const meta = emptyBlock();
-    meta.blocks.push(emptyBlock('binaryDataMetainfo'), emptyBlock('generalBlkMeta'));
+    setParam(meta, 'machineId', { type: 'string', value: 'wto_local_machine' });
+    setParam(meta, 'bestCompression', { type: 'string', value: 'zstd' });
+    const account = context.userId !== undefined ? accounts?.byUserId(context.userId) : undefined;
+    const generalBlkMeta = cloudSettings
+      ? cloudSettings.buildMetaBlk(account?.userId, 'generalBlkMeta')
+      : emptyBlock('generalBlkMeta');
+    meta.blocks.push(emptyBlock('binaryDataMetainfo'), generalBlkMeta);
     return { kind: 'data', blk: meta };
   };
 }

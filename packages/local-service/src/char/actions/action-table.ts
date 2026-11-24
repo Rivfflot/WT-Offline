@@ -1,6 +1,7 @@
 /** Char action names mapped to their handlers (full list of names: research-data/char_actions_37.json). */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';
+import type { CloudSettingsStore } from '../../cloud-settings/cloud-settings-store.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
@@ -30,6 +31,7 @@ import {
   setClanBestRewardsAction,
   setResearchClanUnitAction,
 } from './clan-actions.ts';
+import { bulkSetGblkAction, getGeneralBlkAction, getMetaBlkAction, setGeneralBlkAction } from './cloud-settings-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
 import { buyUnlockAction } from './unlock-actions.ts';
 import { buyAllModificationsAction, buyModificationAction, buySparesAction, buyWeaponsAction, enableModificationsAction } from './modification-actions.ts';
@@ -58,13 +60,14 @@ export interface ActionDependencies {
   readonly accounts: AccountStore;
   readonly research: ResearchRules;
   readonly clans?: ClanStore;
+  readonly cloudSettings?: CloudSettingsStore;
   readonly notifyInventoryChanged?: () => void;
 }
 
 export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharActionHandler> {
   const notifyInventory = deps.notifyInventoryChanged ?? (() => {});
   const entries: Array<[string, CharActionHandler]> = [
-    ['cln_get_initial_meta', initialMeta()],
+    ['cln_get_initial_meta', initialMeta(deps.accounts, deps.cloudSettings)],
     ['cln_upd_entitlements_full', entitlementsFull(deps.profiles, deps.accounts, deps.clans)],
     ['cln_legacy_get_userdata', legacyUserData(deps.profiles, deps.accounts, deps.clans)],
     ['cln_accept_eula', acceptEula(deps.profiles, deps.accounts)],
@@ -137,6 +140,16 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
       ['cln_set_research_clan_unit', setResearchClanUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
       ['cln_flush_clan_exp_to_unit', flushClanExpToUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
       ['cln_buy_not_researched_clans_unit', buyNotResearchedClanUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
+    );
+  }
+
+  if (deps.cloudSettings) {
+    const cloudSettings = deps.cloudSettings;
+    entries.push(
+      ['cln_get_meta_blk', getMetaBlkAction(deps.accounts, cloudSettings)],
+      ['cln_get_general_blk', getGeneralBlkAction(deps.accounts, cloudSettings)],
+      ['cln_set_general_blk', setGeneralBlkAction(deps.accounts, cloudSettings)],
+      ['cln_bulk_set_gblk', bulkSetGblkAction(deps.accounts, cloudSettings)],
     );
   }
 

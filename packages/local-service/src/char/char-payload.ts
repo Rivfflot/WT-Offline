@@ -9,6 +9,7 @@
  * text) and the traffic log records which form it was.
  */
 import { decodeBlk, encodeBlk, formatBlkText, type BlkBlock } from '@wto/blk';
+import { describePbbdForLog, isPbbdStream } from '../cloud-settings/cloud-settings-codec.ts';
 import { markUncompressed, unpackMarked } from './compression-marker.ts';
 
 export function encodeDataAnswer(blk: BlkBlock): Uint8Array {
@@ -28,6 +29,9 @@ const BINARY_BLK_LABELS = new Set([1, 2, 3, 6]);
 export function decodeRequestPayload(body: Uint8Array): DecodedPayload {
   if (body.length === 0) return { form: 'empty', text: '' };
   try {
+    if (isPbbdStream(body)) {
+      return { form: 'PBBD stream', text: describePbbdForLog(body) };
+    }
     const marked = unpackMarked(body);
     if (marked) {
       if (!marked.data) return { form: `marked ${marked.method}, not unpacked`, text: '' };

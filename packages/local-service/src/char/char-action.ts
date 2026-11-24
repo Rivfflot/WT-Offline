@@ -9,6 +9,8 @@ export interface CharActionContext {
   readonly payload: BlkBlock | undefined;
   /** Raw UTF-8 request body text, for EATT_JSON_REQUEST custom actions. */
   readonly rawText: string;
+  /** Raw request body bytes, for compressed or PBBD-framed cloud-settings uploads. */
+  readonly rawBody?: Uint8Array;
   /**
    * A request parameter sent as an HTTP header: char_request_blk_from_server (scripts
    * charRequestBlk) sends the top-level parameters of its BLK that way and no body (lab round

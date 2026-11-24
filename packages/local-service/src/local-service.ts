@@ -7,6 +7,7 @@ import { AccountStore } from './accounts/account-store.ts';
 import { actionTable } from './char/actions/action-table.ts';
 import { CharService } from './char/char-service.ts';
 import { ClanStore } from './clans/clan-store.ts';
+import { CloudSettingsStore } from './cloud-settings/cloud-settings-store.ts';
 import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
 import { multiplayerMissions } from './game-data/datasets/multiplayer-missions.ts';
@@ -54,6 +55,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   // One store for all services: accounts registered at sign-in must be visible everywhere.
   const accounts = new AccountStore(options.dataFolder);
   const clans = new ClanStore(options.dataFolder);
+  const cloudSettings = new CloudSettingsStore(options.dataFolder);
   let matching: MatchingService | undefined;
   const notifyInventoryChanged = () => matching?.broadcastNotify('mrpc.generic_notify', { from: 'inventory', func: 'changed' });
 
@@ -62,7 +64,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
     new MarketplaceService(accounts, profiles, research.inventory, notifyInventoryChanged),
     new InventoryService(accounts, profiles, research.inventory),
     new LoginService(accounts),
-    new CharService(actionTable({ profiles, accounts, research, clans, notifyInventoryChanged })),
+    new CharService(actionTable({ profiles, accounts, research, clans, cloudSettings, notifyInventoryChanged })),
     new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);

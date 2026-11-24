@@ -41,6 +41,7 @@ export class CharService implements Service {
         userId: header(request, 'uidhint'),
         payload: payload.blk,
         rawText: payload.text,
+        rawBody: request.body,
         headerParam: (name) => header(request, name.toLowerCase()),
       })
       : { kind: 'data', blk: emptyBlock() };
