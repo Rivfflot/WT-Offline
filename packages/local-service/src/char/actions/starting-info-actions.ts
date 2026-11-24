@@ -7,7 +7,7 @@
  *   unitType:i      the vehicle type picked
  *   unlock:t        repeated: every country, and "chosen_unit_type_<type>" for the type picked
  *   batchTrainCrew{ trainCrew{ crewId:i unitName:t } ... }   the vehicle for every crew slot
- *                   ("" leaves the slot empty)
+ *                   (crew-slots-payload.ts; "" leaves the slot empty)
  * The login script waits until the vehicle type counts as chosen, which the client reads as
  * the unlock "chosen_unit_type_<type>" being earned (scripts/unit/unitTypesList.nut
  * isFirstChosen). The client applies the answer as a profile update
@@ -22,19 +22,15 @@
  * chosen, they offer the tutorial instead, which the player may skip (local verification; the
  * skip itself is the feature AllowedToSkipBaseTutorials, set by the build).
  */
-import { findBlock, findParam, type BlkBlock } from '@wto/blk';
+import { findParam } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
-import { crewOf, putVehicleInCrew } from '../../profile/profile-crews.ts';
+import { assignCrewSlots, canAssignCrewSlots } from '../../profile/crew-slots.ts';
 import { addUnlock } from '../../profile/profile-unlocks.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
-
-interface CrewVehicle {
-  readonly crewId: number;
-  readonly vehicle: string;
-}
+import { readCrewSlots } from './crew-slots-payload.ts';
 
 export function setStartingInfo(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
@@ -42,35 +38,17 @@ export function setStartingInfo(profiles: PlayerProfiles, accounts: AccountStore
     if (!payload) return { kind: 'error', code: 'BAD_PARAMS' };
     const unlocks = payload.params.flatMap((param) => (param.name === 'unlock' && param.value.type === 'string' ? [param.value.value] : []));
     const country = findParam(payload, 'country')?.value;
-    const crews = crewVehicles(findBlock(payload, 'batchTrainCrew'));
-    if (unlocks.length === 0 || crews === undefined || country?.type !== 'string' || !country.value.startsWith('country_')) {
+    const assignments = readCrewSlots(payload);
+    if (unlocks.length === 0 || assignments === undefined || country?.type !== 'string' || !country.value.startsWith('country_')) {
       return { kind: 'error', code: 'BAD_PARAMS' };
     }
     unlocks.push(`chosen_${country.value}`);
-
-    const current = profiles.profileOf(account.userId);
-    if (crews.some(({ crewId }) => crewOf(current, crewId) === undefined)) return { kind: 'error', code: 'BAD_PARAMS' };
+    if (!canAssignCrewSlots(profiles.profileOf(account.userId), assignments)) return { kind: 'error', code: 'BAD_PARAMS' };
 
     const profile = profiles.update(account.userId, (saved) => {
       for (const unlock of unlocks) addUnlock(saved, unlock);
-      for (const { crewId, vehicle } of crews) {
-        if (vehicle !== '') putVehicleInCrew(crewOf(saved, crewId)!, vehicle);
-      }
+      assignCrewSlots(saved, assignments);
     });
     return { kind: 'data', blk: clientProfile(profile, account) };
   });
-}
-
-/** The crew slots of batchTrainCrew, or undefined when an entry is malformed. */
-function crewVehicles(batch: BlkBlock | undefined): CrewVehicle[] | undefined {
-  if (!batch) return [];
-  const result: CrewVehicle[] = [];
-  for (const entry of batch.blocks) {
-    if (entry.name !== 'trainCrew') continue;
-    const crewId = findParam(entry, 'crewId')?.value;
-    const vehicle = findParam(entry, 'unitName')?.value;
-    if (crewId?.type !== 'int' || vehicle?.type !== 'string') return undefined;
-    result.push({ crewId: crewId.value, vehicle: vehicle.value });
-  }
-  return result;
 }
