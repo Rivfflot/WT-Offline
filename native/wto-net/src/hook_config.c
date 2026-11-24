@@ -11,6 +11,7 @@
 #include "hook_config.h"
 #include "redirect_rules.h"
 
+#include <share.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,7 +61,7 @@ void config_load(HMODULE self)
     find_folder(self);
     read_port();
     if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%swto_ws.log", g_folder) >= 0)
-        _wfopen_s(&g_log, path, L"w");
+        g_log = _wfsopen(path, L"w", _SH_DENYWR);
     log_line("wto_ws: local service port %u%s", g_service_port, g_service_port ? "" : " (none: outside connections are refused)");
 }
 

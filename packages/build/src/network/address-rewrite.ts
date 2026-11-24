@@ -5,13 +5,14 @@
  *   http(s)://host[:port]/path -> http://127.0.0.1:<port>/host/path   (host is a Gaijin domain or an external IP)
  *   ws(s)://host[:port]/path   -> ws://127.0.0.1:<port>/host/path
  *   host:port                  -> 127.0.0.1:<port>                    (raw TCP endpoints: matching, chat)
- *   host                       -> 127.0.0.1                           (bare Gaijin domain, e.g. the event log host)
  *
- * Everything else (file patterns, placeholders such as "https://not.used", DNS server IPs)
- * is left as it is.
+ * Bare Gaijin host names without a port (e.g. the event log host) are left as they are so the
+ * client keeps their Host header and SNI; wto_ws.dll resolves them locally and sends their
+ * connections to the local service port. Everything else (file patterns,
+ * placeholders such as "https://not.used", DNS server IPs) is also left as it is.
  */
 import { visitParams, type BlkBlock } from '@wto/blk';
-import { hostPort, localUrl, LOOPBACK, type LocalEndpoint } from './local-endpoint.ts';
+import { hostPort, localUrl, type LocalEndpoint } from './local-endpoint.ts';
 
 export interface AddressChange {
   readonly path: string;
@@ -47,7 +48,7 @@ export function rewriteAddress(value: string, endpoint: LocalEndpoint): string |
   }
   const hostAndPort = HOST_PORT_PATTERN.exec(value);
   if (hostAndPort) return isServerHost(hostAndPort[1]!.toLowerCase()) ? hostPort(endpoint) : null;
-  return isGaijinDomain(value.toLowerCase()) ? LOOPBACK : null;
+  return null;
 }
 
 function isServerHost(host: string): boolean {

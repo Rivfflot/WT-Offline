@@ -7,12 +7,13 @@
  * certain (https://auth.gaijinent.com/login.php); the others are matched by name to the
  * addresses in the executable's string table.
  *
- * The host keys replace only the host name of every login-related address and keep the
- * address's port (yuplay2 YuSession::updateApiHost sets the host part). They therefore get
- * the bare loopback address: "127.0.0.1:<port>" would turn the local login URL into
- * http://127.0.0.1:<port>:<port>/..., which the game rejects as malformed.
+ * The host-only keys (authHost, ssoHost, storeApiHost, authFallbackHost) are intentionally not
+ * set: they replace only the host name and keep port 443, and turning the host into 127.0.0.1
+ * would strip the original Host header and bypass wto_ws.dll's redirection. Leaving the Gaijin
+ * host names in place lets wto_ws.dll resolve them to 127.0.0.2 and route their TLS connections
+ * to the local service port with the original Host header intact.
  */
-import { localUrl, LOOPBACK, type LocalEndpoint } from './local-endpoint.ts';
+import { localUrl, type LocalEndpoint } from './local-endpoint.ts';
 
 const URL_DEFAULTS: ReadonlyArray<readonly [key: string, host: string, path: string]> = [
   ['loginURL', 'auth.gaijinent.com', '/login.php'],
@@ -23,12 +24,6 @@ const URL_DEFAULTS: ReadonlyArray<readonly [key: string, host: string, path: str
   ['yupURL', 'yupmaster.gaijinent.com', '/yuitem/get_yup.php'],
 ];
 
-const HOST_KEYS = ['authHost', 'ssoHost', 'storeApiHost', 'authFallbackHost'];
-
 export function loginOverrides(endpoint: LocalEndpoint): ReadonlyArray<readonly [key: string, value: string]> {
-  return [
-    ...URL_DEFAULTS.map(([key, host, path]) => [key, localUrl(endpoint, host, path)] as const),
-    ...HOST_KEYS.map((key) => [key, LOOPBACK] as const),
-    ['fallbackIP', LOOPBACK],
-  ];
+  return URL_DEFAULTS.map(([key, host, path]) => [key, localUrl(endpoint, host, path)] as const);
 }
