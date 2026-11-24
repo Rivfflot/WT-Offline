@@ -1,9 +1,11 @@
 /**
  * char service: profiles and player actions.
  *
- * The client names the action in the request header "action" and identifies the player in
- * "userid" (request headers assembled at aces.exe 0x336c590). The local service trusts
- * userid as it is: there is nothing to protect on a single-player machine.
+ * The client names the action in the request header "action" (request headers assembled at
+ * aces.exe 0x336c590). Requests carry no "userid" header; the player is identified by
+ * "uidhint", the user id from the sign-in answer (implementation notes; added by
+ * EconomicSerializeJob::doJob, 0x2968a5). The local service trusts uidhint as it is: there
+ * is nothing to protect on a single-player machine.
  *
  * An action with no handler yet gets a data answer holding an empty BLK and is marked
  * unhandled in the traffic log. handleReqResult treats any 200 answer that is not "!ERROR:"
@@ -35,7 +37,7 @@ export class CharService implements Service {
     const payload = decodeRequestPayload(request.body);
     const handler = this.#actions.get(action);
     const answer: CharAnswer = handler
-      ? handler({ userId: header(request, 'userid'), payload: payload.blk })
+      ? handler({ userId: header(request, 'uidhint'), payload: payload.blk })
       : { kind: 'data', blk: emptyBlock() };
     const response = toResponse(answer);
     return {

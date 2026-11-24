@@ -1,6 +1,6 @@
 /**
  * The session credentials a successful sign-in hands to the game: a session token and a JWT.
- * Nothing local checks them (the char service identifies the player by the userid header);
+ * Nothing local checks them (the char service identifies the player by the uidhint header);
  * they only have to be well-formed for the game's own use.
  */
 import { createHmac, randomBytes } from 'node:crypto';

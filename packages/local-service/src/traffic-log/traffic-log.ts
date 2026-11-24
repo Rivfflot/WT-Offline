@@ -14,6 +14,15 @@ import { join } from 'node:path';
 import type { ServiceRequest, ServiceResponse } from '../server/exchange.ts';
 import type { FirstBytesInfo } from './first-bytes.ts';
 
+export interface MatchingLogEntry {
+  readonly direction: 'in' | 'out';
+  /** First byte of the message (0x1a request, 0x1b answer, other: notification). */
+  readonly kind: number;
+  readonly summary: string;
+  readonly unhandled: boolean;
+  readonly text: string;
+}
+
 export class TrafficLog {
   readonly folder: string;
   readonly #linesPath: string;
@@ -61,6 +70,22 @@ export class TrafficLog {
     const { kind, ...details } = info;
     this.#append({ id, time: new Date().toISOString(), kind: `non-http-${kind}`, connection: connectionId, ...details, parserError: error });
     console.log(`#${id} non-HTTP connection (${info.kind}${info.serverName ? `, asks for ${info.serverName}` : ''}): ${info.textHead}`);
+  }
+
+  /** One message of the matching protocol; the text is already redacted by the sender. */
+  matchingMessage(connectionId: number, entry: MatchingLogEntry): void {
+    const id = this.#next();
+    const text = this.#writeBody(id, `matching-${entry.direction}.json`, entry.text);
+    this.#append({ id, time: new Date().toISOString(), kind: 'matching', connection: connectionId, direction: entry.direction,
+      messageKind: entry.kind, summary: entry.summary, unhandled: entry.unhandled, files: { text } });
+    const flag = entry.unhandled ? ' [UNHANDLED]' : '';
+    console.log(`#${id} matching ${entry.direction === 'in' ? '<-' : '->'} ${entry.summary}${flag}`);
+  }
+
+  matchingError(connectionId: number, message: string): void {
+    const id = this.#next();
+    this.#append({ id, time: new Date().toISOString(), kind: 'matching-error', connection: connectionId, message });
+    console.log(`#${id} matching connection ${connectionId} closed: ${message}`);
   }
 
   webSocket(connectionId: number, request: ServiceRequest): void {

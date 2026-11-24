@@ -2,15 +2,16 @@
  * Assemble the local service: data layer, save layer, rules, the
  * protocol-layer services, and the listening port.
  */
-import type { Server } from 'node:http';
+import type { Server } from 'node:net';
 import { AccountStore } from './accounts/account-store.ts';
 import { actionTable } from './char/actions/action-table.ts';
 import { CharService } from './char/char-service.ts';
+import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
 import { GameFiles } from './game-data/game-files.ts';
 import { LoginService } from './login/login-service.ts';
 import { PlayerProfiles } from './profile/player-profiles.ts';
 import { SaveStore } from './saves/save-store.ts';
-import { createListener } from './server/http-listener.ts';
+import { createPortListener } from './server/port-listener.ts';
 import { Router } from './server/router.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
 
@@ -32,18 +33,21 @@ export interface RunningLocalService {
 export async function startLocalService(options: LocalServiceOptions): Promise<RunningLocalService> {
   const gameFiles = new GameFiles(options.gameFolder);
   const profiles = new PlayerProfiles(new SaveStore(options.dataFolder), gameFiles);
+  // One store for both services: accounts registered at sign-in must be visible to char.
+  const accounts = new AccountStore(options.dataFolder);
   const router = new Router([
-    new LoginService(new AccountStore(options.dataFolder)),
-    new CharService(actionTable({ profiles })),
+    new LoginService(accounts),
+    new CharService(actionTable({ profiles, accounts })),
+    new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);
-  const server = createListener(router, log);
-  await listen(server, options.port);
+  const listener = createPortListener(router, log);
+  await listen(listener.server, options.port);
   return {
     logFolder: log.folder,
     close: () => new Promise((resolve) => {
-      server.close(() => resolve());
-      server.closeAllConnections();
+      listener.server.close(() => resolve());
+      listener.destroyConnections();
     }),
   };
 }

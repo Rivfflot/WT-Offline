@@ -1,8 +1,8 @@
 /**
- * The local service's one listening port. Every address in the game's network.blk points
- * here, so besides HTTP it also receives connections in other protocols
- * (TLS from addresses that still say https://, the matching server's and chat's own
- * protocols). Those are recorded in the traffic log and left open without an answer.
+ * The HTTP side of the local service's port. port-listener.ts hands it every connection
+ * that is not the matching protocol; besides HTTP that includes TLS from addresses that still
+ * say https:// and other protocols (chat), which are recorded in the traffic log and left
+ * open without an answer.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
@@ -16,11 +16,10 @@ const MAX_BODY_BYTES = 64 * 1024 * 1024;
 /** Lets a launcher check that this process is the local service and is ready. */
 export const HEALTH_PATH = '/_wto/health';
 
-export function createListener(router: Router, log: TrafficLog): Server {
-  const connections = new WeakMap<Socket, number>();
-  let nextConnection = 0;
-  const connectionOf = (socket: Socket) => connections.get(socket) ?? 0;
+/** Connection number given by the port listener, for the traffic log. */
+export type ConnectionNumbers = (socket: Socket) => number;
 
+export function createHttpServer(router: Router, log: TrafficLog, connectionOf: ConnectionNumbers): Server {
   const server = createServer({ requestTimeout: 0, headersTimeout: 0, keepAliveTimeout: 0 }, (incoming, outgoing) => {
     readBody(incoming).then(
       (body) => respond(incoming, outgoing, body),
@@ -40,14 +39,6 @@ export function createListener(router: Router, log: TrafficLog): Server {
     outgoing.writeHead(response.status, response.headers ?? {});
     outgoing.end(response.body ?? '');
   }
-
-  server.on('connection', (socket: Socket) => {
-    nextConnection += 1;
-    const id = nextConnection;
-    connections.set(socket, id);
-    log.connectionOpened(id, socket.remotePort);
-    socket.on('close', () => log.connectionClosed(id, socket.bytesRead, socket.bytesWritten));
-  });
 
   server.on('clientError', (error: NodeJS.ErrnoException & { rawPacket?: Buffer }, socket: Socket) => {
     if (error.rawPacket && error.rawPacket.length > 0) {

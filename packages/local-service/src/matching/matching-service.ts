@@ -1,0 +1,110 @@
+/**
+ * The local matching server: one session per TCP connection the client opens to the
+ * matching address (network.blk, pointed at the local service's port by the build).
+ *
+ * A connection starts unencrypted; the client sends mlogin.login in clear packets and from
+ * then on encrypts both directions with the session key sealed in that request
+ * (session-crypto/). The answer to mlogin.login is already encrypted.
+ *
+ * Every request gets an answer. A request with no handler yet is answered with success and
+ * empty data and marked unhandled in the traffic log, so the client carries on and shows
+ * what it asks for next (the same policy as the char service). Messages that are not
+ * requests are only logged.
+ */
+import type { Socket } from 'node:net';
+import type { TrafficLog } from '../traffic-log/traffic-log.ts';
+import { encodePacket, PacketReader } from './matching-frame.ts';
+import { answerTo, asRequest, decodeMessage, encodeMessage, type MatchingMessage } from './matching-message.ts';
+import { MATCHING_REQUESTS, type MatchingSessionControl } from './matching-requests.ts';
+import { messageLogText } from './message-redaction.ts';
+import { EnvelopeReader, sealEnvelope } from './session-crypto/encrypted-envelope.ts';
+
+export class MatchingService {
+  readonly #log: TrafficLog;
+
+  constructor(log: TrafficLog) {
+    this.#log = log;
+  }
+
+  accept(socket: Socket, connectionId: number): void {
+    const session = new MatchingSession(socket, connectionId, this.#log);
+    socket.on('data', (chunk: Buffer) => {
+      try {
+        session.receive(chunk);
+      } catch (error) {
+        this.#log.matchingError(connectionId, error instanceof Error ? error.message : String(error));
+        socket.destroy();
+      }
+    });
+    socket.on('error', () => socket.destroy());
+  }
+}
+
+class MatchingSession {
+  readonly #socket: Socket;
+  readonly #connectionId: number;
+  readonly #log: TrafficLog;
+  readonly #packets = new PacketReader();
+  #sessionKey: Buffer | undefined;
+  #envelopes: EnvelopeReader | undefined;
+
+  constructor(socket: Socket, connectionId: number, log: TrafficLog) {
+    this.#socket = socket;
+    this.#connectionId = connectionId;
+    this.#log = log;
+  }
+
+  receive(chunk: Buffer): void {
+    if (this.#envelopes) {
+      for (const plaintext of this.#envelopes.push(chunk)) this.#readPackets(plaintext);
+      return;
+    }
+    this.#readPackets(chunk);
+    // The request just handled switched the connection to encryption: what followed it in
+    // the same read is already encrypted.
+    if (this.#envelopes) {
+      const rest = this.#packets.takeRest();
+      if (rest.length) this.receive(rest);
+    }
+  }
+
+  #readPackets(plaintext: Buffer): void {
+    this.#packets.append(plaintext);
+    const wasEncrypted = this.#envelopes !== undefined;
+    for (let packet = this.#packets.next(); packet; packet = this.#packets.next()) {
+      this.#handle(decodeMessage(packet.payload));
+      if (!wasEncrypted && this.#envelopes) return;
+    }
+  }
+
+  #handle(message: MatchingMessage): void {
+    const request = asRequest(message);
+    if (!request) {
+      this.#record('in', message, 'not a request', false);
+      return;
+    }
+    const handler = MATCHING_REQUESTS.get(request.name);
+    const notes: string[] = [];
+    const control: MatchingSessionControl = {
+      useSessionKey: (key) => {
+        this.#sessionKey = key;
+        this.#envelopes = new EnvelopeReader(key);
+      },
+      note: (text) => notes.push(text),
+    };
+    const data = handler ? handler(request, control) : {};
+    this.#record('in', message, `${request.name} #${request.id}${notes.length ? ` (${notes.join('; ')})` : ''}`, !handler);
+    const answer = answerTo(request, data);
+    this.#record('out', answer, `answer ${request.name} #${request.id}${this.#sessionKey ? ' (encrypted)' : ''}`, false);
+    this.#send(answer);
+  }
+
+  #send(message: MatchingMessage): void {
+    const packet = encodePacket(encodeMessage(message));
+    this.#socket.write(this.#sessionKey ? sealEnvelope(this.#sessionKey, packet) : packet);
+  }
+
+  #record(direction: 'in' | 'out', message: MatchingMessage, summary: string, unhandled: boolean): void {
+    this.#log.matchingMessage(this.#connectionId, { direction, kind: message.kind, summary, unhandled, text: messageLogText(message) });
+  }
+}

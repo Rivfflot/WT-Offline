@@ -1,15 +1,18 @@
 /** Char action names mapped to their handlers (full list of names: research-data/char_actions_37.json). */
+import type { AccountStore } from '../../accounts/account-store.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { CharActionHandler } from '../char-action.ts';
-import { initialMeta, legacyUserData } from './online-init-actions.ts';
+import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
 
 export interface ActionDependencies {
   readonly profiles: PlayerProfiles;
+  readonly accounts: AccountStore;
 }
 
 export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharActionHandler> {
   return new Map<string, CharActionHandler>([
     ['cln_get_initial_meta', initialMeta()],
-    ['cln_legacy_get_userdata', legacyUserData(deps.profiles)],
+    ['cln_upd_entitlements_full', entitlementsFull(deps.profiles, deps.accounts)],
+    ['cln_legacy_get_userdata', legacyUserData(deps.profiles, deps.accounts)],
   ]);
 }
