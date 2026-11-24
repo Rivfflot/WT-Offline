@@ -17,6 +17,7 @@ import { matchingRequests } from './matching/matching-requests.ts';
 import { setUpProfiles } from './profiles-setup.ts';
 import { createPortListener } from './server/port-listener.ts';
 import { Router } from './server/router.ts';
+import { loadOrCreateCredentials } from './server/tls/tls-certificate.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
 
 export interface LocalServiceOptions {
@@ -53,7 +54,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
     new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);
-  const listener = createPortListener(router, matchingRequests({ gameModes }), log);
+  const listener = createPortListener(router, matchingRequests({ gameModes }), log, loadOrCreateCredentials(options.dataFolder));
   await listen(listener.server, options.port);
   return {
     logFolder: log.folder,

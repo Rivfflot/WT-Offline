@@ -1,0 +1,54 @@
+; wto_ws.dll exports: every function aces.exe 2.61.0.37 imports from WS2_32.dll, forwarded to the
+; system ws2_32.dll (whose resolution and connection functions the DLL hooks, dll_main.c).
+; Regenerate from the executable's import table when the game version changes.
+LIBRARY wto_ws
+EXPORTS
+    WSACleanup=ws2_32.WSACleanup
+    WSACloseEvent=ws2_32.WSACloseEvent
+    WSACreateEvent=ws2_32.WSACreateEvent
+    WSAEnumNetworkEvents=ws2_32.WSAEnumNetworkEvents
+    WSAEventSelect=ws2_32.WSAEventSelect
+    WSAGetLastError=ws2_32.WSAGetLastError
+    WSAIoctl=ws2_32.WSAIoctl
+    WSARecv=ws2_32.WSARecv
+    WSARecvFrom=ws2_32.WSARecvFrom
+    WSAResetEvent=ws2_32.WSAResetEvent
+    WSASend=ws2_32.WSASend
+    WSASendTo=ws2_32.WSASendTo
+    WSASetEvent=ws2_32.WSASetEvent
+    WSASetLastError=ws2_32.WSASetLastError
+    WSASocketA=ws2_32.WSASocketA
+    WSAStartup=ws2_32.WSAStartup
+    WSAWaitForMultipleEvents=ws2_32.WSAWaitForMultipleEvents
+    __WSAFDIsSet=ws2_32.__WSAFDIsSet
+    accept=ws2_32.accept
+    bind=ws2_32.bind
+    closesocket=ws2_32.closesocket
+    connect=ws2_32.connect
+    freeaddrinfo=ws2_32.freeaddrinfo
+    getaddrinfo=ws2_32.getaddrinfo
+    gethostbyname=ws2_32.gethostbyname
+    gethostname=ws2_32.gethostname
+    getnameinfo=ws2_32.getnameinfo
+    getpeername=ws2_32.getpeername
+    getservbyname=ws2_32.getservbyname
+    getsockname=ws2_32.getsockname
+    getsockopt=ws2_32.getsockopt
+    htonl=ws2_32.htonl
+    htons=ws2_32.htons
+    inet_addr=ws2_32.inet_addr
+    inet_ntoa=ws2_32.inet_ntoa
+    inet_ntop=ws2_32.inet_ntop
+    inet_pton=ws2_32.inet_pton
+    ioctlsocket=ws2_32.ioctlsocket
+    listen=ws2_32.listen
+    ntohl=ws2_32.ntohl
+    ntohs=ws2_32.ntohs
+    recv=ws2_32.recv
+    recvfrom=ws2_32.recvfrom
+    select=ws2_32.select
+    send=ws2_32.send
+    sendto=ws2_32.sendto
+    setsockopt=ws2_32.setsockopt
+    shutdown=ws2_32.shutdown
+    socket=ws2_32.socket

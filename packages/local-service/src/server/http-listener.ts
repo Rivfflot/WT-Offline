@@ -1,8 +1,7 @@
 /**
  * The HTTP side of the local service's port. port-listener.ts hands it every connection
- * that is not the matching protocol; besides HTTP that includes TLS from addresses that still
- * say https:// and other protocols (chat), which are recorded in the traffic log and left
- * open without an answer.
+ * that is not the matching protocol (TLS already decrypted); connections in other protocols
+ * (chat) are recorded in the traffic log and left open without an answer.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
@@ -28,7 +27,7 @@ export function createHttpServer(router: Router, log: TrafficLog, connectionOf: 
   });
 
   function respond(incoming: IncomingMessage, outgoing: ServerResponse, body: Buffer): void {
-    const target = parseRequestTarget(incoming.url ?? '/');
+    const target = parseRequestTarget(incoming.url ?? '/', incoming.headers.host);
     if (target.originalHost === undefined && target.path === HEALTH_PATH) {
       outgoing.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ app: 'wto-local-service', pid: process.pid }));
       return;
@@ -49,7 +48,7 @@ export function createHttpServer(router: Router, log: TrafficLog, connectionOf: 
   });
 
   server.on('upgrade', (incoming: IncomingMessage, socket: Socket) => {
-    const target = parseRequestTarget(incoming.url ?? '/');
+    const target = parseRequestTarget(incoming.url ?? '/', incoming.headers.host);
     log.webSocket(connectionOf(socket), { method: incoming.method ?? 'GET', ...target, headers: incoming.headers, body: Buffer.alloc(0) });
     socket.destroy();
   });
