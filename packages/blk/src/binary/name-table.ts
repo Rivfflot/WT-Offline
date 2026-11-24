@@ -4,14 +4,12 @@
  * Layout (DagorEngine blk_serialize.cpp, dblk::write_names_base / read_names_base):
  *   varUint count
  *   varUint total byte size of the names            (only when count > 0)
- *   names, each UTF-8 and NUL-terminated
+ *   names, each UTF-8 and NUL-terminated (invalid bytes kept, text-bytes.ts)
  */
 import { BlkFormatError } from '../errors.ts';
 import type { ByteReader } from './byte-reader.ts';
 import type { ByteWriter } from './byte-writer.ts';
-
-const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
-const utf8Encoder = new TextEncoder();
+import { decodeText, encodeText } from './text-bytes.ts';
 
 export function readNameTable(reader: ByteReader): string[] {
   const count = reader.varUint();
@@ -25,7 +23,7 @@ export function readNameTable(reader: ByteReader): string[] {
   while (names.length < count) {
     const end = blob.indexOf(0, start);
     if (end < 0) throw new BlkFormatError(`name table ends after ${names.length} of ${count} names`);
-    names.push(utf8Decoder.decode(blob.subarray(start, end)));
+    names.push(decodeText(blob.subarray(start, end)));
     start = end + 1;
   }
   return names;
@@ -34,7 +32,7 @@ export function readNameTable(reader: ByteReader): string[] {
 export function writeNameTable(writer: ByteWriter, names: readonly string[]): void {
   writer.varUint(names.length);
   if (names.length === 0) return;
-  const encoded = names.map((name) => utf8Encoder.encode(name));
+  const encoded = names.map(encodeText);
   writer.varUint(encoded.reduce((total, bytes) => total + bytes.length + 1, 0));
   for (const bytes of encoded) {
     if (bytes.includes(0)) throw new BlkFormatError('a name cannot contain a NUL character');

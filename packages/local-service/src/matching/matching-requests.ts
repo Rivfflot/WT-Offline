@@ -8,7 +8,9 @@
  * Nothing local checks the credentials (single-player machine); the session key is needed
  * because the client encrypts everything after this request.
  */
+import type { GameModes } from '../game-modes/game-modes.ts';
 import { fetchClustersList } from './cluster-list.ts';
+import { gameModeRequests } from './game-modes-requests.ts';
 import type { MatchingRequest } from './matching-message.ts';
 import { jwtDecryptsWith, unwrapSessionKey } from './session-crypto/session-key.ts';
 
@@ -22,10 +24,19 @@ export interface MatchingSessionControl {
 
 export type MatchingRequestHandler = (request: MatchingRequest, session: MatchingSessionControl) => Record<string, unknown>;
 
-export const MATCHING_REQUESTS: ReadonlyMap<string, MatchingRequestHandler> = new Map([
-  ['mlogin.login', signIn],
-  ['wtmm_static.fetch_clusters_list', fetchClustersList],
-]);
+export type MatchingRequestTable = ReadonlyMap<string, MatchingRequestHandler>;
+
+export interface MatchingRules {
+  readonly gameModes: GameModes;
+}
+
+export function matchingRequests({ gameModes }: MatchingRules): MatchingRequestTable {
+  return new Map<string, MatchingRequestHandler>([
+    ['mlogin.login', signIn],
+    ['wtmm_static.fetch_clusters_list', fetchClustersList],
+    ...gameModeRequests(gameModes),
+  ]);
+}
 
 function signIn(request: MatchingRequest, session: MatchingSessionControl): Record<string, unknown> {
   const { login, auth_jwt_enc: authJwtEnc } = request.params;

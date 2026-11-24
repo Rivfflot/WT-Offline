@@ -15,19 +15,21 @@ import type { Socket } from 'node:net';
 import type { TrafficLog } from '../traffic-log/traffic-log.ts';
 import { encodePacket, PacketReader } from './matching-frame.ts';
 import { answerTo, asPing, asRequest, decodeMessage, encodeMessage, pingAnswer, type MatchingMessage } from './matching-message.ts';
-import { MATCHING_REQUESTS, type MatchingSessionControl } from './matching-requests.ts';
+import type { MatchingRequestTable, MatchingSessionControl } from './matching-requests.ts';
 import { messageLogText } from './message-redaction.ts';
 import { EnvelopeReader, sealEnvelope } from './session-crypto/encrypted-envelope.ts';
 
 export class MatchingService {
+  readonly #requests: MatchingRequestTable;
   readonly #log: TrafficLog;
 
-  constructor(log: TrafficLog) {
+  constructor(requests: MatchingRequestTable, log: TrafficLog) {
+    this.#requests = requests;
     this.#log = log;
   }
 
   accept(socket: Socket, connectionId: number): void {
-    const session = new MatchingSession(socket, connectionId, this.#log);
+    const session = new MatchingSession(socket, connectionId, this.#requests, this.#log);
     socket.on('data', (chunk: Buffer) => {
       try {
         session.receive(chunk);
@@ -43,14 +45,16 @@ export class MatchingService {
 class MatchingSession {
   readonly #socket: Socket;
   readonly #connectionId: number;
+  readonly #requests: MatchingRequestTable;
   readonly #log: TrafficLog;
   readonly #packets = new PacketReader();
   #sessionKey: Buffer | undefined;
   #envelopes: EnvelopeReader | undefined;
 
-  constructor(socket: Socket, connectionId: number, log: TrafficLog) {
+  constructor(socket: Socket, connectionId: number, requests: MatchingRequestTable, log: TrafficLog) {
     this.#socket = socket;
     this.#connectionId = connectionId;
+    this.#requests = requests;
     this.#log = log;
   }
 
@@ -89,7 +93,7 @@ class MatchingSession {
       this.#record('in', message, 'not a request', false);
       return;
     }
-    const handler = MATCHING_REQUESTS.get(request.name);
+    const handler = this.#requests.get(request.name);
     const notes: string[] = [];
     const control: MatchingSessionControl = {
       useSessionKey: (key) => {

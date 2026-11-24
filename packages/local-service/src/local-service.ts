@@ -7,8 +7,13 @@ import { AccountStore } from './accounts/account-store.ts';
 import { actionTable } from './char/actions/action-table.ts';
 import { CharService } from './char/char-service.ts';
 import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
+import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
+import { multiplayerMissions } from './game-data/datasets/multiplayer-missions.ts';
+import { shopCountries } from './game-data/datasets/shop-countries.ts';
 import { GameFiles } from './game-data/game-files.ts';
+import { GameModes } from './game-modes/game-modes.ts';
 import { LoginService } from './login/login-service.ts';
+import { matchingRequests } from './matching/matching-requests.ts';
 import { PlayerProfiles } from './profile/player-profiles.ts';
 import { SaveStore } from './saves/save-store.ts';
 import { createPortListener } from './server/port-listener.ts';
@@ -21,6 +26,8 @@ export interface LocalServiceOptions {
   /** Accounts, saves and logs. */
   readonly dataFolder: string;
   readonly port: number;
+  /** Start-up progress lines (static data extraction, game modes). */
+  readonly report?: (line: string) => void;
 }
 
 export const LOOPBACK = '127.0.0.1';
@@ -31,7 +38,13 @@ export interface RunningLocalService {
 }
 
 export async function startLocalService(options: LocalServiceOptions): Promise<RunningLocalService> {
+  const report = options.report ?? (() => {});
   const gameFiles = new GameFiles(options.gameFolder);
+  // Static data first, before the port opens.
+  const datasets = new DatasetCache(options.dataFolder, gameFiles, report);
+  const gameModes = new GameModes(datasets.load(multiplayerMissions), datasets.load(shopCountries), report);
+  gameFiles.releasePacks();
+
   const profiles = new PlayerProfiles(new SaveStore(options.dataFolder), gameFiles);
   // One store for both services: accounts registered at sign-in must be visible to char.
   const accounts = new AccountStore(options.dataFolder);
@@ -41,7 +54,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
     new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);
-  const listener = createPortListener(router, log);
+  const listener = createPortListener(router, matchingRequests({ gameModes }), log);
   await listen(listener.server, options.port);
   return {
     logFolder: log.folder,

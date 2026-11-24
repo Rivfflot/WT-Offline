@@ -6,6 +6,7 @@
  * to the HTTP server.
  */
 import { createServer, type Server, type Socket } from 'node:net';
+import type { MatchingRequestTable } from '../matching/matching-requests.ts';
 import { MatchingService } from '../matching/matching-service.ts';
 import { startsMatchingPacket } from '../matching/matching-frame.ts';
 import type { TrafficLog } from '../traffic-log/traffic-log.ts';
@@ -18,12 +19,12 @@ export interface PortListener {
   destroyConnections(): void;
 }
 
-export function createPortListener(router: Router, log: TrafficLog): PortListener {
+export function createPortListener(router: Router, matchingRequests: MatchingRequestTable, log: TrafficLog): PortListener {
   const numbers = new WeakMap<Socket, number>();
   const open = new Set<Socket>();
   let lastNumber = 0;
   const http = createHttpServer(router, log, (socket) => numbers.get(socket) ?? 0);
-  const matching = new MatchingService(log);
+  const matching = new MatchingService(matchingRequests, log);
 
   const server = createServer((socket) => {
     lastNumber += 1;

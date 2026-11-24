@@ -24,7 +24,7 @@ async function main(): Promise<number> {
   }
   let service;
   try {
-    service = await startLocalService({ gameFolder: values.game, dataFolder: values.data, port });
+    service = await startLocalService({ gameFolder: values.game, dataFolder: values.data, port, report: (line) => console.log(line) });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     console.error(code === 'EADDRINUSE' ? `port ${port} is already in use; choose another port` : String(error));

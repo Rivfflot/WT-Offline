@@ -2,6 +2,7 @@
  * Read BLK documents out of one of the player's game data packs (implementation notes: the
  * game's own files are the source of every static fact; nothing is shipped with us).
  */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { decodeBlk, parseSharedNameMap, type BlkBlock, type SharedNameContext } from '@wto/blk';
 import { getFile, NAME_MAP_PATH, readArchive, type Archive } from '@wto/vromfs';
@@ -23,6 +24,17 @@ export class GamePack {
 
   readBlk(pathInPack: string): BlkBlock {
     return decodeBlk(getFile(this.#archive, pathInPack), this.#shared);
+  }
+
+  /** Every file path in the pack, sorted. */
+  paths(): string[] {
+    return [...this.#archive.files.keys()].sort();
+  }
+
+  /** SHA-1 of one file's content, hex; undefined when the pack has no such file. */
+  fileDigest(pathInPack: string): string | undefined {
+    const content = this.#archive.files.get(pathInPack);
+    return content ? createHash('sha1').update(content).digest('hex') : undefined;
   }
 }
 
