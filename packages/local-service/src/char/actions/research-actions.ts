@@ -5,6 +5,9 @@
  * cln_set_researchable (shop_set_researchable_unit, aces.exe 2.61.0.37 0x17a3e80):
  *   unit:t   the vehicle to research
  *   type:i   its vehicle type number
+ * or, for a modification (shop_set_researchable_unit_module, 0x17a3e00; implementation notes):
+ *   unit:t   the owned vehicle
+ *   mod:t    the modification to research
  * cln_reset_researchable (shop_reset_researchable_unit, 0x17a3f00): the player closed the
  * "research finished" prompt without choosing.
  *   country:t, type:i
@@ -14,6 +17,7 @@
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
+import { chooseModuleResearch } from '../../modifications/module-research-target.ts';
 import { chooseResearchTarget, convertFreeResearchPoints, dismissFinishedResearch } from '../../research/research-progress.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
@@ -23,6 +27,8 @@ import { ruleAction } from './rule-answer.ts';
 export function setResearchable(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const vehicle = stringParam(payload, 'unit');
+    const modification = stringParam(payload, 'mod');
+    if (vehicle !== undefined && modification !== undefined) return (profile) => chooseModuleResearch(profile, rules.equipment, vehicle, modification);
     const type = intParam(payload, 'type');
     if (vehicle === undefined || type === undefined) return undefined;
     return (profile) => chooseResearchTarget(profile, rules, vehicle, type);

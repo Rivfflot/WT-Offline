@@ -1,39 +1,69 @@
 /**
- * The price table the char server sends for cln_get_price_ex.
+ * The price table the char server sends for cln_get_price_ex (implementation notes,
+ * implementation notes).
  *
  * The client keeps the answer whole as its price table (aces.exe 2.61.0.37 0xeb7a88, job type
  * 0x21; stored in the save-data object at +0x3f5c0, which warpoints::init makes the price
  * source, 0x105bb4d..0x105bb67). Every price reader goes through one lookup (0x908a20 ->
  * 0x908d10): it first takes a top-level block named after a client-side string (default
  * "English"), else the top-level block "Common", else finds nothing; the path is looked up
- * inside that block. So the whole table sits in Common. wp_get_cost / wp_get_cost_gold
- * (0x10514f0 / 0x1051900) use the path aircrafts/<vehicle> and read
- *   cost:i       silver lions
- *   costGold:i   golden eagles
- *   discount:i   percent off (not sent: no discounts)
- * A vehicle the lookup does not find costs 0 for the client, which then offers it at 0 (lab
- * round 20). The prices are config/wpcost.blk value and costGold, the same the purchase rule
- * charges (vehicle-purchase.ts).
+ * inside that block. So the whole table sits in Common:
+ *
+ *   Common{
+ *     aircrafts{
+ *       <vehicle>{
+ *         cost:i costGold:i                                  the vehicle
+ *         mods{ <modification>{ cost:i costGold:i openCostGold:i } }
+ *         weapons{ <preset>{ cost:i costGold:i } }
+ *         spare{ cost:i costGold:i }
+ *       }
+ *     }
+ *   }
+ *
+ * Every entry is read as cost:i (silver lions), costGold:i (golden eagles), discount:i (percent
+ * off, not sent: no discounts), each 0 when missing (so zero prices are left out); openCostGold
+ * is the outright price of a modification before research progress (0xec0910). Anything the lookup does not find costs 0 for the client, which
+ * then offers it at 0 (lab round 20). The prices are config/wpcost.blk value and costGold, the
+ * same the purchase rules charge.
  */
-import type { BlkBlock } from '@wto/blk';
+import type { BlkBlock, BlkParam } from '@wto/blk';
+import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import type { TechTree } from './tech-tree.ts';
 
 /** The top-level block every client lookup falls back to (0x908e28). */
 const COMMON_SECTION = 'Common';
 
-export function priceTable(techTree: TechTree): BlkBlock {
+export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue): BlkBlock {
   const vehicles: BlkBlock[] = [];
   for (const vehicle of techTree.all()) {
-    if (vehicle.silverLions <= 0 && vehicle.goldenEagles <= 0) continue;
-    vehicles.push({
-      name: vehicle.name,
-      params: [
-        { name: 'cost', value: { type: 'int', value: vehicle.silverLions } },
-        { name: 'costGold', value: { type: 'int', value: vehicle.goldenEagles } },
-      ],
-      blocks: [],
-    });
+    const entry: BlkBlock = { name: vehicle.name, params: priceParams(vehicle.silverLions, vehicle.goldenEagles), blocks: [] };
+    const fitted = equipment.vehicle(vehicle.name);
+    if (fitted) {
+      const mods = fitted.modifications.filter((mod) => mod.silverLions > 0 || mod.goldenEagles > 0 || mod.openGoldenEagles > 0).map((mod) => ({
+        name: mod.name,
+        params: [...priceParams(mod.silverLions, mod.goldenEagles), ...(mod.openGoldenEagles > 0 ? [intParam('openCostGold', mod.openGoldenEagles)] : [])],
+        blocks: [],
+      }));
+      const weapons = fitted.weapons.filter((weapon) => weapon.silverLions > 0 || weapon.goldenEagles > 0)
+        .map((weapon) => ({ name: weapon.name, params: priceParams(weapon.silverLions, weapon.goldenEagles), blocks: [] }));
+      if (mods.length) entry.blocks.push({ name: 'mods', params: [], blocks: mods });
+      if (weapons.length) entry.blocks.push({ name: 'weapons', params: [], blocks: weapons });
+      if (fitted.spare) entry.blocks.push({ name: 'spare', params: priceParams(fitted.spare.silverLions, fitted.spare.goldenEagles), blocks: [] });
+    }
+    if (entry.blocks.length || vehicle.silverLions > 0 || vehicle.goldenEagles > 0) vehicles.push(entry);
   }
   const common: BlkBlock = { name: COMMON_SECTION, params: [], blocks: [{ name: 'aircrafts', params: [], blocks: vehicles }] };
   return { name: '', params: [], blocks: [common] };
+}
+
+/** Zero prices are left out: the client reads a missing value as 0, and the table stays small. */
+function priceParams(silverLions: number, goldenEagles: number): BlkParam[] {
+  return [
+    ...(silverLions ? [intParam('cost', silverLions)] : []),
+    ...(goldenEagles ? [intParam('costGold', goldenEagles)] : []),
+  ];
+}
+
+function intParam(name: string, value: number): BlkParam {
+  return { name, value: { type: 'int', value } };
 }

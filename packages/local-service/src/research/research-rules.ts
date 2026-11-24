@@ -6,7 +6,9 @@ import type { DatasetCache } from '../game-data/datasets/dataset-cache.ts';
 import { crewSlotPrices, eraRequirements, type CrewSlotPrices, type EraRequirements } from '../game-data/datasets/rank-settings.ts';
 import { researchPointsPerGoldenEagle } from '../game-data/datasets/research-point-rate.ts';
 import { vehicleCatalogue } from '../game-data/datasets/vehicle-catalogue.ts';
+import { vehicleEquipment } from '../game-data/datasets/vehicle-equipment.ts';
 import { vehicleUnlocks, type UnlockDefinition } from '../game-data/datasets/vehicle-unlocks.ts';
+import { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { TechTree } from './tech-tree.ts';
 
 export interface ResearchRules {
@@ -15,6 +17,8 @@ export interface ResearchRules {
   readonly vehicleUnlocks: readonly UnlockDefinition[];
   readonly crewSlotPrices: CrewSlotPrices;
   readonly researchPointsPerGoldenEagle: number;
+  /** Modifications, ammunition, weapon presets and spares of every vehicle. */
+  readonly equipment: EquipmentCatalogue;
 }
 
 export function loadResearchRules(datasets: DatasetCache): ResearchRules {
@@ -24,5 +28,6 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     vehicleUnlocks: datasets.load(vehicleUnlocks),
     crewSlotPrices: datasets.load(crewSlotPrices),
     researchPointsPerGoldenEagle: datasets.load(researchPointsPerGoldenEagle),
+    equipment: new EquipmentCatalogue(datasets.load(vehicleEquipment)),
   };
 }

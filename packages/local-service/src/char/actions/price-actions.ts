@@ -9,6 +9,6 @@ import { priceTable } from '../../research/price-table.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 
 export function priceEx(rules: ResearchRules): CharActionHandler {
-  const table = priceTable(rules.techTree);
+  const table = priceTable(rules.techTree, rules.equipment);
   return () => ({ kind: 'data', blk: table });
 }

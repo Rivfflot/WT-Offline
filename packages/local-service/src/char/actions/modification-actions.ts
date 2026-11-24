@@ -1,0 +1,69 @@
+/**
+ * Modification, ammunition and spare actions. The first three are sent
+ * with char_send_blk (job type 13); cln_enable_modifications by a native function with job type
+ * 0x17 (aces.exe 0x29aa21). Both types are profile updates, so each answers the whole profile.
+ *
+ * cln_buy_modification (scripts weaponry/weaponsPurchase.nut):
+ *   aircraft:t modification:t open:b count:i cost:i costGold:i
+ * cln_buy_all_modification: unit:t forceOpen:b cost:i costGold:i
+ * cln_buy_spare_aircrafts: aircraft:t count:i cost:i costGold:i
+ * cln_enable_modifications (shop_enable_modifications, 0x17a5020 -> 0x29a890; lab round 18):
+ *   <vehicle>{ <modification>:b=yes ... } ...
+ */
+import type { BlkBlock } from '@wto/blk';
+import type { AccountStore } from '../../accounts/account-store.ts';
+import { buyAllModifications, buyModification, enableModifications } from '../../modifications/modification-purchase.ts';
+import { buySpares } from '../../modifications/spare-purchase.ts';
+import type { PlayerProfiles } from '../../profile/player-profiles.ts';
+import type { ResearchRules } from '../../research/research-rules.ts';
+import type { CharActionHandler } from '../char-action.ts';
+import { boolParam, intParam, stringParam } from './payload-params.ts';
+import { ruleAction } from './rule-answer.ts';
+
+export function buyModificationAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => {
+    const vehicle = stringParam(payload, 'aircraft');
+    const modification = stringParam(payload, 'modification');
+    if (vehicle === undefined || modification === undefined) return undefined;
+    const order = {
+      vehicle,
+      modification,
+      outright: boolParam(payload, 'open') ?? false,
+      amount: intParam(payload, 'count') ?? 1,
+      offered: offeredPrice(payload),
+    };
+    return (profile) => buyModification(profile, rules.equipment, order);
+  });
+}
+
+export function buyAllModificationsAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => {
+    const vehicle = stringParam(payload, 'unit');
+    if (vehicle === undefined) return undefined;
+    const outright = boolParam(payload, 'forceOpen') ?? false;
+    const offered = offeredPrice(payload);
+    return (profile) => buyAllModifications(profile, rules.equipment, vehicle, outright, offered);
+  });
+}
+
+export function buySparesAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => {
+    const vehicle = stringParam(payload, 'aircraft');
+    if (vehicle === undefined) return undefined;
+    const amount = intParam(payload, 'count') ?? 1;
+    const offered = offeredPrice(payload);
+    return (profile) => buySpares(profile, rules.equipment, vehicle, amount, offered);
+  });
+}
+
+export function enableModificationsAction(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => {
+    const switches = payload.blocks.flatMap((vehicle) => vehicle.params.flatMap((param) =>
+      param.value.type === 'bool' ? [{ vehicle: vehicle.name, modification: param.name, enabled: param.value.value }] : []));
+    return (profile) => enableModifications(profile, switches);
+  });
+}
+
+function offeredPrice(payload: BlkBlock) {
+  return { silverLions: intParam(payload, 'cost') ?? 0, goldenEagles: intParam(payload, 'costGold') ?? 0 };
+}

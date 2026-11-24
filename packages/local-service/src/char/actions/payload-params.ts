@@ -10,3 +10,8 @@ export function intParam(payload: BlkBlock, name: string): number | undefined {
   const value = findParam(payload, name)?.value;
   return value?.type === 'int' ? value.value : undefined;
 }
+
+export function boolParam(payload: BlkBlock, name: string): boolean | undefined {
+  const value = findParam(payload, name)?.value;
+  return value?.type === 'bool' ? value.value : undefined;
+}

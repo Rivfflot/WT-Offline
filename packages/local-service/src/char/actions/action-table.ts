@@ -5,6 +5,7 @@ import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { acceptEula } from './agreement-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
+import { buyAllModificationsAction, buyModificationAction, buySparesAction, enableModificationsAction } from './modification-actions.ts';
 import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
 import { priceEx } from './price-actions.ts';
 import { buyAircraft, buySlot } from './purchase-actions.ts';
@@ -32,5 +33,9 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_buy_aircraft', buyAircraft(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_slot', buySlot(deps.profiles, deps.accounts, deps.research)],
     ['cln_get_price_ex', priceEx(deps.research)],
+    ['cln_buy_modification', buyModificationAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_buy_all_modification', buyAllModificationsAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_buy_spare_aircrafts', buySparesAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts)],
   ]);
 }
