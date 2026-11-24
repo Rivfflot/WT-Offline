@@ -49,6 +49,7 @@ function main(): number {
     for (const change of charPack.network.addresses) console.log(`  ${change.path}: ${change.before} -> ${change.after}`);
   }
   console.log(`game_settings.blk: features on for every player: ${charPack.features.join(', ') || '(already on)'}`);
+  console.log(`shop.blk: ${charPack.revealedVehicles} hidden vehicles shown in the tech tree`);
 
   const mainPack = rebuildMainPack(readFileSync(join(values.game, GAME_FILES.mainPack)), endpoint);
   console.log(`settings.blk: ${mainPack.addresses.length} address(es) now point to ${endpoint.host}:${endpoint.port}`);

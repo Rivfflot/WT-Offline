@@ -56,6 +56,11 @@ export class AccountStore {
     return this.#file.accounts.find((account) => account.userId === userId);
   }
 
+  /** The account with this login, compared without regard to case. */
+  byLogin(login: string): Account | undefined {
+    return this.#find(login);
+  }
+
   #find(login: string): Account | undefined {
     const key = login.toLowerCase();
     return this.#file.accounts.find((account) => account.login.toLowerCase() === key);

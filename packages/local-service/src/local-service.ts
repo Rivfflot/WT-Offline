@@ -10,6 +10,7 @@ import { DownloadableContentService } from './downloadable-content/downloadable-
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
 import { multiplayerMissions } from './game-data/datasets/multiplayer-missions.ts';
 import { reserveVehicles } from './game-data/datasets/reserve-vehicles.ts';
+import { shopBranches } from './game-data/datasets/shop-branches.ts';
 import { shopCountries } from './game-data/datasets/shop-countries.ts';
 import { GameFiles } from './game-data/game-files.ts';
 import { GameModes } from './game-modes/game-modes.ts';
@@ -46,7 +47,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   // Static data first, before the port opens.
   const datasets = new DatasetCache(options.dataFolder, gameFiles, report);
   const gameModes = new GameModes(datasets.load(multiplayerMissions), datasets.load(shopCountries), report);
-  const startingContent: StartingContent = { reserveVehicles: datasets.load(reserveVehicles) };
+  const startingContent: StartingContent = { reserveVehicles: datasets.load(reserveVehicles), branches: datasets.load(shopBranches) };
   gameFiles.releasePacks();
 
   const saves = new SaveStore(options.dataFolder, profileUpgrades(startingContent));
