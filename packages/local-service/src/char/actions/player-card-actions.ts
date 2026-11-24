@@ -2,13 +2,19 @@
  * Player card actions. cln_select_title and cln_save_pilot_appearance
  * are sent with char_send_blk (job type 13) and answer the whole profile; cln_get_users_terse_info
  * (scripts user/usersInfoManager.nut, charRequestBlk) answers one block per requested user:
- *   request  usersList:t="<uid>;<uid>"
- *   answer   <uid>{ nick:t pilotIcon:t pilotId:t title:t clanTag:t clanName:t background:t frame:t }
+ *   request  usersList="<uid>;<uid>", sent as a request header (char-action.ts headerParam)
+ *   answer   <uid>{ nick:t pilotIcon:t pilotId:t title:t clanTag:t clanName:t background:t frame:t
+ *                   shcType:t showcase{...} }
  *            or <uid>{ failed:b=yes } for unknown users
+ * cln_save_profile_showcase (scripts user/profileShowcase.nut saveShowcase, charSendBlk): one
+ * showcase type and its choices, answered with the whole profile; cln_get_showcases (scripts
+ * user/profileShowcasesData.nut, charRequestBlk): every saved showcase (showcase-rules.ts).
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { chooseTitle, saveAppearance } from '../../player-card/player-card-rules.ts';
+import { currentShowcaseView, saveShowcase, showcasesAnswer } from '../../player-card/showcase-rules.ts';
+import type { ResearchRules } from '../../research/research-rules.ts';
 import { appearance, chosenTitle } from '../../profile/profile-appearance.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { CharActionHandler } from '../char-action.ts';
@@ -31,9 +37,18 @@ export function savePilotAppearanceAction(profiles: PlayerProfiles, accounts: Ac
   });
 }
 
-export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+export function saveShowcaseAction(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => (profile) => saveShowcase(profile, payload));
+}
+
+export function showcasesAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+  return (context) => withAccount(context, accounts, (account) =>
+    ({ kind: 'data', blk: showcasesAnswer(profiles.profileOf(account.userId), rules.techTree) }));
+}
+
+export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
   return (context) => withAccount(context, accounts, () => {
-    const list = context.payload ? stringParam(context.payload, 'usersList') : undefined;
+    const list = (context.payload ? stringParam(context.payload, 'usersList') : undefined) ?? context.headerParam('usersList');
     if (list === undefined) return { kind: 'error', code: 'BAD_PARAMS' };
     const blocks = list.split(';').filter((uid) => uid !== '').map((uid): BlkBlock => {
       const account = accounts.byUserId(uid);
@@ -44,7 +59,9 @@ export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: Account
         ['nick', account.nick], ['pilotIcon', looks.pilotIcon ?? ''], ['title', chosenTitle(profile)],
         ['background', looks.background ?? ''], ['frame', looks.frame ?? ''],
       ];
-      return { name: uid, params: fields.map(([name, value]): BlkParam => ({ name, value: { type: 'string', value } })), blocks: [] };
+      const { type, showcase } = currentShowcaseView(profile, rules.techTree);
+      fields.push(['shcType', type]);
+      return { name: uid, params: fields.map(([name, value]): BlkParam => ({ name, value: { type: 'string', value } })), blocks: [showcase] };
     });
     return { kind: 'data', blk: { name: '', params: [], blocks } };
   });

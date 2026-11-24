@@ -5,9 +5,10 @@ import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { acceptEula } from './agreement-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
+import { buyUnlockAction } from './unlock-actions.ts';
 import { buyAllModificationsAction, buyModificationAction, buySparesAction, buyWeaponsAction, enableModificationsAction } from './modification-actions.ts';
 import { purchaseSkillPointsAction, specializeCrewAction, upgradeCrewAction } from './crew-skill-actions.ts';
-import { savePilotAppearanceAction, selectTitleAction, usersTerseInfoAction } from './player-card-actions.ts';
+import { savePilotAppearanceAction, saveShowcaseAction, selectTitleAction, showcasesAction, usersTerseInfoAction } from './player-card-actions.ts';
 import { buyResourceAction } from './decor-actions.ts';
 import { saveDecorLayoutsAction } from './decor-layout-actions.ts';
 import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
@@ -40,6 +41,7 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_buy_modification', buyModificationAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_all_modification', buyAllModificationsAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_spare_aircrafts', buySparesAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_buy_unlock', buyUnlockAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_weapon', buyWeaponsAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts)],
     ['cln_upgrade_crew', upgradeCrewAction(deps.profiles, deps.accounts, deps.research)],
@@ -47,7 +49,9 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_specialize_crew', specializeCrewAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_select_title', selectTitleAction(deps.profiles, deps.accounts)],
     ['cln_save_pilot_appearance', savePilotAppearanceAction(deps.profiles, deps.accounts)],
-    ['cln_get_users_terse_info', usersTerseInfoAction(deps.profiles, deps.accounts)],
+    ['cln_get_users_terse_info', usersTerseInfoAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_save_profile_showcase', saveShowcaseAction(deps.profiles, deps.accounts)],
+    ['cln_get_showcases', showcasesAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_resource', buyResourceAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_save_decals', saveDecorLayoutsAction(deps.profiles, deps.accounts, 'decals')],
     ['cln_save_attachables', saveDecorLayoutsAction(deps.profiles, deps.accounts, 'attachables')],

@@ -13,6 +13,8 @@ import { vehicleEquipment } from '../game-data/datasets/vehicle-equipment.ts';
 import { DecorShop } from '../decor/decor-purchase.ts';
 import { vehicleUnlocks, type UnlockDefinition } from '../game-data/datasets/vehicle-unlocks.ts';
 import { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
+import { unlockPrices } from '../game-data/datasets/unlock-prices.ts';
+import { UnlockShop } from '../unlocks/unlock-purchase.ts';
 import { TechTree } from './tech-tree.ts';
 
 export interface ResearchRules {
@@ -27,6 +29,8 @@ export interface ResearchRules {
   readonly decor: DecorShop;
   /** Crew skills, skill point packs, training prices. */
   readonly crew: CrewSkillCatalogue;
+  /** Unlocks for sale: ship flags, profile icons and frames, awards. */
+  readonly unlocks: UnlockShop;
 }
 
 export function loadResearchRules(datasets: DatasetCache): ResearchRules {
@@ -39,5 +43,6 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     equipment: new EquipmentCatalogue(datasets.load(vehicleEquipment)),
     decor: new DecorShop(datasets.load(decorCatalogue)),
     crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
+    unlocks: new UnlockShop(datasets.load(unlockPrices)),
   };
 }

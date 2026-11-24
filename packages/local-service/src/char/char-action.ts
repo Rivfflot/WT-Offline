@@ -7,6 +7,13 @@ export interface CharActionContext {
   readonly userId: string | undefined;
   /** The request's BLK parameters, when the body carried a BLK. */
   readonly payload: BlkBlock | undefined;
+  /**
+   * A request parameter sent as an HTTP header: char_request_blk_from_server (scripts
+   * charRequestBlk) sends the top-level parameters of its BLK that way and no body (lab round
+   * 22: cln_get_users_terse_info with a "usersList" header). Header names arrive lower-cased,
+   * so the lookup ignores case.
+   */
+  readonly headerParam: (name: string) => string | undefined;
 }
 
 export type CharActionHandler = (context: CharActionContext) => CharAnswer;

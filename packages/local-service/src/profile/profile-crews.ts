@@ -24,6 +24,11 @@ export function crewOf(profile: BlkBlock, crewId: number): BlkBlock | undefined 
   return profile.blocks.find((block) => block.name === CREWS)?.blocks.find((crew) => crew.name === `c${crewId}`);
 }
 
+/** Every crew block, in profile order. */
+export function allCrews(profile: BlkBlock): readonly BlkBlock[] {
+  return (profile.blocks.find((block) => block.name === CREWS)?.blocks ?? []).filter((crew) => CREW_NAME.test(crew.name));
+}
+
 export function crewCountOf(profile: BlkBlock, country: string): number {
   return (profile.blocks.find((block) => block.name === CREWS)?.blocks ?? []).filter((crew) => crewCountry(crew) === country).length;
 }

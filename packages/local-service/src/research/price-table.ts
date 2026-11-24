@@ -22,6 +22,7 @@
  *     decals{ <decal>{ ... } }
  *     attachable{ <attachable>{ ... } }
  *     skills{ <pack>{ costGold:i } }                     skill point packs (0x916380)
+ *     unlocks{ <unlock>{ cost:i costGold:i } }           unlocks for sale (0x9170c0)
  *   }
  *
  * Every entry is read as cost:i (silver lions), costGold:i (golden eagles), discount:i (percent
@@ -29,18 +30,19 @@
  * is the outright price of a modification before research progress (0xec0910). Anything the
  * lookup does not find costs 0 for the client, which then offers it at 0 (lab round 20). The
  * prices are config/wpcost.blk value and costGold (decorations: config/skins.blk, decals.blk,
- * attachable.blk), the same the purchase rules charge.
+ * attachable.blk; unlocks: config/unlocks.blk), the same the purchase rules charge.
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
 import type { DecorShop } from '../decor/decor-purchase.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
+import type { UnlockShop } from '../unlocks/unlock-purchase.ts';
 import type { TechTree } from './tech-tree.ts';
 
 /** The top-level block every client lookup falls back to (0x908e28). */
 const COMMON_SECTION = 'Common';
 
-export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue, decor: DecorShop, crew: CrewSkillCatalogue): BlkBlock {
+export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue, decor: DecorShop, crew: CrewSkillCatalogue, unlocks: UnlockShop): BlkBlock {
   const vehicles: BlkBlock[] = [];
   for (const vehicle of techTree.all()) {
     const entry: BlkBlock = { name: vehicle.name, params: priceParams(vehicle.silverLions, vehicle.goldenEagles), blocks: [] };
@@ -59,7 +61,7 @@ export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue, de
     }
     if (entry.blocks.length || vehicle.silverLions > 0 || vehicle.goldenEagles > 0) vehicles.push(entry);
   }
-  const common: BlkBlock = { name: COMMON_SECTION, params: [], blocks: [{ name: 'aircrafts', params: [], blocks: vehicles }, ...decorSections(decor), skillPackSection(crew)] };
+  const common: BlkBlock = { name: COMMON_SECTION, params: [], blocks: [{ name: 'aircrafts', params: [], blocks: vehicles }, ...decorSections(decor), skillPackSection(crew), unlockSection(unlocks)] };
   return { name: '', params: [], blocks: [common] };
 }
 
@@ -91,4 +93,8 @@ function decorSections(decor: DecorShop): BlkBlock[] {
 
 function skillPackSection(crew: CrewSkillCatalogue): BlkBlock {
   return { name: 'skills', params: [], blocks: [...crew.packs()].map((pack) => ({ name: pack.name, params: priceParams(0, pack.goldenEagles), blocks: [] })) };
+}
+
+function unlockSection(unlocks: UnlockShop): BlkBlock {
+  return { name: 'unlocks', params: [], blocks: [...unlocks.all()].map((price) => ({ name: price.id, params: priceParams(price.silverLions, price.goldenEagles), blocks: [] })) };
 }

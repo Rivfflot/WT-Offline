@@ -68,7 +68,8 @@ export function setSpecialization(crew: BlkBlock, vehicle: string, spec: number)
 }
 
 /** trained/spec pairs in order; a trained vehicle without a following spec has spec 0. */
-function trainedPairs(crew: BlkBlock): { vehicle: string; spec: number }[] {
+/** The vehicles the crew is trained for, each with its specialization (0 none, 1 expert, 2 ace). */
+export function trainedPairs(crew: BlkBlock): { vehicle: string; spec: number }[] {
   const pairs: { vehicle: string; spec: number }[] = [];
   for (const param of findBlock(crew, VEHICLES)?.params ?? []) {
     if (param.name === TRAINED && param.value.type === 'string') pairs.push({ vehicle: param.value.value, spec: 0 });
