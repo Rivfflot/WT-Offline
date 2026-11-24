@@ -8,13 +8,13 @@
  *
  * Every request gets an answer. A request with no handler yet is answered with success and
  * empty data and marked unhandled in the traffic log, so the client carries on and shows
- * what it asks for next (the same policy as the char service). Messages that are not
- * requests are only logged.
+ * what it asks for next (the same policy as the char service). Keep-alive pings are
+ * answered with their id (matching-message.ts). Other messages are only logged.
  */
 import type { Socket } from 'node:net';
 import type { TrafficLog } from '../traffic-log/traffic-log.ts';
 import { encodePacket, PacketReader } from './matching-frame.ts';
-import { answerTo, asRequest, decodeMessage, encodeMessage, type MatchingMessage } from './matching-message.ts';
+import { answerTo, asPing, asRequest, decodeMessage, encodeMessage, pingAnswer, type MatchingMessage } from './matching-message.ts';
 import { MATCHING_REQUESTS, type MatchingSessionControl } from './matching-requests.ts';
 import { messageLogText } from './message-redaction.ts';
 import { EnvelopeReader, sealEnvelope } from './session-crypto/encrypted-envelope.ts';
@@ -78,6 +78,12 @@ class MatchingSession {
   }
 
   #handle(message: MatchingMessage): void {
+    const pingId = asPing(message);
+    if (pingId !== undefined) {
+      this.#record('in', message, `ping #${pingId}`, false);
+      this.#send(pingAnswer(pingId));
+      return;
+    }
     const request = asRequest(message);
     if (!request) {
       this.#record('in', message, 'not a request', false);

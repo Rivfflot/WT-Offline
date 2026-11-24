@@ -49,6 +49,25 @@ export interface MatchingRequest {
   readonly params: Record<string, unknown>;
 }
 
+/**
+ * Value of "type" in the client's keep-alive: about 30 s after the last traffic the client
+ * sends {"id", "type": 100} through the same request sender as named requests (0x44ea0e0,
+ * called at 0x44edf0b) with its own completion callback (0x44f21d0). The answer handler
+ * finds it by "id" like any request; status 0 logs "got CLN_PING response", and no answer
+ * within 15 s closes the connection ("CLN_PING got no response").
+ */
+export const PING_TYPE = 100;
+
+/** The ping's id, or undefined when the message is not a keep-alive. */
+export function asPing(message: MatchingMessage): number | undefined {
+  const { id, type } = message.json;
+  return message.kind === MessageKind.Request && type === PING_TYPE && typeof id === 'number' ? id : undefined;
+}
+
+export function pingAnswer(id: number): MatchingMessage {
+  return { kind: MessageKind.Answer, json: { id, type: PING_TYPE } };
+}
+
 /** Undefined when the message is not a request the client expects an answer to. */
 export function asRequest(message: MatchingMessage): MatchingRequest | undefined {
   if (message.kind !== MessageKind.Request) return undefined;

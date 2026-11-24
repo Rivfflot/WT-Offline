@@ -23,4 +23,12 @@ export class PlayerProfiles {
     this.#saves.saveProfile(userId, created);
     return created;
   }
+
+  /** Change the player's profile and write it to the save before returning it. */
+  update(userId: string, change: (profile: BlkBlock) => void): BlkBlock {
+    const profile = this.profileOf(userId);
+    change(profile);
+    this.#saves.saveProfile(userId, profile);
+    return profile;
+  }
 }

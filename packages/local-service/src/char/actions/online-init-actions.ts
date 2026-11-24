@@ -3,11 +3,11 @@
  *.
  */
 import { emptyBlock } from '@wto/blk';
-import type { Account, AccountStore } from '../../accounts/account-store.ts';
+import type { AccountStore } from '../../accounts/account-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
-import type { CharAnswer } from '../char-answers.ts';
-import type { CharActionContext, CharActionHandler } from '../char-action.ts';
+import type { CharActionHandler } from '../char-action.ts';
+import { withAccount } from './account-context.ts';
 
 /**
  * cln_get_initial_meta: server-side metadata the client reads in GameSaveData's initial-meta
@@ -47,7 +47,3 @@ function profileAnswer(profiles: PlayerProfiles, accounts: AccountStore): CharAc
   }));
 }
 
-function withAccount(context: CharActionContext, accounts: AccountStore, run: (account: Account) => CharAnswer): CharAnswer {
-  const account = context.userId === undefined ? undefined : accounts.byUserId(context.userId);
-  return account ? run(account) : { kind: 'error', code: 'AUTH_REQ_ERROR' };
-}
