@@ -1,0 +1,68 @@
+/**
+ * Store purchase rules:
+ * - buyGoldEntitlement: Golden-Eagle-priced entitlements (Premium Account days, Silver Lions packs)
+ *   bought through cln_buy_entitlement;
+ * - buyGjnProduct: GJN-priced products (Golden Eagles packs, GJN Premium Account, vehicle packs)
+ *   bought through item_purchase.php or the local web store.
+ */
+import type { BlkBlock } from '@wto/blk';
+import { addGoldenEagles, addSilverLions, balanceOf, canAfford, pay, payGjn } from '../profile/profile-currency.ts';
+import { extendPremiumAccount, hasEntitlement, recordEntitlementPurchase } from '../profile/profile-entitlements.ts';
+import { addOwnedVehicle, ownsVehicle } from '../profile/profile-hangar.ts';
+import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
+import type { StoreCatalogue, StoreProduct } from './store-catalogue.ts';
+
+export function buyGoldEntitlement(
+  profile: BlkBlock,
+  catalogue: StoreCatalogue,
+  entitlementId: string,
+  offeredGoldCost: number | undefined,
+  nowFiletime: bigint,
+): RuleOutcome {
+  const product = catalogue.byId(entitlementId);
+  if (!product || product.goldCost === undefined) return refused('BAD_PARAMS');
+  if (offeredGoldCost !== undefined && offeredGoldCost !== product.goldCost) return refused('PRICE_CHANGED');
+  const price = { silverLions: 0, goldenEagles: product.goldCost };
+  if (!canAfford(profile, price)) return refused('NOT_ENOUGH_MONEY');
+
+  pay(profile, price);
+  grantProductRewards(profile, product, nowFiletime);
+  return ACCEPTED;
+}
+
+export type GjnPurchaseOutcome =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: 'NOT_FOUND' | 'ALREADY_BOUGHT' | 'NOT_ENOUGH_GJN' };
+
+export function canBuyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): boolean {
+  if (product.gjnCost === undefined) return false;
+  if (product.kind === 'vehicle-pack' && product.vehicle) {
+    return !ownsVehicle(profile, product.vehicle.name) && !hasEntitlement(profile, product.id, nowFiletime);
+  }
+  return true;
+}
+
+export function buyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): GjnPurchaseOutcome {
+  if (product.gjnCost === undefined) return { ok: false, reason: 'NOT_FOUND' };
+  if (product.kind === 'vehicle-pack' && product.vehicle) {
+    if (ownsVehicle(profile, product.vehicle.name) || hasEntitlement(profile, product.id, nowFiletime)) {
+      return { ok: false, reason: 'ALREADY_BOUGHT' };
+    }
+  }
+  if (balanceOf(profile).gjn < product.gjnCost) return { ok: false, reason: 'NOT_ENOUGH_GJN' };
+
+  payGjn(profile, product.gjnCost);
+  grantProductRewards(profile, product, nowFiletime);
+  return { ok: true };
+}
+
+function grantProductRewards(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): void {
+  if (product.id !== 'PremiumAccount') recordEntitlementPurchase(profile, product.id);
+  if (product.goldIncome) addGoldenEagles(profile, product.goldIncome);
+  if (product.silverIncome) addSilverLions(profile, product.silverIncome);
+  if (product.premiumDays) extendPremiumAccount(profile, product.premiumDays, nowFiletime);
+  if (product.vehicle) {
+    addOwnedVehicle(profile, product.vehicle.name);
+    for (const part of product.vehicle.parts) addOwnedVehicle(profile, part);
+  }
+}

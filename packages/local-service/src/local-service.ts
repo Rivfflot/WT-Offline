@@ -18,6 +18,7 @@ import { setUpProfiles } from './profiles-setup.ts';
 import { createPortListener } from './server/port-listener.ts';
 import { Router } from './server/router.ts';
 import { loadOrCreateCredentials } from './server/tls/tls-certificate.ts';
+import { StoreService } from './store/store-service.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
 
 export interface LocalServiceOptions {
@@ -46,9 +47,10 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const { profiles, research } = setUpProfiles(options.dataFolder, gameFiles, datasets);
   gameFiles.releasePacks();
 
-  // One store for both services: accounts registered at sign-in must be visible to char.
+  // One store for all services: accounts registered at sign-in must be visible everywhere.
   const accounts = new AccountStore(options.dataFolder);
   const router = new Router([
+    new StoreService(accounts, profiles, research.store),
     new LoginService(accounts),
     new CharService(actionTable({ profiles, accounts, research })),
     new DownloadableContentService(),

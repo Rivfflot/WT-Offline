@@ -35,6 +35,7 @@ const NICK_MAX_LENGTH = 16;
 export class AccountStore {
   readonly #path: string;
   #file: AccountFile;
+  #lastSignedInUserId: string | undefined;
 
   constructor(dataFolder: string) {
     this.#path = join(dataFolder, 'accounts.json');
@@ -43,13 +44,31 @@ export class AccountStore {
 
   signIn(login: string, password: string): SignInResult {
     const existing = this.#find(login);
-    if (existing) return verifyPassword(password, existing.passwordHash) ? { kind: 'signed-in', account: existing, registered: false } : { kind: 'wrong-password' };
+    if (existing) {
+      if (!verifyPassword(password, existing.passwordHash)) return { kind: 'wrong-password' };
+      this.#lastSignedInUserId = existing.userId;
+      return { kind: 'signed-in', account: existing, registered: false };
+    }
 
     const userId = String(this.#file.nextUserId);
     const account: Account = { login, userId, nick: nickFromLogin(login, userId), passwordHash: hashPassword(password), created: new Date().toISOString() };
     this.#file = { ...this.#file, nextUserId: this.#file.nextUserId + 1, accounts: [...this.#file.accounts, account] };
     writeFileAtomic(this.#path, JSON.stringify(this.#file, null, 2));
+    this.#lastSignedInUserId = account.userId;
     return { kind: 'signed-in', account, registered: true };
+  }
+
+  all(): readonly Account[] {
+    return this.#file.accounts;
+  }
+
+  /** User id of the account that signed in most recently, or the newest account when none signed in yet. */
+  activeAccount(): Account | undefined {
+    if (this.#lastSignedInUserId !== undefined) {
+      const active = this.byUserId(this.#lastSignedInUserId);
+      if (active) return active;
+    }
+    return this.#file.accounts[this.#file.accounts.length - 1];
   }
 
   byUserId(userId: string): Account | undefined {

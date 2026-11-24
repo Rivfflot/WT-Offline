@@ -26,6 +26,10 @@ export class GamePack {
     return decodeBlk(getFile(this.#archive, pathInPack), this.#shared);
   }
 
+  readText(pathInPack: string): string {
+    return Buffer.from(getFile(this.#archive, pathInPack)).toString('utf8');
+  }
+
   /** Every file path in the pack, sorted. */
   paths(): string[] {
     return [...this.#archive.files.keys()].sort();

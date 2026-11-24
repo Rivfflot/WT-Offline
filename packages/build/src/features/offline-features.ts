@@ -9,12 +9,16 @@
  * offer (scripts/tutorials/nextTutorialHandler.nut) enables its skip and close buttons only
  * with this feature (tutorialsData.nut canSkipByFeature). The offline version makes the
  * tutorial optional (local verification).
+ *
+ * PaymentMethods: lets scripts/onlineShop/onlinePurchase.nut offer GJN payment directly
+ * inside the Golden Eagles and Premium Account windows (stock game_settings.blk restricts it
+ * with PS4Access; implementation notes).
  */
 import { ensureBlock, setParam, type BlkBlock } from '@wto/blk';
 
 export const GAME_SETTINGS_PATH = 'config/game_settings.blk';
 
-export const OFFLINE_FEATURES: readonly string[] = ['AllowedToSkipBaseTutorials'];
+export const OFFLINE_FEATURES: readonly string[] = ['AllowedToSkipBaseTutorials', 'PaymentMethods'];
 
 /** Give every player the features; returns the ones that were not on for everyone before. */
 export function enableFeaturesForEveryone(gameSettings: BlkBlock, names: readonly string[]): string[] {

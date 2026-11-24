@@ -20,7 +20,29 @@ export interface SessionCredentials {
 export function issueCredentials(account: Account): SessionCredentials {
   const issued = Math.floor(Date.now() / 1000);
   const expires = issued + SESSION_LIFETIME_SECONDS;
-  return { token: randomBytes(16).toString('hex'), jwt: jwt({ uid: account.userId, nick: account.nick, iat: issued, exp: expires }), expires };
+  const uidHex = BigInt(account.userId).toString(16).padStart(16, '0');
+  const token = `${uidHex}${randomBytes(8).toString('hex')}`;
+  return { token, jwt: jwt({ uid: account.userId, nick: account.nick, iat: issued, exp: expires }), expires };
+}
+
+/** Extract the user id encoded in a session token issued by issueCredentials. */
+export function userIdFromToken(token: string | undefined): string | undefined {
+  if (!token || !/^[0-9a-f]{32}$/i.test(token)) return undefined;
+  const id = BigInt(`0x${token.slice(0, 16)}`);
+  return id > 0n ? id.toString(10) : undefined;
+}
+
+/** Extract the user id from a JWT issued by issueCredentials. */
+export function userIdFromJwt(token: string | undefined): string | undefined {
+  if (!token) return undefined;
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) return undefined;
+  try {
+    const parsed = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as { uid?: unknown };
+    return typeof parsed.uid === 'string' && /^\d+$/.test(parsed.uid) ? parsed.uid : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function jwt(claims: object): string {

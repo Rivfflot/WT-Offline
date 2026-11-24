@@ -52,11 +52,13 @@ export interface CatalogueVehicle {
   readonly parts: readonly string[];
   /** shop.blk showOnlyWhenBought. */
   readonly onlyShownWhenOwned: boolean;
+  /** shop.blk marketplaceItemdefId (vehicles traded as coupons on the market, implementation notes). */
+  readonly marketplaceItemdefId?: number;
 }
 
 export const vehicleCatalogue: Dataset<readonly CatalogueVehicle[]> = {
   id: 'vehicle-catalogue',
-  version: 2,
+  version: 3,
   extract: (source) => {
     const shopEntries = new Map<string, BlkBlock>();
     for (const country of source.readBlk('char.vromfs.bin', SHOP).blocks) {
@@ -70,6 +72,7 @@ function catalogueVehicle(vehicle: BlkBlock, shopEntry: BlkBlock | undefined): C
   const requires = stringField(vehicle, 'reqAir');
   const researchType = stringField(vehicle, 'researchType');
   const requiredUnlock = stringField(shopEntry, 'reqUnlock');
+  const marketplaceItemdefId = numberField(shopEntry, 'marketplaceItemdefId') ?? numberField(vehicle, 'marketplaceItemdefId');
   return {
     name: vehicle.name,
     country: stringField(vehicle, 'country') ?? '',
@@ -87,6 +90,7 @@ function catalogueVehicle(vehicle: BlkBlock, shopEntry: BlkBlock | undefined): C
     ...(requiredUnlock ? { requiredUnlock } : {}),
     parts: shopEntry ? shopEntry.params.flatMap((param) => (param.name === 'slaveUnit' && param.value.type === 'string' && param.value.value ? [param.value.value] : [])) : [],
     onlyShownWhenOwned: boolField(shopEntry, 'showOnlyWhenBought') ?? false,
+    ...(marketplaceItemdefId !== undefined ? { marketplaceItemdefId } : {}),
   };
 }
 

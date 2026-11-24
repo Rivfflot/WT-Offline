@@ -5,7 +5,7 @@
  */
 import type { ServiceResponse } from '../server/exchange.ts';
 
-export type YuplayStatus = 'OK' | 'ERROR' | 'LOGINERROR';
+export type YuplayStatus = 'OK' | 'ERROR' | 'LOGINERROR' | 'NOMONEY' | 'ALREADY' | 'NOTFOUND' | 'BADPAYMENT';
 
 export function yuplayAnswer(status: YuplayStatus, fields: Readonly<Record<string, unknown>> = {}, summary?: string): ServiceResponse {
   const body = JSON.stringify({ status, ...fields });

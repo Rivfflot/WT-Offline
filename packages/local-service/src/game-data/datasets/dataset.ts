@@ -11,6 +11,7 @@ import type { GamePackName } from '../game-files.ts';
 
 export interface DatasetSource {
   readBlk(pack: GamePackName, path: string): BlkBlock;
+  readText(pack: GamePackName, path: string): string;
   /** Every file path in a pack, sorted. */
   listFiles(pack: GamePackName): readonly string[];
 }

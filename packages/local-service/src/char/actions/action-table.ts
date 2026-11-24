@@ -17,6 +17,7 @@ import { buyAircraft, buySlot } from './purchase-actions.ts';
 import { convertExp, resetResearchable, setResearchable } from './research-actions.ts';
 import { setStartingInfo } from './starting-info-actions.ts';
 import { activateBoosterAction, activateDiscountAction, applySpareItemAction, buyItemAction, startWagerAction } from './item-actions.ts';
+import { buyEntitlementAction, entitlementsPriceEx } from './store-actions.ts';
 
 export interface ActionDependencies {
   readonly profiles: PlayerProfiles;
@@ -61,5 +62,8 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_set_current_personal_discount', activateDiscountAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_set_current_wager', startWagerAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_apply_spare_item', applySpareItemAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_get_entitlements_price_ex', entitlementsPriceEx(deps.research)],
+    ['cln_buy_entitlement', buyEntitlementAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_buy_entitlement_and_get_reward_for_day', buyEntitlementAction(deps.profiles, deps.accounts, deps.research)],
   ]);
 }

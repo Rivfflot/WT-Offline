@@ -16,7 +16,10 @@ import { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { unlockPrices } from '../game-data/datasets/unlock-prices.ts';
 import { UnlockShop } from '../unlocks/unlock-purchase.ts';
 import { itemCatalogue } from '../game-data/datasets/item-catalogue.ts';
+import { storeBundles } from '../game-data/datasets/store-bundles.ts';
+import { unitNames } from '../game-data/datasets/unit-names.ts';
 import { ItemCatalogue } from '../items/item-catalogue.ts';
+import { StoreCatalogue } from '../store/store-catalogue.ts';
 import { TechTree } from './tech-tree.ts';
 
 export interface ResearchRules {
@@ -35,11 +38,14 @@ export interface ResearchRules {
   readonly unlocks: UnlockShop;
   /** Classic items: boosters, personal discounts, contracts, universal spares. */
   readonly items: ItemCatalogue;
+  /** Paid store catalogue: GE packs, SL packs, Premium Account, vehicle packs. */
+  readonly store: StoreCatalogue;
 }
 
 export function loadResearchRules(datasets: DatasetCache): ResearchRules {
+  const vehicles = datasets.load(vehicleCatalogue);
   return {
-    techTree: new TechTree(datasets.load(vehicleCatalogue)),
+    techTree: new TechTree(vehicles),
     eraRequirements: datasets.load(eraRequirements),
     vehicleUnlocks: datasets.load(vehicleUnlocks),
     crewSlotPrices: datasets.load(crewSlotPrices),
@@ -49,5 +55,6 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
     unlocks: new UnlockShop(datasets.load(unlockPrices)),
     items: new ItemCatalogue(datasets.load(itemCatalogue)),
+    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), datasets.load(unitNames)),
   };
 }
