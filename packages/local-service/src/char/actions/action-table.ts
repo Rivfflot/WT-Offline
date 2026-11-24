@@ -5,7 +5,7 @@ import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { acceptEula } from './agreement-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
-import { buyAllModificationsAction, buyModificationAction, buySparesAction, enableModificationsAction } from './modification-actions.ts';
+import { buyAllModificationsAction, buyModificationAction, buySparesAction, buyWeaponsAction, enableModificationsAction } from './modification-actions.ts';
 import { purchaseSkillPointsAction, specializeCrewAction, upgradeCrewAction } from './crew-skill-actions.ts';
 import { savePilotAppearanceAction, selectTitleAction, usersTerseInfoAction } from './player-card-actions.ts';
 import { buyResourceAction } from './decor-actions.ts';
@@ -40,6 +40,7 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_buy_modification', buyModificationAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_all_modification', buyAllModificationsAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_spare_aircrafts', buySparesAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_buy_weapon', buyWeaponsAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts)],
     ['cln_upgrade_crew', upgradeCrewAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_purchase_skill_points', purchaseSkillPointsAction(deps.profiles, deps.accounts, deps.research)],

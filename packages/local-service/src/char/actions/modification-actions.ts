@@ -1,12 +1,13 @@
 /**
- * Modification, ammunition and spare actions. The first three are sent
- * with char_send_blk (job type 13); cln_enable_modifications by a native function with job type
+ * Modification, ammunition, weapon preset and spare actions. The
+ * purchases are sent with char_send_blk (job type 13); cln_enable_modifications by a native function with job type
  * 0x17 (aces.exe 0x29aa21). Both types are profile updates, so each answers the whole profile.
  *
  * cln_buy_modification (scripts weaponry/weaponsPurchase.nut):
  *   aircraft:t modification:t open:b count:i cost:i costGold:i
  * cln_buy_all_modification: unit:t forceOpen:b cost:i costGold:i
  * cln_buy_spare_aircrafts: aircraft:t count:i cost:i costGold:i
+ * cln_buy_weapon: aircraft:t weapon:t count:i cost:i costGold:i
  * cln_enable_modifications (shop_enable_modifications, 0x17a5020 -> 0x29a890; lab round 18):
  *   <vehicle>{ <modification>:b=yes ... } ...
  */
@@ -14,6 +15,7 @@ import type { BlkBlock } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { buyAllModifications, buyModification, enableModifications } from '../../modifications/modification-purchase.ts';
 import { buySpares } from '../../modifications/spare-purchase.ts';
+import { buyWeapons } from '../../modifications/weapon-purchase.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
@@ -53,6 +55,16 @@ export function buySparesAction(profiles: PlayerProfiles, accounts: AccountStore
     const amount = intParam(payload, 'count') ?? 1;
     const offered = offeredPrice(payload);
     return (profile) => buySpares(profile, rules.equipment, vehicle, amount, offered);
+  });
+}
+
+export function buyWeaponsAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => {
+    const vehicle = stringParam(payload, 'aircraft');
+    const weapon = stringParam(payload, 'weapon');
+    if (vehicle === undefined || weapon === undefined) return undefined;
+    const order = { vehicle, weapon, amount: intParam(payload, 'count') ?? 1, offered: offeredPrice(payload) };
+    return (profile) => buyWeapons(profile, rules.equipment, order);
   });
 }
 
