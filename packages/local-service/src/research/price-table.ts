@@ -18,22 +18,27 @@
  *         spare{ cost:i costGold:i }
  *       }
  *     }
+ *     skins{ "<vehicle>/<skin>"{ cost:i costGold:i } }   decorations (get_skin_cost_*, 0x17a8910...)
+ *     decals{ <decal>{ ... } }
+ *     attachable{ <attachable>{ ... } }
  *   }
  *
  * Every entry is read as cost:i (silver lions), costGold:i (golden eagles), discount:i (percent
  * off, not sent: no discounts), each 0 when missing (so zero prices are left out); openCostGold
- * is the outright price of a modification before research progress (0xec0910). Anything the lookup does not find costs 0 for the client, which
- * then offers it at 0 (lab round 20). The prices are config/wpcost.blk value and costGold, the
- * same the purchase rules charge.
+ * is the outright price of a modification before research progress (0xec0910). Anything the
+ * lookup does not find costs 0 for the client, which then offers it at 0 (lab round 20). The
+ * prices are config/wpcost.blk value and costGold (decorations: config/skins.blk, decals.blk,
+ * attachable.blk), the same the purchase rules charge.
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
+import type { DecorShop } from '../decor/decor-purchase.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import type { TechTree } from './tech-tree.ts';
 
 /** The top-level block every client lookup falls back to (0x908e28). */
 const COMMON_SECTION = 'Common';
 
-export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue): BlkBlock {
+export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue, decor: DecorShop): BlkBlock {
   const vehicles: BlkBlock[] = [];
   for (const vehicle of techTree.all()) {
     const entry: BlkBlock = { name: vehicle.name, params: priceParams(vehicle.silverLions, vehicle.goldenEagles), blocks: [] };
@@ -52,7 +57,7 @@ export function priceTable(techTree: TechTree, equipment: EquipmentCatalogue): B
     }
     if (entry.blocks.length || vehicle.silverLions > 0 || vehicle.goldenEagles > 0) vehicles.push(entry);
   }
-  const common: BlkBlock = { name: COMMON_SECTION, params: [], blocks: [{ name: 'aircrafts', params: [], blocks: vehicles }] };
+  const common: BlkBlock = { name: COMMON_SECTION, params: [], blocks: [{ name: 'aircrafts', params: [], blocks: vehicles }, ...decorSections(decor)] };
   return { name: '', params: [], blocks: [common] };
 }
 
@@ -66,4 +71,18 @@ function priceParams(silverLions: number, goldenEagles: number): BlkParam[] {
 
 function intParam(name: string, value: number): BlkParam {
   return { name, value: { type: 'int', value } };
+}
+
+/** The price-table section each decoration kind is looked up in. */
+const DECOR_SECTIONS = { skin: 'skins', decal: 'decals', attachable: 'attachable' } as const;
+
+function decorSections(decor: DecorShop): BlkBlock[] {
+  const sections = new Map<string, BlkBlock>();
+  for (const price of decor.all()) {
+    const name = DECOR_SECTIONS[price.kind];
+    let section = sections.get(name);
+    if (!section) sections.set(name, section = { name, params: [], blocks: [] });
+    section.blocks.push({ name: price.key, params: priceParams(price.silverLions, price.goldenEagles), blocks: [] });
+  }
+  return [...sections.values()];
 }
