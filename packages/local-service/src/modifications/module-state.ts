@@ -1,31 +1,31 @@
 /**
  * Bringing the modification state of a profile up to date, like research/research-state.ts does
  * for vehicles: whenever a profile is handed out or changed (profiles-setup.ts), for every owned
- * vehicle
- *   modifications                 a record for every free modification (equipment-catalogue.ts
- *                                 isFree), so it comes mounted and can be switched off and on
- *   weapons                       a record for every free weapon preset (isFreeWeapon), so it
- *                                 can be chosen
+ * vehicle (sorted by name for deterministic auto-refill deduction):
+ *   modifications & weapons       unlocked free items, initial full stock of newly unlocked
+ *                                 ammunition / expendables / paid presets, and Silver-Lion
+ *                                 top-ups when `autoRefillWeapons` is enabled (ammo-refill.ts)
  *   hangar/<vehicle>/tierNumber   the highest open tier
  *   modsResearch                  the status of every modification not owned yet; locked ones
  *                                 only keep an entry while they hold research points
  *   hangar/<vehicle>/investMode   cleared when that modification is no longer researchable
  */
 import type { BlkBlock } from '@wto/blk';
-import type { VehicleEquipment } from '../game-data/datasets/vehicle-equipment.ts';
+import { isAutoRefillWeaponsEnabled } from '../profile/profile-client-settings.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
-import { ownsModification, writeModificationRecord } from '../profile/profile-modifications.ts';
 import { moduleResearchPoints, removeModuleResearch, setModuleStatus } from '../profile/profile-module-research.ts';
-import { weaponRecord, writeWeaponRecord } from '../profile/profile-weapons.ts';
 import { moduleResearchTarget, setModuleResearchTarget, setOpenTier } from '../profile/profile-vehicle-state.ts';
-import { isFree, isFreeWeapon, type EquipmentCatalogue } from './equipment-catalogue.ts';
+import { stockAndRefillEquipment } from './ammo-refill.ts';
+import type { EquipmentCatalogue } from './equipment-catalogue.ts';
 import { ModuleStatus, vehicleModuleState } from './module-status.ts';
 
 export function refreshModuleState(profile: BlkBlock, catalogue: EquipmentCatalogue): void {
-  for (const vehicle of ownedVehicles(profile)) {
+  const autoRefill = isAutoRefillWeaponsEnabled(profile);
+  const owned = [...ownedVehicles(profile)].sort((a, b) => a.localeCompare(b));
+  for (const vehicle of owned) {
     const equipment = catalogue.vehicle(vehicle);
     if (!equipment) continue;
-    grantFreeEquipment(profile, equipment);
+    stockAndRefillEquipment(profile, equipment, autoRefill);
     const state = vehicleModuleState(profile, equipment);
     setOpenTier(profile, vehicle, state.openTier);
     for (const modification of equipment.modifications) {
@@ -45,15 +45,4 @@ export function currentModuleStatus(profile: BlkBlock, catalogue: EquipmentCatal
   const equipment = catalogue.vehicle(vehicle);
   if (!equipment || !ownedVehicles(profile).has(vehicle)) return undefined;
   return vehicleModuleState(profile, equipment).statuses.get(modification);
-}
-
-function grantFreeEquipment(profile: BlkBlock, equipment: VehicleEquipment): void {
-  for (const modification of equipment.modifications) {
-    if (!isFree(modification) || ownsModification(profile, equipment.vehicle, modification.name)) continue;
-    writeModificationRecord(profile, equipment.vehicle, modification.name, { silverLionsSpent: 0, goldenEaglesSpent: 0, enabled: true, count: 1 });
-  }
-  for (const weapon of equipment.weapons) {
-    if (!isFreeWeapon(weapon) || weaponRecord(profile, equipment.vehicle, weapon.name)) continue;
-    writeWeaponRecord(profile, equipment.vehicle, weapon.name, { silverLionsSpent: 0, goldenEaglesSpent: 0, count: 1 });
-  }
 }

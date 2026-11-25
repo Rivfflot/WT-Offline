@@ -68,11 +68,11 @@ export function buyWeaponsAction(profiles: PlayerProfiles, accounts: AccountStor
   });
 }
 
-export function enableModificationsAction(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+export function enableModificationsAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const switches = payload.blocks.flatMap((vehicle) => vehicle.params.flatMap((param) =>
       param.value.type === 'bool' ? [{ vehicle: vehicle.name, modification: param.name, enabled: param.value.value }] : []));
-    return (profile) => enableModifications(profile, switches);
+    return (profile) => enableModifications(profile, equipment, switches);
   });
 }
 

@@ -41,7 +41,7 @@ export function buyModification(profile: BlkBlock, catalogue: EquipmentCatalogue
   if (purchase.price.silverLions !== order.offered.silverLions || purchase.price.goldenEagles !== order.offered.goldenEagles) return refused('PRICE_CHANGED');
   if (!canAfford(profile, purchase.price)) return refused('NOT_ENOUGH_MONEY');
   pay(profile, purchase.price);
-  addToRecord(profile, order.vehicle, modification, purchase);
+  addToRecord(profile, catalogue, order.vehicle, modification, purchase);
   return ACCEPTED;
 }
 
@@ -60,15 +60,22 @@ export function buyAllModifications(profile: BlkBlock, catalogue: EquipmentCatal
   if (price.silverLions !== offered.silverLions || price.goldenEagles !== offered.goldenEagles) return refused('PRICE_CHANGED');
   if (!canAfford(profile, price)) return refused('NOT_ENOUGH_MONEY');
   pay(profile, price);
-  for (const { modification, purchase } of purchases) addToRecord(profile, vehicle, modification, purchase);
+  for (const { modification, purchase } of purchases) addToRecord(profile, catalogue, vehicle, modification, purchase);
   return ACCEPTED;
 }
 
-/** Switches are applied to bought modifications only; the rest of the request is ignored. */
-export function enableModifications(profile: BlkBlock, switches: readonly { vehicle: string; modification: string; enabled: boolean }[]): RuleOutcome {
+/** Switches are applied to bought modifications only; enabling an exclusive-group mod unmounts peers. */
+export function enableModifications(
+  profile: BlkBlock,
+  catalogue: EquipmentCatalogue,
+  switches: readonly { vehicle: string; modification: string; enabled: boolean }[],
+): RuleOutcome {
   for (const { vehicle, modification, enabled } of switches) {
     const record = modificationRecord(profile, vehicle, modification);
-    if (record && record.enabled !== enabled) writeModificationRecord(profile, vehicle, modification, { ...record, enabled });
+    if (!record) continue;
+    if (record.enabled !== enabled) writeModificationRecord(profile, vehicle, modification, { ...record, enabled });
+    const facts = catalogue.modification(vehicle, modification);
+    if (enabled && facts) disableExclusiveGroupPeers(profile, catalogue, vehicle, facts);
   }
   return ACCEPTED;
 }
@@ -125,14 +132,25 @@ function buyAllEntry(profile: BlkBlock, vehicle: string, modification: Modificat
   return purchase;
 }
 
-function addToRecord(profile: BlkBlock, vehicle: string, modification: ModificationFacts, purchase: Purchase): void {
+function addToRecord(profile: BlkBlock, catalogue: EquipmentCatalogue, vehicle: string, modification: ModificationFacts, purchase: Purchase): void {
   const record = modificationRecord(profile, vehicle, modification.name);
+  const enabled = record?.enabled ?? modification.defaultEnabled;
   writeModificationRecord(profile, vehicle, modification.name, {
     silverLionsSpent: (record?.silverLionsSpent ?? 0) + purchase.price.silverLions,
     goldenEaglesSpent: (record?.goldenEaglesSpent ?? 0) + purchase.price.goldenEagles,
-    enabled: record?.enabled ?? true,
+    enabled,
     count: (record?.count ?? 0) + purchase.amount,
   });
+  if (enabled) disableExclusiveGroupPeers(profile, catalogue, vehicle, modification);
   removeModuleResearch(profile, vehicle, modification.name);
   if (moduleResearchTarget(profile, vehicle) === modification.name) setModuleResearchTarget(profile, vehicle, '');
+}
+
+function disableExclusiveGroupPeers(profile: BlkBlock, catalogue: EquipmentCatalogue, vehicle: string, active: ModificationFacts): void {
+  if (!active.exclusiveGroup) return;
+  for (const peer of catalogue.vehicle(vehicle)?.modifications ?? []) {
+    if (peer.name === active.name || peer.exclusiveGroup !== active.exclusiveGroup) continue;
+    const peerRecord = modificationRecord(profile, vehicle, peer.name);
+    if (peerRecord?.enabled) writeModificationRecord(profile, vehicle, peer.name, { ...peerRecord, enabled: false });
+  }
 }

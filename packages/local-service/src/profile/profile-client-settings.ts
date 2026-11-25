@@ -23,6 +23,15 @@ const BOOL_SETTINGS = [
   'allowToBeAddedToLB',
 ] as const;
 
+/**
+ * Whether hangar ammunition/expendable auto-refill is enabled (`EconomicState` +0xe979).
+ * Defaults to `true` when absent from `profile.blk`, matching `aces.exe` 0x90b6a0 and 0x918ef0.
+ */
+export function isAutoRefillWeaponsEnabled(profile: BlkBlock): boolean {
+  const param = findParam(profile, 'autoRefillWeapons')?.value;
+  return param?.type === 'bool' ? param.value : true;
+}
+
 export function applyClientProfileUpdate(profile: BlkBlock, request: BlkBlock): void {
   for (const name of BOOL_SETTINGS) {
     const param = findParam(request, name)?.value;

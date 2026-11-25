@@ -52,6 +52,10 @@ export function isModuleResearched(profile: BlkBlock, vehicle: string, modificat
     || moduleResearchPoints(profile, vehicle, modification.name) >= modification.researchPoints;
 }
 
+export function arePrerequisitesOwned(profile: BlkBlock, vehicle: string, requires: readonly string[]): boolean {
+  return requires.every((required) => ownsModification(profile, vehicle, required));
+}
+
 function openTierOf(profile: BlkBlock, equipment: VehicleEquipment): number {
   let tier = 1;
   while (tier <= equipment.tierRequirements.length) {
@@ -70,5 +74,5 @@ function statusOf(profile: BlkBlock, vehicle: string, modification: Modification
     if (modification.tier > openTier) return ModuleStatus.LOCKED;
     return isModuleResearched(profile, vehicle, modification) ? ModuleStatus.CAN_BUY : ModuleStatus.CAN_RESEARCH;
   }
-  return modification.requires.every((required) => ownsModification(profile, vehicle, required)) ? ModuleStatus.CAN_BUY : ModuleStatus.LOCKED;
+  return arePrerequisitesOwned(profile, vehicle, modification.requires) ? ModuleStatus.CAN_BUY : ModuleStatus.LOCKED;
 }

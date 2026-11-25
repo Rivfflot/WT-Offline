@@ -119,7 +119,7 @@ function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionH
     ['cln_buy_spare_aircrafts', buySparesAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_buy_unlock', buyUnlockAction(deps.profiles, deps.accounts, deps.unlocks)],
     ['cln_buy_weapon', buyWeaponsAction(deps.profiles, deps.accounts, deps.equipment)],
-    ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts)],
+    ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_upgrade_crew', upgradeCrewAction(deps.profiles, deps.accounts, deps.crew)],
     ['cln_purchase_skill_points', purchaseSkillPointsAction(deps.profiles, deps.accounts, deps.crew)],
     ['cln_specialize_crew', specializeCrewAction(deps.profiles, deps.accounts, deps.crew)],

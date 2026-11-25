@@ -52,14 +52,15 @@ export function countsForTier(modification: ModificationFacts): boolean {
 }
 
 /**
- * Comes with the vehicle: no price, no outright price, no research points and nothing required
- * (most modifications of reserve and premium vehicles). The client counts such a modification as
- * owned without a record (scripts weaponry/initWeaponryTypes.nut MODIFICATION getAmount), but
- * whether it is mounted comes from the record alone (shopIsModificationEnabled).
+ * Zero-cost, unresearched modification (no Silver Lions, Golden Eagles, outright GE, or RP):
+ * includes both ungated modifications on reserve/premium vehicles and prerequisite-gated free
+ * modifications such as chaff belts (`countermeasures_launcher_chaff`) or premium gun upgrades.
+ * Because `weaponsPurchase.nut` `canBuyItem` refuses zero-cost purchases, the server grants the
+ * owned record automatically once all `requires` are owned.
  */
 export function isFree(modification: ModificationFacts): boolean {
-  return modification.silverLions === 0 && modification.goldenEagles === 0 && modification.openGoldenEagles === 0
-    && modification.researchPoints === 0 && modification.requires.length === 0;
+  return modification.silverLions === 0 && modification.goldenEagles === 0
+    && modification.openGoldenEagles === 0 && modification.researchPoints === 0;
 }
 
 /** Bought in amounts (ammunition, expendables): maxCount above 1. */

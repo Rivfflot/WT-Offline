@@ -13,6 +13,7 @@ import { ownsVehicle } from '../profile/profile-hangar.ts';
 import { weaponRecord, writeWeaponRecord } from '../profile/profile-weapons.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import { isPaidWeapon, type EquipmentCatalogue } from './equipment-catalogue.ts';
+import { arePrerequisitesOwned } from './module-status.ts';
 
 export interface WeaponOrder {
   readonly vehicle: string;
@@ -24,7 +25,7 @@ export interface WeaponOrder {
 export function buyWeapons(profile: BlkBlock, catalogue: EquipmentCatalogue, order: WeaponOrder): RuleOutcome {
   const weapon = catalogue.weapon(order.vehicle, order.weapon);
   if (!weapon || !ownsVehicle(profile, order.vehicle) || order.amount < 1) return refused('BAD_PARAMS');
-  if (!isPaidWeapon(weapon)) return refused('NOT_AVAILABLE');
+  if (!isPaidWeapon(weapon) || !arePrerequisitesOwned(profile, order.vehicle, weapon.requires)) return refused('NOT_AVAILABLE');
   const record = weaponRecord(profile, order.vehicle, order.weapon);
   const held = record?.count ?? 0;
   if (held + order.amount > weapon.maxCount) return refused('NOT_AVAILABLE');
