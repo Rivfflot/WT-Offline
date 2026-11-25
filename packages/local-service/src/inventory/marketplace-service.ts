@@ -24,6 +24,8 @@ import {
 import { buyFreeMarketplaceCoupon, buyMarketplaceCoupon } from './inventory-rules.ts';
 import type { InventoryCatalogue } from './itemdef-catalogue.ts';
 import type { MarketplaceListing } from './itemdef-types.ts';
+import { sellMarketplaceCoupon, sellProceedsCents, type MarketSellOutcome } from './marketplace-sell.ts';
+import type { MarketplaceTuning } from './marketplace-tuning.ts';
 
 const MARKET_WEB = createStaticWebSite(new URL('./web/', import.meta.url));
 
@@ -34,19 +36,21 @@ export class MarketplaceService implements Service {
   readonly #catalogue: InventoryCatalogue;
   readonly #notifyInventoryChanged: () => void;
   readonly #maxPerPurchase: number;
+  readonly #sellFeeRate: number;
 
   constructor(
     accounts: AccountStore,
     profiles: PlayerProfiles,
     catalogue: InventoryCatalogue,
     notifyInventoryChanged: () => void,
-    maxPerPurchase: number,
+    tuning: Pick<MarketplaceTuning, 'maxPerPurchase' | 'sellFeeRate'>,
   ) {
     this.#accounts = accounts;
     this.#profiles = profiles;
     this.#catalogue = catalogue;
     this.#notifyInventoryChanged = notifyInventoryChanged;
-    this.#maxPerPurchase = maxPerPurchase;
+    this.#maxPerPurchase = tuning.maxPerPurchase;
+    this.#sellFeeRate = tuning.sellFeeRate;
   }
 
   accepts(request: ServiceRequest): boolean {
@@ -62,6 +66,7 @@ export class MarketplaceService implements Service {
 
     if (subPath === '/api/state' && request.method === 'GET') return this.#state(request);
     if (subPath === '/api/buy' && request.method === 'POST') return this.#buy(request);
+    if (subPath === '/api/sell' && request.method === 'POST') return this.#sell(request);
 
     return MARKET_WEB.serve(subPath, `marketplace web (${request.query.get('n') ?? 'index'})`)
       ?? { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Not found', logNotes: { summary: `marketplace 404: ${subPath}` } };
@@ -82,6 +87,7 @@ export class MarketplaceService implements Service {
 
     const listings = this.#catalogue.marketplaceListings().map((listing) => ({
       ...listing,
+      sellCents: sellProceedsCents(listing.gjnCostCents, this.#sellFeeRate),
       couponCount: heldCounts.get(listing.itemdefId) ?? 0,
       alreadyActivated: profile ? isListingAlreadyActivated(profile, listing, unlockedSet) : false,
     }));
@@ -90,8 +96,34 @@ export class MarketplaceService implements Service {
       accounts: this.#accounts.all().map((a) => ({ userId: a.userId, login: a.login, nick: a.nick })),
       currentUserId: account?.userId ?? '',
       balance,
+      sellFeeRate: this.#sellFeeRate,
       listings,
     }, `marketplace state (${account?.userId ?? 'no-account'})`);
+  }
+
+  #sell(request: ServiceRequest): ServiceResponse {
+    const body = parseJsonBody(request.body);
+    const account = requireWebActionAccount(this.#accounts, body.userId);
+    if (!account) {
+      return jsonResponse({ ok: false, message: { zh: '没有找到这个账号，请先在右上角选择账号。', en: 'Account not found. Pick an account at the top right first.' } }, 'marketplace sell: unknown account');
+    }
+    const itemdefId = Number(body.itemdefId ?? 0);
+    const quantity = body.quantity === undefined ? 1 : Number(body.quantity);
+    let outcome: MarketSellOutcome = { ok: false, reason: 'NOT_FOUND' };
+    this.#profiles.updateWhen(account.userId, (saved) => {
+      outcome = sellMarketplaceCoupon(saved, this.#catalogue, itemdefId, quantity, this.#sellFeeRate);
+      return outcome.ok;
+    });
+    const result = outcome as MarketSellOutcome;
+    if (!result.ok) {
+      return jsonResponse({ ok: false, message: { zh: '库存里没有足够的这张兑换券。', en: 'Not enough of this coupon in your inventory.' } }, `marketplace sell ${itemdefId}: ${result.reason}`);
+    }
+    this.#notifyInventoryChanged();
+    const amount = gjnText(result.creditedCents);
+    return jsonResponse({
+      ok: true,
+      message: { zh: `已卖给系统 ×${quantity}，到账 ${amount} GJN（已扣 ${Math.round(this.#sellFeeRate * 100)}% 手续费）。`, en: `Sold ${quantity} to the system for ${amount} GJN (after the ${Math.round(this.#sellFeeRate * 100)}% fee).` },
+    }, `marketplace sell ${itemdefId} x${quantity} (+${amount} GJN)`);
   }
 
   #buy(request: ServiceRequest): ServiceResponse {

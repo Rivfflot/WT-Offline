@@ -8,6 +8,7 @@
  * Pure domain catalogue: protocol-layer DataBlock serialization for `cln_get_entitlements_price_ex`
  * lives in `char/actions/store-actions.ts`.
  */
+import { singleVehiclePackId, stableGuid } from '@wto/blk';
 import type { StoreBundleGuids } from '../game-data/datasets/store-bundles.ts';
 import type { UiLabels } from '../game-data/datasets/ui-labels.ts';
 import type { LocalizedText, UnitNamesMap } from '../game-data/datasets/unit-names.ts';
@@ -148,6 +149,7 @@ function buildVehiclePackProducts(
     });
     return {
       id: pack.id,
+      guid: stableGuid(pack.id),
       kind: 'vehicle-pack',
       chapter: 'bonuses',
       title: resolveMultiPackTitle(pack.id, pack.naming, packVehicles[0]!, names, labels),
@@ -165,8 +167,10 @@ function buildVehiclePackProducts(
     .map((vehicle) => {
       const content = vehiclePackContent(tuning, vehicle.name, vehicle.rank);
       const unitLabel = names[vehicle.name] ?? { en: vehicle.name, zh: vehicle.name };
+      const id = singleVehiclePackId(vehicle.name);
       return {
-        id: `wto_pack_${vehicle.name}`,
+        id,
+        guid: stableGuid(id),
         kind: 'vehicle-pack',
         chapter: 'bonuses',
         title: { en: `${unitLabel.en} Pack`, zh: `${unitLabel.zh} 礼包` },

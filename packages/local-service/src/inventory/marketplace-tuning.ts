@@ -15,10 +15,14 @@ interface RankTier<T> {
 
 export interface MarketplaceTuning {
   readonly maxPerPurchase: number;
+  /** Fraction kept by the system when a player sells a coupon back (0.15 = 15 %). */
+  readonly sellFeeRate: number;
   readonly vehiclePriceByVehicle: ReadonlyMap<string, number>;
   readonly vehiclePriceByRank: readonly RankTier<number>[];
   readonly vehicleQualityByRank: readonly RankTier<number>[];
   readonly cosmeticCoupons: Readonly<Record<CosmeticCouponKind, CouponPrice>>;
+  /** Per-resource GJN-hundredths overrides for decor / unlock coupons (official market snapshot). */
+  readonly cosmeticPriceByResource: ReadonlyMap<string, number>;
 }
 
 const COSMETIC_KINDS: readonly CosmeticCouponKind[] = ['skin', 'decal', 'attachable', 'unlock'];
@@ -27,8 +31,10 @@ export function readMarketplaceTuning(file: TuningReader): MarketplaceTuning {
   const vehicles = file.object('vehicleCoupons');
   const prices = vehicles.object('byVehicle');
   const cosmetic = file.object('cosmeticCoupons');
+  const byResource = cosmetic.object('byResource');
   return {
     maxPerPurchase: file.int('maxPerPurchase', { min: 1 }),
+    sellFeeRate: file.number('sellFeeRate', { min: 0, max: 0.99 }),
     vehiclePriceByVehicle: new Map(prices.keys().map((name) => [name, prices.money(name, { min: 0.01 })])),
     vehiclePriceByRank: rankTiers(vehicles, 'byRank', (entry) => entry.money('gjn', { min: 0.01 })),
     vehicleQualityByRank: rankTiers(vehicles, 'qualityByRank', (entry) => entry.int('quality', { min: 1, max: 5 })),
@@ -36,7 +42,14 @@ export function readMarketplaceTuning(file: TuningReader): MarketplaceTuning {
       const entry = cosmetic.object(kind);
       return [kind, { gjnCents: entry.money('gjn', { min: 0.01 }), quality: entry.int('quality', { min: 1, max: 5 }) }];
     })) as Record<CosmeticCouponKind, CouponPrice>,
+    cosmeticPriceByResource: new Map(byResource.keys().map((key) => [key, byResource.money(key, { min: 0.01 })])),
   };
+}
+
+/** A decor / unlock coupon's price: the per-resource snapshot price, else the kind's default. */
+export function cosmeticCouponPrice(tuning: MarketplaceTuning, kind: CosmeticCouponKind, resource: string): CouponPrice {
+  const base = tuning.cosmeticCoupons[kind];
+  return { gjnCents: tuning.cosmeticPriceByResource.get(resource) ?? base.gjnCents, quality: base.quality };
 }
 
 /** A vehicle coupon's price in GJN hundredths and its quality. */

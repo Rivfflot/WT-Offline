@@ -25,8 +25,11 @@ export class YuplayStoreApi {
   readonly #profiles: PlayerProfiles;
   readonly #catalogue: StoreCatalogue;
   readonly #redeemCodes: RedeemTuning;
+  /** Base of the local store page, e.g. http://127.0.0.1:47115/store; item_info.php `url` points into it. */
+  readonly #storePageBase: string;
 
-  constructor(accounts: AccountStore, profiles: PlayerProfiles, catalogue: StoreCatalogue, redeemCodes: RedeemTuning) {
+  constructor(accounts: AccountStore, profiles: PlayerProfiles, catalogue: StoreCatalogue, redeemCodes: RedeemTuning, storePageBase: string) {
+    this.#storePageBase = storePageBase;
     this.#accounts = accounts;
     this.#profiles = profiles;
     this.#catalogue = catalogue;
@@ -58,7 +61,9 @@ export class YuplayStoreApi {
         discount_mul: 1.0,
         discount_till: 0,
         title: product.title.en,
-        url: '',
+        // The game opens this page for the pack's own store entry (onlineShopModel.nut
+        // doBrowserPurchaseByGuid → get_url_for_purchase → yu_itemInfo.cpp `url`).
+        url: `${this.#storePageBase}?item=${encodeURIComponent(guid)}`,
         short_desc: product.title.en,
         shop_price_curr: 'gjn',
         multi_purch: product.kind !== 'vehicle-pack',

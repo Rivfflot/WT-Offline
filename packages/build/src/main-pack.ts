@@ -39,7 +39,11 @@ export interface MainPackResult {
   readonly addresses: readonly AddressChange[];
 }
 
-export function rebuildMainPack(stockPack: Uint8Array, endpoint: LocalEndpoint): MainPackResult {
+export function rebuildMainPack(
+  stockPack: Uint8Array,
+  endpoint: LocalEndpoint,
+  extraBundles: ReadonlyArray<readonly [string, string]> = [],
+): MainPackResult {
   let addresses: AddressChange[] = [];
   const pack = editPackBlks(stockPack, [
     {
@@ -52,15 +56,15 @@ export function rebuildMainPack(stockPack: Uint8Array, endpoint: LocalEndpoint):
     },
     {
       path: GUI_CONFIG_PATH,
-      edit: (root) => registerStoreBundleGuids(root),
+      edit: (root) => registerStoreBundleGuids(root, [...EXTRA_STORE_BUNDLE_GUIDS, ...extraBundles]),
     },
   ]);
   return { pack, addresses };
 }
 
-function registerStoreBundleGuids(guiRoot: BlkBlock): void {
+function registerStoreBundleGuids(guiRoot: BlkBlock, bundles: ReadonlyArray<readonly [string, string]>): void {
   const guidBlock = ensureBlock(ensureBlock(guiRoot, 'bundles'), 'guid');
-  for (const [entitlement, guid] of EXTRA_STORE_BUNDLE_GUIDS) {
+  for (const [entitlement, guid] of bundles) {
     setParam(guidBlock, entitlement, { type: 'string', value: guid });
   }
 }

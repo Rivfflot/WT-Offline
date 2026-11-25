@@ -14,7 +14,7 @@ import {
   type LocalizedItemDef,
   type MarketplaceListing,
 } from '../itemdef-types.ts';
-import type { MarketplaceTuning } from '../marketplace-tuning.ts';
+import { cosmeticCouponPrice, type MarketplaceTuning } from '../marketplace-tuning.ts';
 
 const ICON_BY_KIND = {
   skin: '!#ui/gameuiskin#item_type_skin.svg',
@@ -84,7 +84,7 @@ function buildSingleDecorCoupon(decor: MarketplaceDecorCoupon, tuning: Marketpla
   readonly action: CouponAction;
   readonly listing: MarketplaceListing;
 } {
-  const { gjnCents, quality } = tuning.cosmeticCoupons[decor.kind];
+  const { gjnCents, quality } = cosmeticCouponPrice(tuning, decor.kind, decor.resourceKey);
   const color = QUALITY_COLORS[quality] ?? '';
   const hashName = `${decor.kind}_${decor.itemdefId}`;
   const def = makeLocalizedItemDef(decor.itemdefId, {
@@ -120,7 +120,7 @@ function buildSingleUnlockCoupon(unlock: MarketplaceUnlockCoupon, tuning: Market
   readonly action: CouponAction;
   readonly listing: MarketplaceListing;
 } {
-  const { gjnCents, quality } = tuning.cosmeticCoupons.unlock;
+  const { gjnCents, quality } = cosmeticCouponPrice(tuning, 'unlock', unlock.unlockId);
   const color = QUALITY_COLORS[quality] ?? '';
   const hashName = `unlock_${unlock.itemdefId}`;
   const def = makeLocalizedItemDef(unlock.itemdefId, {

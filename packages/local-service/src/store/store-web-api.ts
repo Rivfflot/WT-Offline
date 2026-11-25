@@ -123,6 +123,7 @@ function webProduct(product: StoreProduct, owned: boolean): Record<string, unkno
   const ranks = vehicles ? [...new Set(vehicles.map((vehicle) => vehicle.rank))].sort((a, b) => a - b) : undefined;
   return {
     id: product.id,
+    ...(product.guid ? { guid: product.guid } : {}),
     kind: product.kind,
     title: product.title,
     gjnCostCents: product.gjnCostCents,

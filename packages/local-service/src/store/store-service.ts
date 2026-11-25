@@ -22,8 +22,8 @@ export class StoreService implements Service {
   readonly #yuplay: YuplayStoreApi;
   readonly #web: StoreWebApi;
 
-  constructor(accounts: AccountStore, profiles: PlayerProfiles, catalogue: StoreCatalogue, redeemCodes: RedeemTuning) {
-    this.#yuplay = new YuplayStoreApi(accounts, profiles, catalogue, redeemCodes);
+  constructor(accounts: AccountStore, profiles: PlayerProfiles, catalogue: StoreCatalogue, redeemCodes: RedeemTuning, port: number) {
+    this.#yuplay = new YuplayStoreApi(accounts, profiles, catalogue, redeemCodes, `http://127.0.0.1:${port}${PAGE_PREFIX}`);
     this.#web = new StoreWebApi(accounts, profiles, catalogue, redeemCodes);
   }
 

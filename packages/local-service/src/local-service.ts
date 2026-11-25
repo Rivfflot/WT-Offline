@@ -77,7 +77,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const labels = datasets.load(uiLabels);
   const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
   const { clanEconomy: squadronEconomy, ...catalogues } = loadDomainCatalogues(datasets, tuning, vehicles, labels);
-  const webUi = new WebUiService(datasets.load(webIcons), labels);
+  const webUi = new WebUiService(datasets.load(webIcons), labels, options.dataFolder);
   gameFiles.releasePacks();
 
   let matching: MatchingService | undefined;
@@ -85,8 +85,8 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
 
   const router = new Router([
     webUi,
-    new StoreService(accounts, profiles, catalogues.store, tuning.redeemCodes),
-    new MarketplaceService(accounts, profiles, catalogues.inventory, notifyInventoryChanged, tuning.marketplace.maxPerPurchase),
+    new StoreService(accounts, profiles, catalogues.store, tuning.redeemCodes, options.port),
+    new MarketplaceService(accounts, profiles, catalogues.inventory, notifyInventoryChanged, tuning.marketplace),
     new InventoryService(accounts, profiles, catalogues.inventory),
     new LoginService(accounts),
     new CharService(actionTable({

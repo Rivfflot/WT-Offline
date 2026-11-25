@@ -36,6 +36,14 @@ export function editPackBlks(stockPack: Uint8Array, edits: readonly BlkEdit[]): 
   return writeArchive(archive);
 }
 
+/** Read one BLK document of a pack without changing anything. */
+export function readPackBlk(stockPack: Uint8Array, path: string): BlkBlock {
+  const archive = readArchive(stockPack);
+  const dictionary = findDictionary(archive);
+  const names = archive.files.has(NAME_MAP_PATH) ? parseSharedNameMap(getFile(archive, NAME_MAP_PATH), dictionary).names : [];
+  return decodeBlk(getFile(archive, path), { names, dictionary });
+}
+
 /** The pack's zstd dictionary, if it has one. */
 function findDictionary(archive: Archive): Uint8Array | undefined {
   const dictionaries = [...archive.files.keys()].filter((path) => path.endsWith('.dict'));
