@@ -3,7 +3,8 @@
 Layout (every block aligned to 16 bytes):
     0x00  names header:   u32 offset of the name-offset table, u32 file count
     0x10  data header:    u32 offset of the data table, u32 file count
-    0x20  digest header:  u64 end, u16 begin          (only when names offset == 0x30)
+    0x20  digest header:  u64 end, u64 begin          (only when names offset == 0x30; begin
+                          exceeds 16 bits in large packs such as ui/images.vromfs.bin)
           name offsets:   count x u64, each pointing at a NUL-terminated path
           names
           data table:     count x 16 bytes: u32 offset, u32 size, 8 bytes padding
@@ -25,7 +26,7 @@ NAME_MAP_PATH = "nm"
 _NAME_MAP_STORED = b"\xff?nm"
 _ALIGN = 16
 _PAIR = struct.Struct("<II")
-_DIGEST_HEADER = struct.Struct("<QH")
+_DIGEST_HEADER = struct.Struct("<QQ")
 _DIGEST_SIZE = 20
 
 
