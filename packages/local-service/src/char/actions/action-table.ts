@@ -39,6 +39,7 @@ import {
   clanRejectCandidateAction,
   setClanBestRewardsAction,
 } from './clan-moderation-actions.ts';
+import { clientUpdateAction } from './client-update-actions.ts';
 import { bulkSetGblkAction, getGeneralBlkAction, getMetaBlkAction, setGeneralBlkAction } from './cloud-settings-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
 import { purchaseSkillPointsAction, specializeCrewAction, upgradeCrewAction } from './crew-skill-actions.ts';
@@ -102,6 +103,7 @@ function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionH
     ['cln_get_initial_meta', initialMeta(deps.accounts, deps.cloudSettings)],
     ['cln_upd_entitlements_full', entitlementsFull(deps.profiles, deps.accounts)],
     ['cln_legacy_get_userdata', legacyUserData(deps.profiles, deps.accounts)],
+    ['cln_update', clientUpdateAction(deps.profiles, deps.accounts)],
     ['cln_accept_eula', acceptEula(deps.profiles, deps.accounts)],
     ['cln_set_starting_info', setStartingInfo(deps.profiles, deps.accounts)],
     ['cln_bulk_train_aircraft', bulkTrainCrews(deps.profiles, deps.accounts, deps.crew)],
