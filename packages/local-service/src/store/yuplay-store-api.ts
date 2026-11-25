@@ -16,7 +16,7 @@ import type { ServiceRequest, ServiceResponse } from '../server/exchange.ts';
 import { gjnText, redeemStoreCode, type RedeemOutcome } from './redeem-codes.ts';
 import type { RedeemTuning } from './redeem-tuning.ts';
 import type { StoreCatalogue } from './store-catalogue.ts';
-import { buyGjnProduct, canBuyGjnProduct, type GjnPurchaseOutcome } from './store-purchase.ts';
+import { buyFreeStoreProduct, buyGjnProduct, canBuyGjnProduct, type GjnPurchaseOutcome } from './store-purchase.ts';
 
 export const YUPLAY_STORE_PATHS: ReadonlySet<string> = new Set(['/item_info.php', '/item_purchase.php', '/redeem_code.php']);
 
@@ -71,8 +71,12 @@ export class YuplayStoreApi {
   #itemPurchase(form: URLSearchParams): ServiceResponse {
     const account = this.#account(form);
     if (!account) return yuplayAnswer('LOGINERROR', {}, 'item_purchase: unknown token');
-    const payMethod = (form.get('pay') ?? 'gjn').toLowerCase();
-    if (payMethod !== 'gjn') return yuplayAnswer('BADPAYMENT', {}, `item_purchase: unsupported pay=${payMethod}`);
+    const rawPay = form.get('pay');
+    // YU2_PAY_NONE ("老福爷付过了", gui-patches/online-shop/free-offline-payment-method) omits `pay` in PurchaseAction::run.
+    const payMethod = rawPay === null ? 'free' : rawPay.toLowerCase();
+    if (payMethod !== 'gjn' && payMethod !== 'free') {
+      return yuplayAnswer('BADPAYMENT', {}, `item_purchase: unsupported pay=${rawPay}`);
+    }
     const guid = form.get('guid') ?? '';
     const product = this.#catalogue.byGuid(guid);
     if (!product) return yuplayAnswer('NOTFOUND', {}, `item_purchase: unknown guid ${guid}`);
@@ -80,10 +84,15 @@ export class YuplayStoreApi {
     let outcome: GjnPurchaseOutcome = { ok: false, reason: 'NOT_FOUND' };
     const now = serverTimeNow();
     this.#profiles.updateWhen(account.userId, (saved) => {
-      outcome = buyGjnProduct(saved, product, now);
+      outcome = payMethod === 'free'
+        ? buyFreeStoreProduct(saved, product, now)
+        : buyGjnProduct(saved, product, now);
       return outcome.ok;
     });
-    if (outcome.ok) return yuplayAnswer('OK', {}, `item_purchase ${product.id} (${gjnText(product.gjnCostCents ?? 0)} GJN)`);
+    if (outcome.ok) {
+      const costSummary = payMethod === 'free' ? 'free' : `${gjnText(product.gjnCostCents ?? 0)} GJN`;
+      return yuplayAnswer('OK', {}, `item_purchase ${product.id} (${costSummary})`);
+    }
     if (outcome.reason === 'NOT_ENOUGH_GJN') return yuplayAnswer('NOMONEY', {}, `item_purchase ${product.id}: insufficient GJN`);
     if (outcome.reason === 'ALREADY_BOUGHT') return yuplayAnswer('ALREADY', {}, `item_purchase ${product.id}: already owned`);
     return yuplayAnswer('NOTFOUND', {}, `item_purchase ${product.id}: not available`);

@@ -17,7 +17,7 @@ import { jsonResponse, parseJsonBody, requireWebActionAccount, selectWebViewAcco
 import { describeRedeemCodes, gjnText, redeemStoreCode, type RedeemOutcome } from './redeem-codes.ts';
 import type { RedeemTuning } from './redeem-tuning.ts';
 import type { StoreCatalogue, StoreProduct } from './store-catalogue.ts';
-import { buyGjnProduct, canBuyGjnProduct, type GjnPurchaseOutcome } from './store-purchase.ts';
+import { buyFreeStoreProduct, buyGjnProduct, canBuyGjnProduct, type GjnPurchaseOutcome } from './store-purchase.ts';
 
 const NO_ACCOUNT: LocalizedText = { zh: '没有找到这个账号，请先在右上角选择账号。', en: 'Account not found. Pick an account at the top right first.' };
 
@@ -67,13 +67,19 @@ export class StoreWebApi {
     if (!product || product.gjnCostCents === undefined) {
       return jsonResponse({ ok: false, message: { zh: '没有找到这个商品。', en: 'Product not found.' } }, 'store web buy: unknown product');
     }
+    if (body.payMethod !== undefined && body.payMethod !== 'gjn' && body.payMethod !== 'free') {
+      return jsonResponse({ ok: false, message: { zh: '不支持这种支付方式。', en: 'Unsupported payment method.' } }, 'store web buy: bad payMethod');
+    }
+    const isFree = body.payMethod === 'free';
+
     let outcome: GjnPurchaseOutcome = { ok: false, reason: 'NOT_FOUND' };
     const now = serverTimeNow();
     this.#profiles.updateWhen(account.userId, (saved) => {
-      outcome = buyGjnProduct(saved, product, now);
+      outcome = isFree ? buyFreeStoreProduct(saved, product, now) : buyGjnProduct(saved, product, now);
       return outcome.ok;
     });
-    return jsonResponse({ ok: outcome.ok, message: purchaseMessage(outcome, product) }, `store web buy ${product.id}: ${outcome.ok ? 'OK' : outcome.reason}`);
+    const modeTag = isFree ? 'free' : 'gjn';
+    return jsonResponse({ ok: outcome.ok, message: purchaseMessage(outcome, product, isFree) }, `store web buy ${product.id} (${modeTag}): ${outcome.ok ? 'OK' : outcome.reason}`);
   }
 
   #redeem(request: ServiceRequest): ServiceResponse {
@@ -91,16 +97,21 @@ export class StoreWebApi {
   }
 }
 
-function purchaseMessage(outcome: GjnPurchaseOutcome, product: StoreProduct): LocalizedText {
+function purchaseMessage(outcome: GjnPurchaseOutcome, product: StoreProduct, isFree: boolean): LocalizedText {
   const cost = gjnText(product.gjnCostCents ?? 0);
   if (outcome.ok) {
-    return {
-      zh: `已购买「${product.title.zh}」，花费 ${cost} GJN。关闭商店窗口后机库会自动刷新。`,
-      en: `Bought "${product.title.en}" for ${cost} GJN. Close the store window to refresh the hangar.`,
-    };
+    return isFree
+      ? {
+          zh: `老福爷付过了！已直接获得「${product.title.zh}」。关闭商店窗口后机库会自动刷新。`,
+          en: `Paid by 老福爷! Claimed "${product.title.en}". Close the store window to refresh the hangar.`,
+        }
+      : {
+          zh: `已购买「${product.title.zh}」，花费 ${cost} GJN。关闭商店窗口后机库会自动刷新。`,
+          en: `Bought "${product.title.en}" for ${cost} GJN. Close the store window to refresh the hangar.`,
+        };
   }
   if (outcome.reason === 'NOT_ENOUGH_GJN') {
-    return { zh: `GJN 不够：需要 ${cost} GJN，可在"兑换码"页用 GJN 充值码补充。`, en: `Not enough GJN: ${cost} GJN needed. Use a GJN code on the Redeem tab.` };
+    return { zh: `GJN 不够：需要 ${cost} GJN。可直接点「老福爷付过了」，或在"兑换码"页用 GJN 充值码补充。`, en: `Not enough GJN: ${cost} GJN needed. Use "老福爷付过了" or a GJN code on the Redeem tab.` };
   }
   if (outcome.reason === 'ALREADY_BOUGHT') return { zh: '你已经拥有该礼包内的载具。', en: 'You already own the vehicle(s) in this pack.' };
   return { zh: '这个商品现在买不了。', en: 'This product cannot be bought right now.' };

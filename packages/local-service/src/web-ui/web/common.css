@@ -55,10 +55,13 @@ a.link:hover { color: var(--accent-strong); }
 .badges { display: flex; flex-wrap: wrap; gap: 5px; }
 .badge { padding: 1px 7px; border-radius: 4px; background: var(--panel-raised); color: var(--muted); font-size: 12px; }
 .badge.owned { color: var(--ok); }
-.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.buy-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-left: auto; }
 .price { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-button.buy { padding: 7px 16px; border: none; border-radius: 6px; background: var(--accent); color: #1b1408; font: inherit; font-weight: 600; cursor: pointer; }
+button.buy { padding: 6px 12px; border: 1px solid transparent; border-radius: 6px; background: var(--accent); color: #1b1408; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 button.buy:hover { background: var(--accent-strong); }
-button.buy:disabled { background: var(--panel-raised); color: var(--muted); cursor: default; }
+button.buy.free { background: var(--panel-raised); color: var(--accent); border-color: var(--accent); }
+button.buy.free:hover { background: var(--accent); color: #1b1408; }
+button.buy:disabled, button.buy.free:disabled { background: var(--panel-raised); border-color: transparent; color: var(--muted); cursor: default; }
 button:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
 .empty { color: var(--muted); padding: 24px 0; }

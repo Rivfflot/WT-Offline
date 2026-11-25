@@ -21,7 +21,7 @@ import {
   requireWebActionAccount,
   selectWebViewAccount,
 } from '../web-ui/web-helpers.ts';
-import { buyMarketplaceCoupon } from './inventory-rules.ts';
+import { buyFreeMarketplaceCoupon, buyMarketplaceCoupon } from './inventory-rules.ts';
 import type { InventoryCatalogue } from './itemdef-catalogue.ts';
 import type { MarketplaceListing } from './itemdef-types.ts';
 
@@ -106,13 +106,19 @@ export class MarketplaceService implements Service {
     if (!Number.isSafeInteger(itemdefId) || itemdefId <= 0 || !Number.isSafeInteger(rawQuantity) || rawQuantity < 1 || rawQuantity > this.#maxPerPurchase) {
       return jsonResponse({ ok: false, message: { zh: `请求无效：每次购买 1～${this.#maxPerPurchase} 张。`, en: `Invalid request: buy 1 to ${this.#maxPerPurchase} coupons at a time.` } }, 'marketplace buy: bad params');
     }
+    if (body.payMethod !== undefined && body.payMethod !== 'gjn' && body.payMethod !== 'free') {
+      return jsonResponse({ ok: false, message: { zh: '不支持这种支付方式。', en: 'Unsupported payment method.' } }, 'marketplace buy: bad payMethod');
+    }
+    const isFree = body.payMethod === 'free';
     const quantity = rawQuantity;
     const listing = this.#catalogue.marketplaceListing(itemdefId);
     if (!listing) return jsonResponse({ ok: false, message: { zh: '没有找到这张兑换券。', en: 'Coupon not found.' } }, `marketplace buy: unknown ${itemdefId}`);
 
     let errorReason: 'NOT_FOUND' | 'NOT_ENOUGH_GJN' | undefined;
     this.#profiles.updateWhen(account.userId, (saved) => {
-      const res = buyMarketplaceCoupon(saved, this.#catalogue, itemdefId, quantity);
+      const res = isFree
+        ? buyFreeMarketplaceCoupon(saved, this.#catalogue, itemdefId, quantity, this.#maxPerPurchase)
+        : buyMarketplaceCoupon(saved, this.#catalogue, itemdefId, quantity, this.#maxPerPurchase);
       if (!res.ok) {
         errorReason = res.reason;
         return false;
@@ -121,21 +127,28 @@ export class MarketplaceService implements Service {
     });
 
     if (errorReason === 'NOT_ENOUGH_GJN') {
-      return jsonResponse({ ok: false, message: { zh: 'GJN 不够。可以在商店的"兑换码"页用 GJN 充值码补充。', en: 'Not enough GJN. A GJN code on the Redeem tab of the store adds more.' } }, `marketplace buy ${itemdefId}: NOMONEY`);
+      return jsonResponse({ ok: false, message: { zh: 'GJN 不够。可直接点「老福爷付过了」，或在商店的"兑换码"页用 GJN 充值码补充。', en: 'Not enough GJN. Use "老福爷付过了" or a GJN code on the Redeem tab of the store.' } }, `marketplace buy ${itemdefId}: NOMONEY`);
     }
     if (errorReason) {
       return jsonResponse({ ok: false, message: { zh: '购买失败。', en: 'Purchase failed.' } }, `marketplace buy ${itemdefId}: ${errorReason}`);
     }
 
     this.#notifyInventoryChanged();
-    return jsonResponse({
-      ok: true,
-      message: {
+    const costSummary = isFree ? 'free' : `${gjnText(listing.gjnCostCents * quantity)} GJN`;
+    return jsonResponse({ ok: true, message: buySuccessMessage(listing, quantity, isFree) }, `marketplace buy ${itemdefId} x${quantity} (${costSummary})`);
+  }
+}
+
+function buySuccessMessage(listing: MarketplaceListing, quantity: number, isFree: boolean): { zh: string; en: string } {
+  return isFree
+    ? {
+        zh: `老福爷付过了！「${listing.title.zh}」兑换券 ×${quantity} 已放进游戏库存，可在机库的"道具 → 库存"里使用。`,
+        en: `Paid by 老福爷! ${quantity} × "${listing.title.en}" coupon is in your inventory (Items → Inventory in the hangar).`,
+      }
+    : {
         zh: `已购买「${listing.title.zh}」兑换券 ×${quantity}，已放进游戏库存，可在机库的"道具 → 库存"里使用。`,
         en: `Bought ${quantity} × "${listing.title.en}" coupon. It is in your inventory (Items → Inventory in the hangar).`,
-      },
-    }, `marketplace buy ${itemdefId} x${quantity} (${gjnText(listing.gjnCostCents * quantity)} GJN)`);
-  }
+      };
 }
 
 function isListingAlreadyActivated(profile: BlkBlock, listing: MarketplaceListing, unlockedSet: ReadonlySet<string>): boolean {

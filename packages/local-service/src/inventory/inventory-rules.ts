@@ -247,15 +247,36 @@ export function buyMarketplaceCoupon(
   catalogue: InventoryCatalogue,
   itemdefId: number,
   quantity: number,
+  maxPerPurchase: number,
 ): MarketBuyOutcome {
-  const listing = catalogue.marketplaceListing(itemdefId);
-  if (!listing || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20) {
-    return { ok: false, reason: 'NOT_FOUND' };
-  }
+  const listing = validCouponPurchase(catalogue, itemdefId, quantity, maxPerPurchase);
+  if (!listing) return { ok: false, reason: 'NOT_FOUND' };
   const totalCost = listing.gjnCostCents * quantity;
   if (balanceOf(profile).gjnCents < totalCost) return { ok: false, reason: 'NOT_ENOUGH_GJN' };
 
   payGjnCents(profile, totalCost);
-  const item = grantExternalItem(profile, itemdefId, quantity);
-  return { ok: true, item };
+  return { ok: true, item: grantExternalItem(profile, itemdefId, quantity) };
+}
+
+/** Direct free marketplace coupon claim ("老福爷付过了") without deducting GJN. */
+export function buyFreeMarketplaceCoupon(
+  profile: BlkBlock,
+  catalogue: InventoryCatalogue,
+  itemdefId: number,
+  quantity: number,
+  maxPerPurchase: number,
+): MarketBuyOutcome {
+  const listing = validCouponPurchase(catalogue, itemdefId, quantity, maxPerPurchase);
+  if (!listing) return { ok: false, reason: 'NOT_FOUND' };
+  return { ok: true, item: grantExternalItem(profile, itemdefId, quantity) };
+}
+
+function validCouponPurchase(
+  catalogue: InventoryCatalogue,
+  itemdefId: number,
+  quantity: number,
+  maxPerPurchase: number,
+) {
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > maxPerPurchase) return undefined;
+  return catalogue.marketplaceListing(itemdefId);
 }

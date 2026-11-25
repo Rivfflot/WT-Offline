@@ -55,6 +55,14 @@ export function buyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFilet
   return { ok: true };
 }
 
+/** Direct free purchase ("老福爷付过了") for players who prefer not to farm GJN. */
+export function buyFreeStoreProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): GjnPurchaseOutcome {
+  if (product.gjnCostCents === undefined) return { ok: false, reason: 'NOT_FOUND' };
+  if (!canBuyGjnProduct(profile, product, nowFiletime)) return { ok: false, reason: 'ALREADY_BOUGHT' };
+
+  grantProductRewards(profile, product, nowFiletime);
+  return { ok: true };
+}
 
 function grantProductRewards(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): void {
   if (product.id !== 'PremiumAccount') recordEntitlementPurchase(profile, product.id);
