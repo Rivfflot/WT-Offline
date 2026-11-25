@@ -35,6 +35,7 @@ const NICK_MAX_LENGTH = 16;
 export class AccountStore {
   readonly #path: string;
   #file: AccountFile;
+  #lastSignedInUserId: string | undefined;
 
   constructor(dataFolder: string) {
     this.#path = join(dataFolder, 'accounts.json');
@@ -45,6 +46,7 @@ export class AccountStore {
     const existing = this.#find(login);
     if (existing) {
       if (!verifyPassword(password, existing.passwordHash)) return { kind: 'wrong-password' };
+      this.#lastSignedInUserId = existing.userId;
       return { kind: 'signed-in', account: existing, registered: false };
     }
 
@@ -52,7 +54,16 @@ export class AccountStore {
     const account: Account = { login, userId, nick: nickFromLogin(login, userId), passwordHash: hashPassword(password), created: new Date().toISOString() };
     this.#file = { ...this.#file, nextUserId: this.#file.nextUserId + 1, accounts: [...this.#file.accounts, account] };
     writeFileAtomic(this.#path, JSON.stringify(this.#file, null, 2));
+    this.#lastSignedInUserId = userId;
     return { kind: 'signed-in', account, registered: true };
+  }
+
+  /**
+   * The account that most recently signed in during this service run (for defaulting the initial
+   * read-only account dropdown in the built-in browser; never used as a fallback on mutations).
+   */
+  lastSignedIn(): Account | undefined {
+    return this.#lastSignedInUserId ? this.byUserId(this.#lastSignedInUserId) : undefined;
   }
 
   all(): readonly Account[] {

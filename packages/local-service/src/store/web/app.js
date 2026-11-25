@@ -35,6 +35,10 @@ function applyStaticTexts() {
 
 async function loadState(userId) {
   state = await WtoUi.getJson('/store/api/state' + (userId ? '?userId=' + encodeURIComponent(userId) : ''));
+  if (userId && !state.activeUserId) {
+    WtoUi.clearSavedAccount();
+    return loadState('');
+  }
   renderHeader();
   renderFilters();
   renderContent();
@@ -165,7 +169,10 @@ async function redeem() {
   await loadState(state.activeUserId);
 }
 
-$('accountSelect').onchange = (event) => loadState(event.target.value);
+$('accountSelect').onchange = (event) => {
+  WtoUi.saveAccount(event.target.value);
+  loadState(event.target.value);
+};
 $('searchInput').oninput = renderContent;
 $('countryFilter').onchange = renderContent;
 $('rankFilter').onchange = renderContent;

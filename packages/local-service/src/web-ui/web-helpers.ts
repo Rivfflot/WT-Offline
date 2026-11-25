@@ -70,11 +70,12 @@ export function jsonResponse(payload: unknown, summary: string): ServiceResponse
 /**
  * Select the account displayed in a read-only web state query:
  * - when `requestedUserId` is provided, look up that exact account (never falling back to another);
- * - when `requestedUserId` is omitted on initial page load, default the UI selector to the first registered account.
+ * - when `requestedUserId` is omitted on initial page load, default the UI selector to the account
+ *   currently signed into the game in this session, or the first registered account otherwise.
  */
 export function selectWebViewAccount(accounts: AccountStore, requestedUserId: string | null): Account | undefined {
   const trimmed = requestedUserId?.trim() ?? '';
-  return trimmed ? accounts.byUserId(trimmed) : accounts.all()[0];
+  return trimmed ? accounts.byUserId(trimmed) : (accounts.lastSignedIn() ?? accounts.all()[0]);
 }
 
 /**

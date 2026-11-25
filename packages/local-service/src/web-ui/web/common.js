@@ -64,13 +64,21 @@ const WtoUi = (() => {
     return img;
   }
 
-  /** The account the player picked last time on either page (kept in the built-in browser). */
+  /**
+   * Manual account override chosen in the page dropdown during this browser session.
+   * Kept in sessionStorage (not auto-written on initial load) so opening the store or
+   * marketplace defaults to the account currently signed into the game.
+   */
   function savedAccount() {
-    try { return localStorage.getItem(ACCOUNT_KEY) || ''; } catch (error) { return ''; }
+    try { return sessionStorage.getItem(ACCOUNT_KEY) || ''; } catch (error) { return ''; }
   }
 
   function saveAccount(userId) {
-    try { localStorage.setItem(ACCOUNT_KEY, userId); } catch (error) { /* storage unavailable: the choice is not kept */ }
+    try { sessionStorage.setItem(ACCOUNT_KEY, userId); } catch (error) { /* storage unavailable */ }
+  }
+
+  function clearSavedAccount() {
+    try { sessionStorage.removeItem(ACCOUNT_KEY); } catch (error) { /* storage unavailable */ }
   }
 
   function fillAccountSelect(select, accounts, currentId) {
@@ -94,5 +102,5 @@ const WtoUi = (() => {
     element.className = 'notice ' + (ok ? 'ok' : 'err');
   }
 
-  return { lang, query, text, tr, num, gjn, escapeHtml, label, getJson, postJson, loadLabels, iconImg, savedAccount, saveAccount, fillAccountSelect, pageLink, showNotice };
+  return { lang, query, text, tr, num, gjn, escapeHtml, label, getJson, postJson, loadLabels, iconImg, savedAccount, saveAccount, clearSavedAccount, fillAccountSelect, pageLink, showNotice };
 })();
