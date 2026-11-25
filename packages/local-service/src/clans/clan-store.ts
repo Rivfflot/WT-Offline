@@ -1,77 +1,73 @@
 /**
  * Persistent local squadron (clan) directory & state store (`<data>/clans.json`),
- * backing search, leaderboards, creation, membership, roles, activity, and logs
- * (implementation notes; implementation notes section I).
+ * delegating queries, lifecycle, and membership rules to `clan-queries.ts`,
+ * `clan-lifecycle.ts`, and `clan-membership.ts` (implementation notes; implementation notes I).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BlkBlock } from '@wto/blk';
 import type { Account } from '../accounts/account-store.ts';
 import type { ClanEconomy } from '../game-data/datasets/clan-economy.ts';
-import { canAfford, pay, type Price } from '../profile/profile-currency.ts';
 import {
   clanMembershipOf,
   clearClanMembership,
   setClanMembership,
   setPendingClanRequest,
   syncStoredClanEarnedExp,
-  type ClanKind,
 } from '../profile/profile-clan.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import { writeFileAtomic } from '../storage/atomic-file.ts';
-import { totalPeriodActivityOf } from './clan-blk.ts';
-import { buildDefaultPeriods, createDefaultClans } from './clan-seeds.ts';
 import {
-  ClanRole,
-  roleNameOf,
-  type ClanBestReward,
-  type ClanLogEntry,
-  type ClanMemberRecord,
-  type ClanRecord,
-} from './clan-types.ts';
+  createClanInState,
+  editClanInfoInState,
+  upgradeClanToNormalInState,
+  upgradeMembersLimitInState,
+  type ClanInfoChanges,
+  type CreateClanInput,
+  type StoredClansState,
+} from './clan-lifecycle.ts';
+import {
+  acceptCandidateOnClan,
+  changeMemberRoleOnClan,
+  dismissMemberOnClan,
+  editBlacklistOnClan,
+  hasClanManageRight,
+  leaveClanInState,
+  rejectCandidateOnClan,
+  requestOrCancelMembershipInState,
+  type MembershipRequestQuery,
+} from './clan-membership.ts';
+import { findClanInList, queryClanLeaderboard, type LeaderboardQuery } from './clan-queries.ts';
+import { createDefaultClans } from './clan-seeds.ts';
+import { ClanRole, type ClanBestReward, type ClanMemberRecord, type ClanRecord } from './clan-types.ts';
 
-interface StoredClansFile {
-  nextClanId: number;
-  clans: ClanRecord[];
-}
-
-export interface LeaderboardQuery {
-  readonly start: number;
-  readonly count: number;
-  readonly sortField: string;
-  readonly clanId?: string | undefined;
-  readonly prefix?: string | undefined;
-  readonly filterOpen?: boolean | undefined;
-  readonly filterNotFull?: boolean | undefined;
-  readonly filterAutoAccept?: boolean | undefined;
-}
+export type { LeaderboardQuery };
 
 export class ClanStore {
   readonly #filePath: string;
-  #state: StoredClansFile;
+  #state: StoredClansState;
 
   constructor(dataFolder: string) {
     this.#filePath = join(dataFolder, 'clans.json');
     this.#state = this.#loadOrSeed();
   }
 
-  #loadOrSeed(): StoredClansFile {
+  #loadOrSeed(): StoredClansState {
     if (existsSync(this.#filePath)) {
-      const parsed = JSON.parse(readFileSync(this.#filePath, 'utf8')) as StoredClansFile;
-      if (Array.isArray(parsed.clans) && typeof parsed.nextClanId === 'number') {
-        return parsed;
-      }
+      const parsed = JSON.parse(readFileSync(this.#filePath, 'utf8')) as StoredClansState;
+      if (Array.isArray(parsed.clans) && typeof parsed.nextClanId === 'number') return parsed;
     }
-    const seeded: StoredClansFile = {
-      nextClanId: 600001,
-      clans: createDefaultClans(),
-    };
+    const seeded: StoredClansState = { nextClanId: 600001, clans: createDefaultClans() };
     this.#save(seeded);
     return seeded;
   }
 
-  #save(state: StoredClansFile = this.#state): void {
+  #save(state: StoredClansState = this.#state): void {
     writeFileAtomic(this.#filePath, JSON.stringify(state, null, 2));
+  }
+
+  #resolveClan(clanId: string | undefined, userId: string): ClanRecord | undefined {
+    return clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(userId)?.clan;
   }
 
   byId(clanId: string): ClanRecord | undefined {
@@ -79,21 +75,7 @@ export class ClanStore {
   }
 
   findClan(query: { readonly clanId?: string | undefined; readonly clanName?: string | undefined; readonly clanTag?: string | undefined }): ClanRecord | undefined {
-    if (query.clanId && query.clanId !== '-1') {
-      const byId = this.byId(query.clanId);
-      if (byId) return byId;
-    }
-    if (query.clanName) {
-      const lower = query.clanName.toLowerCase();
-      const byName = this.#state.clans.find((c) => c.name.toLowerCase() === lower);
-      if (byName) return byName;
-    }
-    if (query.clanTag) {
-      const lower = query.clanTag.toLowerCase();
-      const byTag = this.#state.clans.find((c) => c.tag.toLowerCase() === lower);
-      if (byTag) return byTag;
-    }
-    return undefined;
+    return findClanInList(this.#state.clans, query);
   }
 
   clanOfUser(userId: string): { readonly clan: ClanRecord; readonly member: ClanMemberRecord } | undefined {
@@ -120,7 +102,6 @@ export class ClanStore {
     return undefined;
   }
 
-  /** Keep a player's profile top-level clan fields and earned squadron RP aligned with `clans.json`. */
   syncProfile(profile: BlkBlock, account: Account): void {
     const found = this.clanOfUser(account.userId);
     if (found) {
@@ -132,13 +113,7 @@ export class ClanStore {
           this.#save();
         }
       }
-      setClanMembership(profile, {
-        clanId: clan.id,
-        clanTag: clan.tag,
-        clanName: clan.name,
-        clanType: clan.type,
-        role: member.role,
-      });
+      setClanMembership(profile, { clanId: clan.id, clanTag: clan.tag, clanName: clan.name, clanType: clan.type, role: member.role });
       syncStoredClanEarnedExp(profile, member.earnedSquadronExp);
       return;
     }
@@ -152,216 +127,25 @@ export class ClanStore {
   }
 
   queryLeaderboard(query: LeaderboardQuery): ReadonlyArray<{ readonly clan: ClanRecord; readonly pos: number }> {
-    const sorted = [...this.#state.clans].sort((a, b) => metricOf(b, query.sortField) - metricOf(a, query.sortField));
-    const withPos = sorted.map((clan, index) => ({ clan, pos: index }));
-
-    if (query.clanId && query.clanId !== '-1') {
-      return withPos.filter((entry) => entry.clan.id === query.clanId);
-    }
-
-    const prefix = query.prefix?.trim().toLowerCase() ?? '';
-    const filtered = withPos.filter(({ clan }) => {
-      if (query.filterOpen && clan.status === 'closed') return false;
-      if (query.filterNotFull && clan.members.length >= clan.mlimit) return false;
-      if (query.filterAutoAccept && !clan.autoaccept) return false;
-      if (prefix) {
-        const strippedTag = stripDecorators(clan.tag).toLowerCase();
-        const matchName = clan.name.toLowerCase().includes(prefix);
-        const matchTag = clan.tag.toLowerCase().includes(prefix) || strippedTag.includes(prefix);
-        if (!matchName && !matchTag) return false;
-      }
-      return true;
-    });
-
-    const start = Math.max(0, query.start);
-    const count = query.count > 0 ? query.count : 20;
-    return filtered.slice(start, start + count);
+    return queryClanLeaderboard(this.#state.clans, query);
   }
 
-  createClan(
-    profile: BlkBlock,
-    account: Account,
-    economy: ClanEconomy,
-    input: {
-      readonly name: string;
-      readonly tag: string;
-      readonly slogan: string;
-      readonly region: string;
-      readonly desc: string;
-      readonly announcement: string;
-      readonly type: ClanKind;
-      readonly offered: Price;
-    },
-    nowSec = Math.floor(Date.now() / 1000),
-  ): RuleOutcome {
-    if (this.clanOfUser(account.userId)) return refused('NOT_AVAILABLE');
-    const name = input.name.trim();
-    const tag = input.tag.trim();
-    if (!name || !tag) return refused('BAD_PARAMS');
-
-    if (this.#state.clans.some((c) => c.name.toLowerCase() === name.toLowerCase() || stripDecorators(c.tag).toLowerCase() === stripDecorators(tag).toLowerCase())) {
-      return refused('NOT_AVAILABLE');
+  createClan(profile: BlkBlock, account: Account, economy: ClanEconomy, input: CreateClanInput, nowSec = nowSeconds()): RuleOutcome {
+    const outcome = createClanInState(this.#state, profile, account, economy, input, nowSec);
+    if (outcome.ok) {
+      this.#save();
+      this.syncProfile(profile, account);
     }
-
-    const expectedPrice: Price = input.type === 'battalion'
-      ? { silverLions: economy.battalionCreateSilver, goldenEagles: economy.battalionCreateGold }
-      : { silverLions: economy.normalCreateSilver, goldenEagles: economy.normalCreateGold };
-
-    if (input.offered.silverLions !== expectedPrice.silverLions || input.offered.goldenEagles !== expectedPrice.goldenEagles) {
-      return refused('PRICE_CHANGED');
-    }
-    if (!canAfford(profile, expectedPrice)) return refused('NOT_ENOUGH_MONEY');
-
-    this.#clearCandidateEverywhere(account.userId);
-    pay(profile, expectedPrice);
-
-    const id = String(this.#state.nextClanId++);
-    const todayDay = Math.floor(nowSec / 86400);
-    const periods = buildDefaultPeriods(todayDay, 360);
-    const earnedSquadronExp = periods.reduce((s, p) => s + p.exp, 0);
-
-    const leaderMember: ClanMemberRecord = {
-      uid: account.userId,
-      nick: account.nick,
-      role: ClanRole.LEADER,
-      joinDateSec: nowSec,
-      curActivity: 360,
-      totalActivity: periods.reduce((s, p) => s + p.activity, 0),
-      earnedSquadronExp,
-      ratingArc: 1500,
-      ratingHist: 1500,
-      ratingSim: 1500,
-      periods,
-    };
-
-    const created: ClanRecord = {
-      id,
-      name,
-      tag,
-      lastPaidTag: tag,
-      type: input.type,
-      slogan: input.slogan,
-      desc: input.type === 'normal' ? input.desc : '',
-      announcement: input.announcement,
-      region: input.region,
-      status: 'open',
-      autoaccept: true,
-      mlimit: input.type === 'battalion' ? 10 : 128,
-      mspent: 0,
-      cdateSec: nowSec,
-      changedByUid: account.userId,
-      changedByNick: account.nick,
-      changedTimeSec: nowSec,
-      regionLastUpdatedSec: input.region ? nowSec : 0,
-      stats: {
-        dr_era5_arc: 1500,
-        dr_era5_hist: 1500,
-        dr_era5_sim: 1500,
-        akills_arc: 0,
-        akills_hist: 0,
-        akills_sim: 0,
-        gkills_arc: 0,
-        gkills_hist: 0,
-        gkills_sim: 0,
-        deaths_arc: 0,
-        deaths_hist: 0,
-        deaths_sim: 0,
-        ftime_arc: 0,
-        ftime_hist: 0,
-        ftime_sim: 0,
-      },
-      members: [leaderMember],
-      candidates: [],
-      blacklist: [],
-      logs: [
-        {
-          id: 1,
-          ev: 'create',
-          timeSec: nowSec,
-          uId: account.userId,
-          uN: account.nick,
-          name,
-          type: input.type,
-          tag,
-          desc: input.type === 'normal' ? input.desc : '',
-          slogan: input.slogan,
-          region: input.region,
-          announcement: input.announcement,
-        },
-      ],
-      bestRewards: [],
-    };
-
-    this.#state.clans.unshift(created);
-    this.#save();
-    this.syncProfile(profile, account);
-    return ACCEPTED;
+    return outcome;
   }
 
-  editClanInfo(
-    profile: BlkBlock,
-    account: Account,
-    economy: ClanEconomy,
-    clanId: string,
-    changes: {
-      readonly name?: string | undefined;
-      readonly tag?: string | undefined;
-      readonly desc?: string | undefined;
-      readonly slogan?: string | undefined;
-      readonly announcement?: string | undefined;
-      readonly region?: string | undefined;
-      readonly status?: 'open' | 'closed' | undefined;
-    },
-    nowSec = Math.floor(Date.now() / 1000),
-  ): RuleOutcome {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(account.userId)?.clan;
-    if (!clan) return refused('NOT_AVAILABLE');
-
-    const changedPrimary = (changes.name !== undefined && changes.name !== clan.name)
-      || (changes.tag !== undefined && changes.tag !== clan.tag);
-    if (changedPrimary && clan.type === 'battalion') {
-      const isNameChanged = changes.name !== undefined && changes.name !== clan.name;
-      const isCoreTagChanged = changes.tag !== undefined && stripDecorators(changes.tag) !== stripDecorators(clan.tag);
-      if (isNameChanged || isCoreTagChanged) {
-        const editCost: Price = { silverLions: economy.battalionPrimaryEditSilver, goldenEagles: economy.battalionPrimaryEditGold };
-        if (!canAfford(profile, editCost)) return refused('NOT_ENOUGH_MONEY');
-        pay(profile, editCost);
-      }
+  editClanInfo(profile: BlkBlock, account: Account, economy: ClanEconomy, clanId: string, changes: ClanInfoChanges, nowSec = nowSeconds()): RuleOutcome {
+    const outcome = editClanInfoInState(this.#resolveClan(clanId, account.userId), profile, account, economy, changes, nowSec);
+    if (outcome.ok) {
+      this.#save();
+      this.syncProfile(profile, account);
     }
-
-    if (changes.name !== undefined && changes.name.trim()) clan.name = changes.name.trim();
-    if (changes.tag !== undefined && changes.tag.trim()) {
-      clan.tag = changes.tag.trim();
-      clan.lastPaidTag = clan.tag;
-    }
-    if (changes.desc !== undefined) clan.desc = changes.desc;
-    if (changes.slogan !== undefined) clan.slogan = changes.slogan;
-    if (changes.announcement !== undefined) clan.announcement = changes.announcement;
-    if (changes.region !== undefined && changes.region !== clan.region) {
-      clan.region = changes.region;
-      clan.regionLastUpdatedSec = nowSec;
-    }
-    if (changes.status !== undefined) clan.status = changes.status;
-
-    clan.changedByUid = account.userId;
-    clan.changedByNick = account.nick;
-    clan.changedTimeSec = nowSec;
-    this.#appendLog(clan, {
-      ev: 'info',
-      timeSec: nowSec,
-      uId: account.userId,
-      uN: account.nick,
-      name: clan.name,
-      tag: clan.tag,
-      desc: clan.desc,
-      slogan: clan.slogan,
-      region: clan.region,
-      announcement: clan.announcement,
-      status: clan.status,
-    });
-    this.#save();
-    this.syncProfile(profile, account);
-    return ACCEPTED;
+    return outcome;
   }
 
   upgradeClanToNormal(
@@ -370,350 +154,103 @@ export class ClanStore {
     economy: ClanEconomy,
     clanId: string,
     input: { readonly tag: string; readonly desc: string; readonly announcement: string },
-    nowSec = Math.floor(Date.now() / 1000),
+    nowSec = nowSeconds(),
   ): RuleOutcome {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(account.userId)?.clan;
-    if (!clan || clan.type !== 'battalion') return refused('NOT_AVAILABLE');
-
-    const goldCost = Math.max(0, economy.upgradeBattalionToNormalGold - clan.mspent);
-    const price: Price = { silverLions: economy.upgradeBattalionToNormalSilver, goldenEagles: goldCost };
-    if (!canAfford(profile, price)) return refused('NOT_ENOUGH_MONEY');
-
-    pay(profile, price);
-    clan.type = 'normal';
-    clan.mlimit = 128;
-    if (input.tag.trim()) {
-      clan.tag = input.tag.trim();
-      clan.lastPaidTag = clan.tag;
+    const outcome = upgradeClanToNormalInState(this.#resolveClan(clanId, account.userId), profile, account, economy, input, nowSec);
+    if (outcome.ok) {
+      this.#save();
+      this.syncProfile(profile, account);
     }
-    clan.desc = input.desc;
-    clan.announcement = input.announcement;
-    clan.changedByUid = account.userId;
-    clan.changedByNick = account.nick;
-    clan.changedTimeSec = nowSec;
-
-    this.#appendLog(clan, {
-      ev: 'upgrade',
-      timeSec: nowSec,
-      uId: account.userId,
-      uN: account.nick,
-      type: 'normal',
-      tag: clan.tag,
-      desc: clan.desc,
-    });
-    this.#save();
-    this.syncProfile(profile, account);
-    return ACCEPTED;
+    return outcome;
   }
 
-  upgradeMembersLimit(
-    profile: BlkBlock,
-    account: Account,
-    economy: ClanEconomy,
-    clanId: string,
-    nowSec = Math.floor(Date.now() / 1000),
-  ): RuleOutcome {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(account.userId)?.clan;
-    if (!clan || clan.type !== 'battalion') return refused('NOT_AVAILABLE');
-    if (clan.mlimit >= economy.battalionMembersUpgradeLimit) return refused('NOT_AVAILABLE');
-
-    const price: Price = { silverLions: 0, goldenEagles: economy.battalionMembersUpgradeGold };
-    if (!canAfford(profile, price)) return refused('NOT_ENOUGH_MONEY');
-
-    const oldLimit = clan.mlimit;
-    pay(profile, price);
-    clan.mlimit = Math.min(economy.battalionMembersUpgradeLimit, clan.mlimit + economy.battalionMembersUpgradeStep);
-    clan.mspent += economy.battalionMembersUpgradeGold;
-
-    this.#appendLog(clan, {
-      ev: 'upgrade_members',
-      timeSec: nowSec,
-      uId: account.userId,
-      uN: account.nick,
-      old: String(oldLimit),
-      new: String(clan.mlimit),
-    });
-    this.#save();
-    this.syncProfile(profile, account);
-    return ACCEPTED;
+  upgradeMembersLimit(profile: BlkBlock, account: Account, economy: ClanEconomy, clanId: string, nowSec = nowSeconds()): RuleOutcome {
+    const outcome = upgradeMembersLimitInState(this.#resolveClan(clanId, account.userId), profile, account, economy, nowSec);
+    if (outcome.ok) {
+      this.#save();
+      this.syncProfile(profile, account);
+    }
+    return outcome;
   }
 
-  setMembershipRequirements(clanId: string, account: Account, reqBlk: BlkBlock | undefined, autoaccept: boolean): void {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(account.userId)?.clan;
-    if (!clan) return;
+  setMembershipRequirements(clanId: string, account: Account, reqBlk: BlkBlock | undefined, autoaccept: boolean): boolean {
+    const clan = this.#resolveClan(clanId, account.userId);
+    if (!clan || !hasClanManageRight(clan, account.userId)) return false;
     clan.autoaccept = autoaccept;
     if (reqBlk) clan.membershipReqBlk = structuredClone(reqBlk);
     else delete clan.membershipReqBlk;
     this.#save();
+    return true;
   }
 
-  requestOrCancelMembership(
-    profile: BlkBlock,
-    account: Account,
-    query: {
-      readonly clanId?: string | undefined;
-      readonly clanName?: string | undefined;
-      readonly clanTag?: string | undefined;
-      readonly cancel?: boolean | undefined;
-      readonly comment?: string | undefined;
-    },
-    nowSec = Math.floor(Date.now() / 1000),
-  ): RuleOutcome {
-    if (query.cancel || (!query.clanId && !query.clanName && !query.clanTag) || query.clanId === '-1') {
-      this.#clearCandidateEverywhere(account.userId);
+  requestOrCancelMembership(profile: BlkBlock, account: Account, query: MembershipRequestQuery, nowSec = nowSeconds()): RuleOutcome {
+    const res = requestOrCancelMembershipInState(this.#state.clans, this.findClan(query), Boolean(this.clanOfUser(account.userId)), account, query, nowSec);
+    if (res.mutated) {
       this.#save();
       this.syncProfile(profile, account);
-      return ACCEPTED;
     }
-
-    if (this.clanOfUser(account.userId)) return refused('NOT_AVAILABLE');
-    const clan = this.findClan(query);
-    if (!clan || clan.status === 'closed' || clan.members.length >= clan.mlimit) return refused('NOT_AVAILABLE');
-    if (clan.blacklist.some((b) => b.uid === account.userId)) return refused('NOT_AVAILABLE');
-
-    this.#clearCandidateEverywhere(account.userId);
-
-    if (clan.autoaccept) {
-      this.#addMemberToClan(clan, account.userId, account.nick, ClanRole.REGULAR, account.userId, account.nick, nowSec);
-    } else {
-      clan.candidates.push({
-        uid: account.userId,
-        nick: account.nick,
-        comment: query.comment ?? '',
-        dateSec: nowSec,
-      });
-    }
-    this.#save();
-    this.syncProfile(profile, account);
-    return ACCEPTED;
+    return res.outcome;
   }
 
-  leaveClan(profile: BlkBlock, account: Account, nowSec = Math.floor(Date.now() / 1000)): RuleOutcome {
-    const found = this.clanOfUser(account.userId);
-    if (!found) return refused('NOT_AVAILABLE');
-    const { clan } = found;
-
-    clan.members = clan.members.filter((m) => m.uid !== account.userId);
-    if (clan.members.length === 0) {
-      this.#state.clans = this.#state.clans.filter((c) => c.id !== clan.id);
-    } else {
-      if (!clan.members.some((m) => m.role === ClanRole.LEADER)) {
-        clan.members[0] = { ...clan.members[0]!, role: ClanRole.LEADER };
-      }
-      this.#appendLog(clan, {
-        ev: 'rem',
-        timeSec: nowSec,
-        uId: account.userId,
-        uN: account.nick,
-        uid: account.userId,
-        nick: account.nick,
-      });
+  leaveClan(profile: BlkBlock, account: Account, nowSec = nowSeconds()): RuleOutcome {
+    const res = leaveClanInState(this.#state.clans, this.clanOfUser(account.userId)?.clan, account, nowSec);
+    if (res.outcome.ok) {
+      this.#state.clans = res.nextClans;
+      this.#save();
+      clearClanMembership(profile);
     }
-    this.#save();
-    clearClanMembership(profile);
-    return ACCEPTED;
+    return res.outcome;
   }
 
   disbandClan(profile: BlkBlock, account: Account, clanId?: string): RuleOutcome {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(account.userId)?.clan;
-    if (!clan) return refused('NOT_AVAILABLE');
+    const clan = this.#resolveClan(clanId, account.userId);
+    const role = clan?.members.find((m) => m.uid === account.userId)?.role;
+    if (!clan || (role !== ClanRole.LEADER && role !== ClanRole.CLANADMIN)) return refused('NOT_AVAILABLE');
     this.#state.clans = this.#state.clans.filter((c) => c.id !== clan.id);
     this.#save();
     this.syncProfile(profile, account);
     return ACCEPTED;
   }
 
-  acceptCandidate(initiator: Account, clanId: string | undefined, targetUid: string, targetNick: string, role: number, nowSec = Math.floor(Date.now() / 1000)): boolean {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(initiator.userId)?.clan;
-    if (!clan || clan.members.length >= clan.mlimit) return false;
-    const cand = clan.candidates.find((c) => c.uid === targetUid);
-    const nick = cand?.nick ?? targetNick;
-    clan.candidates = clan.candidates.filter((c) => c.uid !== targetUid);
-    this.#addMemberToClan(clan, targetUid, nick, role || ClanRole.REGULAR, initiator.userId, initiator.nick, nowSec);
+  acceptCandidate(initiator: Account, clanId: string | undefined, targetUid: string, targetNick: string, role: number, nowSec = nowSeconds()): boolean {
+    if (!acceptCandidateOnClan(this.#resolveClan(clanId, initiator.userId), initiator, targetUid, targetNick, role, nowSec)) return false;
     this.#save();
     return true;
   }
 
-  rejectCandidate(initiator: Account, clanId: string | undefined, targetUid: string, comments: string, nowSec = Math.floor(Date.now() / 1000)): boolean {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(initiator.userId)?.clan;
-    if (!clan) return false;
-    const cand = clan.candidates.find((c) => c.uid === targetUid);
-    if (!cand) return false;
-    clan.candidates = clan.candidates.filter((c) => c.uid !== targetUid);
-    this.#appendLog(clan, {
-      ev: 'reject_candidate',
-      timeSec: nowSec,
-      uId: initiator.userId,
-      uN: initiator.nick,
-      uid: cand.uid,
-      nick: cand.nick,
-      comments,
-    });
+  rejectCandidate(initiator: Account, clanId: string | undefined, targetUid: string, comments: string, nowSec = nowSeconds()): boolean {
+    if (!rejectCandidateOnClan(this.#resolveClan(clanId, initiator.userId), initiator, targetUid, comments, nowSec)) return false;
     this.#save();
     return true;
   }
 
-  dismissMember(initiator: Account, targetUid: string, comments: string, nowSec = Math.floor(Date.now() / 1000)): boolean {
-    const clan = this.clanOfUser(initiator.userId)?.clan;
-    if (!clan || targetUid === initiator.userId) return false;
-    const member = clan.members.find((m) => m.uid === targetUid);
-    if (!member) return false;
-    clan.members = clan.members.filter((m) => m.uid !== targetUid);
-    this.#appendLog(clan, {
-      ev: 'rem',
-      timeSec: nowSec,
-      uId: initiator.userId,
-      uN: initiator.nick,
-      uid: member.uid,
-      nick: member.nick,
-      comments,
-    });
+  dismissMember(initiator: Account, targetUid: string, comments: string, nowSec = nowSeconds()): boolean {
+    if (!dismissMemberOnClan(this.clanOfUser(initiator.userId)?.clan, initiator, targetUid, comments, nowSec)) return false;
     this.#save();
     return true;
   }
 
-  changeMemberRole(initiator: Account, targetUid: string, newRole: number, nowSec = Math.floor(Date.now() / 1000)): boolean {
-    const clan = this.clanOfUser(initiator.userId)?.clan;
-    if (!clan) return false;
-    const idx = clan.members.findIndex((m) => m.uid === targetUid);
-    if (idx < 0) return false;
-    const prev = clan.members[idx]!;
-    clan.members[idx] = { ...prev, role: newRole };
-    this.#appendLog(clan, {
-      ev: 'role',
-      timeSec: nowSec,
-      uId: initiator.userId,
-      uN: initiator.nick,
-      uid: prev.uid,
-      nick: prev.nick,
-      old: roleNameOf(prev.role),
-      new: roleNameOf(newRole),
-    });
+  changeMemberRole(initiator: Account, targetUid: string, newRole: number, nowSec = nowSeconds()): boolean {
+    if (!changeMemberRoleOnClan(this.clanOfUser(initiator.userId)?.clan, initiator, targetUid, newRole, nowSec)) return false;
     this.#save();
     return true;
   }
 
-  editBlacklist(
-    initiator: Account,
-    clanId: string | undefined,
-    targetUid: string,
-    targetNick: string,
-    add: boolean,
-    comments: string,
-    nowSec = Math.floor(Date.now() / 1000),
-  ): boolean {
-    const clan = clanId && clanId !== '-1' ? this.byId(clanId) : this.clanOfUser(initiator.userId)?.clan;
-    if (!clan) return false;
-    if (add) {
-      clan.candidates = clan.candidates.filter((c) => c.uid !== targetUid);
-      if (!clan.blacklist.some((b) => b.uid === targetUid)) {
-        clan.blacklist.push({
-          uid: targetUid,
-          nick: targetNick || `Pilot_${targetUid}`,
-          initiatorUid: initiator.userId,
-          initiatorNick: initiator.nick,
-          comments,
-          dateSec: nowSec,
-        });
-      }
-      this.#appendLog(clan, {
-        ev: 'add_to_blacklist',
-        timeSec: nowSec,
-        uId: initiator.userId,
-        uN: initiator.nick,
-        uid: targetUid,
-        nick: targetNick || `Pilot_${targetUid}`,
-        comments,
-      });
-    } else {
-      const existing = clan.blacklist.find((b) => b.uid === targetUid);
-      clan.blacklist = clan.blacklist.filter((b) => b.uid !== targetUid);
-      this.#appendLog(clan, {
-        ev: 'remove_from_blacklist',
-        timeSec: nowSec,
-        uId: initiator.userId,
-        uN: initiator.nick,
-        uid: targetUid,
-        nick: existing?.nick ?? targetNick,
-        comments,
-      });
-    }
+  editBlacklist(initiator: Account, clanId: string | undefined, targetUid: string, targetNick: string, add: boolean, comments: string, nowSec = nowSeconds()): boolean {
+    if (!editBlacklistOnClan(this.#resolveClan(clanId, initiator.userId), initiator, targetUid, targetNick, add, comments, nowSec)) return false;
     this.#save();
     return true;
   }
 
-  setBestRewards(clanId: string, rewards: readonly ClanBestReward[]): void {
+  setBestRewards(clanId: string, initiatorUserId: string, rewards: readonly ClanBestReward[]): boolean {
     const clan = this.byId(clanId);
-    if (!clan) return;
+    if (!clan || !hasClanManageRight(clan, initiatorUserId)) return false;
     clan.bestRewards = [...rewards];
     this.#save();
-  }
-
-  #addMemberToClan(
-    clan: ClanRecord,
-    uid: string,
-    nick: string,
-    role: number,
-    initiatorUid: string,
-    initiatorNick: string,
-    nowSec: number,
-  ): void {
-    if (clan.members.some((m) => m.uid === uid)) return;
-    const todayDay = Math.floor(nowSec / 86400);
-    const periods = buildDefaultPeriods(todayDay, 360);
-    clan.members.push({
-      uid,
-      nick,
-      role,
-      joinDateSec: nowSec,
-      curActivity: 360,
-      totalActivity: periods.reduce((s, p) => s + p.activity, 0),
-      earnedSquadronExp: periods.reduce((s, p) => s + p.exp, 0),
-      ratingArc: 1450,
-      ratingHist: 1500,
-      ratingSim: 1400,
-      periods,
-    });
-    this.#appendLog(clan, {
-      ev: 'add',
-      timeSec: nowSec,
-      uId: initiatorUid,
-      uN: initiatorNick,
-      uid,
-      nick,
-      role: roleNameOf(role),
-    });
-  }
-
-  #clearCandidateEverywhere(userId: string): void {
-    for (const clan of this.#state.clans) {
-      clan.candidates = clan.candidates.filter((c) => c.uid !== userId);
-    }
-  }
-
-  #appendLog(clan: ClanRecord, entry: Omit<ClanLogEntry, 'id'>): void {
-    const nextId = clan.logs.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-    clan.logs.push({ id: nextId, ...entry });
+    return true;
   }
 }
 
-function stripDecorators(tag: string): string {
-  return tag.replace(/^[\[\-\.\=\^\*]+|[\]\-\.\=\^\*]+$/g, '');
-}
-
-function metricOf(clan: ClanRecord, sortField: string): number {
-  switch (sortField) {
-    case 'activity':
-    case 'clan_activity_by_periods':
-      return totalPeriodActivityOf(clan);
-    case 'members_cnt':
-      return clan.members.length;
-    case 'dr_era5_arc':
-      return clan.stats.dr_era5_arc;
-    case 'dr_era5_sim':
-      return clan.stats.dr_era5_sim;
-    case 'dr_era5_hist':
-    default:
-      return clan.stats.dr_era5_hist;
-  }
+function nowSeconds(): number {
+  return Math.floor(Date.now() / 1000);
 }

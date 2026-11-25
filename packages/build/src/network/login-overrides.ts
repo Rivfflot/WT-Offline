@@ -7,11 +7,12 @@
  * certain (https://auth.gaijinent.com/login.php); the others are matched by name to the
  * addresses in the executable's string table.
  *
- * The host-only keys (authHost, ssoHost, storeApiHost, authFallbackHost) are intentionally not
- * set: they replace only the host name and keep port 443, and turning the host into 127.0.0.1
- * would strip the original Host header and bypass wto_ws.dll's redirection. Leaving the Gaijin
- * host names in place lets wto_ws.dll resolve them to 127.0.0.2 and route their TLS connections
- * to the local service port with the original Host header intact.
+ * The host-only keys (authHost, ssoHost, storeApiHost, authFallbackHost) and `fallbackIP` are
+ * intentionally not set: the host keys replace only the host name while keeping port 443, and
+ * `fallbackIP` (yu_init.cpp) substitutes a bare IP literal on port 443 when DNS fails — both
+ * strip the original Host/SNI domain and bypass wto_ws.dll's DNS-based routing. Leaving the
+ * Gaijin host names in place lets wto_ws.dll resolve them to 127.0.0.2 and route their TLS
+ * connections to the local service port with the original Host and SNI intact.
  */
 import { localUrl, type LocalEndpoint } from './local-endpoint.ts';
 

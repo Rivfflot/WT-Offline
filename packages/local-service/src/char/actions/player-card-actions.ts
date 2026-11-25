@@ -11,18 +11,20 @@
  * user/profileShowcasesData.nut, charRequestBlk): every saved showcase (showcase-rules.ts).
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
-import type { AccountStore } from '../../accounts/account-store.ts';
+import type { Account, AccountStore } from '../../accounts/account-store.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';
+import type { ClanMemberRecord, ClanRecord } from '../../clans/clan-types.ts';
 import { chooseTitle, saveAppearance } from '../../player-card/player-card-rules.ts';
 import { currentShowcaseView, saveShowcase, showcasesAnswer } from '../../player-card/showcase-rules.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import { appearance, chosenTitle } from '../../profile/profile-appearance.ts';
 import { clanMembershipOf } from '../../profile/profile-clan.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
+import type { ResearchRules } from '../../research/research-rules.ts';
+import type { TechTree } from '../../research/tech-tree.ts';
 import type { CharActionHandler } from '../char-action.ts';
+import { withAccount } from './account-context.ts';
 import { stringParam } from './payload-params.ts';
 import { ruleAction } from './rule-answer.ts';
-import { withAccount } from './account-context.ts';
 
 export function selectTitleAction(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
@@ -54,50 +56,58 @@ export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: Account
     if (list === undefined) return { kind: 'error', code: 'BAD_PARAMS' };
     const blocks = list.split(';').filter((uid) => uid !== '').map((uid): BlkBlock => {
       const account = accounts.byUserId(uid);
-      if (!account) {
-        const npc = clans?.npcMemberByUid(uid);
-        if (!npc) return { name: uid, params: [{ name: 'failed', value: { type: 'bool', value: true } }], blocks: [] };
-        const npcFields: [string, string][] = [
-          ['nick', npc.member.nick],
-          ['pilotIcon', npc.member.npcPilotIcon ?? 'cardicon_default'],
-          ['title', npc.member.npcTitle ?? ''],
-          ['clanTag', npc.clan.tag],
-          ['clanName', npc.clan.name],
-          ['background', ''],
-          ['frame', npc.member.npcFrame ?? ''],
-          ['shcType', npc.member.npcShowcaseUnit ? 'favorite_unit' : 'none'],
-        ];
-        const npcBlocks: BlkBlock[] = npc.member.npcShowcaseUnit
-          ? [{
-            name: 'showcase',
-            params: [{ name: 'unit', value: { type: 'string', value: npc.member.npcShowcaseUnit } }],
-            blocks: [],
-          }]
-          : [{ name: 'showcase', params: [], blocks: [] }];
-        return {
-          name: uid,
-          params: npcFields.map(([name, value]): BlkParam => ({ name, value: { type: 'string', value } })),
-          blocks: npcBlocks,
-        };
-      }
-      const profile = profiles.profileOf(account.userId);
-      clans?.syncProfile(profile, account);
-      const clanInfo = clanMembershipOf(profile);
-      const inClan = clanInfo.clanId !== '-1';
-      const looks = appearance(profile);
-      const fields: [string, string][] = [
-        ['nick', account.nick],
-        ['pilotIcon', looks.pilotIcon ?? ''],
-        ['title', chosenTitle(profile)],
-        ['clanTag', inClan ? clanInfo.clanTag : ''],
-        ['clanName', inClan ? clanInfo.clanName : ''],
-        ['background', looks.background ?? ''],
-        ['frame', looks.frame ?? ''],
-      ];
-      const { type, showcase } = currentShowcaseView(profile, rules.techTree);
-      fields.push(['shcType', type]);
-      return { name: uid, params: fields.map(([name, value]): BlkParam => ({ name, value: { type: 'string', value } })), blocks: [showcase] };
+      if (account) return accountTerseInfoBlk(uid, account, profiles, rules.techTree, clans);
+      const npc = clans?.npcMemberByUid(uid);
+      if (npc) return npcTerseInfoBlk(uid, npc.clan, npc.member);
+      return { name: uid, params: [{ name: 'failed', value: { type: 'bool', value: true } }], blocks: [] };
     });
     return { kind: 'data', blk: { name: '', params: [], blocks } };
   });
+}
+
+function accountTerseInfoBlk(
+  uid: string,
+  account: Account,
+  profiles: PlayerProfiles,
+  techTree: TechTree,
+  clans?: ClanStore,
+): BlkBlock {
+  const profile = profiles.profileOf(account.userId);
+  clans?.syncProfile(profile, account);
+  const clanInfo = clanMembershipOf(profile);
+  const inClan = clanInfo.clanId !== '-1';
+  const looks = appearance(profile);
+  const { type, showcase } = currentShowcaseView(profile, techTree);
+  const fields: ReadonlyArray<readonly [string, string]> = [
+    ['nick', account.nick],
+    ['pilotIcon', looks.pilotIcon ?? ''],
+    ['title', chosenTitle(profile)],
+    ['clanTag', inClan ? clanInfo.clanTag : ''],
+    ['clanName', inClan ? clanInfo.clanName : ''],
+    ['background', looks.background ?? ''],
+    ['frame', looks.frame ?? ''],
+    ['shcType', type],
+  ];
+  return { name: uid, params: toStringParams(fields), blocks: [showcase] };
+}
+
+function npcTerseInfoBlk(uid: string, clan: ClanRecord, member: ClanMemberRecord): BlkBlock {
+  const fields: ReadonlyArray<readonly [string, string]> = [
+    ['nick', member.nick],
+    ['pilotIcon', member.npcPilotIcon ?? 'cardicon_default'],
+    ['title', member.npcTitle ?? ''],
+    ['clanTag', clan.tag],
+    ['clanName', clan.name],
+    ['background', ''],
+    ['frame', member.npcFrame ?? ''],
+    ['shcType', member.npcShowcaseUnit ? 'favorite_unit' : 'none'],
+  ];
+  const showcase: BlkBlock = member.npcShowcaseUnit
+    ? { name: 'showcase', params: [{ name: 'unit', value: { type: 'string', value: member.npcShowcaseUnit } }], blocks: [] }
+    : { name: 'showcase', params: [], blocks: [] };
+  return { name: uid, params: toStringParams(fields), blocks: [showcase] };
+}
+
+function toStringParams(fields: ReadonlyArray<readonly [string, string]>): BlkParam[] {
+  return fields.map(([name, value]) => ({ name, value: { type: 'string', value } }));
 }

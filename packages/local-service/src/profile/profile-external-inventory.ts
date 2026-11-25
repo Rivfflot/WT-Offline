@@ -9,7 +9,8 @@
  *     item{ itemId:t="1" itemDefId:i=50221 quantity:i=1 timestamp:t="2026-11-25T00:00:00Z" }
  *   }
  */
-import { ensureBlock, findBlock, findParam, setParam, type BlkBlock } from '@wto/blk';
+import { ensureBlock, findBlock, setParam, type BlkBlock } from '@wto/blk';
+import { intField, stringField } from './blk-fields.ts';
 
 const EXT_INVENTORY = 'extInventory';
 const NEXT_ID = 'nextItemId';
@@ -28,10 +29,10 @@ export function externalInventoryItems(profile: BlkBlock): StoredExternalItem[] 
   const items: StoredExternalItem[] = [];
   for (const child of root.blocks) {
     if (child.name !== ITEM_BLOCK) continue;
-    const itemId = stringOf(child, 'itemId');
-    const itemDefId = intOf(child, 'itemDefId');
-    const quantity = intOf(child, 'quantity');
-    const timestamp = stringOf(child, 'timestamp') || new Date().toISOString();
+    const itemId = stringField(child, 'itemId');
+    const itemDefId = intField(child, 'itemDefId');
+    const quantity = intField(child, 'quantity');
+    const timestamp = stringField(child, 'timestamp') || new Date().toISOString();
     if (itemId && itemDefId > 0 && quantity > 0) {
       items.push({ itemId, itemDefId, quantity, timestamp });
     }
@@ -54,14 +55,14 @@ export function grantExternalItem(
   nowIso = new Date().toISOString(),
 ): StoredExternalItem {
   const root = ensureBlock(profile, EXT_INVENTORY);
-  const existing = root.blocks.find((block) => block.name === ITEM_BLOCK && intOf(block, 'itemDefId') === itemDefId);
+  const existing = root.blocks.find((block) => block.name === ITEM_BLOCK && intField(block, 'itemDefId') === itemDefId);
   if (existing) {
-    const newQty = Math.max(0, intOf(existing, 'quantity')) + quantity;
+    const newQty = Math.max(0, intField(existing, 'quantity')) + quantity;
     setParam(existing, 'quantity', { type: 'int', value: newQty });
     setParam(existing, 'timestamp', { type: 'string', value: nowIso });
-    return { itemId: stringOf(existing, 'itemId'), itemDefId, quantity: newQty, timestamp: nowIso };
+    return { itemId: stringField(existing, 'itemId'), itemDefId, quantity: newQty, timestamp: nowIso };
   }
-  const nextId = Math.max(1, intOf(root, NEXT_ID) + 1);
+  const nextId = Math.max(1, intField(root, NEXT_ID) + 1);
   setParam(root, NEXT_ID, { type: 'int', value: nextId });
   const itemId = String(nextId);
   root.blocks.push({
@@ -91,11 +92,11 @@ export function consumeExternalItem(
   if (quantity <= 0) return undefined;
   const root = findBlock(profile, EXT_INVENTORY);
   if (!root) return undefined;
-  const idx = root.blocks.findIndex((block) => block.name === ITEM_BLOCK && stringOf(block, 'itemId') === itemId);
+  const idx = root.blocks.findIndex((block) => block.name === ITEM_BLOCK && stringField(block, 'itemId') === itemId);
   if (idx < 0) return undefined;
   const target = root.blocks[idx]!;
-  const itemDefId = intOf(target, 'itemDefId');
-  const current = intOf(target, 'quantity');
+  const itemDefId = intField(target, 'itemDefId');
+  const current = intField(target, 'quantity');
   if (current < quantity) return undefined;
   const remaining = current - quantity;
   if (remaining === 0) {
@@ -105,14 +106,4 @@ export function consumeExternalItem(
     setParam(target, 'timestamp', { type: 'string', value: nowIso });
   }
   return { itemDefId, remaining, timestamp: nowIso };
-}
-
-function stringOf(block: BlkBlock, name: string): string {
-  const param = findParam(block, name)?.value;
-  return param?.type === 'string' ? param.value : '';
-}
-
-function intOf(block: BlkBlock, name: string): number {
-  const param = findParam(block, name)?.value;
-  return param?.type === 'int' ? param.value : param?.type === 'int64' ? Number(param.value) : 0;
 }

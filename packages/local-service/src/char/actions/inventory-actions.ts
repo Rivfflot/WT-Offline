@@ -14,9 +14,9 @@ import {
   consumeInventoryCoupon,
   exchangeInventoryItems,
   multiConsumeInventoryItems,
+  parseExchangeItemsRequest,
   purchaseExternalInventoryItem,
   recycleClassicItems,
-  type ExchangeMaterialInput,
 } from '../../inventory/inventory-rules.ts';
 import { buyTrophy } from '../../inventory/trophy-catalogue.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
@@ -125,29 +125,20 @@ export function inventoryExchangeAction(
   rules: ResearchRules,
 ): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
-    let parsed: Record<string, unknown>;
-    try {
-      parsed = JSON.parse(context.rawText) as Record<string, unknown>;
-    } catch {
-      return { kind: 'error', code: 'BAD_JSON' };
-    }
-    const outputItemDefId = Number(parsed.outputitemdefid ?? 0);
-    const quantity = Number(parsed.quantity ?? 1);
-    const rawMaterials = Array.isArray(parsed.materials) ? parsed.materials : [];
-    const materials: ExchangeMaterialInput[] = rawMaterials.flatMap((m) => {
-      if (typeof m !== 'object' || m === null) return [];
-      const rec = m as Record<string, unknown>;
-      return [{
-        itemid: String(rec.itemid ?? ''),
-        itemdefid: Number(rec.itemdefid ?? 0),
-        quantity: Number(rec.quantity ?? 0),
-      }];
-    });
+    const parsed = parseExchangeItemsRequest(context.rawText);
+    if (!parsed) return { kind: 'error', code: 'BAD_JSON' };
 
     let delta: unknown[] | undefined;
     let errorCode = 'EXCHANGE_FAILED';
     profiles.updateWhen(account.userId, (saved) => {
-      const res = exchangeInventoryItems(saved, account.userId, rules.inventory, outputItemDefId, quantity, materials);
+      const res = exchangeInventoryItems(
+        saved,
+        account.userId,
+        rules.inventory,
+        parsed.outputItemDefId,
+        parsed.quantity,
+        parsed.materials,
+      );
       if (!res.ok) {
         errorCode = res.code;
         return false;

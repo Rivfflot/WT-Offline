@@ -7,14 +7,9 @@ import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { acceptEula } from './agreement-actions.ts';
 import {
-  buyNotResearchedClanUnitAction,
-  clanAcceptCandidateAction,
   clanChangeInfoAction,
-  clanChangeMemberRoleAction,
   clanCreateAction,
   clanDisbandAction,
-  clanDismissMemberAction,
-  clanEditBlacklistAction,
   clanFindByPrefixAction,
   clanGetAction,
   clanGetLeaderboardAction,
@@ -22,15 +17,24 @@ import {
   clanLeaveAction,
   clanMembershipRequestAction,
   clanMembersUpgradeAction,
-  clanRejectCandidateAction,
   clansListShortInfoAction,
   clanSetMembershipReqAction,
   clanSyncProfileAction,
   clanUpgradeAction,
-  flushClanExpToUnitAction,
-  setClanBestRewardsAction,
-  setResearchClanUnitAction,
 } from './clan-actions.ts';
+import {
+  clanAcceptCandidateAction,
+  clanChangeMemberRoleAction,
+  clanDismissMemberAction,
+  clanEditBlacklistAction,
+  clanRejectCandidateAction,
+  setClanBestRewardsAction,
+} from './clan-moderation-actions.ts';
+import {
+  buyNotResearchedClanUnitAction,
+  flushClanExpToUnitAction,
+  setResearchClanUnitAction,
+} from './squadron-research-actions.ts';
 import { bulkSetGblkAction, getGeneralBlkAction, getMetaBlkAction, setGeneralBlkAction } from './cloud-settings-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
 import { buyUnlockAction } from './unlock-actions.ts';

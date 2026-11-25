@@ -165,6 +165,45 @@ export interface ExchangeMaterialInput {
   readonly quantity: number;
 }
 
+export interface ParsedExchangeRequest {
+  readonly outputItemDefId: number;
+  readonly quantity: number;
+  readonly materials: readonly ExchangeMaterialInput[];
+}
+
+export function parseExchangeItemsRequest(rawText: string): ParsedExchangeRequest | undefined {
+  let parsed: Record<string, unknown>;
+  try {
+    const raw = JSON.parse(rawText) as Record<string, unknown>;
+    parsed = typeof raw.data === 'object' && raw.data !== null ? (raw.data as Record<string, unknown>) : raw;
+  } catch {
+    return undefined;
+  }
+  const outputItemDefId = Number(parsed.outputitemdefid ?? 0);
+  const quantity = Number(parsed.quantity ?? 1);
+  const rawMaterials = Array.isArray(parsed.materials) ? parsed.materials : [];
+  const materials: ExchangeMaterialInput[] = rawMaterials.flatMap((m) => {
+    if (typeof m !== 'object' || m === null) return [];
+    const rec = m as Record<string, unknown>;
+    return [{
+      itemid: String(rec.itemid ?? ''),
+      itemdefid: Number(rec.itemdefid ?? 0),
+      quantity: Number(rec.quantity ?? 0),
+    }];
+  });
+  return { outputItemDefId, quantity, materials };
+}
+
+export function pickWeighted<T extends { readonly weight: number }>(entries: readonly T[]): T {
+  const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
+  let roll = Math.random() * total;
+  for (const entry of entries) {
+    roll -= entry.weight;
+    if (roll <= 0) return entry;
+  }
+  return entries[entries.length - 1]!;
+}
+
 export type ExchangeOutcome =
   | { readonly ok: true; readonly delta: InventoryItemJson[] }
   | { readonly ok: false; readonly code: string };
@@ -217,7 +256,7 @@ export function exchangeInventoryItems(
   }
 
   for (let i = 0; i < quantity; i += 1) {
-    const dropDefId = rollWeightedDrop(gen.drops);
+    const dropDefId = pickWeighted<GeneratorDrop>(gen.drops).itemdefId;
     const granted = grantExternalItem(profile, dropDefId, 1, nowIso);
     deltaByUid.set(granted.itemId, toInventoryJson(granted, accountId));
 
@@ -255,14 +294,4 @@ export function buyMarketplaceCoupon(
   payGjn(profile, totalCost);
   const item = grantExternalItem(profile, itemdefId, quantity);
   return { ok: true, item };
-}
-
-function rollWeightedDrop(drops: readonly GeneratorDrop[]): number {
-  const total = drops.reduce((sum, entry) => sum + entry.weight, 0);
-  let roll = Math.random() * total;
-  for (const entry of drops) {
-    roll -= entry.weight;
-    if (roll <= 0) return entry.itemdefId;
-  }
-  return drops[drops.length - 1]!.itemdefId;
 }

@@ -63,7 +63,7 @@ export class CloudSettingsStore {
 
   /** Load a stored `ContainerBlk` (`version:i` + `content { ... }`) for `cln_get_general_blk`. */
   loadContainer(userId: string, blkType: string): BlkBlock | undefined {
-    if (!isValidUserId(userId) || !isValidBlkType(blkType)) return undefined;
+    if (!isValidUserId(userId) || !isSupportedGeneralBlkType(blkType)) return undefined;
     const blkPath = this.#blkPath(userId, blkType);
     if (!existsSync(blkPath)) return undefined;
     try {
@@ -75,7 +75,7 @@ export class CloudSettingsStore {
 
   /** Persist a single uploaded `ContainerBlk` and update `meta.json` atomically. */
   saveUpload(userId: string, upload: ParsedGblkUpload): boolean {
-    if (!isValidUserId(userId) || !isValidBlkType(upload.blkType)) return false;
+    if (!isValidUserId(userId) || !isSupportedGeneralBlkType(upload.blkType)) return false;
     const meta = this.#loadMeta(userId);
     const nextVersion = Math.max(1, Math.trunc(upload.version));
     setParam(upload.container, 'version', { type: 'int', value: nextVersion });
@@ -126,10 +126,12 @@ export class CloudSettingsStore {
   }
 }
 
+const SUPPORTED_BLK_TYPE_SET: ReadonlySet<string> = new Set(GENERAL_BLK_TYPES);
+
 function isValidUserId(userId: string): boolean {
   return /^\d+$/.test(userId);
 }
 
-function isValidBlkType(blkType: string): boolean {
-  return /^[A-Za-z0-9_.-]{1,80}$/.test(blkType);
+export function isSupportedGeneralBlkType(blkType: string): boolean {
+  return SUPPORTED_BLK_TYPE_SET.has(blkType);
 }

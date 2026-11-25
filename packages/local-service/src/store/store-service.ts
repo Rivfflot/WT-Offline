@@ -16,12 +16,19 @@ import { balanceOf } from '../profile/profile-currency.ts';
 import { remainingPremiumDays } from '../profile/profile-entitlements.ts';
 import { serverTimeNow } from '../profile/server-time.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../server/exchange.ts';
+import {
+  createStaticWebSite,
+  jsonResponse,
+  parseJsonBody,
+  requireWebActionAccount,
+  selectWebViewAccount,
+} from '../web-ui/web-helpers.ts';
 import { redeemStoreCode, type RedeemOutcome } from './redeem-codes.ts';
 import type { StoreCatalogue, StoreProduct } from './store-catalogue.ts';
-import { renderStorePageHtml } from './store-page.ts';
 import { buyGjnProduct, canBuyGjnProduct, type GjnPurchaseOutcome } from './store-purchase.ts';
 
 const STORE_API_PATHS = new Set(['/item_info.php', '/item_purchase.php', '/redeem_code.php']);
+const STORE_WEB = createStaticWebSite(new URL('./web/', import.meta.url));
 
 export class StoreService implements Service {
   readonly name = 'store';
@@ -42,10 +49,9 @@ export class StoreService implements Service {
   }
 
   handle(request: ServiceRequest): ServiceResponse {
-    if (request.path === '/store' || request.path === '/store/') return this.#storePage();
-    if (request.path === '/store/api/state' && request.method === 'GET') return this.#webState(request);
-    if (request.path === '/store/api/buy' && request.method === 'POST') return this.#webBuy(request);
-    if (request.path === '/store/api/redeem' && request.method === 'POST') return this.#webRedeem(request);
+    if (request.path === '/store' || request.path.startsWith('/store/')) {
+      return this.#handleWebRequest(request);
+    }
 
     const redacted = redactLoginForm(request.body);
     const apiResponse = request.method !== 'POST'
@@ -56,6 +62,15 @@ export class StoreService implements Service {
           ? this.#itemPurchase(request)
           : this.#redeemCode(request);
     return { ...apiResponse, logNotes: { ...apiResponse.logNotes, redactedRequestBody: redacted, requestText: redacted } };
+  }
+
+  #handleWebRequest(request: ServiceRequest): ServiceResponse {
+    const subPath = request.path.slice('/store'.length) || '/';
+    if (subPath === '/api/state' && request.method === 'GET') return this.#webState(request);
+    if (subPath === '/api/buy' && request.method === 'POST') return this.#webBuy(request);
+    if (subPath === '/api/redeem' && request.method === 'POST') return this.#webRedeem(request);
+    return STORE_WEB.serve(subPath, 'store web')
+      ?? { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Not found', logNotes: { summary: `store 404: ${subPath}` } };
   }
 
   #itemInfo(request: ServiceRequest): ServiceResponse {
@@ -128,18 +143,8 @@ export class StoreService implements Service {
     return yuplayAnswer(outcome.reason === 'ALREADY_REDEEMED' ? 'ALREADY' : 'NOTFOUND', {}, `redeem_code ${code} -> ${outcome.reason}`);
   }
 
-  #storePage(): ServiceResponse {
-    return {
-      status: 200,
-      headers: { 'content-type': 'text/html; charset=utf-8' },
-      body: renderStorePageHtml(),
-      logNotes: { summary: 'store web page' },
-    };
-  }
-
   #webState(request: ServiceRequest): ServiceResponse {
-    const requestedId = request.query.get('userId') ?? '';
-    const account = requestedId ? this.#accounts.byUserId(requestedId) : this.#accounts.all()[0];
+    const account = selectWebViewAccount(this.#accounts, request.query.get('userId'));
     const now = serverTimeNow();
     const profile = account ? this.#profiles.profileOf(account.userId) : undefined;
     const balance = profile ? balanceOf(profile) : { silverLions: 0, goldenEagles: 0, gjn: 0 };
@@ -160,12 +165,11 @@ export class StoreService implements Service {
 
   #webBuy(request: ServiceRequest): ServiceResponse {
     const body = parseJsonBody(request.body);
-    const userId = typeof body.userId === 'string' ? body.userId : '';
+    const account = requireWebActionAccount(this.#accounts, body.userId);
     const productId = typeof body.productId === 'string' ? body.productId : '';
-    const account = this.#accounts.byUserId(userId);
     const product = this.#catalogue.byId(productId);
     if (!account || !product || product.gjnCost === undefined) {
-      return jsonResponse({ ok: false, message: '未找到账号或商品。' }, 'store web buy: invalid request');
+      return jsonResponse({ ok: false, message: '未找到指定账号或商品。' }, 'store web buy: invalid request');
     }
 
     let outcome: GjnPurchaseOutcome = { ok: false, reason: 'NOT_FOUND' };
@@ -187,10 +191,9 @@ export class StoreService implements Service {
 
   #webRedeem(request: ServiceRequest): ServiceResponse {
     const body = parseJsonBody(request.body);
-    const userId = typeof body.userId === 'string' ? body.userId : '';
+    const account = requireWebActionAccount(this.#accounts, body.userId);
     const code = typeof body.code === 'string' ? body.code : '';
-    const account = this.#accounts.byUserId(userId);
-    if (!account) return jsonResponse({ ok: false, message: '请先在游戏内登录一个本地账号。' }, 'store web redeem: no account');
+    if (!account) return jsonResponse({ ok: false, message: '请先在游戏内登录本地账号并在右上角选择账号。' }, 'store web redeem: unknown account');
 
     let outcome: RedeemOutcome = { ok: false, reason: 'INVALID_CODE', message: { en: '', zh: '无效的兑换码。' } };
     const now = serverTimeNow();
@@ -218,24 +221,5 @@ function toWebProduct(product: StoreProduct, owned: boolean): Record<string, unk
     ...(product.premiumDays ? { premiumDays: product.premiumDays } : {}),
     ...(product.vehicle ? { unitName: product.vehicle.name, country: product.vehicle.country, rank: product.vehicle.rank } : {}),
     owned,
-  };
-}
-
-function parseJsonBody(raw: Buffer): Record<string, unknown> {
-  try {
-    const parsed = JSON.parse(raw.toString('utf8')) as unknown;
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
-}
-
-function jsonResponse(payload: unknown, summary: string): ServiceResponse {
-  const body = JSON.stringify(payload);
-  return {
-    status: 200,
-    headers: { 'content-type': 'application/json; charset=utf-8' },
-    body,
-    logNotes: { summary, responseText: body },
   };
 }

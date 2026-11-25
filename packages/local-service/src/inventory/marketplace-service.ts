@@ -13,12 +13,18 @@ import { ownsVehicle } from '../profile/profile-hangar.ts';
 import { ownsResource } from '../profile/profile-resources.ts';
 import { earnedUnlocks } from '../profile/profile-unlocks.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../server/exchange.ts';
+import {
+  createStaticWebSite,
+  jsonResponse,
+  parseJsonBody,
+  requireWebActionAccount,
+  selectWebViewAccount,
+} from '../web-ui/web-helpers.ts';
 import { buyMarketplaceCoupon } from './inventory-rules.ts';
 import type { InventoryCatalogue } from './itemdef-catalogue.ts';
 import type { MarketplaceListing } from './itemdef-types.ts';
-import { renderMarketplacePageHtml } from './marketplace-page.ts';
 
-const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
+const MARKET_WEB = createStaticWebSite(new URL('./web/', import.meta.url));
 
 export class MarketplaceService implements Service {
   readonly name = 'marketplace';
@@ -53,17 +59,12 @@ export class MarketplaceService implements Service {
     if (subPath === '/api/state' && request.method === 'GET') return this.#state(request);
     if (subPath === '/api/buy' && request.method === 'POST') return this.#buy(request);
 
-    return {
-      status: 200,
-      headers: { 'content-type': 'text/html; charset=utf-8' },
-      body: renderMarketplacePageHtml(),
-      logNotes: { summary: `marketplace web page (${request.query.get('n') ?? 'index'})` },
-    };
+    return MARKET_WEB.serve(subPath, `marketplace web (${request.query.get('n') ?? 'index'})`)
+      ?? MARKET_WEB.serve('/', `marketplace web (${request.query.get('n') ?? 'index'})`)!;
   }
 
   #state(request: ServiceRequest): ServiceResponse {
-    const requestedId = request.query.get('userId') ?? '';
-    const account = requestedId ? this.#accounts.byUserId(requestedId) : this.#accounts.all()[0];
+    const account = selectWebViewAccount(this.#accounts, request.query.get('userId'));
     const profile = account ? this.#profiles.profileOf(account.userId) : undefined;
     const balance = profile ? balanceOf(profile) : { silverLions: 0, goldenEagles: 0, gjn: 0 };
 
@@ -81,34 +82,25 @@ export class MarketplaceService implements Service {
       alreadyActivated: profile ? isListingAlreadyActivated(profile, listing, unlockedSet) : false,
     }));
 
-    return {
-      status: 200,
-      headers: JSON_HEADERS,
-      body: JSON.stringify({
-        accounts: this.#accounts.all().map((a) => ({ userId: a.userId, login: a.login, nick: a.nick })),
-        currentUserId: account?.userId ?? '',
-        balance,
-        listings,
-      }),
-      logNotes: { summary: `marketplace state (${account?.userId ?? 'no-account'})` },
-    };
+    return jsonResponse({
+      accounts: this.#accounts.all().map((a) => ({ userId: a.userId, login: a.login, nick: a.nick })),
+      currentUserId: account?.userId ?? '',
+      balance,
+      listings,
+    }, `marketplace state (${account?.userId ?? 'no-account'})`);
   }
 
   #buy(request: ServiceRequest): ServiceResponse {
-    let payload: { userId?: string; itemdefId?: number; quantity?: number };
-    try {
-      payload = JSON.parse(request.body.toString('utf8')) as { userId?: string; itemdefId?: number; quantity?: number };
-    } catch {
-      return jsonMessage(false, '请求格式无效', 'marketplace buy: bad json');
+    const body = parseJsonBody(request.body);
+    const account = requireWebActionAccount(this.#accounts, body.userId);
+    if (!account) {
+      return jsonResponse({ ok: false, message: '未找到指定账号，请先在游戏客户端登录并在页面右上角选择账号。' }, 'marketplace buy: unknown account');
     }
 
-    const account = payload.userId ? this.#accounts.byUserId(payload.userId) : undefined;
-    if (!account) return jsonMessage(false, '未找到指定账号，请先在游戏客户端登录并在页面右上角选择账号', 'marketplace buy: unknown account');
-
-    const itemdefId = Number(payload.itemdefId ?? 0);
-    const quantity = Math.max(1, Math.min(20, Number(payload.quantity ?? 1)));
+    const itemdefId = Number(body.itemdefId ?? 0);
+    const quantity = Math.max(1, Math.min(20, Math.trunc(Number(body.quantity ?? 1))));
     const listing = this.#catalogue.marketplaceListing(itemdefId);
-    if (!listing) return jsonMessage(false, '未找到该兑换券商品', `marketplace buy: unknown ${itemdefId}`);
+    if (!listing) return jsonResponse({ ok: false, message: '未找到该兑换券商品。' }, `marketplace buy: unknown ${itemdefId}`);
 
     let errorReason: 'NOT_FOUND' | 'NOT_ENOUGH_GJN' | undefined;
     this.#profiles.updateWhen(account.userId, (saved) => {
@@ -121,18 +113,17 @@ export class MarketplaceService implements Service {
     });
 
     if (errorReason === 'NOT_ENOUGH_GJN') {
-      return jsonMessage(false, 'GJN 余额不足（可通过存档修改器或商店兑换码补充 GJN）', `marketplace buy ${itemdefId}: NOMONEY`);
+      return jsonResponse({ ok: false, message: 'GJN 余额不足（可通过存档修改器或商店兑换码补充 GJN）。' }, `marketplace buy ${itemdefId}: NOMONEY`);
     }
     if (errorReason) {
-      return jsonMessage(false, '购买失败', `marketplace buy ${itemdefId}: ${errorReason}`);
+      return jsonResponse({ ok: false, message: '购买失败。' }, `marketplace buy ${itemdefId}: ${errorReason}`);
     }
 
     this.#notifyInventoryChanged();
-    return jsonMessage(
-      true,
-      `已购买「${listing.title.zh}」兑换券 x${quantity}！已同步至游戏库存，可在机库【道具 → 库存】中使用兑换。`,
-      `marketplace buy ${itemdefId} x${quantity} (${listing.gjnCost * quantity} GJN)`,
-    );
+    return jsonResponse({
+      ok: true,
+      message: `已购买「${listing.title.zh}」兑换券 x${quantity}！已同步至游戏库存，可在机库【道具 → 库存】中使用兑换。`,
+    }, `marketplace buy ${itemdefId} x${quantity} (${listing.gjnCost * quantity} GJN)`);
   }
 }
 
@@ -147,8 +138,4 @@ function isListingAlreadyActivated(profile: BlkBlock, listing: MarketplaceListin
     case 'unlock':
       return unlockedSet.has(listing.targetKey);
   }
-}
-
-function jsonMessage(ok: boolean, message: string, summary: string): ServiceResponse {
-  return { status: 200, headers: JSON_HEADERS, body: JSON.stringify({ ok, message }), logNotes: { summary } };
 }

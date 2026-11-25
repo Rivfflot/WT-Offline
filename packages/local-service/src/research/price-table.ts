@@ -37,7 +37,7 @@
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
 import type { DecorShop } from '../decor/decor-purchase.ts';
-import type { TrophyCatalogue } from '../inventory/trophy-catalogue.ts';
+import type { TrophyCatalogue, TrophyDefinition, TrophyPrize } from '../inventory/trophy-catalogue.ts';
 import type { ItemCatalogue } from '../items/item-catalogue.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import type { UnlockShop } from '../unlocks/unlock-purchase.ts';
@@ -64,7 +64,7 @@ export function priceTable(rules: ResearchRules): BlkBlock {
           trophyPriceSection(rules.trophies),
         ],
       },
-      rules.trophies.definitionsBlk(),
+      trophyDefinitionsSection(rules.trophies),
     ],
   };
 }
@@ -135,4 +135,44 @@ function trophyPriceSection(trophies: TrophyCatalogue): BlkBlock {
     params: [],
     blocks: trophies.all().map((trophy) => ({ name: trophy.id, params: priceParams(trophy.silverLions, trophy.goldenEagles), blocks: [] })),
   };
+}
+
+function trophyDefinitionsSection(trophies: TrophyCatalogue): BlkBlock {
+  return {
+    name: 'trophy',
+    params: [],
+    blocks: trophies.all().map(toTrophyDefinitionBlk),
+  };
+}
+
+function toTrophyDefinitionBlk(trophy: TrophyDefinition): BlkBlock {
+  const params: BlkParam[] = [
+    { name: 'iconStyle', value: { type: 'string', value: trophy.iconStyle } },
+    { name: 'showChances', value: { type: 'bool', value: trophy.showChances } },
+    { name: 'repeatable', value: { type: 'bool', value: trophy.repeatable } },
+    { name: 'instantOpening', value: { type: 'bool', value: trophy.instantOpening } },
+  ];
+  if (trophy.numTotal > 0) params.push(intParam('numTotal', trophy.numTotal));
+  if (trophy.countryFlag) params.push({ name: 'showCountryFlag', value: { type: 'string', value: trophy.countryFlag } });
+  if (trophy.prizes.length === 1 && trophy.prizes[0]!.kind === 'unit') {
+    params.push({ name: 'showTypeInName', value: { type: 'bool', value: true } });
+  }
+  return {
+    name: trophy.id,
+    params,
+    blocks: [{ name: 'prizes', params: [], blocks: trophy.prizes.map(prizeToBlk) }],
+  };
+}
+
+function prizeToBlk(prize: TrophyPrize): BlkBlock {
+  const weightTag = prize.weight >= 25 ? 'high' : prize.weight >= 10 ? 'medium' : 'low';
+  const params: BlkParam[] = [{ name: 'weight', value: { type: 'string', value: weightTag } }];
+  if (prize.kind === 'warpoints') params.push(intParam('warpoints', prize.amount));
+  else if (prize.kind === 'gold') params.push(intParam('gold', prize.amount));
+  else if (prize.kind === 'item') {
+    params.push({ name: 'item', value: { type: 'string', value: prize.itemName } }, intParam('count', prize.count));
+  } else {
+    params.push({ name: 'unit', value: { type: 'string', value: prize.unitName } });
+  }
+  return { name: 'i', params, blocks: [] };
 }

@@ -4,7 +4,8 @@
  * - `userlogs{ <16-hex-id>{ type:i=<EULT> time:i=<unixSec> roomId:i64=0 body{ ... } } }`
  *   (UserLog::serialize 0x95f160, entry fields 0x95ec30; EULT_OPEN_TROPHY = 30 at 0x1a5599b).
  */
-import { ensureBlock, findBlock, findParam, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
+import { ensureBlock, findBlock, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
+import { intField } from './blk-fields.ts';
 
 const TROPHIES = 'trophies';
 const USERLOGS = 'userlogs';
@@ -15,9 +16,7 @@ export const EULT_BUY_TROPHY = 20;
 
 export function trophyOpenCount(profile: BlkBlock, trophyId: string): number {
   const trophies = findBlock(profile, TROPHIES);
-  const entry = trophies && findBlock(trophies, trophyId);
-  const param = entry && findParam(entry, 'count')?.value;
-  return param?.type === 'int' ? param.value : 0;
+  return intField(trophies && findBlock(trophies, trophyId), 'count');
 }
 
 export function incrementTrophyOpenCount(profile: BlkBlock, trophyId: string, delta = 1): number {

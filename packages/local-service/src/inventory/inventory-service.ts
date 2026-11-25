@@ -9,7 +9,7 @@ import type { Account, AccountStore } from '../accounts/account-store.ts';
 import { userIdFromToken } from '../login/session-credentials.ts';
 import type { PlayerProfiles } from '../profile/player-profiles.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../server/exchange.ts';
-import { exchangeInventoryItems, toInventoryJsonList, type ExchangeMaterialInput } from './inventory-rules.ts';
+import { exchangeInventoryItems, parseExchangeItemsRequest, toInventoryJsonList } from './inventory-rules.ts';
 import type { InventoryCatalogue } from './itemdef-catalogue.ts';
 
 const INVENTORY_HOST = /^inventory-proxy-[a-z0-9-]+\.gaijin\.net$/;
@@ -85,31 +85,20 @@ export class InventoryService implements Service {
     const account = this.#resolveAccount(request);
     if (!account) return errorResponse('UNAUTHORIZED', 'ExchangeItems: unknown account');
 
-    let parsed: Record<string, unknown>;
-    try {
-      const raw = JSON.parse(request.body.toString('utf8')) as Record<string, unknown>;
-      parsed = typeof raw.data === 'object' && raw.data !== null ? raw.data as Record<string, unknown> : raw;
-    } catch {
-      return errorResponse('BAD_JSON', 'ExchangeItems: invalid JSON');
-    }
-
-    const outputItemDefId = Number(parsed.outputitemdefid ?? 0);
-    const quantity = Number(parsed.quantity ?? 1);
-    const rawMaterials = Array.isArray(parsed.materials) ? parsed.materials : [];
-    const materials: ExchangeMaterialInput[] = rawMaterials.flatMap((m) => {
-      if (typeof m !== 'object' || m === null) return [];
-      const rec = m as Record<string, unknown>;
-      return [{
-        itemid: String(rec.itemid ?? ''),
-        itemdefid: Number(rec.itemdefid ?? 0),
-        quantity: Number(rec.quantity ?? 0),
-      }];
-    });
+    const parsed = parseExchangeItemsRequest(request.body.toString('utf8'));
+    if (!parsed) return errorResponse('BAD_JSON', 'ExchangeItems: invalid JSON');
 
     let delta: unknown[] | undefined;
     let errorCode = 'EXCHANGE_FAILED';
     this.#profiles.updateWhen(account.userId, (saved) => {
-      const res = exchangeInventoryItems(saved, account.userId, this.#catalogue, outputItemDefId, quantity, materials);
+      const res = exchangeInventoryItems(
+        saved,
+        account.userId,
+        this.#catalogue,
+        parsed.outputItemDefId,
+        parsed.quantity,
+        parsed.materials,
+      );
       if (!res.ok) {
         errorCode = res.code;
         return false;
@@ -118,8 +107,8 @@ export class InventoryService implements Service {
       return true;
     });
 
-    if (!delta) return errorResponse(errorCode, `ExchangeItems (${outputItemDefId}) -> ${errorCode}`);
-    return jsonResponse({ response: { item_json: delta } }, `ExchangeItems (${outputItemDefId} x${quantity}) -> ${delta.length} delta item(s)`);
+    if (!delta) return errorResponse(errorCode, `ExchangeItems (${parsed.outputItemDefId}) -> ${errorCode}`);
+    return jsonResponse({ response: { item_json: delta } }, `ExchangeItems (${parsed.outputItemDefId} x${parsed.quantity}) -> ${delta.length} delta item(s)`);
   }
 
   #resolveAccount(request: ServiceRequest): Account | undefined {

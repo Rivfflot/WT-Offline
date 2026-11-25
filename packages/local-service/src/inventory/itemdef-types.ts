@@ -1,9 +1,19 @@
 /**
- * Types for the external inventory service (`inventory-proxy`), generated itemdefs,
- * and the local GJN marketplace.
+ * Types and shared definition builder for the external inventory service (`inventory-proxy`),
+ * generated itemdefs, and the local GJN marketplace.
  */
 import type { DecorKind } from '../game-data/datasets/decor-catalogue.ts';
 import type { LocalizedText } from '../game-data/datasets/unit-names.ts';
+
+export const DEFAULT_ITEMDEF_TIMESTAMP = '2026-01-01T00:00:00Z';
+
+export const QUALITY_COLORS: Readonly<Record<number, string>> = {
+  1: '',
+  2: '45aacc',
+  3: '5599ff',
+  4: 'aa66ff',
+  5: 'dd8833',
+};
 
 /** Exact schema validated by scripts/inventory/inventoryClient.nut `validateResponseData.item_json`. */
 export interface InventoryItemJson {
@@ -38,6 +48,13 @@ export interface ItemDefRecord {
   readonly description_english: string;
 }
 
+export interface LocalizedItemDef {
+  readonly itemdefId: number;
+  readonly base: Omit<ItemDefRecord, 'name' | 'description'>;
+  readonly name: LocalizedText;
+  readonly description: LocalizedText;
+}
+
 export type CouponAction =
   | { readonly kind: 'vehicle'; readonly unitName: string; readonly parts: readonly string[] }
   | { readonly kind: 'decor'; readonly decorKind: DecorKind; readonly resourceKey: string }
@@ -64,4 +81,62 @@ export interface MarketplaceListing {
 export interface GeneratorDrop {
   readonly itemdefId: number;
   readonly weight: number;
+}
+
+export interface ExternalItemPrice {
+  readonly itemdefId: number;
+  readonly silverLions: number;
+  readonly goldenEagles: number;
+}
+
+export interface GeneratorRecipe {
+  readonly components: ReadonlyArray<{ readonly itemdefId: number; readonly quantity: number }>;
+}
+
+export interface GeneratorDefinition {
+  readonly itemdefId: number;
+  readonly isChestGenerator: boolean;
+  readonly chestItemdefId?: number;
+  readonly recipes: readonly GeneratorRecipe[];
+  readonly drops: readonly GeneratorDrop[];
+}
+
+export type PartialItemDefFields = Partial<
+  Omit<ItemDefRecord, 'itemdefid' | 'name' | 'name_english' | 'description' | 'description_english'>
+> & {
+  readonly type: ItemDefRecord['type'];
+  readonly tags: string;
+  readonly icon_url: string;
+};
+
+export function makeLocalizedItemDef(
+  itemdefId: number,
+  partial: PartialItemDefFields,
+  name: LocalizedText,
+  description: LocalizedText,
+): LocalizedItemDef {
+  return {
+    itemdefId,
+    base: {
+      itemdefid: itemdefId,
+      type: partial.type,
+      Timestamp: partial.Timestamp ?? DEFAULT_ITEMDEF_TIMESTAMP,
+      marketable: partial.marketable ?? false,
+      exchange: partial.exchange ?? '',
+      used_to_create: partial.used_to_create ?? '',
+      market_hash_name: partial.market_hash_name ?? '',
+      background_color: partial.background_color ?? '',
+      name_color: partial.name_color ?? '',
+      item_quality: partial.item_quality ?? 1,
+      meta: partial.meta ?? '',
+      tags: partial.tags,
+      icon_url: partial.icon_url,
+      icon_url_large: partial.icon_url_large ?? partial.icon_url,
+      bundle: partial.bundle ?? '',
+      name_english: name.en,
+      description_english: description.en,
+    },
+    name,
+    description,
+  };
 }

@@ -32,6 +32,8 @@ export const EXTRA_STORE_BUNDLE_GUIDS: ReadonlyArray<readonly [entitlement: stri
   ['wto_prem_180d', 'A1E00180-5754-4F46-8F00-000000000180'],
 ];
 
+export const EXTRA_STORE_BUNDLE_GUID_MAP: Readonly<Record<string, string>> = Object.fromEntries(EXTRA_STORE_BUNDLE_GUIDS);
+
 export interface MainPackResult {
   readonly pack: Uint8Array;
   readonly addresses: readonly AddressChange[];

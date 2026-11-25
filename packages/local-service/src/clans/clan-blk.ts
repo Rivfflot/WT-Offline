@@ -7,12 +7,24 @@
  * - `cln_clan_get_log`              paginated clan event log (`clanRequests.nut`)
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
-import type { ClanLogEntry, ClanMemberRecord, ClanRecord } from './clan-types.ts';
+import type { ClanLogEntry, ClanMemberRecord, ClanRecord, ClanStats } from './clan-types.ts';
 
 export const MAX_ACTIVITY_PER_PERIOD = 360;
 export const MAX_CLAN_ACTIVITY = 20000;
 export const REWARD_PERIOD_DAYS = 3;
 export const HISTORY_DEPTH_DAYS = 14;
+
+const CLAN_STAT_KEYS: ReadonlyArray<keyof ClanStats> = [
+  'dr_era5_arc', 'dr_era5_hist', 'dr_era5_sim',
+  'akills_arc', 'akills_hist', 'akills_sim',
+  'gkills_arc', 'gkills_hist', 'gkills_sim',
+  'deaths_arc', 'deaths_hist', 'deaths_sim',
+  'ftime_arc', 'ftime_hist', 'ftime_sim',
+];
+
+const OPTIONAL_LOG_STRING_KEYS: ReadonlyArray<keyof Omit<ClanLogEntry, 'id' | 'ev' | 'timeSec' | 'uId' | 'uN'>> = [
+  'uid', 'nick', 'role', 'old', 'new', 'name', 'type', 'tag', 'desc', 'slogan', 'region', 'announcement', 'status', 'comments',
+];
 
 export function totalPeriodActivityOf(clan: ClanRecord): number {
   const sum = clan.members.reduce((acc, m) => acc + m.curActivity, 0);
@@ -21,73 +33,6 @@ export function totalPeriodActivityOf(clan: ClanRecord): number {
 
 export function toClanInfoBlk(clan: ClanRecord, nowSec = Math.floor(Date.now() / 1000)): BlkBlock {
   const todayDay = Math.floor(nowSec / 86400);
-  const astat = buildAstatBlock(clan);
-
-  const memberBlocks: BlkBlock[] = clan.members.map((m) => ({
-    name: 'members',
-    params: [
-      str('uid', m.uid),
-      str('nick', m.nick),
-      int('role', m.role),
-      int('date', m.joinDateSec),
-    ],
-    blocks: [],
-  }));
-
-  const memberRatingsBlock: BlkBlock = {
-    name: 'member_ratings',
-    params: [],
-    blocks: clan.members.map((m) => ({
-      name: m.uid,
-      params: [
-        int('dr_era5_arc', m.ratingArc),
-        int('dr_era5_hist', m.ratingHist),
-        int('dr_era5_sim', m.ratingSim),
-      ],
-      blocks: [],
-    })),
-  };
-
-  const activityBlock: BlkBlock = {
-    name: 'activity',
-    params: [],
-    blocks: clan.members.map((m) => buildMemberActivityBlock(m, todayDay)),
-  };
-
-  const candidateBlocks: BlkBlock[] = clan.candidates.map((c) => ({
-    name: 'candidates',
-    params: [
-      str('uid', c.uid),
-      str('nick', c.nick),
-      str('comment', c.comment),
-      int('date', c.dateSec),
-    ],
-    blocks: [],
-  }));
-
-  const blacklistBlocks: BlkBlock[] = clan.blacklist.map((b) => ({
-    name: 'blacklist',
-    params: [
-      str('uid', b.uid),
-      str('nick', b.nick),
-      str('initiator_uid', b.initiatorUid),
-      str('initiator_nick', b.initiatorNick),
-      str('comments', b.comments),
-      int('date', b.dateSec),
-    ],
-    blocks: [],
-  }));
-
-  const bestRewardBlocks: BlkBlock[] = clan.bestRewards.map((r) => ({
-    name: 'clanBestRewards',
-    params: [str('seasonName', r.seasonName), str('title', r.title)],
-    blocks: [],
-  }));
-
-  const membershipReq = clan.membershipReqBlk
-    ? { ...structuredClone(clan.membershipReqBlk), name: 'membership_req' }
-    : { name: 'membership_req', params: [], blocks: [] };
-
   return {
     name: '',
     params: [
@@ -117,25 +62,36 @@ export function toClanInfoBlk(clan: ClanRecord, nowSec = Math.floor(Date.now() /
       int('nextRewardDayId', todayDay + REWARD_PERIOD_DAYS),
     ],
     blocks: [
-      astat,
-      membershipReq,
-      ...memberBlocks,
-      memberRatingsBlock,
-      activityBlock,
-      ...candidateBlocks,
-      ...blacklistBlocks,
-      ...bestRewardBlocks,
+      buildAstatBlock(clan),
+      buildMembershipReqBlock(clan),
+      ...clan.members.map(memberToBlk),
+      buildMemberRatingsBlock(clan),
+      { name: 'activity', params: [], blocks: clan.members.map((m) => buildMemberActivityBlock(m, todayDay)) },
+      ...clan.candidates.map((c) => ({
+        name: 'candidates',
+        params: [str('uid', c.uid), str('nick', c.nick), str('comment', c.comment), int('date', c.dateSec)],
+        blocks: [],
+      })),
+      ...clan.blacklist.map((b) => ({
+        name: 'blacklist',
+        params: [
+          str('uid', b.uid), str('nick', b.nick),
+          str('initiator_uid', b.initiatorUid), str('initiator_nick', b.initiatorNick),
+          str('comments', b.comments), int('date', b.dateSec),
+        ],
+        blocks: [],
+      })),
+      ...clan.bestRewards.map((r) => ({
+        name: 'clanBestRewards',
+        params: [str('seasonName', r.seasonName), str('title', r.title)],
+        blocks: [],
+      })),
     ],
   };
 }
 
 export function toClanLeaderboardRowBlk(clan: ClanRecord, pos: number): BlkBlock {
   const periodAct = totalPeriodActivityOf(clan);
-  const astat = buildAstatBlock(clan);
-  const membershipReq = clan.membershipReqBlk
-    ? { ...structuredClone(clan.membershipReqBlk), name: 'membership_req' }
-    : { name: 'membership_req', params: [], blocks: [] };
-
   return {
     name: 'clan',
     params: [
@@ -153,23 +109,9 @@ export function toClanLeaderboardRowBlk(clan: ClanRecord, pos: number): BlkBlock
       int('pos', pos),
       int('activity', periodAct),
       int('clan_activity_by_periods', periodAct),
-      int('dr_era5_arc', clan.stats.dr_era5_arc),
-      int('dr_era5_hist', clan.stats.dr_era5_hist),
-      int('dr_era5_sim', clan.stats.dr_era5_sim),
-      int('akills_arc', clan.stats.akills_arc),
-      int('akills_hist', clan.stats.akills_hist),
-      int('akills_sim', clan.stats.akills_sim),
-      int('gkills_arc', clan.stats.gkills_arc),
-      int('gkills_hist', clan.stats.gkills_hist),
-      int('gkills_sim', clan.stats.gkills_sim),
-      int('deaths_arc', clan.stats.deaths_arc),
-      int('deaths_hist', clan.stats.deaths_hist),
-      int('deaths_sim', clan.stats.deaths_sim),
-      int('ftime_arc', clan.stats.ftime_arc),
-      int('ftime_hist', clan.stats.ftime_hist),
-      int('ftime_sim', clan.stats.ftime_sim),
+      ...statParams(clan.stats),
     ],
-    blocks: [astat, membershipReq],
+    blocks: [buildAstatBlock(clan), buildMembershipReqBlock(clan)],
   };
 }
 
@@ -208,15 +150,37 @@ export function toClanLogBlk(
 
   const page = sorted.slice(0, Math.max(1, count));
   const nextMark = sorted.length > page.length ? String(page[page.length - 1]!.id) : '';
-
-  const params: BlkParam[] = [];
-  if (nextMark) params.push(str('lastMark', nextMark));
-
   return {
     name: '',
-    params,
+    params: nextMark ? [str('lastMark', nextMark)] : [],
     blocks: page.map(logEntryToBlk),
   };
+}
+
+function memberToBlk(m: ClanMemberRecord): BlkBlock {
+  return {
+    name: 'members',
+    params: [str('uid', m.uid), str('nick', m.nick), int('role', m.role), int('date', m.joinDateSec)],
+    blocks: [],
+  };
+}
+
+function buildMemberRatingsBlock(clan: ClanRecord): BlkBlock {
+  return {
+    name: 'member_ratings',
+    params: [],
+    blocks: clan.members.map((m) => ({
+      name: m.uid,
+      params: [int('dr_era5_arc', m.ratingArc), int('dr_era5_hist', m.ratingHist), int('dr_era5_sim', m.ratingSim)],
+      blocks: [],
+    })),
+  };
+}
+
+function buildMembershipReqBlock(clan: ClanRecord): BlkBlock {
+  return clan.membershipReqBlk
+    ? { ...structuredClone(clan.membershipReqBlk), name: 'membership_req' }
+    : { name: 'membership_req', params: [], blocks: [] };
 }
 
 function logEntryToBlk(entry: ClanLogEntry): BlkBlock {
@@ -226,20 +190,10 @@ function logEntryToBlk(entry: ClanLogEntry): BlkBlock {
     str('uId', entry.uId),
     str('uN', entry.uN),
   ];
-  if (entry.uid !== undefined) params.push(str('uid', entry.uid));
-  if (entry.nick !== undefined) params.push(str('nick', entry.nick));
-  if (entry.role !== undefined) params.push(str('role', entry.role));
-  if (entry.old !== undefined) params.push(str('old', entry.old));
-  if (entry.new !== undefined) params.push(str('new', entry.new));
-  if (entry.name !== undefined) params.push(str('name', entry.name));
-  if (entry.type !== undefined) params.push(str('type', entry.type));
-  if (entry.tag !== undefined) params.push(str('tag', entry.tag));
-  if (entry.desc !== undefined) params.push(str('desc', entry.desc));
-  if (entry.slogan !== undefined) params.push(str('slogan', entry.slogan));
-  if (entry.region !== undefined) params.push(str('region', entry.region));
-  if (entry.announcement !== undefined) params.push(str('announcement', entry.announcement));
-  if (entry.status !== undefined) params.push(str('status', entry.status));
-  if (entry.comments !== undefined) params.push(str('comments', entry.comments));
+  for (const key of OPTIONAL_LOG_STRING_KEYS) {
+    const val = entry[key];
+    if (val !== undefined) params.push(str(key, val));
+  }
   return { name: 'log', params, blocks: [] };
 }
 
@@ -250,42 +204,20 @@ function buildAstatBlock(clan: ClanRecord): BlkBlock {
     params: [
       int('activity', periodAct),
       int('clan_activity_by_periods', periodAct),
-      int('dr_era5_arc', clan.stats.dr_era5_arc),
-      int('dr_era5_hist', clan.stats.dr_era5_hist),
-      int('dr_era5_sim', clan.stats.dr_era5_sim),
-      int('akills_arc', clan.stats.akills_arc),
-      int('akills_hist', clan.stats.akills_hist),
-      int('akills_sim', clan.stats.akills_sim),
-      int('gkills_arc', clan.stats.gkills_arc),
-      int('gkills_hist', clan.stats.gkills_hist),
-      int('gkills_sim', clan.stats.gkills_sim),
-      int('deaths_arc', clan.stats.deaths_arc),
-      int('deaths_hist', clan.stats.deaths_hist),
-      int('deaths_sim', clan.stats.deaths_sim),
-      int('ftime_arc', clan.stats.ftime_arc),
-      int('ftime_hist', clan.stats.ftime_hist),
-      int('ftime_sim', clan.stats.ftime_sim),
+      ...statParams(clan.stats),
     ],
     blocks: [],
   };
+}
+
+function statParams(stats: ClanStats): BlkParam[] {
+  return CLAN_STAT_KEYS.map((key) => int(key, stats[key]));
 }
 
 function buildMemberActivityBlock(member: ClanMemberRecord, todayDay: number): BlkBlock {
   const periods = member.periods.length > 0
     ? member.periods
     : [{ day: todayDay, activity: member.curActivity, exp: 20000 }];
-
-  const historyParams: BlkParam[] = periods.map((p) => int(String(p.day), p.activity));
-  const expActivityBlocks: BlkBlock[] = periods.map((p) => ({
-    name: String(p.day),
-    params: [
-      int('activity', p.activity),
-      int('exp', p.exp),
-      int('expRewardBase', p.exp),
-      int('expBoost', 0),
-    ],
-    blocks: [],
-  }));
 
   return {
     name: member.uid,
@@ -296,8 +228,16 @@ function buildMemberActivityBlock(member: ClanMemberRecord, todayDay: number): B
       int('exp', member.earnedSquadronExp),
     ],
     blocks: [
-      { name: 'history', params: historyParams, blocks: [] },
-      { name: 'expActivity', params: [], blocks: expActivityBlocks },
+      { name: 'history', params: periods.map((p) => int(String(p.day), p.activity)), blocks: [] },
+      {
+        name: 'expActivity',
+        params: [],
+        blocks: periods.map((p) => ({
+          name: String(p.day),
+          params: [int('activity', p.activity), int('exp', p.exp), int('expRewardBase', p.exp), int('expBoost', 0)],
+          blocks: [],
+        })),
+      },
     ],
   };
 }

@@ -1,24 +1,26 @@
 /**
  * Store char actions:
- * - cln_get_entitlements_price_ex: returns the store catalogue BLK;
+ * - cln_get_entitlements_price_ex: encodes the store catalogue into Gaijin's entitlements BLK;
  * - cln_buy_entitlement: Golden-Eagle entitlement purchase (aces.exe 0x17a0f50 -> 0x2a1240
  *   sends `entitlement` and `costGold` in the HTTP headers, job type 5, answer applied as a
  *   full profile update). Note: `cln_buy_entitlement_and_get_reward_for_day` is not referenced
  *   anywhere in 2.61.0.37 GUI scripts and is intentionally not registered.
  */
+import { emptyBlock, setParam, type BlkBlock } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import { serverTimeNow } from '../../profile/server-time.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { RuleOutcome } from '../../research/rule-outcome.ts';
+import type { StoreProduct } from '../../store/store-catalogue.ts';
 import { buyGoldEntitlement } from '../../store/store-purchase.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
 import { intParam, stringParam } from './payload-params.ts';
 
 export function entitlementsPriceEx(rules: ResearchRules): CharActionHandler {
-  const table = rules.store.entitlementsPriceBlk();
+  const table = buildEntitlementsPriceBlk(rules.store.allProducts());
   return () => ({ kind: 'data', blk: table });
 }
 
@@ -40,4 +42,41 @@ export function buyEntitlementAction(profiles: PlayerProfiles, accounts: Account
     if (updated) return { kind: 'data', blk: clientProfile(updated, account) };
     return { kind: 'error', code: outcome.ok ? 'BAD_PARAMS' : outcome.refusal };
   });
+}
+
+function buildEntitlementsPriceBlk(products: readonly StoreProduct[]): BlkBlock {
+  const root = emptyBlock();
+  for (const product of products) {
+    const block = emptyBlock(product.id);
+    setParam(block, 'chapter', { type: 'string', value: product.chapter });
+
+    if (product.kind === 'eagles') {
+      setParam(block, 'onlinePurchase', { type: 'bool', value: true });
+      setParam(block, 'group', { type: 'string', value: 'eagles100' });
+      setParam(block, 'useGroupAmount', { type: 'bool', value: true });
+      setParam(block, 'goldIncome', { type: 'int', value: product.goldIncome! });
+    } else if (product.kind === 'warpoints') {
+      setParam(block, 'group', { type: 'string', value: '1KWP' });
+      setParam(block, 'useGroupAmount', { type: 'bool', value: true });
+      setParam(block, 'wpIncome', { type: 'int', value: product.silverIncome! });
+      setParam(block, 'goldCost', { type: 'int', value: product.goldCost! });
+    } else if (product.kind === 'premium-gold') {
+      setParam(block, 'alias', { type: 'string', value: 'PremiumAccount' });
+      setParam(block, 'group', { type: 'string', value: 'PremiumAccount' });
+      setParam(block, 'ttl', { type: 'int', value: product.premiumDays! });
+      setParam(block, 'goldCost', { type: 'int', value: product.goldCost! });
+    } else if (product.kind === 'premium-gjn') {
+      setParam(block, 'onlinePurchase', { type: 'bool', value: true });
+      setParam(block, 'alias', { type: 'string', value: 'PremiumAccount' });
+      setParam(block, 'group', { type: 'string', value: 'PremiumAccount' });
+      setParam(block, 'ttl', { type: 'int', value: product.premiumDays! });
+    } else if (product.kind === 'vehicle-pack' && product.vehicle) {
+      setParam(block, 'onlinePurchase', { type: 'bool', value: true });
+      setParam(block, 'aircraftGift', { type: 'string', value: product.vehicle.name });
+      if (product.goldIncome) setParam(block, 'goldIncome', { type: 'int', value: product.goldIncome });
+    }
+
+    root.blocks.push(block);
+  }
+  return root;
 }

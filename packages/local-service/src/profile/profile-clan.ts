@@ -2,11 +2,8 @@
  * Squadron (clan) membership and squadron vehicle research fields in `profile.blk`
  * (implementation notes; aces.exe 0x91fa31..0x91fd00 and 0x906790..0x906ac5).
  */
-import { ensureBlock, findBlock, findParam, setParam, type BlkBlock } from '@wto/blk';
-
-function removeParam(block: BlkBlock, name: string): void {
-  block.params = block.params.filter((param) => param.name !== name);
-}
+import { ensureBlock, findBlock, setParam, type BlkBlock } from '@wto/blk';
+import { int64Field, intField, removeParam, stringField } from './blk-fields.ts';
 
 const CLAN_RESEARCH_BLOCK = 'clanResearchUnits';
 
@@ -29,21 +26,14 @@ export interface SquadronResearchState {
 }
 
 export function clanMembershipOf(profile: BlkBlock): ProfileClanMembership {
-  const clanIdVal = findParam(profile, 'clanId')?.value;
-  const clanIdNum = clanIdVal?.type === 'int64' ? clanIdVal.value : clanIdVal?.type === 'int' ? BigInt(clanIdVal.value) : -1n;
-  const reqVal = findParam(profile, 'storedRequestClanId')?.value;
-  const reqNum = reqVal?.type === 'int64' ? reqVal.value : reqVal?.type === 'int' ? BigInt(reqVal.value) : -1n;
-  const tagVal = findParam(profile, 'clanTag')?.value;
-  const nameVal = findParam(profile, 'clanName')?.value;
-  const typeVal = findParam(profile, 'clanType')?.value;
-  const roleVal = findParam(profile, 'clanMemberRole')?.value;
-
+  const clanIdNum = int64Field(profile, 'clanId', -1n);
+  const reqNum = int64Field(profile, 'storedRequestClanId', -1n);
   return {
     clanId: clanIdNum > 0n ? clanIdNum.toString() : '-1',
-    clanTag: tagVal?.type === 'string' ? tagVal.value : '',
-    clanName: nameVal?.type === 'string' ? nameVal.value : '',
-    clanType: typeVal?.type === 'string' && typeVal.value === 'battalion' ? 'battalion' : 'normal',
-    role: roleVal?.type === 'int' ? roleVal.value : 0,
+    clanTag: stringField(profile, 'clanTag'),
+    clanName: stringField(profile, 'clanName'),
+    clanType: stringField(profile, 'clanType') === 'battalion' ? 'battalion' : 'normal',
+    role: intField(profile, 'clanMemberRole'),
     requestedClanId: clanIdNum <= 0n && reqNum > 0n ? reqNum.toString() : '-1',
   };
 }
@@ -82,9 +72,8 @@ export function setPendingClanRequest(
 
 export function squadronResearchOf(profile: BlkBlock): SquadronResearchState {
   const block = findBlock(profile, CLAN_RESEARCH_BLOCK);
-  const unitParam = block && findParam(block, 'researchUnitName')?.value;
   return {
-    researchUnitName: unitParam?.type === 'string' ? unitParam.value : '',
+    researchUnitName: stringField(block, 'researchUnitName'),
     spentExp: intField(block, 'spentExp'),
     adminExp: intField(block, 'adminExp'),
     storedLastEarnedExp: intField(block, 'storedLastEarnedExp'),
@@ -144,11 +133,4 @@ function ensureClanResearchBlock(profile: BlkBlock): BlkBlock {
   setParam(block, 'adminExp', { type: 'int', value: 0 });
   setParam(block, 'storedLastEarnedExp', { type: 'int', value: 0 });
   return block;
-}
-
-function intField(block: BlkBlock | undefined, name: string): number {
-  const val = block && findParam(block, name)?.value;
-  if (val?.type === 'int') return val.value;
-  if (val?.type === 'int64') return Number(val.value);
-  return 0;
 }

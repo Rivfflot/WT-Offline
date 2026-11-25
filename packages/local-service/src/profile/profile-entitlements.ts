@@ -12,7 +12,8 @@
  *     }
  *   }
  */
-import { ensureBlock, findBlock, findParam, setParam, type BlkBlock } from '@wto/blk';
+import { ensureBlock, findBlock, setParam, type BlkBlock } from '@wto/blk';
+import { EMPTY_BLK, int64Field, intField } from './blk-fields.ts';
 
 const ENTITLEMENTS_INFO = 'entitlementsInfo';
 export const PREMIUM_ACCOUNT_ENTITLEMENT = 'PremiumAccount';
@@ -20,7 +21,7 @@ const TICKS_PER_SECOND = 10_000_000n;
 const TICKS_PER_DAY = 86_400n * TICKS_PER_SECOND;
 
 export function hasEntitlement(profile: BlkBlock, name: string, nowFiletime: bigint): boolean {
-  const entry = findBlock(findBlock(profile, ENTITLEMENTS_INFO) ?? emptyRef, name);
+  const entry = findBlock(findBlock(profile, ENTITLEMENTS_INFO) ?? EMPTY_BLK, name);
   if (!entry) return false;
   const count = intField(entry, 'count');
   if (count <= 0) return false;
@@ -46,22 +47,9 @@ export function extendPremiumAccount(profile: BlkBlock, days: number, nowFiletim
 
 /** Remaining whole days (rounded up) of Premium Account, or 0 when inactive. */
 export function remainingPremiumDays(profile: BlkBlock, nowFiletime: bigint): number {
-  const entry = findBlock(findBlock(profile, ENTITLEMENTS_INFO) ?? emptyRef, PREMIUM_ACCOUNT_ENTITLEMENT);
+  const entry = findBlock(findBlock(profile, ENTITLEMENTS_INFO) ?? EMPTY_BLK, PREMIUM_ACCOUNT_ENTITLEMENT);
   if (!entry || intField(entry, 'count') <= 0) return 0;
   const expires = int64Field(entry, 'expiredTime');
   if (expires <= nowFiletime) return 0;
   return Number((expires - nowFiletime + TICKS_PER_DAY - 1n) / TICKS_PER_DAY);
-}
-
-const emptyRef: BlkBlock = { name: '', params: [], blocks: [] };
-
-function intField(block: BlkBlock, name: string): number {
-  const value = findParam(block, name)?.value;
-  return value?.type === 'int' ? value.value : 0;
-}
-
-function int64Field(block: BlkBlock, name: string): bigint {
-  const value = findParam(block, name)?.value;
-  if (value?.type === 'int64') return value.value;
-  return value?.type === 'int' ? BigInt(value.value) : 0n;
 }

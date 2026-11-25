@@ -11,7 +11,8 @@
  * The silver lion balance is warpointsPos - warpointsNeg; setting it keeps the amount spent
  * and adjusts the amount earned.
  */
-import { findParam, setParam, type BlkBlock } from '@wto/blk';
+import { setParam, type BlkBlock } from '@wto/blk';
+import { intField } from './blk-fields.ts';
 
 const EARNED = 'warpointsPos';
 const SPENT = 'warpointsNeg';
@@ -27,15 +28,15 @@ export interface Balance {
 
 export function balanceOf(profile: BlkBlock): Balance {
   return {
-    silverLions: numberParam(profile, EARNED) - numberParam(profile, SPENT),
-    goldenEagles: numberParam(profile, GOLD),
-    gjn: numberParam(profile, GJN),
+    silverLions: intField(profile, EARNED) - intField(profile, SPENT),
+    goldenEagles: intField(profile, GOLD),
+    gjn: intField(profile, GJN),
   };
 }
 
 export function setSilverLions(profile: BlkBlock, amount: number): void {
   requireAmount(amount, Number.MAX_SAFE_INTEGER);
-  setParam(profile, EARNED, { type: 'int64', value: BigInt(amount + numberParam(profile, SPENT)) });
+  setParam(profile, EARNED, { type: 'int64', value: BigInt(amount + intField(profile, SPENT)) });
 }
 
 export function setGoldenEagles(profile: BlkBlock, amount: number): void {
@@ -50,18 +51,18 @@ export function setGjn(profile: BlkBlock, amount: number): void {
 
 export function addGoldenEagles(profile: BlkBlock, amount: number): void {
   requireAmount(amount, MAX_GOLD);
-  const next = Math.min(MAX_GOLD, numberParam(profile, GOLD) + amount);
+  const next = Math.min(MAX_GOLD, intField(profile, GOLD) + amount);
   setGoldenEagles(profile, next);
 }
 
 export function addSilverLions(profile: BlkBlock, amount: number): void {
   requireAmount(amount, Number.MAX_SAFE_INTEGER);
-  setParam(profile, EARNED, { type: 'int64', value: BigInt(numberParam(profile, EARNED) + amount) });
+  setParam(profile, EARNED, { type: 'int64', value: BigInt(intField(profile, EARNED) + amount) });
 }
 
 export function payGjn(profile: BlkBlock, amount: number): void {
   requireAmount(amount, Number.MAX_SAFE_INTEGER);
-  const current = numberParam(profile, GJN);
+  const current = intField(profile, GJN);
   if (current < amount) throw new RangeError('the player cannot afford this GJN price');
   setGjn(profile, current - amount);
 }
@@ -82,14 +83,8 @@ export function pay(profile: BlkBlock, price: Price): void {
   requireAmount(price.silverLions, Number.MAX_SAFE_INTEGER);
   requireAmount(price.goldenEagles, MAX_GOLD);
   if (!canAfford(profile, price)) throw new RangeError('the player cannot afford this price');
-  if (price.silverLions > 0) setParam(profile, SPENT, { type: 'int64', value: BigInt(numberParam(profile, SPENT) + price.silverLions) });
-  if (price.goldenEagles > 0) setGoldenEagles(profile, numberParam(profile, GOLD) - price.goldenEagles);
-}
-
-function numberParam(profile: BlkBlock, name: string): number {
-  const value = findParam(profile, name)?.value;
-  if (value?.type === 'int64') return Number(value.value);
-  return value?.type === 'int' ? value.value : 0;
+  if (price.silverLions > 0) setParam(profile, SPENT, { type: 'int64', value: BigInt(intField(profile, SPENT) + price.silverLions) });
+  if (price.goldenEagles > 0) setGoldenEagles(profile, intField(profile, GOLD) - price.goldenEagles);
 }
 
 function requireAmount(amount: number, max: number): void {
