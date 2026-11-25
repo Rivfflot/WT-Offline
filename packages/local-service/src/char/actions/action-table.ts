@@ -54,7 +54,14 @@ import {
   recycleItemsAction,
 } from './inventory-actions.ts';
 import { activateBoosterAction, activateDiscountAction, applySpareItemAction, buyItemAction, startWagerAction } from './item-actions.ts';
-import { buyAllModificationsAction, buyModificationAction, buySparesAction, buyWeaponsAction, enableModificationsAction } from './modification-actions.ts';
+import {
+  buyAllModificationsAction,
+  buyModificationAction,
+  buySparesAction,
+  buyWeaponsAction,
+  enableModificationsAction,
+  saveWeaponPresetsAction,
+} from './modification-actions.ts';
 import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
 import { savePilotAppearanceAction, saveShowcaseAction, selectTitleAction, showcasesAction, usersTerseInfoAction } from './player-card-actions.ts';
 import { priceEx } from './price-actions.ts';
@@ -119,6 +126,7 @@ function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionH
     ['cln_buy_spare_aircrafts', buySparesAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_buy_unlock', buyUnlockAction(deps.profiles, deps.accounts, deps.unlocks)],
     ['cln_buy_weapon', buyWeaponsAction(deps.profiles, deps.accounts, deps.equipment)],
+    ['cln_save_weapon_presets', saveWeaponPresetsAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_upgrade_crew', upgradeCrewAction(deps.profiles, deps.accounts, deps.crew)],
     ['cln_purchase_skill_points', purchaseSkillPointsAction(deps.profiles, deps.accounts, deps.crew)],

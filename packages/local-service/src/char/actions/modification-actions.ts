@@ -16,6 +16,7 @@ import type { AccountStore } from '../../accounts/account-store.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
 import { buyAllModifications, buyModification, enableModifications } from '../../modifications/modification-purchase.ts';
 import { buySpares } from '../../modifications/spare-purchase.ts';
+import { saveWeaponPresets } from '../../modifications/weapon-presets.ts';
 import { buyWeapons } from '../../modifications/weapon-purchase.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { CharActionHandler } from '../char-action.ts';
@@ -74,6 +75,10 @@ export function enableModificationsAction(profiles: PlayerProfiles, accounts: Ac
       param.value.type === 'bool' ? [{ vehicle: vehicle.name, modification: param.name, enabled: param.value.value }] : []));
     return (profile) => enableModifications(profile, equipment, switches);
   });
+}
+
+export function saveWeaponPresetsAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => (profile) => saveWeaponPresets(profile, equipment, payload));
 }
 
 function offeredPrice(payload: BlkBlock) {

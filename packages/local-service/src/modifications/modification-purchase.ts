@@ -105,7 +105,7 @@ function regularPurchase(profile: BlkBlock, vehicle: string, modification: Modif
 }
 
 function outrightPurchase(profile: BlkBlock, vehicle: string, modification: ModificationFacts, catalogue: EquipmentCatalogue): Purchase | undefined {
-  if (!isResearchable(modification)) return undefined;
+  if (!isResearchable(modification) || modification.openGoldenEagles <= 0) return undefined;
   const status = currentModuleStatus(profile, catalogue, vehicle, modification.name);
   if (status !== ModuleStatus.CAN_RESEARCH && status !== ModuleStatus.CAN_BUY) return undefined;
   return { price: { silverLions: 0, goldenEagles: outrightPrice(profile, vehicle, modification) }, amount: 1 };

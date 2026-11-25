@@ -38,17 +38,18 @@ export function isFreeWeapon(weapon: WeaponFacts): boolean {
   return weapon.silverLions === 0 && weapon.goldenEagles === 0;
 }
 
-/** Has to be researched before it can be bought (tier 1 and up, with research points). */
+/** Has to be researched before it can be bought (`reqExp > 0`, including tier-0 `allowPremDecals`). */
 export function isResearchable(modification: ModificationFacts): boolean {
-  return modification.tier >= 1 && modification.researchPoints > 0;
+  return modification.researchPoints > 0;
 }
 
 /**
  * Counts towards opening the next tier: the client's isModificationInTree (scripts
- * weaponry/modsTree.nut) leaves out hidden, golden-eagle and ammunition modifications.
+ * weaponry/modsTree.nut) leaves out tier-0 (`allowPremDecals`), hidden, golden-eagle and
+ * ammunition modifications.
  */
 export function countsForTier(modification: ModificationFacts): boolean {
-  return isResearchable(modification) && modification.goldenEagles === 0 && !modification.ammunition;
+  return modification.tier >= 1 && isResearchable(modification) && modification.goldenEagles === 0 && !modification.ammunition;
 }
 
 /**
