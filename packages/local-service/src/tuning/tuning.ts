@@ -10,6 +10,7 @@ import { readRecyclingTuning, type RecyclingTuning } from '../inventory/recyclin
 import { readSupplyChestTuning, type SupplyChestTuning } from '../inventory/supply-chest-tuning.ts';
 import { readTrophyTuning, type TrophyTuning } from '../inventory/trophy-tuning.ts';
 import { readNewProfileTuning, type NewProfileTuning } from '../profile/new-profile-tuning.ts';
+import { readResearchTuning, type ResearchTuning } from '../research/research-tuning.ts';
 import { readRedeemTuning, type RedeemTuning } from '../store/redeem-tuning.ts';
 import { readStoreTuning, type StoreTuning } from '../store/store-tuning.ts';
 import { readLimitsTuning, type LimitsTuning } from './limits-tuning.ts';
@@ -19,6 +20,7 @@ export interface Tuning {
   readonly store: StoreTuning;
   readonly redeemCodes: RedeemTuning;
   readonly newProfile: NewProfileTuning;
+  readonly research: ResearchTuning;
   readonly marketplace: MarketplaceTuning;
   readonly supplyChests: SupplyChestTuning;
   readonly recycling: RecyclingTuning;
@@ -33,6 +35,7 @@ export function loadTuning(dataFolder: string, report: (line: string) => void): 
     store: readStoreTuning(files.read('store')),
     redeemCodes: readRedeemTuning(files.read('redeem-codes')),
     newProfile: readNewProfileTuning(files.read('new-profile')),
+    research: readResearchTuning(files.read('research')),
     marketplace: readMarketplaceTuning(files.read('marketplace')),
     supplyChests: readSupplyChestTuning(files.read('supply-chests')),
     recycling: readRecyclingTuning(files.read('recycling')),

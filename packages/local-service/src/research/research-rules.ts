@@ -25,6 +25,7 @@ import { TrophyCatalogue } from '../inventory/trophy-catalogue.ts';
 import { ItemCatalogue } from '../items/item-catalogue.ts';
 import { StoreCatalogue } from '../store/store-catalogue.ts';
 import type { Tuning } from '../tuning/tuning.ts';
+import type { ResearchTuning } from './research-tuning.ts';
 import { TechTree } from './tech-tree.ts';
 
 export interface ResearchRules {
@@ -33,6 +34,8 @@ export interface ResearchRules {
   readonly vehicleUnlocks: readonly UnlockDefinition[];
   readonly crewSlotPrices: CrewSlotPrices;
   readonly researchPointsPerGoldenEagle: number;
+  /** How a branch without a research target gets one (tuning/research.jsonc; implementation notes). */
+  readonly researchTuning: ResearchTuning;
   /** Modifications, ammunition, weapon presets and spares of every vehicle. */
   readonly equipment: EquipmentCatalogue;
   /** Decorations for sale. */
@@ -63,6 +66,7 @@ export function loadResearchRules(datasets: DatasetCache, tuning: Tuning): Resea
     vehicleUnlocks: datasets.load(vehicleUnlocks),
     crewSlotPrices: datasets.load(crewSlotPrices),
     researchPointsPerGoldenEagle: datasets.load(researchPointsPerGoldenEagle),
+    researchTuning: tuning.research,
     equipment: new EquipmentCatalogue(datasets.load(vehicleEquipment)),
     decor: new DecorShop(datasets.load(decorCatalogue)),
     crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),

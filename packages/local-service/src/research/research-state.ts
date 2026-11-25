@@ -8,11 +8,15 @@
  *    a vehicle can open a rank, a rank can earn an unlock).
  * 2. Write every vehicle's status into unitResearch: owned vehicles have no entry, locked
  *    vehicles only keep one while they hold research points.
- * 3. Drop research targets that are no longer researchable (bought, researched, ...).
+ * 3. Keep every branch researching while it can: a target that is no
+ *    longer researchable (bought, researched, ...) is replaced, and a branch without one gets
+ *    one, picked by auto-research-target.ts; "" only when nothing can be researched.
  */
 import type { BlkBlock } from '@wto/blk';
+import { pickResearchTarget } from './auto-research-target.ts';
+import type { TreeVehicle } from './tech-tree.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
-import { researchTarget, setResearchTarget } from '../profile/profile-research-targets.ts';
+import { finishedResearch, researchTarget, setResearchTarget } from '../profile/profile-research-targets.ts';
 import { earnedUnlocks } from '../profile/profile-unlocks.ts';
 import { removeVehicleResearch, researchPointsOf, setVehicleStatus } from '../profile/profile-vehicle-research.ts';
 import { openEarnedRanks } from './era-progress.ts';
@@ -39,10 +43,32 @@ export function refreshResearchState(profile: BlkBlock, rules: ResearchRules): v
     else setVehicleStatus(profile, vehicle.name, status);
   }
 
+  const candidates = researchCandidates(rules, statuses);
   for (const { country, type } of rules.techTree.branches()) {
     const target = researchTarget(profile, country, type);
-    if (target && statuses.get(target) !== VehicleStatus.CAN_RESEARCH) setResearchTarget(profile, country, type, '');
+    if (target && statuses.get(target) === VehicleStatus.CAN_RESEARCH) continue;
+    const previous = target || finishedResearch(profile, country, type);
+    const next = pickResearchTarget(candidates.get(`${country}/${type}`) ?? [], rules.researchTuning, previous);
+    setResearchTarget(profile, country, type, next?.name ?? '');
   }
+}
+
+/**
+ * The vehicles a branch target can be chosen from, by "country/type": what the stock scripts
+ * offer as a research target (scripts/unit/unitStatus.nut canResearchUnit; squadron vehicles
+ * have their own target, implementation notes, and are left out as scripts/shop/shopCheckResearch.nut
+ * getMaxRankResearchingUnitByCountry does).
+ */
+function researchCandidates(rules: ResearchRules, statuses: ReadonlyMap<string, VehicleStatus>): Map<string, TreeVehicle[]> {
+  const byBranch = new Map<string, TreeVehicle[]>();
+  for (const vehicle of rules.techTree.all()) {
+    if (vehicle.kind !== 'research' || statuses.get(vehicle.name) !== VehicleStatus.CAN_RESEARCH) continue;
+    const key = `${vehicle.country}/${vehicle.type}`;
+    const list = byBranch.get(key);
+    if (list) list.push(vehicle);
+    else byBranch.set(key, [vehicle]);
+  }
+  return byBranch;
 }
 
 /** The current status of one vehicle the player does not own; undefined when it is owned or unknown. */

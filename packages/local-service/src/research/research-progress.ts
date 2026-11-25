@@ -11,7 +11,7 @@
  *   needs; more is cut down to that.
  * - When a vehicle's research points reach what it needs and it is the target, the target is
  *   cleared and the vehicle recorded as just finished, which makes the client offer the next
- *   research.
+ *   research; the refresh after the change (research-state.ts) then picks the next target.
  */
 import type { BlkBlock } from '@wto/blk';
 import { balanceOf, pay } from '../profile/profile-currency.ts';
