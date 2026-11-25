@@ -7,37 +7,36 @@
  * cln_specialize_crew (shop_specialize_crew, 0x29ad40): id:i aircraft:t
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
-import { buySkillPoints, specializeCrew, upgradeCrewSkills, type SkillRaise } from '../../crew/crew-skill-rules.ts';
+import { buySkillPoints, specializeCrew, upgradeCrewSkills, type CrewSkillCatalogue, type SkillRaise } from '../../crew/crew-skill-rules.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { intParam, stringParam } from './payload-params.ts';
 import { ruleAction } from './rule-answer.ts';
 
-export function upgradeCrewAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function upgradeCrewAction(profiles: PlayerProfiles, accounts: AccountStore, crew: CrewSkillCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const crewId = intParam(payload, 'id');
     if (crewId === undefined) return undefined;
     const raises: SkillRaise[] = payload.blocks.flatMap((page) => page.params.flatMap((param) =>
       param.value.type === 'int' && param.value.value > 0 ? [{ page: page.name, skill: param.name, levels: param.value.value }] : []));
-    return (profile) => upgradeCrewSkills(profile, rules.crew, crewId, raises);
+    return (profile) => upgradeCrewSkills(profile, crew, crewId, raises);
   });
 }
 
-export function purchaseSkillPointsAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function purchaseSkillPointsAction(profiles: PlayerProfiles, accounts: AccountStore, crew: CrewSkillCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const crewId = intParam(payload, 'id');
     const pack = stringParam(payload, 'pack');
     if (crewId === undefined || pack === undefined) return undefined;
-    return (profile) => buySkillPoints(profile, rules.crew, crewId, pack);
+    return (profile) => buySkillPoints(profile, crew, crewId, pack);
   });
 }
 
-export function specializeCrewAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function specializeCrewAction(profiles: PlayerProfiles, accounts: AccountStore, crew: CrewSkillCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const crewId = intParam(payload, 'id');
     const vehicle = stringParam(payload, 'aircraft');
     if (crewId === undefined || vehicle === undefined) return undefined;
-    return (profile) => specializeCrew(profile, rules.crew, crewId, vehicle);
+    return (profile) => specializeCrew(profile, crew, crewId, vehicle);
   });
 }

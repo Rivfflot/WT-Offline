@@ -18,22 +18,22 @@
  */
 import { findParam, type BlkBlock } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
+import type { CrewSkillCatalogue } from '../../crew/crew-skill-rules.ts';
+import { trainingFee } from '../../crew/crew-training.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import { assignCrewSlots, canAssignCrewSlots, trainCrewKeepingSlot, type CrewSlotAssignment } from '../../profile/crew-slots.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
-import { trainingFee } from '../../crew/crew-training.ts';
 import { canAfford, pay } from '../../profile/profile-currency.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
 import { readCrewSlots } from './crew-slots-payload.ts';
 
-export function bulkTrainCrews(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function bulkTrainCrews(profiles: PlayerProfiles, accounts: AccountStore, crew: CrewSkillCatalogue): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const assignments = context.payload && readCrewSlots(context.payload);
     const current = profiles.profileOf(account.userId);
     if (!assignments || !canAssignCrewSlots(current, assignments)) return { kind: 'error', code: 'BAD_PARAMS' };
-    const fee = trainingFee(current, rules.crew, assignments);
+    const fee = trainingFee(current, crew, assignments);
     if (!canAfford(current, fee)) return { kind: 'error', code: 'NOT_ENOUGH_MONEY' };
     const profile = profiles.update(account.userId, (saved) => {
       pay(saved, fee);
@@ -43,14 +43,14 @@ export function bulkTrainCrews(profiles: PlayerProfiles, accounts: AccountStore,
   });
 }
 
-export function trainCrew(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function trainCrew(profiles: PlayerProfiles, accounts: AccountStore, crew: CrewSkillCatalogue): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const request = context.payload && readTrainCrew(context.payload);
     if (!request || (request.keepCurrent && request.vehicle === '')) return { kind: 'error', code: 'BAD_PARAMS' };
     const { keepCurrent, ...assignment } = request;
     const current = profiles.profileOf(account.userId);
     if (!canAssignCrewSlots(current, [assignment])) return { kind: 'error', code: 'BAD_PARAMS' };
-    const fee = trainingFee(current, rules.crew, [assignment]);
+    const fee = trainingFee(current, crew, [assignment]);
     if (!canAfford(current, fee)) return { kind: 'error', code: 'NOT_ENOUGH_MONEY' };
     const profile = profiles.update(account.userId, (saved) => {
       pay(saved, fee);

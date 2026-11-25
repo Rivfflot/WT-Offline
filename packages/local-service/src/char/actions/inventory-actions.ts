@@ -19,11 +19,12 @@ import {
   type ExchangeItemDelta,
 } from '../../inventory/inventory-rules.ts';
 import { deltaToInventoryJson, parseExchangeItemsRequest } from '../../inventory/inventory-wire.ts';
-import { buyTrophy } from '../../inventory/trophy-catalogue.ts';
+import type { InventoryCatalogue } from '../../inventory/itemdef-catalogue.ts';
+import { buyTrophy, type TrophyCatalogue } from '../../inventory/trophy-catalogue.ts';
+import type { ItemCatalogue } from '../../items/item-catalogue.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import { serverTimeNow } from '../../profile/server-time.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import type { RuleOutcome } from '../../research/rule-outcome.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
@@ -53,21 +54,22 @@ function profileRuleWithNotify(
 export function consumeInventoryItemAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
-  rules: ResearchRules,
+  inventory: InventoryCatalogue,
+  items: ItemCatalogue,
   notifyInventoryChanged: () => void,
 ): CharActionHandler {
   return profileRuleWithNotify(profiles, accounts, notifyInventoryChanged, (payload) => {
     const itemId = intParam(payload, 'itemId');
     const quantity = intParam(payload, 'quantity') ?? 1;
     if (itemId === undefined) return undefined;
-    return (profile) => consumeInventoryCoupon(profile, rules.inventory, rules.items, String(itemId), quantity, serverTimeNow());
+    return (profile) => consumeInventoryCoupon(profile, inventory, items, String(itemId), quantity, serverTimeNow());
   });
 }
 
 export function purchaseInventoryItemAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
-  rules: ResearchRules,
+  inventory: InventoryCatalogue,
   notifyInventoryChanged: () => void,
 ): CharActionHandler {
   return profileRuleWithNotify(profiles, accounts, notifyInventoryChanged, (payload) => {
@@ -76,14 +78,14 @@ export function purchaseInventoryItemAction(
     const amount = intParam(payload, 'amount') ?? 1;
     const wpCost = intParam(payload, 'wpCost') ?? 0;
     const goldCost = intParam(payload, 'goldCost') ?? 0;
-    return (profile) => purchaseExternalInventoryItem(profile, rules.inventory, itemDefId, amount, wpCost, goldCost);
+    return (profile) => purchaseExternalInventoryItem(profile, inventory, itemDefId, amount, wpCost, goldCost);
   });
 }
 
 export function recycleItemsAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
-  rules: ResearchRules,
+  items: ItemCatalogue,
   notifyInventoryChanged: () => void,
 ): CharActionHandler {
   return profileRuleWithNotify(profiles, accounts, notifyInventoryChanged, (payload) => {
@@ -96,14 +98,15 @@ export function recycleItemsAction(
         count: intParam(b, 'count') ?? 1,
       }));
     if (requests.length === 0) return undefined;
-    return (profile) => recycleClassicItems(profile, rules.items, requests);
+    return (profile) => recycleClassicItems(profile, items, requests);
   });
 }
 
 export function multiConsumeInventoryItemsAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
-  rules: ResearchRules,
+  inventory: InventoryCatalogue,
+  items: ItemCatalogue,
   notifyInventoryChanged: () => void,
 ): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
@@ -112,7 +115,7 @@ export function multiConsumeInventoryItemsAction(
 
     let revertedItems: number[] = [];
     profiles.update(account.userId, (saved) => {
-      const res = multiConsumeInventoryItems(saved, rules.inventory, rules.items, requests, serverTimeNow());
+      const res = multiConsumeInventoryItems(saved, inventory, items, requests, serverTimeNow());
       revertedItems = res.revertedItems;
     });
     notifyInventoryChanged();
@@ -123,7 +126,7 @@ export function multiConsumeInventoryItemsAction(
 export function inventoryExchangeAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
-  rules: ResearchRules,
+  inventory: InventoryCatalogue,
 ): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const parsed = parseExchangeItemsRequest(context.rawText);
@@ -134,7 +137,7 @@ export function inventoryExchangeAction(
     profiles.updateWhen(account.userId, (saved) => {
       const res = exchangeInventoryItems(
         saved,
-        rules.inventory,
+        inventory,
         parsed.outputItemDefId,
         parsed.quantity,
         parsed.materials,
@@ -154,14 +157,15 @@ export function inventoryExchangeAction(
 export function buyTrophyAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
-  rules: ResearchRules,
+  trophies: TrophyCatalogue,
+  items: ItemCatalogue,
 ): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const name = stringParam(payload, 'name');
     if (!name) return undefined;
     const cost = intParam(payload, 'cost') ?? 0;
     const costGold = intParam(payload, 'costGold') ?? 0;
-    return (profile) => buyTrophy(profile, rules.trophies, rules.items, name, cost, costGold, serverTimeNow());
+    return (profile) => buyTrophy(profile, trophies, items, name, cost, costGold, serverTimeNow());
   });
 }
 

@@ -11,20 +11,19 @@ import type { AccountStore } from '../../accounts/account-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import { serverTimeNow } from '../../profile/server-time.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import type { RuleOutcome } from '../../research/rule-outcome.ts';
-import type { StoreProduct } from '../../store/store-catalogue.ts';
+import type { StoreCatalogue, StoreProduct } from '../../store/store-catalogue.ts';
 import { buyGoldEntitlement } from '../../store/store-purchase.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
 import { headerOrPayloadInt, headerOrPayloadString } from './payload-params.ts';
 
-export function entitlementsPriceEx(rules: ResearchRules): CharActionHandler {
-  const table = buildEntitlementsPriceBlk(rules.store.allProducts());
+export function entitlementsPriceEx(store: StoreCatalogue): CharActionHandler {
+  const table = buildEntitlementsPriceBlk(store.allProducts());
   return () => ({ kind: 'data', blk: table });
 }
 
-export function buyEntitlementAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function buyEntitlementAction(profiles: PlayerProfiles, accounts: AccountStore, store: StoreCatalogue): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const entitlement = headerOrPayloadString(context, 'entitlement');
     const offeredGold = headerOrPayloadInt(context, 'costGold');
@@ -35,7 +34,7 @@ export function buyEntitlementAction(profiles: PlayerProfiles, accounts: Account
     let outcome: RuleOutcome = { ok: false, refusal: 'BAD_PARAMS' };
     const now = serverTimeNow();
     const updated = profiles.updateWhen(account.userId, (saved) => {
-      outcome = buyGoldEntitlement(saved, rules.store, entitlement, offeredGold, now);
+      outcome = buyGoldEntitlement(saved, store, entitlement, offeredGold, now);
       return outcome.ok;
     });
     if (updated) return { kind: 'data', blk: clientProfile(updated, account) };

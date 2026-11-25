@@ -7,11 +7,17 @@
  *        [--squadron-rp <n>] [--give-item <item>[:<pieces>]]... [--give-coupon <itemdefId>[:<qty>]]...
  */
 import { parseArgs } from 'node:util';
+import type { BlkBlock } from '@wto/blk';
 import { AccountStore, type Account } from './accounts/account-store.ts';
 import { ClanStore } from './clans/clan-store.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
-import type { ItemDefinition } from './game-data/datasets/item-catalogue.ts';
+import { externalItemSources } from './game-data/datasets/external-item-sources.ts';
+import { itemCatalogue, type ItemDefinition } from './game-data/datasets/item-catalogue.ts';
+import { unitNames } from './game-data/datasets/unit-names.ts';
+import { vehicleCatalogue, type CatalogueVehicle } from './game-data/datasets/vehicle-catalogue.ts';
 import { GameFiles } from './game-data/game-files.ts';
+import { InventoryCatalogue } from './inventory/itemdef-catalogue.ts';
+import { ItemCatalogue } from './items/item-catalogue.ts';
 import { grantItem } from './items/item-grants.ts';
 import { availableSquadronRp, clanMembershipOf, setAvailableSquadronRp } from './profile/profile-clan.ts';
 import { balanceOf, setGjnCents, setGoldenEagles, setSilverLions } from './profile/profile-currency.ts';
@@ -22,9 +28,7 @@ import { freeResearchPoints, setFreeResearchPoints } from './profile/profile-res
 import { serverTimeNow } from './profile/server-time.ts';
 import { setUpProfiles } from './profiles-setup.ts';
 import { gjnText } from './store/redeem-codes.ts';
-import { loadTuning } from './tuning/tuning.ts';
-import type { ResearchRules } from './research/research-rules.ts';
-import type { BlkBlock } from '@wto/blk';
+import { loadTuning, type Tuning } from './tuning/tuning.ts';
 
 const USAGE = 'usage: save-cli.ts --game <game folder> --data <data folder> --player <login or user id> '
   + '[--silver <n>] [--gold <n>] [--gjn <n>] [--free-rp <n>] [--squadron-rp <n>] '
@@ -72,9 +76,10 @@ function main(): number {
   const clans = new ClanStore(values.data, tuning.clans);
   const gameFiles = new GameFiles(values.game);
   const datasets = new DatasetCache(values.data, gameFiles, () => {});
-  const { profiles, research } = setUpProfiles(values.data, gameFiles, datasets, tuning, { accounts, clans });
+  const vehicles = datasets.load(vehicleCatalogue);
+  const { profiles } = setUpProfiles(values.data, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
 
-  const edits = parseRequestedEdits(values, research);
+  const edits = parseRequestedEdits(values, datasets, tuning, vehicles);
   if (!edits) return 2;
 
   const now = serverTimeNow();
@@ -89,7 +94,9 @@ function main(): number {
 
 function parseRequestedEdits(
   values: Record<string, string | string[] | undefined>,
-  research: ResearchRules,
+  datasets: DatasetCache,
+  tuning: Tuning,
+  vehicles: readonly CatalogueVehicle[],
 ): ParsedEdits | undefined {
   const silver = optionalAmount(values.silver as string | undefined);
   const gold = optionalAmount(values.gold as string | undefined);
@@ -101,10 +108,34 @@ function parseRequestedEdits(
     return undefined;
   }
 
+  const itemRequests = (values['give-item'] as string[] | undefined) ?? [];
+  const couponRequests = (values['give-coupon'] as string[] | undefined) ?? [];
+  const classicItemDefs = (itemRequests.length > 0 || couponRequests.length > 0) ? datasets.load(itemCatalogue) : undefined;
+  const gifts = classicItemDefs && itemRequests.length > 0
+    ? parseItemGifts(itemRequests, new ItemCatalogue(classicItemDefs, tuning.limits.itemPiecesPerPurchase))
+    : [];
+  if (!gifts) return undefined;
+
+  const coupons = classicItemDefs && couponRequests.length > 0
+    ? parseCouponGifts(
+        couponRequests,
+        new InventoryCatalogue(vehicles, datasets.load(unitNames), datasets.load(externalItemSources), classicItemDefs, tuning),
+      )
+    : [];
+  if (!coupons) return undefined;
+
+  const hasChanges = silver !== undefined || gold !== undefined || gjn !== undefined || freeRp !== undefined || squadronRp !== undefined || gifts.length > 0 || coupons.length > 0;
+  return { silver, gold, gjn, freeRp, squadronRp, gifts, coupons, hasChanges };
+}
+
+function parseItemGifts(
+  requests: readonly string[],
+  items: ItemCatalogue,
+): Array<{ item: ItemDefinition; pieces: number }> | undefined {
   const gifts: Array<{ item: ItemDefinition; pieces: number }> = [];
-  for (const request of (values['give-item'] as string[] | undefined) ?? []) {
+  for (const request of requests) {
     const [name = '', piecesText = '1'] = request.split(':');
-    const item = research.items.item(name);
+    const item = items.item(name);
     const pieces = optionalAmount(piecesText);
     if (!item || !pieces) {
       console.error(`--give-item: no classic item "${name}", or pieces not a whole number of 1 or more`);
@@ -112,21 +143,25 @@ function parseRequestedEdits(
     }
     gifts.push({ item, pieces });
   }
+  return gifts;
+}
 
+function parseCouponGifts(
+  requests: readonly string[],
+  inventory: InventoryCatalogue,
+): Array<{ itemdefId: number; quantity: number }> | undefined {
   const coupons: Array<{ itemdefId: number; quantity: number }> = [];
-  for (const request of (values['give-coupon'] as string[] | undefined) ?? []) {
+  for (const request of requests) {
     const [idText = '', qtyText = '1'] = request.split(':');
     const itemdefId = optionalAmount(idText);
     const quantity = optionalAmount(qtyText);
-    if (!itemdefId || !quantity || !research.inventory.hasItemDef(itemdefId)) {
+    if (!itemdefId || !quantity || !inventory.hasItemDef(itemdefId)) {
       console.error(`--give-coupon: unknown itemdef id "${idText}", or quantity not a whole number of 1 or more`);
       return undefined;
     }
     coupons.push({ itemdefId, quantity });
   }
-
-  const hasChanges = silver !== undefined || gold !== undefined || gjn !== undefined || freeRp !== undefined || squadronRp !== undefined || gifts.length > 0 || coupons.length > 0;
-  return { silver, gold, gjn, freeRp, squadronRp, gifts, coupons, hasChanges };
+  return coupons;
 }
 
 function applyEdits(saved: BlkBlock, edits: ParsedEdits, clanEarned: number, now: bigint): void {

@@ -8,14 +8,30 @@ import { actionTable } from './char/actions/action-table.ts';
 import { CharService } from './char/char-service.ts';
 import { ClanStore } from './clans/clan-store.ts';
 import { CloudSettingsStore } from './cloud-settings/cloud-settings-store.ts';
+import { CrewSkillCatalogue } from './crew/crew-skill-rules.ts';
+import { DecorShop } from './decor/decor-purchase.ts';
 import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
+import { clanEconomy } from './game-data/datasets/clan-economy.ts';
+import { crewSkillData } from './game-data/datasets/crew-skills.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
+import { decorCatalogue } from './game-data/datasets/decor-catalogue.ts';
+import { externalItemSources } from './game-data/datasets/external-item-sources.ts';
+import { itemCatalogue } from './game-data/datasets/item-catalogue.ts';
 import { multiplayerMissions } from './game-data/datasets/multiplayer-missions.ts';
 import { shopCountries } from './game-data/datasets/shop-countries.ts';
+import { storeBundles } from './game-data/datasets/store-bundles.ts';
+import { uiLabels, type UiLabels } from './game-data/datasets/ui-labels.ts';
+import { unitNames } from './game-data/datasets/unit-names.ts';
+import { unlockPrices } from './game-data/datasets/unlock-prices.ts';
+import { vehicleCatalogue, type CatalogueVehicle } from './game-data/datasets/vehicle-catalogue.ts';
+import { webIcons } from './game-data/datasets/web-icons.ts';
 import { GameFiles } from './game-data/game-files.ts';
 import { GameModes } from './game-modes/game-modes.ts';
 import { InventoryService } from './inventory/inventory-service.ts';
+import { InventoryCatalogue } from './inventory/itemdef-catalogue.ts';
 import { MarketplaceService } from './inventory/marketplace-service.ts';
+import { TrophyCatalogue } from './inventory/trophy-catalogue.ts';
+import { ItemCatalogue } from './items/item-catalogue.ts';
 import { LoginService } from './login/login-service.ts';
 import { matchingRequests } from './matching/matching-requests.ts';
 import type { MatchingService } from './matching/matching-service.ts';
@@ -23,11 +39,11 @@ import { setUpProfiles } from './profiles-setup.ts';
 import { createPortListener } from './server/port-listener.ts';
 import { Router } from './server/router.ts';
 import { loadOrCreateCredentials } from './server/tls/tls-certificate.ts';
+import { StoreCatalogue } from './store/store-catalogue.ts';
 import { StoreService } from './store/store-service.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
-import { loadTuning } from './tuning/tuning.ts';
-import { uiLabels } from './game-data/datasets/ui-labels.ts';
-import { webIcons } from './game-data/datasets/web-icons.ts';
+import { loadTuning, type Tuning } from './tuning/tuning.ts';
+import { UnlockShop } from './unlocks/unlock-purchase.ts';
 import { WebUiService } from './web-ui/web-ui-service.ts';
 
 export interface LocalServiceOptions {
@@ -57,8 +73,11 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const tuning = loadTuning(options.dataFolder, report);
   const clans = new ClanStore(options.dataFolder, tuning.clans);
   const cloudSettings = new CloudSettingsStore(options.dataFolder);
-  const { profiles, research } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans });
-  const webUi = new WebUiService(datasets.load(webIcons), datasets.load(uiLabels));
+  const vehicles = datasets.load(vehicleCatalogue);
+  const labels = datasets.load(uiLabels);
+  const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
+  const { clanEconomy: squadronEconomy, ...catalogues } = loadDomainCatalogues(datasets, tuning, vehicles, labels);
+  const webUi = new WebUiService(datasets.load(webIcons), labels);
   gameFiles.releasePacks();
 
   let matching: MatchingService | undefined;
@@ -66,11 +85,20 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
 
   const router = new Router([
     webUi,
-    new StoreService(accounts, profiles, research.store, tuning.redeemCodes),
-    new MarketplaceService(accounts, profiles, research.inventory, notifyInventoryChanged, tuning.marketplace.maxPerPurchase),
-    new InventoryService(accounts, profiles, research.inventory),
+    new StoreService(accounts, profiles, catalogues.store, tuning.redeemCodes),
+    new MarketplaceService(accounts, profiles, catalogues.inventory, notifyInventoryChanged, tuning.marketplace.maxPerPurchase),
+    new InventoryService(accounts, profiles, catalogues.inventory),
     new LoginService(accounts),
-    new CharService(actionTable({ profiles, accounts, research, clans, cloudSettings, notifyInventoryChanged })),
+    new CharService(actionTable({
+      profiles,
+      accounts,
+      research,
+      equipment,
+      ...catalogues,
+      clans: { store: clans, economy: squadronEconomy },
+      cloudSettings,
+      notifyInventoryChanged,
+    })),
     new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);
@@ -83,6 +111,21 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
       listener.server.close(() => resolve());
       listener.destroyConnections();
     }),
+  };
+}
+
+function loadDomainCatalogues(datasets: DatasetCache, tuning: Tuning, vehicles: readonly CatalogueVehicle[], labels: UiLabels) {
+  const classicItemDefs = datasets.load(itemCatalogue);
+  const localizedUnitNames = datasets.load(unitNames);
+  return {
+    crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
+    decor: new DecorShop(datasets.load(decorCatalogue)),
+    unlocks: new UnlockShop(datasets.load(unlockPrices)),
+    items: new ItemCatalogue(classicItemDefs, tuning.limits.itemPiecesPerPurchase),
+    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames, labels, tuning.store),
+    inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs, tuning),
+    trophies: new TrophyCatalogue(vehicles, classicItemDefs, tuning.trophies),
+    clanEconomy: datasets.load(clanEconomy),
   };
 }
 

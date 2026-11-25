@@ -16,19 +16,25 @@
  *   unit:t, amount:i   research points
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
-import type { PlayerProfiles } from '../../profile/player-profiles.ts';
+import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
 import { chooseModuleResearch } from '../../modifications/module-research-target.ts';
+import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import { chooseResearchTarget, convertFreeResearchPoints, dismissFinishedResearch } from '../../research/research-progress.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { intParam, stringParam } from './payload-params.ts';
 import { ruleAction } from './rule-answer.ts';
 
-export function setResearchable(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function setResearchable(
+  profiles: PlayerProfiles,
+  accounts: AccountStore,
+  rules: ResearchRules,
+  equipment: EquipmentCatalogue,
+): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const vehicle = stringParam(payload, 'unit');
     const modification = stringParam(payload, 'mod');
-    if (vehicle !== undefined && modification !== undefined) return (profile) => chooseModuleResearch(profile, rules.equipment, vehicle, modification);
+    if (vehicle !== undefined && modification !== undefined) return (profile) => chooseModuleResearch(profile, equipment, vehicle, modification);
     const type = intParam(payload, 'type');
     if (vehicle === undefined || type === undefined) return undefined;
     return (profile) => chooseResearchTarget(profile, rules, vehicle, type);

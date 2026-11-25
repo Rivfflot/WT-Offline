@@ -12,10 +12,10 @@ import {
   toClanShortInfoBlk,
 } from '../../clans/clan-blk.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';
+import type { ClanEconomy } from '../../game-data/datasets/clan-economy.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { Price } from '../../profile/profile-currency.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import type { RuleOutcome } from '../../research/rule-outcome.ts';
 import type { CharActionContext, CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
@@ -123,7 +123,7 @@ export function clanGetLogAction(accounts: AccountStore, clans: ClanStore): Char
   });
 }
 
-export function clanCreateAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, rules: ResearchRules): CharActionHandler {
+export function clanCreateAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, clanEconomy: ClanEconomy): CharActionHandler {
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
     const payload = context.payload;
     const offered = payload && priceFromClanPayload(payload);
@@ -131,7 +131,7 @@ export function clanCreateAction(profiles: PlayerProfiles, accounts: AccountStor
     if (!payload || !offered || (rawType !== 'normal' && rawType !== 'battalion')) {
       return { ok: false, refusal: 'BAD_PARAMS' };
     }
-    return clans.createClan(profile, account, rules.clanEconomy, {
+    return clans.createClan(profile, account, clanEconomy, {
       name: stringParam(payload, 'name') ?? '',
       tag: stringParam(payload, 'tag') ?? '',
       slogan: stringParam(payload, 'slogan') ?? '',
@@ -144,13 +144,13 @@ export function clanCreateAction(profiles: PlayerProfiles, accounts: AccountStor
   });
 }
 
-export function clanChangeInfoAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, rules: ResearchRules): CharActionHandler {
+export function clanChangeInfoAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, clanEconomy: ClanEconomy): CharActionHandler {
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
     const payload = context.payload;
     if (!payload) return { ok: false, refusal: 'BAD_PARAMS' };
     const clanId = headerOrPayloadId(context, '_id') ?? '-1';
     const rawStatus = stringParam(payload, 'status');
-    return clans.editClanInfo(profile, account, rules.clanEconomy, clanId, {
+    return clans.editClanInfo(profile, account, clanEconomy, clanId, {
       name: stringParam(payload, 'name'),
       tag: stringParam(payload, 'tag'),
       desc: stringParam(payload, 'desc'),
@@ -162,12 +162,12 @@ export function clanChangeInfoAction(profiles: PlayerProfiles, accounts: Account
   });
 }
 
-export function clanUpgradeAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, rules: ResearchRules): CharActionHandler {
+export function clanUpgradeAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, clanEconomy: ClanEconomy): CharActionHandler {
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
     const payload = context.payload;
     if (!payload) return { ok: false, refusal: 'BAD_PARAMS' };
     const clanId = headerOrPayloadId(context, '_id') ?? '-1';
-    return clans.upgradeClanToNormal(profile, account, rules.clanEconomy, clanId, {
+    return clans.upgradeClanToNormal(profile, account, clanEconomy, clanId, {
       tag: stringParam(payload, 'tag') ?? '',
       desc: stringParam(payload, 'desc') ?? '',
       announcement: stringParam(payload, 'announcement') ?? '',
@@ -175,10 +175,10 @@ export function clanUpgradeAction(profiles: PlayerProfiles, accounts: AccountSto
   });
 }
 
-export function clanMembersUpgradeAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, rules: ResearchRules): CharActionHandler {
+export function clanMembersUpgradeAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, clanEconomy: ClanEconomy): CharActionHandler {
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
     const clanId = headerOrPayloadId(context, '_id') ?? '-1';
-    return clans.upgradeMembersLimit(profile, account, rules.clanEconomy, clanId);
+    return clans.upgradeMembersLimit(profile, account, clanEconomy, clanId);
   });
 }
 

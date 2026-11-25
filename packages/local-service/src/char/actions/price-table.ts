@@ -25,7 +25,9 @@
  *     unlocks{ <unlock>{ cost:i costGold:i } }           unlocks for sale (0x9170c0)
  *     items{ <item>{ cost:i costGold:i } }               classic items for sale, price per piece
  *                                                        (wp_get_item_cost, 0x10531e0; implementation notes)
+ *     trophy{ <id>{ cost:i costGold:i } }                classic trophy prices
  *   }
+ *   trophy{ <id>{ ... } }                                classic trophy definitions & drop weights
  *
  * Every entry is read as cost:i (silver lions), costGold:i (golden eagles), discount:i (percent
  * off, not sent: no discounts), each 0 when missing (so zero prices are left out); openCostGold
@@ -35,19 +37,28 @@
  * attachable.blk; unlocks: config/unlocks.blk), the same the purchase rules charge.
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
-import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
-import type { DecorShop } from '../decor/decor-purchase.ts';
-import type { TrophyCatalogue, TrophyDefinition, TrophyPrize } from '../inventory/trophy-catalogue.ts';
-import type { ItemCatalogue } from '../items/item-catalogue.ts';
-import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
-import type { UnlockShop } from '../unlocks/unlock-purchase.ts';
-import type { ResearchRules } from './research-rules.ts';
-import type { TechTree } from './tech-tree.ts';
+import type { CrewSkillCatalogue } from '../../crew/crew-skill-rules.ts';
+import type { DecorShop } from '../../decor/decor-purchase.ts';
+import type { TrophyCatalogue, TrophyDefinition, TrophyPrize } from '../../inventory/trophy-catalogue.ts';
+import type { ItemCatalogue } from '../../items/item-catalogue.ts';
+import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
+import type { TechTree } from '../../research/tech-tree.ts';
+import type { UnlockShop } from '../../unlocks/unlock-purchase.ts';
 
 /** The top-level block every client lookup falls back to (0x908e28). */
 const COMMON_SECTION = 'Common';
 
-export function priceTable(rules: ResearchRules): BlkBlock {
+export interface PriceTableSources {
+  readonly techTree: TechTree;
+  readonly equipment: EquipmentCatalogue;
+  readonly decor: DecorShop;
+  readonly crew: CrewSkillCatalogue;
+  readonly unlocks: UnlockShop;
+  readonly items: ItemCatalogue;
+  readonly trophies: TrophyCatalogue;
+}
+
+export function priceTable(sources: PriceTableSources): BlkBlock {
   return {
     name: '',
     params: [],
@@ -56,15 +67,15 @@ export function priceTable(rules: ResearchRules): BlkBlock {
         name: COMMON_SECTION,
         params: [],
         blocks: [
-          vehicleSection(rules.techTree, rules.equipment),
-          ...decorSections(rules.decor),
-          skillPackSection(rules.crew),
-          unlockSection(rules.unlocks),
-          itemSection(rules.items),
-          trophyPriceSection(rules.trophies),
+          vehicleSection(sources.techTree, sources.equipment),
+          ...decorSections(sources.decor),
+          skillPackSection(sources.crew),
+          unlockSection(sources.unlocks),
+          itemSection(sources.items),
+          trophyPriceSection(sources.trophies),
         ],
       },
-      trophyDefinitionsSection(rules.trophies),
+      trophyDefinitionsSection(sources.trophies),
     ],
   };
 }

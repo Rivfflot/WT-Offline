@@ -10,22 +10,23 @@
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { activateBooster, activateDiscount, startWager } from '../../items/item-activation.ts';
+import type { ItemCatalogue } from '../../items/item-catalogue.ts';
 import { buyItem } from '../../items/item-purchase.ts';
 import { applyUniversalSpares } from '../../items/universal-spares.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import { serverTimeNow } from '../../profile/server-time.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
+import type { TechTree } from '../../research/tech-tree.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { intParam, stringParam } from './payload-params.ts';
 import { ruleAction } from './rule-answer.ts';
 
-export function buyItemAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function buyItemAction(profiles: PlayerProfiles, accounts: AccountStore, items: ItemCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const name = stringParam(payload, 'name');
     const pieces = intParam(payload, 'count');
     if (name === undefined || pieces === undefined) return undefined;
     const offered = { silverLions: intParam(payload, 'cost') ?? 0, goldenEagles: intParam(payload, 'costGold') ?? 0 };
-    return (profile) => buyItem(profile, rules.items, name, pieces, offered, serverTimeNow());
+    return (profile) => buyItem(profile, items, name, pieces, offered, serverTimeNow());
   });
 }
 
@@ -37,29 +38,29 @@ export function activateBoosterAction(profiles: PlayerProfiles, accounts: Accoun
   });
 }
 
-export function activateDiscountAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function activateDiscountAction(profiles: PlayerProfiles, accounts: AccountStore, items: ItemCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const uid = stringParam(payload, 'name');
     if (uid === undefined) return undefined;
-    return (profile) => activateDiscount(profile, rules.items, uid, serverTimeNow());
+    return (profile) => activateDiscount(profile, items, uid, serverTimeNow());
   });
 }
 
-export function startWagerAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function startWagerAction(profiles: PlayerProfiles, accounts: AccountStore, items: ItemCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const uid = stringParam(payload, 'name');
     const stake = intParam(payload, 'wager');
     if (uid === undefined || stake === undefined) return undefined;
-    return (profile) => startWager(profile, rules.items, uid, stake);
+    return (profile) => startWager(profile, items, uid, stake);
   });
 }
 
-export function applySpareItemAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function applySpareItemAction(profiles: PlayerProfiles, accounts: AccountStore, items: ItemCatalogue, techTree: TechTree): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const uid = stringParam(payload, 'uid');
     const vehicle = stringParam(payload, 'unit');
     const pieces = intParam(payload, 'useItemsCount');
     if (uid === undefined || vehicle === undefined || pieces === undefined) return undefined;
-    return (profile) => applyUniversalSpares(profile, rules.items, rules.techTree, uid, vehicle, pieces);
+    return (profile) => applyUniversalSpares(profile, items, techTree, uid, vehicle, pieces);
   });
 }

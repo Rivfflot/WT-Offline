@@ -19,7 +19,6 @@ import { currentShowcaseView, saveShowcase, showcasesAnswer } from '../../player
 import { appearance, chosenTitle } from '../../profile/profile-appearance.ts';
 import { clanMembershipOf } from '../../profile/profile-clan.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import type { TechTree } from '../../research/tech-tree.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
@@ -45,18 +44,18 @@ export function saveShowcaseAction(profiles: PlayerProfiles, accounts: AccountSt
   return ruleAction(profiles, accounts, (payload) => (profile) => saveShowcase(profile, payload));
 }
 
-export function showcasesAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function showcasesAction(profiles: PlayerProfiles, accounts: AccountStore, techTree: TechTree): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) =>
-    ({ kind: 'data', blk: showcasesAnswer(profiles.profileOf(account.userId), rules.techTree) }));
+    ({ kind: 'data', blk: showcasesAnswer(profiles.profileOf(account.userId), techTree) }));
 }
 
-export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules, clans?: ClanStore): CharActionHandler {
+export function usersTerseInfoAction(profiles: PlayerProfiles, accounts: AccountStore, techTree: TechTree, clans?: ClanStore): CharActionHandler {
   return (context) => withAccount(context, accounts, () => {
     const list = (context.payload ? stringParam(context.payload, 'usersList') : undefined) ?? context.headerParam('usersList');
     if (list === undefined) return { kind: 'error', code: 'BAD_PARAMS' };
     const blocks = list.split(';').filter((uid) => uid !== '').map((uid): BlkBlock => {
       const account = accounts.byUserId(uid);
-      if (account) return accountTerseInfoBlk(uid, account, profiles, rules.techTree, clans);
+      if (account) return accountTerseInfoBlk(uid, account, profiles, techTree, clans);
       const npc = clans?.npcMemberByUid(uid);
       if (npc) return npcTerseInfoBlk(uid, npc.clan, npc.member);
       return { name: uid, params: [{ name: 'failed', value: { type: 'bool', value: true } }], blocks: [] };

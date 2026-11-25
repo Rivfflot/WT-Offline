@@ -13,16 +13,16 @@
  */
 import type { BlkBlock } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
+import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
 import { buyAllModifications, buyModification, enableModifications } from '../../modifications/modification-purchase.ts';
 import { buySpares } from '../../modifications/spare-purchase.ts';
 import { buyWeapons } from '../../modifications/weapon-purchase.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
-import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { boolParam, intParam, stringParam } from './payload-params.ts';
 import { ruleAction } from './rule-answer.ts';
 
-export function buyModificationAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function buyModificationAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const vehicle = stringParam(payload, 'aircraft');
     const modification = stringParam(payload, 'modification');
@@ -34,37 +34,37 @@ export function buyModificationAction(profiles: PlayerProfiles, accounts: Accoun
       amount: intParam(payload, 'count') ?? 1,
       offered: offeredPrice(payload),
     };
-    return (profile) => buyModification(profile, rules.equipment, order);
+    return (profile) => buyModification(profile, equipment, order);
   });
 }
 
-export function buyAllModificationsAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function buyAllModificationsAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const vehicle = stringParam(payload, 'unit');
     if (vehicle === undefined) return undefined;
     const outright = boolParam(payload, 'forceOpen') ?? false;
     const offered = offeredPrice(payload);
-    return (profile) => buyAllModifications(profile, rules.equipment, vehicle, outright, offered);
+    return (profile) => buyAllModifications(profile, equipment, vehicle, outright, offered);
   });
 }
 
-export function buySparesAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function buySparesAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const vehicle = stringParam(payload, 'aircraft');
     if (vehicle === undefined) return undefined;
     const amount = intParam(payload, 'count') ?? 1;
     const offered = offeredPrice(payload);
-    return (profile) => buySpares(profile, rules.equipment, vehicle, amount, offered);
+    return (profile) => buySpares(profile, equipment, vehicle, amount, offered);
   });
 }
 
-export function buyWeaponsAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
+export function buyWeaponsAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => {
     const vehicle = stringParam(payload, 'aircraft');
     const weapon = stringParam(payload, 'weapon');
     if (vehicle === undefined || weapon === undefined) return undefined;
     const order = { vehicle, weapon, amount: intParam(payload, 'count') ?? 1, offered: offeredPrice(payload) };
-    return (profile) => buyWeapons(profile, rules.equipment, order);
+    return (profile) => buyWeapons(profile, equipment, order);
   });
 }
 
