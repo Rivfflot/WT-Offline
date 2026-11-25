@@ -165,8 +165,9 @@ function toTrophyDefinitionBlk(trophy: TrophyDefinition): BlkBlock {
 }
 
 function prizeToBlk(prize: TrophyPrize): BlkBlock {
-  const weightTag = prize.weight >= 25 ? 'high' : prize.weight >= 10 ? 'medium' : 'low';
-  const params: BlkParam[] = [{ name: 'weight', value: { type: 'string', value: weightTag } }];
+  // calculate_drop_chances (aces.exe 0x95a510 -> 0x95c27c..0x95c28f) checks paramType == TYPE_REAL (3)
+  // on `weight` (defaulting to 1.0f when non-real) and writes normalized `percent:i` (0..10000).
+  const params: BlkParam[] = [{ name: 'weight', value: { type: 'real', value: prize.weight } }];
   if (prize.kind === 'warpoints') params.push(intParam('warpoints', prize.amount));
   else if (prize.kind === 'gold') params.push(intParam('gold', prize.amount));
   else if (prize.kind === 'item') {

@@ -2,9 +2,8 @@
  * Read-only search and leaderboard queries over the local squadron directory
  *.
  */
-import { totalPeriodActivityOf } from './clan-blk.ts';
 import { stripClanDecorators } from './clan-lifecycle.ts';
-import type { ClanRecord } from './clan-types.ts';
+import { totalPeriodActivityOf, type ClanRecord } from './clan-types.ts';
 
 export interface LeaderboardQuery {
   readonly start: number;

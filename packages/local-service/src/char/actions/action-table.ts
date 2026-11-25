@@ -30,25 +30,11 @@ import {
   clanRejectCandidateAction,
   setClanBestRewardsAction,
 } from './clan-moderation-actions.ts';
-import {
-  buyNotResearchedClanUnitAction,
-  flushClanExpToUnitAction,
-  setResearchClanUnitAction,
-} from './squadron-research-actions.ts';
 import { bulkSetGblkAction, getGeneralBlkAction, getMetaBlkAction, setGeneralBlkAction } from './cloud-settings-actions.ts';
 import { bulkTrainCrews, trainCrew } from './crew-actions.ts';
-import { buyUnlockAction } from './unlock-actions.ts';
-import { buyAllModificationsAction, buyModificationAction, buySparesAction, buyWeaponsAction, enableModificationsAction } from './modification-actions.ts';
 import { purchaseSkillPointsAction, specializeCrewAction, upgradeCrewAction } from './crew-skill-actions.ts';
-import { savePilotAppearanceAction, saveShowcaseAction, selectTitleAction, showcasesAction, usersTerseInfoAction } from './player-card-actions.ts';
 import { buyResourceAction } from './decor-actions.ts';
 import { saveDecorLayoutsAction } from './decor-layout-actions.ts';
-import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
-import { priceEx } from './price-actions.ts';
-import { buyAircraft, buySlot } from './purchase-actions.ts';
-import { convertExp, resetResearchable, setResearchable } from './research-actions.ts';
-import { setStartingInfo } from './starting-info-actions.ts';
-import { activateBoosterAction, activateDiscountAction, applySpareItemAction, buyItemAction, startWagerAction } from './item-actions.ts';
 import {
   buyTrophyAction,
   consumeInventoryItemAction,
@@ -57,7 +43,17 @@ import {
   purchaseInventoryItemAction,
   recycleItemsAction,
 } from './inventory-actions.ts';
+import { activateBoosterAction, activateDiscountAction, applySpareItemAction, buyItemAction, startWagerAction } from './item-actions.ts';
+import { buyAllModificationsAction, buyModificationAction, buySparesAction, buyWeaponsAction, enableModificationsAction } from './modification-actions.ts';
+import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
+import { savePilotAppearanceAction, saveShowcaseAction, selectTitleAction, showcasesAction, usersTerseInfoAction } from './player-card-actions.ts';
+import { priceEx } from './price-actions.ts';
+import { buyAircraft, buySlot } from './purchase-actions.ts';
+import { convertExp, resetResearchable, setResearchable } from './research-actions.ts';
+import { buyNotResearchedClanUnitAction, flushClanExpToUnitAction, setResearchClanUnitAction } from './squadron-research-actions.ts';
+import { setStartingInfo } from './starting-info-actions.ts';
 import { buyEntitlementAction, entitlementsPriceEx } from './store-actions.ts';
+import { buyUnlockAction } from './unlock-actions.ts';
 
 export interface ActionDependencies {
   readonly profiles: PlayerProfiles;
@@ -69,11 +65,20 @@ export interface ActionDependencies {
 }
 
 export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharActionHandler> {
-  const notifyInventory = deps.notifyInventoryChanged ?? (() => {});
   const entries: Array<[string, CharActionHandler]> = [
+    ...coreActionEntries(deps),
+    ...(deps.clans ? clanActionEntries(deps, deps.clans) : []),
+    ...(deps.cloudSettings ? cloudActionEntries(deps.accounts, deps.cloudSettings) : []),
+  ];
+  return new Map<string, CharActionHandler>(entries);
+}
+
+function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionHandler]> {
+  const notifyInventory = deps.notifyInventoryChanged ?? (() => {});
+  return [
     ['cln_get_initial_meta', initialMeta(deps.accounts, deps.cloudSettings)],
-    ['cln_upd_entitlements_full', entitlementsFull(deps.profiles, deps.accounts, deps.clans)],
-    ['cln_legacy_get_userdata', legacyUserData(deps.profiles, deps.accounts, deps.clans)],
+    ['cln_upd_entitlements_full', entitlementsFull(deps.profiles, deps.accounts)],
+    ['cln_legacy_get_userdata', legacyUserData(deps.profiles, deps.accounts)],
     ['cln_accept_eula', acceptEula(deps.profiles, deps.accounts)],
     ['cln_set_starting_info', setStartingInfo(deps.profiles, deps.accounts)],
     ['cln_bulk_train_aircraft', bulkTrainCrews(deps.profiles, deps.accounts, deps.research)],
@@ -115,46 +120,41 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_inventory_exchange_items', inventoryExchangeAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_trophy', buyTrophyAction(deps.profiles, deps.accounts, deps.research)],
   ];
+}
 
-  if (deps.clans) {
-    const clans = deps.clans;
-    entries.push(
-      ['cln_clan_get', clanGetAction(deps.accounts, clans)],
-      ['cln_clan_get_leaderboard', clanGetLeaderboardAction(clans)],
-      ['cln_clan_find_by_prefix', clanFindByPrefixAction(clans)],
-      ['cln_clans_list_get_short_info', clansListShortInfoAction(clans)],
-      ['cln_clan_get_log', clanGetLogAction(deps.accounts, clans)],
-      ['cln_clan_create', clanCreateAction(deps.profiles, deps.accounts, clans, deps.research)],
-      ['cln_clan_change_info', clanChangeInfoAction(deps.profiles, deps.accounts, clans, deps.research)],
-      ['cln_clan_upgrade', clanUpgradeAction(deps.profiles, deps.accounts, clans, deps.research)],
-      ['cln_clan_members_upgrade', clanMembersUpgradeAction(deps.profiles, deps.accounts, clans, deps.research)],
-      ['cln_clan_set_membership_requirements', clanSetMembershipReqAction(deps.accounts, clans)],
-      ['cln_clan_membership_request', clanMembershipRequestAction(deps.profiles, deps.accounts, clans)],
-      ['cln_clan_leave', clanLeaveAction(deps.profiles, deps.accounts, clans)],
-      ['cln_clan_disband', clanDisbandAction(deps.profiles, deps.accounts, clans)],
-      ['adm_clan_disband', clanDisbandAction(deps.profiles, deps.accounts, clans)],
-      ['cln_clan_sync_profile_and_clan', clanSyncProfileAction(deps.profiles, deps.accounts, clans)],
-      ['ano_clan_accept_membership_request', clanAcceptCandidateAction(deps.profiles, deps.accounts, clans)],
-      ['ano_clan_reject_membership_request', clanRejectCandidateAction(deps.profiles, deps.accounts, clans)],
-      ['ano_clan_dismiss_member', clanDismissMemberAction(deps.profiles, deps.accounts, clans)],
-      ['ano_clan_change_member_role', clanChangeMemberRoleAction(deps.profiles, deps.accounts, clans)],
-      ['ano_clan_edit_blacklist', clanEditBlacklistAction(deps.accounts, clans)],
-      ['cln_set_clan_best_rewards', setClanBestRewardsAction(deps.accounts, clans)],
-      ['cln_set_research_clan_unit', setResearchClanUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
-      ['cln_flush_clan_exp_to_unit', flushClanExpToUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
-      ['cln_buy_not_researched_clans_unit', buyNotResearchedClanUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
-    );
-  }
+function clanActionEntries(deps: ActionDependencies, clans: ClanStore): Array<[string, CharActionHandler]> {
+  return [
+    ['cln_clan_get', clanGetAction(deps.accounts, clans)],
+    ['cln_clan_get_leaderboard', clanGetLeaderboardAction(clans)],
+    ['cln_clan_find_by_prefix', clanFindByPrefixAction(clans)],
+    ['cln_clans_list_get_short_info', clansListShortInfoAction(clans)],
+    ['cln_clan_get_log', clanGetLogAction(deps.accounts, clans)],
+    ['cln_clan_create', clanCreateAction(deps.profiles, deps.accounts, clans, deps.research)],
+    ['cln_clan_change_info', clanChangeInfoAction(deps.profiles, deps.accounts, clans, deps.research)],
+    ['cln_clan_upgrade', clanUpgradeAction(deps.profiles, deps.accounts, clans, deps.research)],
+    ['cln_clan_members_upgrade', clanMembersUpgradeAction(deps.profiles, deps.accounts, clans, deps.research)],
+    ['cln_clan_set_membership_requirements', clanSetMembershipReqAction(deps.accounts, clans)],
+    ['cln_clan_membership_request', clanMembershipRequestAction(deps.profiles, deps.accounts, clans)],
+    ['cln_clan_leave', clanLeaveAction(deps.profiles, deps.accounts, clans)],
+    ['cln_clan_disband', clanDisbandAction(deps.profiles, deps.accounts, clans)],
+    ['cln_clan_sync_profile_and_clan', clanSyncProfileAction(deps.profiles, deps.accounts, clans)],
+    ['ano_clan_accept_membership_request', clanAcceptCandidateAction(deps.profiles, deps.accounts, clans)],
+    ['ano_clan_reject_membership_request', clanRejectCandidateAction(deps.profiles, deps.accounts, clans)],
+    ['ano_clan_dismiss_member', clanDismissMemberAction(deps.profiles, deps.accounts, clans)],
+    ['ano_clan_change_member_role', clanChangeMemberRoleAction(deps.profiles, deps.accounts, clans)],
+    ['ano_clan_edit_blacklist', clanEditBlacklistAction(deps.accounts, clans)],
+    ['cln_set_clan_best_rewards', setClanBestRewardsAction(deps.accounts, clans)],
+    ['cln_set_research_clan_unit', setResearchClanUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
+    ['cln_flush_clan_exp_to_unit', flushClanExpToUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
+    ['cln_buy_not_researched_clans_unit', buyNotResearchedClanUnitAction(deps.profiles, deps.accounts, clans, deps.research)],
+  ];
+}
 
-  if (deps.cloudSettings) {
-    const cloudSettings = deps.cloudSettings;
-    entries.push(
-      ['cln_get_meta_blk', getMetaBlkAction(deps.accounts, cloudSettings)],
-      ['cln_get_general_blk', getGeneralBlkAction(deps.accounts, cloudSettings)],
-      ['cln_set_general_blk', setGeneralBlkAction(deps.accounts, cloudSettings)],
-      ['cln_bulk_set_gblk', bulkSetGblkAction(deps.accounts, cloudSettings)],
-    );
-  }
-
-  return new Map<string, CharActionHandler>(entries);
+function cloudActionEntries(accounts: AccountStore, cloudSettings: CloudSettingsStore): Array<[string, CharActionHandler]> {
+  return [
+    ['cln_get_meta_blk', getMetaBlkAction(accounts, cloudSettings)],
+    ['cln_get_general_blk', getGeneralBlkAction(accounts, cloudSettings)],
+    ['cln_set_general_blk', setGeneralBlkAction(accounts, cloudSettings)],
+    ['cln_bulk_set_gblk', bulkSetGblkAction(accounts, cloudSettings)],
+  ];
 }

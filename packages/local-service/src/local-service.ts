@@ -46,16 +46,15 @@ export interface RunningLocalService {
 export async function startLocalService(options: LocalServiceOptions): Promise<RunningLocalService> {
   const report = options.report ?? (() => {});
   const gameFiles = new GameFiles(options.gameFolder);
-  // Static data first, before the port opens.
+  // Static data and stores first, before the port opens.
   const datasets = new DatasetCache(options.dataFolder, gameFiles, report);
   const gameModes = new GameModes(datasets.load(multiplayerMissions), datasets.load(shopCountries), report);
-  const { profiles, research } = setUpProfiles(options.dataFolder, gameFiles, datasets);
-  gameFiles.releasePacks();
-
-  // One store for all services: accounts registered at sign-in must be visible everywhere.
   const accounts = new AccountStore(options.dataFolder);
   const clans = new ClanStore(options.dataFolder);
   const cloudSettings = new CloudSettingsStore(options.dataFolder);
+  const { profiles, research } = setUpProfiles(options.dataFolder, gameFiles, datasets, { accounts, clans });
+  gameFiles.releasePacks();
+
   let matching: MatchingService | undefined;
   const notifyInventoryChanged = () => matching?.broadcastNotify('mrpc.generic_notify', { from: 'inventory', func: 'changed' });
 

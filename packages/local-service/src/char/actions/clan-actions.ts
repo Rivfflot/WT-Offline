@@ -3,7 +3,7 @@
  * membership requests. Officer moderation and squadron vehicle
  * research live in `clan-moderation-actions.ts` and `squadron-research-actions.ts`.
  */
-import { emptyBlock, findBlock, findParam, type BlkBlock } from '@wto/blk';
+import { emptyBlock, findBlock, type BlkBlock } from '@wto/blk';
 import type { Account, AccountStore } from '../../accounts/account-store.ts';
 import {
   toClanInfoBlk,
@@ -19,7 +19,15 @@ import type { ResearchRules } from '../../research/research-rules.ts';
 import type { RuleOutcome } from '../../research/rule-outcome.ts';
 import type { CharActionContext, CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
-import { boolParam, intParam, stringParam } from './payload-params.ts';
+import {
+  boolParam,
+  headerOrPayloadBool,
+  headerOrPayloadId,
+  headerOrPayloadInt,
+  headerOrPayloadString,
+  intParam,
+  stringParam,
+} from './payload-params.ts';
 
 export function priceFromClanPayload(payload: BlkBlock): Price {
   return {
@@ -31,41 +39,25 @@ export function priceFromClanPayload(payload: BlkBlock): Price {
 export function clanProfileRuleAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
-  clans: ClanStore,
+  _clans: ClanStore,
   run: (context: CharActionContext, profile: BlkBlock, account: Account) => RuleOutcome,
 ): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     let outcome: RuleOutcome = { ok: false, refusal: 'BAD_PARAMS' };
     const updated = profiles.updateWhen(account.userId, (saved) => {
-      clans.syncProfile(saved, account);
       outcome = run(context, saved, account);
       return outcome.ok;
     });
     if (!updated) return { kind: 'error', code: outcome.ok ? 'BAD_PARAMS' : outcome.refusal };
-    return { kind: 'data', blk: clientProfile(updated, account, clans) };
+    return { kind: 'data', blk: clientProfile(updated, account) };
   });
-}
-
-export function clanParamOrHeader(context: CharActionContext, name: string): string | undefined {
-  return (context.payload ? stringParam(context.payload, name) : undefined) ?? context.headerParam(name);
-}
-
-export function clanStrOrIntId(context: CharActionContext, name: string): string | undefined {
-  if (context.payload) {
-    const param = findParam(context.payload, name)?.value;
-    if (param?.type === 'string' && param.value !== '') return param.value;
-    if (param?.type === 'int64') return param.value.toString();
-    if (param?.type === 'int') return String(param.value);
-  }
-  const hdr = context.headerParam(name);
-  return hdr && hdr !== '' ? hdr : undefined;
 }
 
 export function clanGetAction(accounts: AccountStore, clans: ClanStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
-    const clanId = clanStrOrIntId(context, 'clanId') ?? clanStrOrIntId(context, '_id');
-    const clanName = clanParamOrHeader(context, 'clanName');
-    const clanTag = clanParamOrHeader(context, 'clanTag');
+    const clanId = headerOrPayloadId(context, 'clanId') ?? headerOrPayloadId(context, '_id');
+    const clanName = headerOrPayloadString(context, 'clanName');
+    const clanTag = headerOrPayloadString(context, 'clanTag');
     const clan = (!clanId && !clanName && !clanTag)
       ? clans.clanOfUser(account.userId)?.clan
       : clans.findClan({ clanId, clanName, clanTag });
@@ -76,15 +68,14 @@ export function clanGetAction(accounts: AccountStore, clans: ClanStore): CharAct
 
 export function clanGetLeaderboardAction(clans: ClanStore): CharActionHandler {
   return (context) => {
-    const payload = context.payload;
     const rows = clans.queryLeaderboard({
-      start: (payload && intParam(payload, 'start')) ?? 0,
-      count: (payload && intParam(payload, 'count')) ?? 20,
-      sortField: (payload && stringParam(payload, 'sortField')) ?? 'dr_era5_hist',
-      clanId: payload ? stringParam(payload, 'clanId') : undefined,
-      filterOpen: payload ? stringParam(payload, 'filterOpen') === 'on' : false,
-      filterNotFull: payload ? stringParam(payload, 'filterNotFull') === 'on' : false,
-      filterAutoAccept: payload ? stringParam(payload, 'filterAutoAccept') === 'on' : false,
+      start: headerOrPayloadInt(context, 'start') ?? 0,
+      count: headerOrPayloadInt(context, 'count') ?? 20,
+      sortField: headerOrPayloadString(context, 'sortField') ?? 'dr_era5_hist',
+      clanId: headerOrPayloadId(context, 'clanId'),
+      filterOpen: headerOrPayloadBool(context, 'filterOpen') ?? false,
+      filterNotFull: headerOrPayloadBool(context, 'filterNotFull') ?? false,
+      filterAutoAccept: headerOrPayloadBool(context, 'filterAutoAccept') ?? false,
     });
     return { kind: 'data', blk: { name: '', params: [], blocks: rows.map((r) => toClanLeaderboardRowBlk(r.clan, r.pos)) } };
   };
@@ -92,16 +83,15 @@ export function clanGetLeaderboardAction(clans: ClanStore): CharActionHandler {
 
 export function clanFindByPrefixAction(clans: ClanStore): CharActionHandler {
   return (context) => {
-    const payload = context.payload;
-    const prefix = (payload && (stringParam(payload, 'namePrefix') ?? stringParam(payload, 'tagPrefix'))) ?? '';
+    const prefix = headerOrPayloadString(context, 'namePrefix') ?? headerOrPayloadString(context, 'tagPrefix') ?? '';
     const rows = clans.queryLeaderboard({
-      start: (payload && intParam(payload, 'start')) ?? 0,
-      count: (payload && intParam(payload, 'count')) ?? 20,
+      start: headerOrPayloadInt(context, 'start') ?? 0,
+      count: headerOrPayloadInt(context, 'count') ?? 20,
       sortField: 'activity',
       prefix,
-      filterOpen: payload ? stringParam(payload, 'filterOpen') === 'on' : false,
-      filterNotFull: payload ? stringParam(payload, 'filterNotFull') === 'on' : false,
-      filterAutoAccept: payload ? stringParam(payload, 'filterAutoAccept') === 'on' : false,
+      filterOpen: headerOrPayloadBool(context, 'filterOpen') ?? false,
+      filterNotFull: headerOrPayloadBool(context, 'filterNotFull') ?? false,
+      filterAutoAccept: headerOrPayloadBool(context, 'filterAutoAccept') ?? false,
     });
     return { kind: 'data', blk: { name: '', params: [], blocks: rows.map((r) => toClanLeaderboardRowBlk(r.clan, r.pos)) } };
   };
@@ -123,12 +113,12 @@ export function clansListShortInfoAction(clans: ClanStore): CharActionHandler {
 
 export function clanGetLogAction(accounts: AccountStore, clans: ClanStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
-    const clanId = clanStrOrIntId(context, '_id') ?? clanStrOrIntId(context, 'clanId');
+    const clanId = headerOrPayloadId(context, '_id') ?? headerOrPayloadId(context, 'clanId');
     const clan = clanId && clanId !== '-1' ? clans.byId(clanId) : clans.clanOfUser(account.userId)?.clan;
     if (!clan) return { kind: 'data', blk: emptyBlock() };
-    const count = (context.payload && intParam(context.payload, 'count')) ?? 20;
-    const events = context.payload ? stringParam(context.payload, 'events') : undefined;
-    const last = context.payload ? stringParam(context.payload, 'last') : undefined;
+    const count = headerOrPayloadInt(context, 'count') ?? 20;
+    const events = headerOrPayloadString(context, 'events');
+    const last = headerOrPayloadString(context, 'last');
     return { kind: 'data', blk: toClanLogBlk(clan, count, events, last) };
   });
 }
@@ -137,8 +127,10 @@ export function clanCreateAction(profiles: PlayerProfiles, accounts: AccountStor
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
     const payload = context.payload;
     const offered = payload && priceFromClanPayload(payload);
-    if (!payload || !offered) return { ok: false, refusal: 'BAD_PARAMS' };
-    const rawType = stringParam(payload, 'type');
+    const rawType = payload && stringParam(payload, 'type');
+    if (!payload || !offered || (rawType !== 'normal' && rawType !== 'battalion')) {
+      return { ok: false, refusal: 'BAD_PARAMS' };
+    }
     return clans.createClan(profile, account, rules.clanEconomy, {
       name: stringParam(payload, 'name') ?? '',
       tag: stringParam(payload, 'tag') ?? '',
@@ -146,7 +138,7 @@ export function clanCreateAction(profiles: PlayerProfiles, accounts: AccountStor
       region: stringParam(payload, 'region') ?? '',
       desc: stringParam(payload, 'desc') ?? '',
       announcement: stringParam(payload, 'announcement') ?? '',
-      type: rawType === 'battalion' ? 'battalion' : 'normal',
+      type: rawType,
       offered,
     });
   });
@@ -156,7 +148,7 @@ export function clanChangeInfoAction(profiles: PlayerProfiles, accounts: Account
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
     const payload = context.payload;
     if (!payload) return { ok: false, refusal: 'BAD_PARAMS' };
-    const clanId = clanStrOrIntId(context, '_id') ?? '-1';
+    const clanId = headerOrPayloadId(context, '_id') ?? '-1';
     const rawStatus = stringParam(payload, 'status');
     return clans.editClanInfo(profile, account, rules.clanEconomy, clanId, {
       name: stringParam(payload, 'name'),
@@ -174,7 +166,7 @@ export function clanUpgradeAction(profiles: PlayerProfiles, accounts: AccountSto
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
     const payload = context.payload;
     if (!payload) return { ok: false, refusal: 'BAD_PARAMS' };
-    const clanId = clanStrOrIntId(context, '_id') ?? '-1';
+    const clanId = headerOrPayloadId(context, '_id') ?? '-1';
     return clans.upgradeClanToNormal(profile, account, rules.clanEconomy, clanId, {
       tag: stringParam(payload, 'tag') ?? '',
       desc: stringParam(payload, 'desc') ?? '',
@@ -185,7 +177,7 @@ export function clanUpgradeAction(profiles: PlayerProfiles, accounts: AccountSto
 
 export function clanMembersUpgradeAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore, rules: ResearchRules): CharActionHandler {
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
-    const clanId = clanStrOrIntId(context, '_id') ?? '-1';
+    const clanId = headerOrPayloadId(context, '_id') ?? '-1';
     return clans.upgradeMembersLimit(profile, account, rules.clanEconomy, clanId);
   });
 }
@@ -193,7 +185,7 @@ export function clanMembersUpgradeAction(profiles: PlayerProfiles, accounts: Acc
 export function clanSetMembershipReqAction(accounts: AccountStore, clans: ClanStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const payload = context.payload;
-    const clanId = clanStrOrIntId(context, '_id') ?? '-1';
+    const clanId = headerOrPayloadId(context, '_id') ?? '-1';
     const reqBlk = payload && findBlock(payload, 'membership_req');
     const autoaccept = (payload && boolParam(payload, 'autoaccept')) ?? false;
     if (!clans.setMembershipRequirements(clanId, account, reqBlk, autoaccept)) {
@@ -205,11 +197,11 @@ export function clanSetMembershipReqAction(accounts: AccountStore, clans: ClanSt
 
 export function clanMembershipRequestAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore): CharActionHandler {
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) => {
-    const clanId = clanStrOrIntId(context, '_id') ?? clanStrOrIntId(context, 'requestedClanId');
-    const clanName = clanParamOrHeader(context, 'name');
-    const clanTag = clanParamOrHeader(context, 'tag');
-    const cancel = (context.payload && boolParam(context.payload, 'cancelRequest')) ?? false;
-    const comment = clanParamOrHeader(context, 'comments');
+    const clanId = headerOrPayloadId(context, '_id') ?? headerOrPayloadId(context, 'requestedClanId');
+    const clanName = headerOrPayloadString(context, 'name');
+    const clanTag = headerOrPayloadString(context, 'tag');
+    const cancel = headerOrPayloadBool(context, 'cancelRequest') ?? false;
+    const comment = headerOrPayloadString(context, 'comments');
     return clans.requestOrCancelMembership(profile, account, { clanId, clanName, clanTag, cancel, comment });
   });
 }
@@ -221,12 +213,12 @@ export function clanLeaveAction(profiles: PlayerProfiles, accounts: AccountStore
 
 export function clanDisbandAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore): CharActionHandler {
   return clanProfileRuleAction(profiles, accounts, clans, (context, profile, account) =>
-    clans.disbandClan(profile, account, clanStrOrIntId(context, 'requestedClanId') ?? clanStrOrIntId(context, '_id')));
+    clans.disbandClan(profile, account, headerOrPayloadId(context, 'requestedClanId') ?? headerOrPayloadId(context, '_id')));
 }
 
-export function clanSyncProfileAction(profiles: PlayerProfiles, accounts: AccountStore, clans: ClanStore): CharActionHandler {
+export function clanSyncProfileAction(profiles: PlayerProfiles, accounts: AccountStore, _clans: ClanStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
-    const updated = profiles.update(account.userId, (saved) => clans.syncProfile(saved, account));
-    return { kind: 'data', blk: clientProfile(updated, account, clans) };
+    const updated = profiles.profileOf(account.userId);
+    return { kind: 'data', blk: clientProfile(updated, account) };
   });
 }

@@ -9,8 +9,8 @@
  * text) and the traffic log records which form it was.
  */
 import { decodeBlk, encodeBlk, formatBlkText, type BlkBlock } from '@wto/blk';
-import { describePbbdForLog, isPbbdStream } from '../cloud-settings/cloud-settings-codec.ts';
 import { markUncompressed, unpackMarked } from './compression-marker.ts';
+import { describePbbdForLog, isPbbdStream } from './pbbd-stream.ts';
 
 export function encodeDataAnswer(blk: BlkBlock): Uint8Array {
   return markUncompressed(encodeBlk(blk));

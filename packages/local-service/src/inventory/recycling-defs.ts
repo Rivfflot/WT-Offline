@@ -39,42 +39,55 @@ export function buildRecyclingDefs(classicItems: readonly ItemDefinition[]): Rec
 
   const wrappersByPart = buildClassicWrappers(classicItems, defs, coupons);
   const allWrappers = [...new Set([...wrappersByPart.values()].flat())];
-  const { pairRecipes, pairStrings } = buildPairRecipes();
-
   for (const partId of RECYCLE_PART_IDS) {
-    const singleGenId = partId + RECYCLE_SINGLE_OFFSET;
-    const title = PART_NAMES[partId] ?? { en: `Recycled Part #${partId}`, zh: `回收组件 #${partId}` };
-    defs.push(makeLocalizedItemDef(partId, {
-      type: 'item',
-      marketable: false,
-      item_quality: 1,
-      used_to_create: `${singleGenId}x1;${RECYCLE_GENERIC_GENERATOR_ID}x1`,
-      tags: 'type:craft_part;hideMarketablePropDesc:yes',
-      icon_url: '!#ui/gameuiskin#item_type_craftpart.svg',
-    }, title, {
-      en: 'Obtained by recycling classic items; 2 fragments craft a new random tactical item.',
-      zh: '回收经典道具所得；每 2 个组件可重新合成 1 件随机道具。',
-    }));
-
-    const pool = wrappersByPart.get(partId) ?? allWrappers;
-    const drops: GeneratorDrop[] = pool.map((id) => ({ itemdefId: id, weight: 10 }));
-    defs.push(makeLocalizedItemDef(singleGenId, {
-      type: 'generator',
-      marketable: false,
-      item_quality: 1,
-      exchange: `${partId}x2`,
-      bundle: pool.map((id) => `${id}x1`).join(';'),
-      tags: 'devItem:yes',
-      icon_url: '!#ui/gameuiskin#item_type_craftpart.svg',
-    }, { en: 'Item Synthesizer', zh: '道具合成器' }, { en: '', zh: '' }));
-    generators.push({
-      itemdefId: singleGenId,
-      isChestGenerator: false,
-      recipes: [{ components: [{ itemdefId: partId, quantity: 2 }] }],
-      drops,
-    });
+    registerSinglePartSynthesizer(partId, wrappersByPart.get(partId) ?? allWrappers, defs, generators);
   }
+  registerMixedSynthesizer(allWrappers, defs, generators);
+  return { defs, coupons, generators, wrappersByPart };
+}
 
+function registerSinglePartSynthesizer(
+  partId: number,
+  pool: readonly number[],
+  defs: LocalizedItemDef[],
+  generators: GeneratorDefinition[],
+): void {
+  const singleGenId = partId + RECYCLE_SINGLE_OFFSET;
+  const title = PART_NAMES[partId] ?? { en: `Recycled Part #${partId}`, zh: `回收组件 #${partId}` };
+  defs.push(makeLocalizedItemDef(partId, {
+    type: 'item',
+    marketable: false,
+    item_quality: 1,
+    used_to_create: `${singleGenId}x1;${RECYCLE_GENERIC_GENERATOR_ID}x1`,
+    tags: 'type:craft_part;hideMarketablePropDesc:yes',
+    icon_url: '!#ui/gameuiskin#item_type_craftpart.svg',
+  }, title, {
+    en: 'Obtained by recycling classic items; 2 fragments craft a new random tactical item.',
+    zh: '回收经典道具所得；每 2 个组件可重新合成 1 件随机道具。',
+  }));
+  defs.push(makeLocalizedItemDef(singleGenId, {
+    type: 'generator',
+    marketable: false,
+    item_quality: 1,
+    exchange: `${partId}x2`,
+    bundle: pool.map((id) => `${id}x1`).join(';'),
+    tags: 'devItem:yes',
+    icon_url: '!#ui/gameuiskin#item_type_craftpart.svg',
+  }, { en: 'Item Synthesizer', zh: '道具合成器' }, { en: '', zh: '' }));
+  generators.push({
+    itemdefId: singleGenId,
+    isChestGenerator: false,
+    recipes: [{ components: [{ itemdefId: partId, quantity: 2 }] }],
+    drops: pool.map((id): GeneratorDrop => ({ itemdefId: id, weight: 10 })),
+  });
+}
+
+function registerMixedSynthesizer(
+  allWrappers: readonly number[],
+  defs: LocalizedItemDef[],
+  generators: GeneratorDefinition[],
+): void {
+  const { pairRecipes, pairStrings } = buildPairRecipes();
   defs.push(makeLocalizedItemDef(RECYCLE_GENERIC_GENERATOR_ID, {
     type: 'generator',
     marketable: false,
@@ -88,10 +101,8 @@ export function buildRecyclingDefs(classicItems: readonly ItemDefinition[]): Rec
     itemdefId: RECYCLE_GENERIC_GENERATOR_ID,
     isChestGenerator: false,
     recipes: pairRecipes,
-    drops: allWrappers.map((id) => ({ itemdefId: id, weight: 10 })),
+    drops: allWrappers.map((id): GeneratorDrop => ({ itemdefId: id, weight: 10 })),
   });
-
-  return { defs, coupons, generators, wrappersByPart };
 }
 
 function buildClassicWrappers(

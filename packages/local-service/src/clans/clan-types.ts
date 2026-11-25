@@ -1,9 +1,16 @@
 /**
- * Types and binary enum constants for the local squadron (clan) system
+ * Types, binary enum constants, and shared squadron domain constants
  *.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { ClanKind } from '../profile/profile-clan.ts';
+
+export const MAX_ACTIVITY_PER_PERIOD = 360;
+export const MAX_CLAN_ACTIVITY = 20_000;
+export const REWARD_PERIOD_DAYS = 3;
+export const HISTORY_DEPTH_DAYS = 14;
+export const NORMAL_CLAN_MEMBER_LIMIT = 128;
+export const BATTALION_INITIAL_MEMBER_LIMIT = 10;
 
 /** Exact `ECMR_*` role codes registered at aces.exe 0x2986a0..0x298802 (table 0x7ba87e8). */
 export const ClanRole = {
@@ -30,6 +37,39 @@ export function roleNameOf(role: number): string {
     default:
       return 'REGULAR';
   }
+}
+
+export function roleCodeFromString(name: string): number | undefined {
+  switch (name.trim().toUpperCase()) {
+    case 'LEADER':
+      return ClanRole.LEADER;
+    case 'DEPUTY':
+      return ClanRole.DEPUTY;
+    case 'OFFICER':
+      return ClanRole.OFFICER;
+    case 'SERGEANT':
+      return ClanRole.SERGEANT;
+    case 'REGULAR':
+      return ClanRole.REGULAR;
+    default:
+      return undefined;
+  }
+}
+
+/** Whether a non-leader member role is valid for the given squadron type (0x2986a0 table). */
+export function isAssignableClanRole(clanType: ClanKind, role: number): boolean {
+  if (clanType === 'battalion') {
+    return role === ClanRole.OFFICER || role === ClanRole.REGULAR;
+  }
+  return role === ClanRole.DEPUTY
+    || role === ClanRole.OFFICER
+    || role === ClanRole.SERGEANT
+    || role === ClanRole.REGULAR;
+}
+
+export function totalPeriodActivityOf(clan: ClanRecord): number {
+  const sum = clan.members.reduce((acc, m) => acc + m.curActivity, 0);
+  return Math.min(MAX_CLAN_ACTIVITY * 5, sum * 10);
 }
 
 export interface ClanStats {

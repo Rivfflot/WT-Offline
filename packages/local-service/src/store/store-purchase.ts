@@ -16,12 +16,14 @@ export function buyGoldEntitlement(
   profile: BlkBlock,
   catalogue: StoreCatalogue,
   entitlementId: string,
-  offeredGoldCost: number | undefined,
+  offeredGoldCost: number,
   nowFiletime: bigint,
 ): RuleOutcome {
   const product = catalogue.byId(entitlementId);
-  if (!product || product.goldCost === undefined) return refused('BAD_PARAMS');
-  if (offeredGoldCost !== undefined && offeredGoldCost !== product.goldCost) return refused('PRICE_CHANGED');
+  if (!product || product.goldCost === undefined || !Number.isSafeInteger(offeredGoldCost) || offeredGoldCost < 0) {
+    return refused('BAD_PARAMS');
+  }
+  if (offeredGoldCost !== product.goldCost) return refused('PRICE_CHANGED');
   const price = { silverLions: 0, goldenEagles: product.goldCost };
   if (!canAfford(profile, price)) return refused('NOT_ENOUGH_MONEY');
 

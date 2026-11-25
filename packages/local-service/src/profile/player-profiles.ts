@@ -2,9 +2,9 @@
  * The one way services get a player's profile: the saved one, or a new one that is written
  * to the save before it is handed out.
  *
- * State that follows from the rest of the profile (statuses, open ranks, earned unlocks:
- * research/research-state.ts) is brought up to date every time a profile is handed out or
- * changed, and saved with it, so it also follows a game update that changed the data.
+ * State that follows from the rest of the profile (clan sync, statuses, open ranks, earned
+ * unlocks: research/research-state.ts) is brought up to date every time a profile is handed
+ * out or changed, and saved with it, so every action returns a consistent persisted profile.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { GameFiles } from '../game-data/game-files.ts';
@@ -13,7 +13,7 @@ import { newProfile } from './new-profile.ts';
 import type { StartingContent } from './starting-content.ts';
 
 /** Brings the derived state of a profile up to date, in place. */
-export type ProfileRefresh = (profile: BlkBlock) => void;
+export type ProfileRefresh = (profile: BlkBlock, userId: string) => void;
 
 export class PlayerProfiles {
   readonly #saves: SaveStore;
@@ -30,7 +30,7 @@ export class PlayerProfiles {
 
   profileOf(userId: string): BlkBlock {
     const profile = this.#saves.loadProfile(userId) ?? newProfile(this.#gameFiles.newAccountTemplate(), this.#startingContent);
-    this.#refresh(profile);
+    this.#refresh(profile, userId);
     this.#saves.saveProfile(userId, profile);
     return profile;
   }
@@ -50,7 +50,7 @@ export class PlayerProfiles {
   updateWhen(userId: string, change: (profile: BlkBlock) => boolean): BlkBlock | undefined {
     const profile = this.profileOf(userId);
     if (!change(profile)) return undefined;
-    this.#refresh(profile);
+    this.#refresh(profile, userId);
     this.#saves.saveProfile(userId, profile);
     return profile;
   }

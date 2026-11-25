@@ -14,10 +14,11 @@ import {
   consumeInventoryCoupon,
   exchangeInventoryItems,
   multiConsumeInventoryItems,
-  parseExchangeItemsRequest,
   purchaseExternalInventoryItem,
   recycleClassicItems,
+  type ExchangeItemDelta,
 } from '../../inventory/inventory-rules.ts';
+import { deltaToInventoryJson, parseExchangeItemsRequest } from '../../inventory/inventory-wire.ts';
 import { buyTrophy } from '../../inventory/trophy-catalogue.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
@@ -128,12 +129,11 @@ export function inventoryExchangeAction(
     const parsed = parseExchangeItemsRequest(context.rawText);
     if (!parsed) return { kind: 'error', code: 'BAD_JSON' };
 
-    let delta: unknown[] | undefined;
+    let delta: ExchangeItemDelta[] | undefined;
     let errorCode = 'EXCHANGE_FAILED';
     profiles.updateWhen(account.userId, (saved) => {
       const res = exchangeInventoryItems(
         saved,
-        account.userId,
         rules.inventory,
         parsed.outputItemDefId,
         parsed.quantity,
@@ -147,7 +147,7 @@ export function inventoryExchangeAction(
       return true;
     });
     if (!delta) return { kind: 'error', code: errorCode };
-    return { kind: 'json', data: { response: { item_json: delta } } };
+    return { kind: 'json', data: { response: { item_json: deltaToInventoryJson(delta, account.userId) } } };
   });
 }
 

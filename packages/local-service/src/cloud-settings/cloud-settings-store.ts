@@ -8,11 +8,32 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodeBlk, emptyBlock, encodeBlk, ensureBlock, setParam, type BlkBlock } from '@wto/blk';
 import { writeFileAtomic } from '../storage/atomic-file.ts';
-import {
-  GENERAL_BLK_TYPES,
-  SUPPORTED_CLOUD_COMPRESSIONS,
-  type ParsedGblkUpload,
-} from './cloud-settings-codec.ts';
+
+/**
+ * The three GeneralBlk types accepted by `PlayerProfile::applyGeneralBlk` (0xf5afb0) and
+ * `PlayerProfile::storeGeneralBlk` (0xf5b080).
+ */
+export const GENERAL_BLK_TYPES = [
+  'GBT_GENERAL_STORAGE',
+  'GBT_GENERAL_SETTINGS',
+  'GBT_GENERAL_MACHINE_SETTINGS',
+] as const;
+
+/**
+ * Compression methods advertised in `cln_get_meta_blk`'s `compressionSupported`. Put `zstd`
+ * first so `online_storage::Context::selectCompression` (0x4665de1) selects pure Zstandard
+ * frames (0x3372ca0), which Node's built-in `node:zlib` unpacks directly.
+ */
+export const SUPPORTED_CLOUD_COMPRESSIONS = 'zstd;zlib;gzip';
+
+const SUPPORTED_BLK_TYPE_SET: ReadonlySet<string> = new Set(GENERAL_BLK_TYPES);
+
+export interface ParsedGblkUpload {
+  readonly blkType: string;
+  readonly version: number;
+  readonly contentHash: string;
+  readonly container: BlkBlock;
+}
 
 interface StoredBlockMeta {
   version: number;
@@ -32,11 +53,6 @@ export class CloudSettingsStore {
     this.#savesRoot = join(dataFolder, 'saves');
   }
 
-  /**
-   * Build the `generalBlkMeta` / `cln_get_meta_blk` DataBlock (aces.exe 0x4665cf4..0x4666900).
-   * Every registered `blkType` is marked `perMachine:b=no` in `__schema` so settings travel
-   * with the player's save across machines without hardware-ID partitioning.
-   */
   buildMetaBlk(userId?: string, blockName?: string): BlkBlock {
     const meta = blockName ? emptyBlock(blockName) : emptyBlock();
     setParam(meta, 'machineHash', { type: 'string', value: `hhh${userId ?? '0'}` });
@@ -44,7 +60,7 @@ export class CloudSettingsStore {
 
     const schema = ensureBlock(meta, '__schema');
     const saved = userId && isValidUserId(userId) ? this.#loadMeta(userId).blocks : {};
-    const allTypes = new Set<string>([...GENERAL_BLK_TYPES, ...Object.keys(saved)]);
+    const allTypes = new Set<string>([...GENERAL_BLK_TYPES, ...Object.keys(saved).filter(isSupportedGeneralBlkType)]);
 
     for (const blkType of allTypes) {
       const schemaEntry = ensureBlock(schema, blkType);
@@ -57,11 +73,9 @@ export class CloudSettingsStore {
         setParam(typeBlock, 'contentHash', { type: 'string', value: entry.contentHash });
       }
     }
-
     return meta;
   }
 
-  /** Load a stored `ContainerBlk` (`version:i` + `content { ... }`) for `cln_get_general_blk`. */
   loadContainer(userId: string, blkType: string): BlkBlock | undefined {
     if (!isValidUserId(userId) || !isSupportedGeneralBlkType(blkType)) return undefined;
     const blkPath = this.#blkPath(userId, blkType);
@@ -73,7 +87,6 @@ export class CloudSettingsStore {
     }
   }
 
-  /** Persist a single uploaded `ContainerBlk` and update `meta.json` atomically. */
   saveUpload(userId: string, upload: ParsedGblkUpload): boolean {
     if (!isValidUserId(userId) || !isSupportedGeneralBlkType(upload.blkType)) return false;
     const meta = this.#loadMeta(userId);
@@ -90,7 +103,6 @@ export class CloudSettingsStore {
     return true;
   }
 
-  /** Persist a batch of uploads from `cln_bulk_set_gblk`. */
   saveBulkUploads(userId: string, uploads: ReadonlyArray<ParsedGblkUpload>): number {
     let savedCount = 0;
     for (const upload of uploads) {
@@ -125,8 +137,6 @@ export class CloudSettingsStore {
     return join(this.#folderOf(userId), `${blkType}.blk`);
   }
 }
-
-const SUPPORTED_BLK_TYPE_SET: ReadonlySet<string> = new Set(GENERAL_BLK_TYPES);
 
 function isValidUserId(userId: string): boolean {
   return /^\d+$/.test(userId);

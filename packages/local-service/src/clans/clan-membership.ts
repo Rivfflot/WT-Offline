@@ -5,7 +5,14 @@
 import type { Account } from '../accounts/account-store.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import { buildDefaultPeriods } from './clan-seeds.ts';
-import { ClanRole, roleNameOf, type ClanLogEntry, type ClanRecord } from './clan-types.ts';
+import {
+  ClanRole,
+  isAssignableClanRole,
+  MAX_ACTIVITY_PER_PERIOD,
+  roleNameOf,
+  type ClanLogEntry,
+  type ClanRecord,
+} from './clan-types.ts';
 
 export interface MembershipRequestQuery {
   readonly clanId?: string | undefined;
@@ -46,13 +53,13 @@ export function addMemberToClan(
   nowSec: number,
 ): void {
   if (clan.members.some((m) => m.uid === uid)) return;
-  const periods = buildDefaultPeriods(Math.floor(nowSec / 86400), 360);
+  const periods = buildDefaultPeriods(Math.floor(nowSec / 86400), MAX_ACTIVITY_PER_PERIOD);
   clan.members.push({
     uid,
     nick,
     role,
     joinDateSec: nowSec,
-    curActivity: 360,
+    curActivity: MAX_ACTIVITY_PER_PERIOD,
     totalActivity: periods.reduce((s, p) => s + p.activity, 0),
     earnedSquadronExp: periods.reduce((s, p) => s + p.exp, 0),
     ratingArc: 1450,
@@ -131,6 +138,7 @@ export function leaveClanInState(
 }
 
 export function acceptCandidateOnClan(
+  allClans: readonly ClanRecord[],
   clan: ClanRecord | undefined,
   initiator: Account,
   targetUid: string,
@@ -140,8 +148,11 @@ export function acceptCandidateOnClan(
 ): boolean {
   if (!clan || !hasClanOfficerRight(clan, initiator.userId) || clan.members.length >= clan.mlimit) return false;
   const cand = clan.candidates.find((c) => c.uid === targetUid);
-  clan.candidates = clan.candidates.filter((c) => c.uid !== targetUid);
-  addMemberToClan(clan, targetUid, cand?.nick ?? targetNick, role || ClanRole.REGULAR, initiator.userId, initiator.nick, nowSec);
+  if (!cand) return false;
+  if (allClans.some((c) => c.members.some((m) => m.uid === targetUid))) return false;
+  const assignedRole = isAssignableClanRole(clan.type, role) ? role : ClanRole.REGULAR;
+  clearCandidateEverywhere(allClans, targetUid);
+  addMemberToClan(clan, targetUid, cand.nick || targetNick, assignedRole, initiator.userId, initiator.nick, nowSec);
   return true;
 }
 
@@ -199,10 +210,23 @@ export function changeMemberRoleOnClan(
   nowSec: number,
 ): boolean {
   if (!clan || !hasClanManageRight(clan, initiator.userId) || targetUid === initiator.userId) return false;
-  const idx = clan.members.findIndex((m) => m.uid === targetUid);
-  if (idx < 0) return false;
-  const prev = clan.members[idx]!;
-  clan.members[idx] = { ...prev, role: newRole };
+  const initiatorIdx = clan.members.findIndex((m) => m.uid === initiator.userId);
+  const targetIdx = clan.members.findIndex((m) => m.uid === targetUid);
+  if (initiatorIdx < 0 || targetIdx < 0) return false;
+
+  const initiatorMember = clan.members[initiatorIdx]!;
+  const prev = clan.members[targetIdx]!;
+
+  if (newRole === ClanRole.LEADER) {
+    if (initiatorMember.role !== ClanRole.LEADER) return false;
+    const demotedRole = clan.type === 'battalion' ? ClanRole.OFFICER : ClanRole.DEPUTY;
+    clan.members[initiatorIdx] = { ...initiatorMember, role: demotedRole };
+    clan.members[targetIdx] = { ...prev, role: ClanRole.LEADER };
+  } else {
+    if (prev.role === ClanRole.LEADER || !isAssignableClanRole(clan.type, newRole)) return false;
+    clan.members[targetIdx] = { ...prev, role: newRole };
+  }
+
   appendClanLog(clan, {
     ev: 'role',
     timeSec: nowSec,

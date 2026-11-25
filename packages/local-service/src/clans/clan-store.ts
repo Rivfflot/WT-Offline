@@ -15,10 +15,11 @@ import {
   setPendingClanRequest,
   syncStoredClanEarnedExp,
 } from '../profile/profile-clan.ts';
-import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
+import type { RuleOutcome } from '../research/rule-outcome.ts';
 import { writeFileAtomic } from '../storage/atomic-file.ts';
 import {
   createClanInState,
+  disbandClanInState,
   editClanInfoInState,
   upgradeClanToNormalInState,
   upgradeMembersLimitInState,
@@ -39,7 +40,7 @@ import {
 } from './clan-membership.ts';
 import { findClanInList, queryClanLeaderboard, type LeaderboardQuery } from './clan-queries.ts';
 import { createDefaultClans } from './clan-seeds.ts';
-import { ClanRole, type ClanBestReward, type ClanMemberRecord, type ClanRecord } from './clan-types.ts';
+import type { ClanBestReward, ClanMemberRecord, ClanRecord } from './clan-types.ts';
 
 export type { LeaderboardQuery };
 
@@ -140,7 +141,7 @@ export class ClanStore {
   }
 
   editClanInfo(profile: BlkBlock, account: Account, economy: ClanEconomy, clanId: string, changes: ClanInfoChanges, nowSec = nowSeconds()): RuleOutcome {
-    const outcome = editClanInfoInState(this.#resolveClan(clanId, account.userId), profile, account, economy, changes, nowSec);
+    const outcome = editClanInfoInState(this.#state.clans, this.#resolveClan(clanId, account.userId), profile, account, economy, changes, nowSec);
     if (outcome.ok) {
       this.#save();
       this.syncProfile(profile, account);
@@ -156,7 +157,7 @@ export class ClanStore {
     input: { readonly tag: string; readonly desc: string; readonly announcement: string },
     nowSec = nowSeconds(),
   ): RuleOutcome {
-    const outcome = upgradeClanToNormalInState(this.#resolveClan(clanId, account.userId), profile, account, economy, input, nowSec);
+    const outcome = upgradeClanToNormalInState(this.#state.clans, this.#resolveClan(clanId, account.userId), profile, account, economy, input, nowSec);
     if (outcome.ok) {
       this.#save();
       this.syncProfile(profile, account);
@@ -203,17 +204,16 @@ export class ClanStore {
   }
 
   disbandClan(profile: BlkBlock, account: Account, clanId?: string): RuleOutcome {
-    const clan = this.#resolveClan(clanId, account.userId);
-    const role = clan?.members.find((m) => m.uid === account.userId)?.role;
-    if (!clan || (role !== ClanRole.LEADER && role !== ClanRole.CLANADMIN)) return refused('NOT_AVAILABLE');
-    this.#state.clans = this.#state.clans.filter((c) => c.id !== clan.id);
-    this.#save();
-    this.syncProfile(profile, account);
-    return ACCEPTED;
+    const outcome = disbandClanInState(this.#state, this.#resolveClan(clanId, account.userId), account);
+    if (outcome.ok) {
+      this.#save();
+      this.syncProfile(profile, account);
+    }
+    return outcome;
   }
 
   acceptCandidate(initiator: Account, clanId: string | undefined, targetUid: string, targetNick: string, role: number, nowSec = nowSeconds()): boolean {
-    if (!acceptCandidateOnClan(this.#resolveClan(clanId, initiator.userId), initiator, targetUid, targetNick, role, nowSec)) return false;
+    if (!acceptCandidateOnClan(this.#state.clans, this.#resolveClan(clanId, initiator.userId), initiator, targetUid, targetNick, role, nowSec)) return false;
     this.#save();
     return true;
   }

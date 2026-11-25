@@ -9,6 +9,7 @@ import type { BlkBlock } from '@wto/blk';
 import { numberField, stringField } from './blk-fields.ts';
 import type { Dataset, DatasetSource } from './dataset.ts';
 import type { DecorKind } from './decor-catalogue.ts';
+import { parseLocalizedCsvMap } from './lang-csv.ts';
 import type { LocalizedText } from './unit-names.ts';
 
 export interface MarketplaceDecorCoupon {
@@ -41,12 +42,11 @@ const DECOR_FILES: readonly { kind: DecorKind; blkPath: string; csvPath: string 
 export const externalItemSources: Dataset<ExternalItemSources> = {
   id: 'external-item-sources',
   version: 1,
-  extract: (source) => {
-    const decorCoupons = DECOR_FILES.flatMap(({ kind, blkPath, csvPath }) => extractDecorCoupons(source, kind, blkPath, csvPath));
-    const unlockCoupons = extractUnlockCoupons(source);
-    const workshopItemdefIds = [...collectWorkshopIds(source.readBlk('aces.vromfs.bin', 'config/workshop.blk'))].sort((a, b) => a - b);
-    return { decorCoupons, unlockCoupons, workshopItemdefIds };
-  },
+  extract: (source) => ({
+    decorCoupons: DECOR_FILES.flatMap(({ kind, blkPath, csvPath }) => extractDecorCoupons(source, kind, blkPath, csvPath)),
+    unlockCoupons: extractUnlockCoupons(source),
+    workshopItemdefIds: [...collectWorkshopIds(source.readBlk('aces.vromfs.bin', 'config/workshop.blk'))].sort((a, b) => a - b),
+  }),
 };
 
 function extractDecorCoupons(
@@ -55,7 +55,7 @@ function extractDecorCoupons(
   blkPath: string,
   csvPath: string,
 ): MarketplaceDecorCoupon[] {
-  const locMap = parseCsvNames(source.readText('lang.vromfs.bin', csvPath));
+  const locMap = parseLocalizedCsvMap(source.readText('lang.vromfs.bin', csvPath));
   const root = source.readBlk('char.vromfs.bin', blkPath);
   const out: MarketplaceDecorCoupon[] = [];
   for (const entry of root.blocks) {
@@ -73,8 +73,8 @@ function extractDecorCoupons(
 }
 
 function extractUnlockCoupons(source: DatasetSource): MarketplaceUnlockCoupon[] {
-  const menuLoc = parseCsvNames(source.readText('lang.vromfs.bin', 'lang/menu.csv'));
-  const achieveLoc = parseCsvNames(source.readText('lang.vromfs.bin', 'lang/unlocks_achievements.csv'));
+  const menuLoc = parseLocalizedCsvMap(source.readText('lang.vromfs.bin', 'lang/menu.csv'));
+  const achieveLoc = parseLocalizedCsvMap(source.readText('lang.vromfs.bin', 'lang/unlocks_achievements.csv'));
   const root = source.readBlk('char.vromfs.bin', 'config/unlocks.blk');
   const out: MarketplaceUnlockCoupon[] = [];
   for (const entry of root.blocks) {
@@ -100,55 +100,6 @@ function collectWorkshopIds(block: BlkBlock, out = new Set<number>()): Set<numbe
   if (/^\d{4,}$/.test(block.name)) out.add(Number(block.name));
   for (const child of block.blocks) collectWorkshopIds(child, out);
   return out;
-}
-
-function parseCsvNames(csvText: string): Map<string, LocalizedText> {
-  const lines = csvText.split(/\r?\n/);
-  const header = parseSemicolonRow(lines[0] ?? '');
-  const idIdx = 0;
-  const enIdx = Math.max(1, header.findIndex((col) => col.includes('<English>')));
-  const zhIdx = header.findIndex((col) => col.includes('<Chinese>'));
-  const hzhIdx = header.findIndex((col) => col.includes('<HChinese>'));
-  const map = new Map<string, LocalizedText>();
-  for (let i = 1; i < lines.length; i += 1) {
-    const line = lines[i];
-    if (!line) continue;
-    const cols = parseSemicolonRow(line);
-    const id = cols[idIdx];
-    if (!id) continue;
-    const en = cleanText(cols[enIdx] ?? '') || id;
-    const zh = cleanText((zhIdx >= 0 ? cols[zhIdx] : '') || (hzhIdx >= 0 ? cols[hzhIdx] : '') || '') || en;
-    map.set(id, { en, zh });
-  }
-  return map;
-}
-
-function parseSemicolonRow(line: string): string[] {
-  const fields: string[] = [];
-  let current = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i]!;
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === ';' && !inQuotes) {
-      fields.push(current);
-      current = '';
-    } else {
-      current += ch;
-    }
-  }
-  fields.push(current);
-  return fields;
-}
-
-function cleanText(text: string): string {
-  return text.replace(/\u200b/g, '').trim();
 }
 
 function humanizeKey(key: string): string {

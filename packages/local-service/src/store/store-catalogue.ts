@@ -6,7 +6,6 @@
  * Pure domain catalogue: protocol-layer DataBlock serialization for `cln_get_entitlements_price_ex`
  * lives in `char/actions/store-actions.ts`.
  */
-import { EXTRA_STORE_BUNDLE_GUID_MAP } from '@wto/build';
 import type { StoreBundleGuids } from '../game-data/datasets/store-bundles.ts';
 import type { LocalizedText, UnitNamesMap } from '../game-data/datasets/unit-names.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
@@ -157,7 +156,7 @@ function buildPremiumGoldProducts(): StoreProduct[] {
 
 function buildPremiumGjnProducts(bundleGuids: StoreBundleGuids): StoreProduct[] {
   return PREMIUM_GJN_TIERS.map((tier) => {
-    const guid = bundleGuids[tier.id] ?? EXTRA_STORE_BUNDLE_GUID_MAP[tier.id];
+    const guid = bundleGuids[tier.id];
     return {
       id: tier.id,
       kind: 'premium-gjn',

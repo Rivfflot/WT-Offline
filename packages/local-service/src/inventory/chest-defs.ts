@@ -39,28 +39,21 @@ export function buildSupplyChests(sources: SupplyChestSources): SupplyChestBuild
     ...(sources.wrappersByPart.get(299001) ?? []).slice(0, 5),
     ...(sources.wrappersByPart.get(299003) ?? []).slice(0, 2),
   ];
+  const midTierVehicles = pickAcrossCountries(sources.sortedMarketVehicles.filter((v) => v.rank <= 4), 6).map((v) => v.marketplaceItemdefId!);
+  const highTierVehicles = pickAcrossCountries(sources.sortedMarketVehicles.filter((v) => v.rank >= 5), 10).map((v) => v.marketplaceItemdefId!);
 
-  const tacticalDecors = [
-    ...sources.skinCouponIds.slice(0, 3),
-    ...sources.decalCouponIds.slice(0, 2),
-    ...sources.attachableCouponIds.slice(0, 3),
-  ];
-  const collectorDecors = [
-    ...sources.skinCouponIds.slice(3, 8),
-    ...sources.decalCouponIds.slice(2, 4),
-    ...sources.attachableCouponIds.slice(3, 8),
-  ];
+  const tactical = buildTacticalChest(commonWrappers, sources, midTierVehicles);
+  const collector = buildCollectorChest(commonWrappers, sources, highTierVehicles.length ? highTierVehicles : midTierVehicles);
+  return {
+    defs: [...tactical.defs, ...collector.defs],
+    prices: [tactical.price, collector.price],
+    generators: [tactical.generator, collector.generator],
+  };
+}
 
-  const midTierVehicles = pickAcrossCountries(
-    sources.sortedMarketVehicles.filter((v) => v.rank <= 4),
-    6,
-  ).map((v) => v.marketplaceItemdefId!);
-  const highTierVehicles = pickAcrossCountries(
-    sources.sortedMarketVehicles.filter((v) => v.rank >= 5),
-    10,
-  ).map((v) => v.marketplaceItemdefId!);
-
-  const tactical = createChestPair({
+function buildTacticalChest(commonWrappers: readonly number[], sources: SupplyChestSources, vehicleIds: readonly number[]) {
+  const decors = [...sources.skinCouponIds.slice(0, 3), ...sources.decalCouponIds.slice(0, 2), ...sources.attachableCouponIds.slice(0, 3)];
+  return createChestPair({
     chestId: TACTICAL_CHEST_ID,
     genId: TACTICAL_CHEST_GEN_ID,
     silverLions: 60_000,
@@ -73,12 +66,15 @@ export function buildSupplyChests(sources: SupplyChestSources): SupplyChestBuild
     },
     drops: [
       ...commonWrappers.map((itemdefId) => ({ itemdefId, weight: 80 })),
-      ...tacticalDecors.map((itemdefId) => ({ itemdefId, weight: 18 })),
-      ...midTierVehicles.map((itemdefId) => ({ itemdefId, weight: 4 })),
+      ...decors.map((itemdefId) => ({ itemdefId, weight: 18 })),
+      ...vehicleIds.map((itemdefId) => ({ itemdefId, weight: 4 })),
     ],
   });
+}
 
-  const collector = createChestPair({
+function buildCollectorChest(commonWrappers: readonly number[], sources: SupplyChestSources, vehicleIds: readonly number[]) {
+  const decors = [...sources.skinCouponIds.slice(3, 8), ...sources.decalCouponIds.slice(2, 4), ...sources.attachableCouponIds.slice(3, 8)];
+  return createChestPair({
     chestId: COLLECTOR_CHEST_ID,
     genId: COLLECTOR_CHEST_GEN_ID,
     silverLions: 250_000,
@@ -91,16 +87,10 @@ export function buildSupplyChests(sources: SupplyChestSources): SupplyChestBuild
     },
     drops: [
       ...commonWrappers.slice(0, 5).map((itemdefId) => ({ itemdefId, weight: 45 })),
-      ...collectorDecors.map((itemdefId) => ({ itemdefId, weight: 22 })),
-      ...(highTierVehicles.length ? highTierVehicles : midTierVehicles).map((itemdefId) => ({ itemdefId, weight: 12 })),
+      ...decors.map((itemdefId) => ({ itemdefId, weight: 22 })),
+      ...vehicleIds.map((itemdefId) => ({ itemdefId, weight: 12 })),
     ],
   });
-
-  return {
-    defs: [...tactical.defs, ...collector.defs],
-    prices: [tactical.price, collector.price],
-    generators: [tactical.generator, collector.generator],
-  };
 }
 
 /**

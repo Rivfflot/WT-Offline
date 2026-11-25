@@ -27,7 +27,6 @@ export type TrophyPrize =
 
 export interface TrophyDefinition {
   readonly id: string;
-  readonly locId?: string;
   readonly iconStyle: string;
   readonly silverLions: number;
   readonly goldenEagles: number;
@@ -55,8 +54,6 @@ export class TrophyCatalogue {
   readonly #byId = new Map<string, TrophyDefinition>();
 
   constructor(vehicles: readonly CatalogueVehicle[], classicItems: readonly ItemDefinition[]) {
-    const trophies: TrophyDefinition[] = [];
-
     const boosterIds = classicItems
       .filter((item) => item.type === 'rateBooster' && item.expiresAt === undefined)
       .map((item) => item.name)
@@ -68,66 +65,15 @@ export class TrophyCatalogue {
       .filter((v) => v.event && !v.marketplaceItemdefId && !v.onlyShownWhenOwned && v.inTechTree)
       .sort((a, b) => (a.rank - b.rank) || a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
 
-    const silverChestUnits = pickAcrossCountries(sortedEventVehicles.filter((v) => v.rank <= 3), 4);
-    const veteranChestUnits = pickAcrossCountries(sortedEventVehicles.filter((v) => v.rank >= 4), 6);
+    const silverUnits = pickAcrossCountries(sortedEventVehicles.filter((v) => v.rank <= 3), 4);
+    const veteranUnits = pickAcrossCountries(sortedEventVehicles.filter((v) => v.rank >= 4), 6);
 
-    trophies.push({
-      id: 'wto_silver_supply_trophy',
-      iconStyle: 'small_wooden_box',
-      silverLions: 50_000,
-      goldenEagles: 0,
-      showChances: true,
-      repeatable: true,
-      instantOpening: false,
-      numTotal: 0,
-      prizes: [
-        ...silverChestUnits.map((v): TrophyPrize => ({ kind: 'unit', unitName: v.name, parts: v.parts, weight: 2 })),
-        { kind: 'warpoints', amount: 250_000, weight: 8 },
-        { kind: 'warpoints', amount: 75_000, weight: 20 },
-        { kind: 'warpoints', amount: 25_000, weight: 35 },
-        ...(hasUniversalSpare ? [{ kind: 'item', itemName: 'item_universal_spare', count: 3, weight: 25 } as const] : []),
-        ...boosterIds.map((itemName): TrophyPrize => ({ kind: 'item', itemName, count: 1, weight: 20 })),
-      ],
-    });
-
-    trophies.push({
-      id: 'wto_veteran_supply_trophy',
-      iconStyle: 'big_chest',
-      silverLions: 150_000,
-      goldenEagles: 0,
-      showChances: true,
-      repeatable: true,
-      instantOpening: false,
-      numTotal: 0,
-      prizes: [
-        ...(veteranChestUnits.length ? veteranChestUnits : silverChestUnits)
-          .map((v): TrophyPrize => ({ kind: 'unit', unitName: v.name, parts: v.parts, weight: 4 })),
-        { kind: 'gold', amount: 150, weight: 10 },
-        { kind: 'warpoints', amount: 500_000, weight: 12 },
-        { kind: 'warpoints', amount: 120_000, weight: 28 },
-        ...(hasUniversalSpare ? [{ kind: 'item', itemName: 'item_universal_spare', count: 5, weight: 30 } as const] : []),
-        ...boosterIds.slice(0, 4).map((itemName): TrophyPrize => ({ kind: 'item', itemName, count: 1, weight: 22 })),
-      ],
-    });
-
-    for (const vehicle of sortedEventVehicles) {
-      const gold = DIRECT_UNIT_GOLD_BY_RANK[vehicle.rank] ?? 6090;
-      trophies.push({
-        id: `wto_prize_unit_${vehicle.name}`,
-        iconStyle: 'ammo_box',
-        silverLions: 0,
-        goldenEagles: gold,
-        showChances: false,
-        repeatable: false,
-        instantOpening: true,
-        numTotal: 1,
-        countryFlag: vehicle.country,
-        prizes: [{ kind: 'unit', unitName: vehicle.name, parts: vehicle.parts, weight: 100 }],
-      });
-    }
-
-    this.#trophies = trophies;
-    for (const trophy of trophies) this.#byId.set(trophy.id, trophy);
+    this.#trophies = [
+      buildSilverSupplyTrophy(silverUnits, boosterIds, hasUniversalSpare),
+      buildVeteranSupplyTrophy(veteranUnits.length ? veteranUnits : silverUnits, boosterIds, hasUniversalSpare),
+      ...sortedEventVehicles.map(buildDirectUnitTrophy),
+    ];
+    for (const trophy of this.#trophies) this.#byId.set(trophy.id, trophy);
   }
 
   all(): readonly TrophyDefinition[] {
@@ -137,6 +83,63 @@ export class TrophyCatalogue {
   byId(id: string): TrophyDefinition | undefined {
     return this.#byId.get(id);
   }
+}
+
+function buildSilverSupplyTrophy(units: readonly CatalogueVehicle[], boosterIds: readonly string[], hasSpare: boolean): TrophyDefinition {
+  return {
+    id: 'wto_silver_supply_trophy',
+    iconStyle: 'small_wooden_box',
+    silverLions: 50_000,
+    goldenEagles: 0,
+    showChances: true,
+    repeatable: true,
+    instantOpening: false,
+    numTotal: 0,
+    prizes: [
+      ...units.map((v): TrophyPrize => ({ kind: 'unit', unitName: v.name, parts: v.parts, weight: 2 })),
+      { kind: 'warpoints', amount: 250_000, weight: 8 },
+      { kind: 'warpoints', amount: 75_000, weight: 20 },
+      { kind: 'warpoints', amount: 25_000, weight: 35 },
+      ...(hasSpare ? [{ kind: 'item', itemName: 'item_universal_spare', count: 3, weight: 25 } as const] : []),
+      ...boosterIds.map((itemName): TrophyPrize => ({ kind: 'item', itemName, count: 1, weight: 20 })),
+    ],
+  };
+}
+
+function buildVeteranSupplyTrophy(units: readonly CatalogueVehicle[], boosterIds: readonly string[], hasSpare: boolean): TrophyDefinition {
+  return {
+    id: 'wto_veteran_supply_trophy',
+    iconStyle: 'big_chest',
+    silverLions: 150_000,
+    goldenEagles: 0,
+    showChances: true,
+    repeatable: true,
+    instantOpening: false,
+    numTotal: 0,
+    prizes: [
+      ...units.map((v): TrophyPrize => ({ kind: 'unit', unitName: v.name, parts: v.parts, weight: 4 })),
+      { kind: 'gold', amount: 150, weight: 10 },
+      { kind: 'warpoints', amount: 500_000, weight: 12 },
+      { kind: 'warpoints', amount: 120_000, weight: 28 },
+      ...(hasSpare ? [{ kind: 'item', itemName: 'item_universal_spare', count: 5, weight: 30 } as const] : []),
+      ...boosterIds.slice(0, 4).map((itemName): TrophyPrize => ({ kind: 'item', itemName, count: 1, weight: 22 })),
+    ],
+  };
+}
+
+function buildDirectUnitTrophy(vehicle: CatalogueVehicle): TrophyDefinition {
+  return {
+    id: `wto_prize_unit_${vehicle.name}`,
+    iconStyle: 'ammo_box',
+    silverLions: 0,
+    goldenEagles: DIRECT_UNIT_GOLD_BY_RANK[vehicle.rank] ?? 6090,
+    showChances: false,
+    repeatable: false,
+    instantOpening: true,
+    numTotal: 1,
+    countryFlag: vehicle.country,
+    prizes: [{ kind: 'unit', unitName: vehicle.name, parts: vehicle.parts, weight: 100 }],
+  };
 }
 
 export function buyTrophy(

@@ -7,12 +7,17 @@
  * - `cln_clan_get_log`              paginated clan event log (`clanRequests.nut`)
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
-import type { ClanLogEntry, ClanMemberRecord, ClanRecord, ClanStats } from './clan-types.ts';
-
-export const MAX_ACTIVITY_PER_PERIOD = 360;
-export const MAX_CLAN_ACTIVITY = 20000;
-export const REWARD_PERIOD_DAYS = 3;
-export const HISTORY_DEPTH_DAYS = 14;
+import {
+  HISTORY_DEPTH_DAYS,
+  MAX_ACTIVITY_PER_PERIOD,
+  MAX_CLAN_ACTIVITY,
+  REWARD_PERIOD_DAYS,
+  totalPeriodActivityOf,
+  type ClanLogEntry,
+  type ClanMemberRecord,
+  type ClanRecord,
+  type ClanStats,
+} from './clan-types.ts';
 
 const CLAN_STAT_KEYS: ReadonlyArray<keyof ClanStats> = [
   'dr_era5_arc', 'dr_era5_hist', 'dr_era5_sim',
@@ -25,11 +30,6 @@ const CLAN_STAT_KEYS: ReadonlyArray<keyof ClanStats> = [
 const OPTIONAL_LOG_STRING_KEYS: ReadonlyArray<keyof Omit<ClanLogEntry, 'id' | 'ev' | 'timeSec' | 'uId' | 'uN'>> = [
   'uid', 'nick', 'role', 'old', 'new', 'name', 'type', 'tag', 'desc', 'slogan', 'region', 'announcement', 'status', 'comments',
 ];
-
-export function totalPeriodActivityOf(clan: ClanRecord): number {
-  const sum = clan.members.reduce((acc, m) => acc + m.curActivity, 0);
-  return Math.min(MAX_CLAN_ACTIVITY * 5, sum * 10);
-}
 
 export function toClanInfoBlk(clan: ClanRecord, nowSec = Math.floor(Date.now() / 1000)): BlkBlock {
   const todayDay = Math.floor(nowSec / 86400);

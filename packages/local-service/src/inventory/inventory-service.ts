@@ -9,11 +9,12 @@ import type { Account, AccountStore } from '../accounts/account-store.ts';
 import { userIdFromToken } from '../login/session-credentials.ts';
 import type { PlayerProfiles } from '../profile/player-profiles.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../server/exchange.ts';
-import { exchangeInventoryItems, parseExchangeItemsRequest, toInventoryJsonList } from './inventory-rules.ts';
+import { jsonResponse } from '../web-ui/web-helpers.ts';
+import { exchangeInventoryItems, type ExchangeItemDelta } from './inventory-rules.ts';
+import { deltaToInventoryJson, parseExchangeItemsRequest, toInventoryJsonList } from './inventory-wire.ts';
 import type { InventoryCatalogue } from './itemdef-catalogue.ts';
 
 const INVENTORY_HOST = /^inventory-proxy-[a-z0-9-]+\.gaijin\.net$/;
-const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
 const TEXT_HEADERS = { 'content-type': 'text/plain; charset=utf-8' };
 
 export class InventoryService implements Service {
@@ -88,17 +89,10 @@ export class InventoryService implements Service {
     const parsed = parseExchangeItemsRequest(request.body.toString('utf8'));
     if (!parsed) return errorResponse('BAD_JSON', 'ExchangeItems: invalid JSON');
 
-    let delta: unknown[] | undefined;
+    let delta: ExchangeItemDelta[] | undefined;
     let errorCode = 'EXCHANGE_FAILED';
     this.#profiles.updateWhen(account.userId, (saved) => {
-      const res = exchangeInventoryItems(
-        saved,
-        account.userId,
-        this.#catalogue,
-        parsed.outputItemDefId,
-        parsed.quantity,
-        parsed.materials,
-      );
+      const res = exchangeInventoryItems(saved, this.#catalogue, parsed.outputItemDefId, parsed.quantity, parsed.materials);
       if (!res.ok) {
         errorCode = res.code;
         return false;
@@ -108,7 +102,8 @@ export class InventoryService implements Service {
     });
 
     if (!delta) return errorResponse(errorCode, `ExchangeItems (${parsed.outputItemDefId}) -> ${errorCode}`);
-    return jsonResponse({ response: { item_json: delta } }, `ExchangeItems (${parsed.outputItemDefId} x${parsed.quantity}) -> ${delta.length} delta item(s)`);
+    const jsonDelta = deltaToInventoryJson(delta, account.userId);
+    return jsonResponse({ response: { item_json: jsonDelta } }, `ExchangeItems (${parsed.outputItemDefId} x${parsed.quantity}) -> ${jsonDelta.length} delta item(s)`);
   }
 
   #resolveAccount(request: ServiceRequest): Account | undefined {
@@ -124,11 +119,6 @@ function headerOf(request: ServiceRequest, name: string): string | undefined {
   const value = request.headers[name];
   const text = Array.isArray(value) ? value[0] : value;
   return text ? text : undefined;
-}
-
-function jsonResponse(payload: unknown, summary: string): ServiceResponse {
-  const body = JSON.stringify(payload);
-  return { status: 200, headers: JSON_HEADERS, body, logNotes: { summary, responseText: body.slice(0, 1200) } };
 }
 
 function errorResponse(code: string, summary: string): ServiceResponse {

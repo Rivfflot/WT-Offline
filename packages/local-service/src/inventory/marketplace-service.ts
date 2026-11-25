@@ -60,7 +60,7 @@ export class MarketplaceService implements Service {
     if (subPath === '/api/buy' && request.method === 'POST') return this.#buy(request);
 
     return MARKET_WEB.serve(subPath, `marketplace web (${request.query.get('n') ?? 'index'})`)
-      ?? MARKET_WEB.serve('/', `marketplace web (${request.query.get('n') ?? 'index'})`)!;
+      ?? { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Not found', logNotes: { summary: `marketplace 404: ${subPath}` } };
   }
 
   #state(request: ServiceRequest): ServiceResponse {
@@ -98,7 +98,11 @@ export class MarketplaceService implements Service {
     }
 
     const itemdefId = Number(body.itemdefId ?? 0);
-    const quantity = Math.max(1, Math.min(20, Math.trunc(Number(body.quantity ?? 1))));
+    const rawQuantity = body.quantity === undefined ? 1 : Number(body.quantity);
+    if (!Number.isSafeInteger(itemdefId) || itemdefId <= 0 || !Number.isSafeInteger(rawQuantity) || rawQuantity < 1 || rawQuantity > 20) {
+      return jsonResponse({ ok: false, message: '请求参数无效（每次购买数量需为 1～20 的整数）。' }, 'marketplace buy: bad params');
+    }
+    const quantity = rawQuantity;
     const listing = this.#catalogue.marketplaceListing(itemdefId);
     if (!listing) return jsonResponse({ ok: false, message: '未找到该兑换券商品。' }, `marketplace buy: unknown ${itemdefId}`);
 

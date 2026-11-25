@@ -17,7 +17,7 @@ import type { StoreProduct } from '../../store/store-catalogue.ts';
 import { buyGoldEntitlement } from '../../store/store-purchase.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
-import { intParam, stringParam } from './payload-params.ts';
+import { headerOrPayloadInt, headerOrPayloadString } from './payload-params.ts';
 
 export function entitlementsPriceEx(rules: ResearchRules): CharActionHandler {
   const table = buildEntitlementsPriceBlk(rules.store.allProducts());
@@ -26,12 +26,11 @@ export function entitlementsPriceEx(rules: ResearchRules): CharActionHandler {
 
 export function buyEntitlementAction(profiles: PlayerProfiles, accounts: AccountStore, rules: ResearchRules): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
-    const entitlement = context.headerParam('entitlement') ?? (context.payload ? stringParam(context.payload, 'entitlement') : undefined);
-    const headerGold = context.headerParam('costGold');
-    const offeredGold = headerGold !== undefined && /^\d+$/.test(headerGold)
-      ? Number(headerGold)
-      : (context.payload ? intParam(context.payload, 'costGold') : undefined);
-    if (!entitlement) return { kind: 'error', code: 'BAD_PARAMS' };
+    const entitlement = headerOrPayloadString(context, 'entitlement');
+    const offeredGold = headerOrPayloadInt(context, 'costGold');
+    if (!entitlement || offeredGold === undefined || offeredGold < 0) {
+      return { kind: 'error', code: 'BAD_PARAMS' };
+    }
 
     let outcome: RuleOutcome = { ok: false, refusal: 'BAD_PARAMS' };
     const now = serverTimeNow();
