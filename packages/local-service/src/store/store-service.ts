@@ -139,7 +139,7 @@ export class StoreService implements Service {
 
   #webState(request: ServiceRequest): ServiceResponse {
     const requestedId = request.query.get('userId') ?? '';
-    const account = (requestedId ? this.#accounts.byUserId(requestedId) : undefined) ?? this.#accounts.activeAccount();
+    const account = requestedId ? this.#accounts.byUserId(requestedId) : this.#accounts.all()[0];
     const now = serverTimeNow();
     const profile = account ? this.#profiles.profileOf(account.userId) : undefined;
     const balance = profile ? balanceOf(profile) : { silverLions: 0, goldenEagles: 0, gjn: 0 };
@@ -203,7 +203,7 @@ export class StoreService implements Service {
 
   #accountFromForm(form: URLSearchParams): Account | undefined {
     const userId = userIdFromToken(form.get('token') ?? undefined) ?? userIdFromJwt(form.get('jwt') ?? undefined);
-    return (userId ? this.#accounts.byUserId(userId) : undefined) ?? this.#accounts.activeAccount();
+    return userId ? this.#accounts.byUserId(userId) : undefined;
   }
 }
 

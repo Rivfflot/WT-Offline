@@ -124,17 +124,10 @@ export class InventoryService implements Service {
 
   #resolveAccount(request: ServiceRequest): Account | undefined {
     const uidHint = headerOf(request, 'uidhint');
-    if (uidHint) {
-      const found = this.#accounts.byUserId(uidHint);
-      if (found) return found;
-    }
+    if (uidHint) return this.#accounts.byUserId(uidHint);
     const token = headerOf(request, 'token');
     const tokenUid = token ? userIdFromToken(token) : undefined;
-    if (tokenUid) {
-      const found = this.#accounts.byUserId(tokenUid);
-      if (found) return found;
-    }
-    return this.#accounts.activeAccount();
+    return tokenUid ? this.#accounts.byUserId(tokenUid) : undefined;
   }
 }
 

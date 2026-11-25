@@ -1,9 +1,10 @@
 /**
  * Store char actions:
  * - cln_get_entitlements_price_ex: returns the store catalogue BLK;
- * - cln_buy_entitlement (and cln_buy_entitlement_and_get_reward_for_day): Golden-Eagle
- *   entitlement purchase (aces.exe 0x17a0f50 -> 0x2a1240 sends `entitlement` and `costGold`
- *   in the HTTP headers, job type 5, answer applied as a full profile update).
+ * - cln_buy_entitlement: Golden-Eagle entitlement purchase (aces.exe 0x17a0f50 -> 0x2a1240
+ *   sends `entitlement` and `costGold` in the HTTP headers, job type 5, answer applied as a
+ *   full profile update). Note: `cln_buy_entitlement_and_get_reward_for_day` is not referenced
+ *   anywhere in 2.61.0.37 GUI scripts and is intentionally not registered.
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';

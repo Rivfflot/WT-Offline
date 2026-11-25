@@ -104,7 +104,6 @@ export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharA
     ['cln_apply_spare_item', applySpareItemAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_get_entitlements_price_ex', entitlementsPriceEx(deps.research)],
     ['cln_buy_entitlement', buyEntitlementAction(deps.profiles, deps.accounts, deps.research)],
-    ['cln_buy_entitlement_and_get_reward_for_day', buyEntitlementAction(deps.profiles, deps.accounts, deps.research)],
     ['cln_consume_inventory_item', consumeInventoryItemAction(deps.profiles, deps.accounts, deps.research, notifyInventory)],
     ['cln_multi_consume_inventory_item_json', multiConsumeInventoryItemsAction(deps.profiles, deps.accounts, deps.research, notifyInventory)],
     ['cln_inventory_purchase_item', purchaseInventoryItemAction(deps.profiles, deps.accounts, deps.research, notifyInventory)],

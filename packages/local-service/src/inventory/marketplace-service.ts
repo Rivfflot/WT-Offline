@@ -63,7 +63,7 @@ export class MarketplaceService implements Service {
 
   #state(request: ServiceRequest): ServiceResponse {
     const requestedId = request.query.get('userId') ?? '';
-    const account = (requestedId ? this.#accounts.byUserId(requestedId) : undefined) ?? this.#accounts.activeAccount();
+    const account = requestedId ? this.#accounts.byUserId(requestedId) : this.#accounts.all()[0];
     const profile = account ? this.#profiles.profileOf(account.userId) : undefined;
     const balance = profile ? balanceOf(profile) : { silverLions: 0, goldenEagles: 0, gjn: 0 };
 
@@ -102,8 +102,8 @@ export class MarketplaceService implements Service {
       return jsonMessage(false, '请求格式无效', 'marketplace buy: bad json');
     }
 
-    const account = (payload.userId ? this.#accounts.byUserId(payload.userId) : undefined) ?? this.#accounts.activeAccount();
-    if (!account) return jsonMessage(false, '请先在游戏客户端登录一次账号', 'marketplace buy: no account');
+    const account = payload.userId ? this.#accounts.byUserId(payload.userId) : undefined;
+    if (!account) return jsonMessage(false, '未找到指定账号，请先在游戏客户端登录并在页面右上角选择账号', 'marketplace buy: unknown account');
 
     const itemdefId = Number(payload.itemdefId ?? 0);
     const quantity = Math.max(1, Math.min(20, Number(payload.quantity ?? 1)));
