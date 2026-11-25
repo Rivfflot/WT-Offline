@@ -1,51 +1,50 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>War Thunder Offline — 本地商店</title>
+  <title>WTOffline</title>
+  <link rel="stylesheet" href="/_wto/ui/common.css" />
   <link rel="stylesheet" href="/store/styles.css" />
 </head>
 <body>
-  <header>
-    <div class="brand">WAR THUNDER OFFLINE <span>本地商店 · 切回游戏窗口自动同步档案</span></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title" data-t="title"></div>
+      <div class="brand-hint" data-t="hint"></div>
+    </div>
     <div class="wallet">
-      <a class="link-btn" href="/trade.gaijin.net">前往本地交易所</a>
-      <select id="playerSelect" title="当前账号"></select>
-      <div class="pill">GJN 余额 <strong id="gjnVal">0</strong></div>
-      <div class="pill">金鹰 <strong id="goldVal">0</strong></div>
-      <div class="pill">银狮 <strong id="silverVal">0</strong></div>
-      <div class="pill">高级账户 <strong id="premVal">未激活</strong></div>
+      <a class="link" id="marketLink" data-t="toMarket"></a>
+      <select id="accountSelect"></select>
+      <span class="pill">GJN<b id="gjnVal">0</b></span>
+      <span class="pill"><span data-t="eagles"></span><b id="goldVal">0</b></span>
+      <span class="pill"><span data-t="lions"></span><b id="silverVal">0</b></span>
+      <span class="pill"><span data-t="premium"></span><b id="premVal"></b></span>
     </div>
   </header>
   <main>
     <div id="notice" class="notice"></div>
-    <div class="tabs">
-      <button class="tab active" data-tab="vehicle-pack">礼包载具</button>
-      <button class="tab" data-tab="premium-gjn">高级账户</button>
-      <button class="tab" data-tab="eagles">金鹰充值</button>
-      <button class="tab" data-tab="redeem">兑换码</button>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="vehicle-pack" data-t="tabPacks"></button>
+      <button class="tab" data-tab="premium-gjn" data-t="tabPremium"></button>
+      <button class="tab" data-tab="eagles" data-t="tabEagles"></button>
+      <button class="tab" data-tab="redeem" data-t="tabRedeem"></button>
     </div>
-    <div id="packFilters" class="filters">
-      <input id="searchInput" type="search" placeholder="搜索载具名称或代号…" />
-      <select id="countryFilter"><option value="">全部国家</option></select>
-      <select id="rankFilter"><option value="">全部等级</option></select>
+    <div class="filters" id="packFilters">
+      <input id="searchInput" type="search" />
+      <select id="countryFilter"></select>
+      <select id="rankFilter"></select>
     </div>
-    <div id="grid" class="grid"></div>
-    <div id="redeemPanel" class="redeem-box" style="display:none">
-      <h3>激活兑换码</h3>
+    <div class="grid" id="grid"></div>
+    <section class="redeem" id="redeemPanel" hidden>
       <div class="redeem-row">
-        <input id="codeInput" type="text" placeholder="输入兑换码，例如 PREMIUM-30D" />
-        <button id="redeemBtn" class="buy">立即兑换</button>
+        <input id="codeInput" type="text" />
+        <button class="buy" id="redeemBtn" data-t="redeem"></button>
       </div>
-      <div class="hint">
-        内置离线兑换码与作弊码：<br />
-        · 高级账户天数：<code>PREMIUM-1D</code>、<code>PREMIUM-7D</code>、<code>PREMIUM-30D</code>、<code>PREMIUM-90D</code>、<code>PREMIUM-365D</code>（或任意 <code>PREMIUM-&lt;天数&gt;D</code>）<br />
-        · GJN 充值作弊码：<code>WTO-GJN-100</code>、<code>WTO-GJN-1000</code>（或 <code>GJN-&lt;数量&gt;</code>）<br />
-        · 新手礼包作弊码（每存档一次）：<code>WTO-STARTER</code>（7 天高级账户 + 1,000 金鹰 + 100 GJN）
-      </div>
-    </div>
+      <ul class="redeem-help" id="redeemHelp"></ul>
+    </section>
   </main>
+  <script src="/_wto/ui/common.js"></script>
   <script src="/store/app.js"></script>
 </body>
 </html>

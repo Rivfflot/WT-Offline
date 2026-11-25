@@ -6,11 +6,10 @@
  * scripts/shop/shopCountriesList.nut, updateShopCountriesList).
  */
 import type { Dataset } from './dataset.ts';
-
-const SHOP = 'config/shop.blk';
+import { shopCountryNames } from './shop-tree.ts';
 
 export const shopCountries: Dataset<readonly string[]> = {
   id: 'shop-countries',
   version: 1,
-  extract: (source) => source.readBlk('char.vromfs.bin', SHOP).blocks.map((block) => block.name),
+  extract: shopCountryNames,
 };

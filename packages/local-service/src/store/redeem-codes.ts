@@ -1,86 +1,102 @@
 /**
- * Redeem & offline cheat codes (implementation notes section G; implementation notes;
- * local verification):
- * - PREMIUM-<N>D / WTO-PREM-<N>D / PREM-<N>D / VIP-<N>D (1..3650 days): adds <N> days of Premium Account;
- * - WTO-GJN-<N> / GJN-<N> (1..1000000): offline player cheat code adding <N> GJN;
- * - WTO-STARTER (once per save): grants 7 days of Premium Account, 1,000 Golden Eagles and 100 GJN.
+ * Redeem codes and offline cheat codes (implementation notes section G; implementation notes section
+ * 5.3; local verification). Which codes exist and what they grant is tuning
+ * (tuning/redeem-codes.jsonc); the texts shown to the player are built from those values.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { LocalizedText } from '../game-data/datasets/unit-names.ts';
-import { addGoldenEagles, balanceOf, setGjn } from '../profile/profile-currency.ts';
+import { addGjnCents, addGoldenEagles, addSilverLions } from '../profile/profile-currency.ts';
 import { extendPremiumAccount, hasEntitlement, recordEntitlementPurchase } from '../profile/profile-entitlements.ts';
-
-const STARTER_ENTITLEMENT = 'wto_redeem_starter';
+import type { CodeReward, PatternCodeTuning, RedeemTuning } from './redeem-tuning.ts';
 
 export type RedeemOutcome =
   | { readonly ok: true; readonly message: LocalizedText }
   | { readonly ok: false; readonly reason: 'INVALID_CODE' | 'ALREADY_REDEEMED'; readonly message: LocalizedText };
 
-export function redeemStoreCode(profile: BlkBlock, rawCode: string, nowFiletime: bigint): RedeemOutcome {
+export function redeemStoreCode(profile: BlkBlock, rawCode: string, nowFiletime: bigint, tuning: RedeemTuning): RedeemOutcome {
   const code = rawCode.trim().toUpperCase();
-  if (!code) {
-    return { ok: false, reason: 'INVALID_CODE', message: { en: 'Enter a redeem code.', zh: '请输入兑换码。' } };
-  }
+  if (!code) return { ok: false, reason: 'INVALID_CODE', message: { en: 'Enter a redeem code.', zh: '请输入兑换码。' } };
 
-  if (code === 'WTO-STARTER') return redeemStarterCode(profile, nowFiletime);
+  const fixed = tuning.fixedCodes.get(code);
+  if (fixed) return redeemFixedCode(profile, code, fixed, nowFiletime);
 
-  const premiumMatch = /^(?:PREMIUM|WTO-PREM|PREM|VIP)-(\d{1,4})D$/.exec(code);
-  if (premiumMatch) {
-    const days = Number(premiumMatch[1]);
-    if (days >= 1 && days <= 3_650) {
-      extendPremiumAccount(profile, days, nowFiletime);
-      return {
-        ok: true,
-        message: {
-          en: `Redeemed ${code}: +${days} days of Premium Account.`,
-          zh: `兑换成功：高级账户增加 ${days} 天。`,
-        },
-      };
-    }
-  }
+  const days = patternAmount(code, tuning.premiumDays, 'D');
+  if (days !== undefined) return grant(profile, code, { ...NOTHING, premiumDays: days }, nowFiletime);
 
-  const gjnMatch = /^(?:WTO-GJN|GJN)-(\d{1,7})$/.exec(code);
-  if (gjnMatch) {
-    const amount = Number(gjnMatch[1]);
-    if (amount >= 1 && amount <= 1_000_000) {
-      setGjn(profile, balanceOf(profile).gjn + amount);
-      return {
-        ok: true,
-        message: {
-          en: `Redeemed ${code}: +${amount.toLocaleString('en-US')} GJN.`,
-          zh: `兑换成功：GJN 增加 ${amount.toLocaleString('en-US')}。`,
-        },
-      };
-    }
-  }
+  const gjn = patternAmount(code, tuning.gjn, '');
+  if (gjn !== undefined) return grant(profile, code, { ...NOTHING, gjnCents: gjn * 100 }, nowFiletime);
 
+  const examples = [...tuning.premiumDays.examples, ...tuning.gjn.examples, ...tuning.fixedCodes.keys()];
   return {
     ok: false,
     reason: 'INVALID_CODE',
-    message: {
-      en: 'Unknown redeem code. Examples: PREMIUM-7D, PREMIUM-30D, WTO-PREM-90D, WTO-GJN-100, WTO-STARTER.',
-      zh: '无效的兑换码。可用示例：PREMIUM-7D、PREMIUM-30D、WTO-PREM-90D、WTO-GJN-100、WTO-STARTER。',
-    },
+    message: { en: `Unknown redeem code. Examples: ${examples.join(', ')}.`, zh: `无效的兑换码。可用示例：${examples.join('、')}。` },
   };
 }
 
-function redeemStarterCode(profile: BlkBlock, nowFiletime: bigint): RedeemOutcome {
-  if (hasEntitlement(profile, STARTER_ENTITLEMENT, nowFiletime)) {
-    return {
-      ok: false,
-      reason: 'ALREADY_REDEEMED',
-      message: { en: 'This starter code has already been redeemed on this save.', zh: '当前存档已使用过该新手礼包兑换码。' },
-    };
-  }
-  recordEntitlementPurchase(profile, STARTER_ENTITLEMENT);
-  extendPremiumAccount(profile, 7, nowFiletime);
-  addGoldenEagles(profile, 1_000);
-  setGjn(profile, balanceOf(profile).gjn + 100);
-  return {
-    ok: true,
-    message: {
-      en: 'Redeemed WTO-STARTER: +7d Premium Account, +1,000 Golden Eagles, +100 GJN.',
-      zh: '兑换成功：高级账户 +7 天、金鹰 +1,000、GJN +100。',
+/** One line per kind of code, for the store page. */
+export function describeRedeemCodes(tuning: RedeemTuning): LocalizedText[] {
+  const premiumForm = `${tuning.premiumDays.prefixes[0]}-<N>D`;
+  const gjnForm = `${tuning.gjn.prefixes[0]}-<N>`;
+  return [
+    {
+      zh: `高级账户天数：${tuning.premiumDays.examples.join('、')}（或任意 ${premiumForm}，最多 ${tuning.premiumDays.max} 天）`,
+      en: `Premium Account days: ${tuning.premiumDays.examples.join(', ')} (or any ${premiumForm}, up to ${tuning.premiumDays.max} days)`,
     },
-  };
+    {
+      zh: `GJN 充值作弊码：${tuning.gjn.examples.join('、')}（或任意 ${gjnForm}，最多 ${tuning.gjn.max.toLocaleString('en-US')}）`,
+      en: `GJN cheat code: ${tuning.gjn.examples.join(', ')} (or any ${gjnForm}, up to ${tuning.gjn.max.toLocaleString('en-US')})`,
+    },
+    ...[...tuning.fixedCodes].map(([code, reward]) => {
+      const text = rewardText(reward);
+      return { zh: `${code}（每个存档一次）：${text.zh}`, en: `${code} (once per save): ${text.en}` };
+    }),
+  ];
+}
+
+const NOTHING: CodeReward = { premiumDays: 0, goldenEagles: 0, silverLions: 0, gjnCents: 0 };
+
+/** The amount in "<prefix>-<amount><suffix>" when the code has that form and the amount is in range. */
+function patternAmount(code: string, pattern: PatternCodeTuning, suffix: string): number | undefined {
+  for (const prefix of pattern.prefixes) {
+    if (!code.startsWith(`${prefix}-`) || !code.endsWith(suffix)) continue;
+    const digits = code.slice(prefix.length + 1, code.length - suffix.length);
+    if (!/^\d+$/.test(digits)) continue;
+    const amount = Number(digits);
+    if (amount >= 1 && amount <= pattern.max) return amount;
+  }
+  return undefined;
+}
+
+function redeemFixedCode(profile: BlkBlock, code: string, reward: CodeReward, nowFiletime: bigint): RedeemOutcome {
+  const marker = `wto_redeem_${code.toLowerCase().replace(/-/g, '_')}`;
+  if (hasEntitlement(profile, marker, nowFiletime)) {
+    return { ok: false, reason: 'ALREADY_REDEEMED', message: { en: `${code} has already been redeemed on this save.`, zh: `当前存档已经用过 ${code}。` } };
+  }
+  recordEntitlementPurchase(profile, marker);
+  return grant(profile, code, reward, nowFiletime);
+}
+
+function grant(profile: BlkBlock, code: string, reward: CodeReward, nowFiletime: bigint): RedeemOutcome {
+  if (reward.premiumDays) extendPremiumAccount(profile, reward.premiumDays, nowFiletime);
+  if (reward.goldenEagles) addGoldenEagles(profile, reward.goldenEagles);
+  if (reward.silverLions) addSilverLions(profile, reward.silverLions);
+  if (reward.gjnCents) addGjnCents(profile, reward.gjnCents);
+  const text = rewardText(reward);
+  return { ok: true, message: { en: `Redeemed ${code}: ${text.en}.`, zh: `兑换成功（${code}）：${text.zh}。` } };
+}
+
+function rewardText(reward: CodeReward): LocalizedText {
+  const parts: LocalizedText[] = [];
+  const n = (value: number) => value.toLocaleString('en-US');
+  if (reward.premiumDays) parts.push({ zh: `高级账户 +${reward.premiumDays} 天`, en: `+${reward.premiumDays} days of Premium Account` });
+  if (reward.goldenEagles) parts.push({ zh: `金鹰 +${n(reward.goldenEagles)}`, en: `+${n(reward.goldenEagles)} Golden Eagles` });
+  if (reward.silverLions) parts.push({ zh: `银狮 +${n(reward.silverLions)}`, en: `+${n(reward.silverLions)} Silver Lions` });
+  if (reward.gjnCents) parts.push({ zh: `GJN +${gjnText(reward.gjnCents)}`, en: `+${gjnText(reward.gjnCents)} GJN` });
+  return { zh: parts.map((part) => part.zh).join('、'), en: parts.map((part) => part.en).join(', ') };
+}
+
+/** A GJN amount in hundredths as the player reads it: 100 -> "1", 1299 -> "12.99". */
+export function gjnText(cents: number): string {
+  return (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
 }

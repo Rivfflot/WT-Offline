@@ -6,7 +6,7 @@
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { ItemCatalogue } from '../items/item-catalogue.ts';
 import { grantItem } from '../items/item-grants.ts';
-import { balanceOf, canAfford, pay, payGjn } from '../profile/profile-currency.ts';
+import { balanceOf, canAfford, pay, payGjnCents } from '../profile/profile-currency.ts';
 import {
   consumeExternalItem,
   externalItemByUid,
@@ -252,10 +252,10 @@ export function buyMarketplaceCoupon(
   if (!listing || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20) {
     return { ok: false, reason: 'NOT_FOUND' };
   }
-  const totalCost = listing.gjnCost * quantity;
-  if (balanceOf(profile).gjn < totalCost) return { ok: false, reason: 'NOT_ENOUGH_GJN' };
+  const totalCost = listing.gjnCostCents * quantity;
+  if (balanceOf(profile).gjnCents < totalCost) return { ok: false, reason: 'NOT_ENOUGH_GJN' };
 
-  payGjn(profile, totalCost);
+  payGjnCents(profile, totalCost);
   const item = grantExternalItem(profile, itemdefId, quantity);
   return { ok: true, item };
 }

@@ -6,7 +6,7 @@
  *   bought through item_purchase.php or the local web store.
  */
 import type { BlkBlock } from '@wto/blk';
-import { addGoldenEagles, addSilverLions, balanceOf, canAfford, pay, payGjn } from '../profile/profile-currency.ts';
+import { addGoldenEagles, addSilverLions, balanceOf, canAfford, pay, payGjnCents } from '../profile/profile-currency.ts';
 import { extendPremiumAccount, hasEntitlement, recordEntitlementPurchase } from '../profile/profile-entitlements.ts';
 import { addOwnedVehicle, ownsVehicle } from '../profile/profile-hangar.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
@@ -37,7 +37,7 @@ export type GjnPurchaseOutcome =
   | { readonly ok: false; readonly reason: 'NOT_FOUND' | 'ALREADY_BOUGHT' | 'NOT_ENOUGH_GJN' };
 
 export function canBuyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): boolean {
-  if (product.gjnCost === undefined) return false;
+  if (product.gjnCostCents === undefined) return false;
   if (product.kind === 'vehicle-pack' && product.vehicle) {
     return !ownsVehicle(profile, product.vehicle.name) && !hasEntitlement(profile, product.id, nowFiletime);
   }
@@ -45,15 +45,15 @@ export function canBuyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFi
 }
 
 export function buyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): GjnPurchaseOutcome {
-  if (product.gjnCost === undefined) return { ok: false, reason: 'NOT_FOUND' };
+  if (product.gjnCostCents === undefined) return { ok: false, reason: 'NOT_FOUND' };
   if (product.kind === 'vehicle-pack' && product.vehicle) {
     if (ownsVehicle(profile, product.vehicle.name) || hasEntitlement(profile, product.id, nowFiletime)) {
       return { ok: false, reason: 'ALREADY_BOUGHT' };
     }
   }
-  if (balanceOf(profile).gjn < product.gjnCost) return { ok: false, reason: 'NOT_ENOUGH_GJN' };
+  if (balanceOf(profile).gjnCents < product.gjnCostCents) return { ok: false, reason: 'NOT_ENOUGH_GJN' };
 
-  payGjn(profile, product.gjnCost);
+  payGjnCents(profile, product.gjnCostCents);
   grantProductRewards(profile, product, nowFiletime);
   return { ok: true };
 }

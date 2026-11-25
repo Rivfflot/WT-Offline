@@ -24,6 +24,7 @@ import { InventoryCatalogue } from '../inventory/itemdef-catalogue.ts';
 import { TrophyCatalogue } from '../inventory/trophy-catalogue.ts';
 import { ItemCatalogue } from '../items/item-catalogue.ts';
 import { StoreCatalogue } from '../store/store-catalogue.ts';
+import type { Tuning } from '../tuning/tuning.ts';
 import { TechTree } from './tech-tree.ts';
 
 export interface ResearchRules {
@@ -52,7 +53,7 @@ export interface ResearchRules {
   readonly clanEconomy: ClanEconomy;
 }
 
-export function loadResearchRules(datasets: DatasetCache): ResearchRules {
+export function loadResearchRules(datasets: DatasetCache, tuning: Tuning): ResearchRules {
   const vehicles = datasets.load(vehicleCatalogue);
   const classicItemDefs = datasets.load(itemCatalogue);
   const localizedUnitNames = datasets.load(unitNames);
@@ -66,10 +67,10 @@ export function loadResearchRules(datasets: DatasetCache): ResearchRules {
     decor: new DecorShop(datasets.load(decorCatalogue)),
     crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
     unlocks: new UnlockShop(datasets.load(unlockPrices)),
-    items: new ItemCatalogue(classicItemDefs),
-    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames),
-    inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs),
-    trophies: new TrophyCatalogue(vehicles, classicItemDefs),
+    items: new ItemCatalogue(classicItemDefs, tuning.limits.itemPiecesPerPurchase),
+    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames, tuning.store),
+    inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs, tuning),
+    trophies: new TrophyCatalogue(vehicles, classicItemDefs, tuning.trophies),
     clanEconomy: datasets.load(clanEconomy),
   };
 }

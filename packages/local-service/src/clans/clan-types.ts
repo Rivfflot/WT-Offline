@@ -2,15 +2,9 @@
  * Types, binary enum constants, and shared squadron domain constants
  *.
  */
+import type { ClanTuning } from './clan-tuning.ts';
 import type { BlkBlock } from '@wto/blk';
 import type { ClanKind } from '../profile/profile-clan.ts';
-
-export const MAX_ACTIVITY_PER_PERIOD = 360;
-export const MAX_CLAN_ACTIVITY = 20_000;
-export const REWARD_PERIOD_DAYS = 3;
-export const HISTORY_DEPTH_DAYS = 14;
-export const NORMAL_CLAN_MEMBER_LIMIT = 128;
-export const BATTALION_INITIAL_MEMBER_LIMIT = 10;
 
 /** Exact `ECMR_*` role codes registered at aces.exe 0x2986a0..0x298802 (table 0x7ba87e8). */
 export const ClanRole = {
@@ -67,9 +61,10 @@ export function isAssignableClanRole(clanType: ClanKind, role: number): boolean 
     || role === ClanRole.REGULAR;
 }
 
-export function totalPeriodActivityOf(clan: ClanRecord): number {
+/** The period activity shown on the leaderboard (tuning/clans.jsonc leaderboard). */
+export function totalPeriodActivityOf(clan: ClanRecord, tuning: ClanTuning): number {
   const sum = clan.members.reduce((acc, m) => acc + m.curActivity, 0);
-  return Math.min(MAX_CLAN_ACTIVITY * 5, sum * 10);
+  return Math.min(tuning.leaderboard.maxActivity, Math.round(sum * tuning.leaderboard.activityMultiplier));
 }
 
 export interface ClanStats {

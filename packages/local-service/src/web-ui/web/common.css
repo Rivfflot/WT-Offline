@@ -1,0 +1,64 @@
+/* Shared layout of the local web pages, shown in the game's built-in browser (Chromium 100:
+   no :has(), no container queries, no CSS nesting). */
+:root {
+  --bg: #12171d;
+  --panel: #1a2129;
+  --panel-raised: #222b35;
+  --line: #2f3b48;
+  --text: #e4e9ee;
+  --muted: #8d9aa8;
+  --accent: #d9a441;
+  --accent-strong: #f0bd5a;
+  --ok: #4caf72;
+  --err: #d65a52;
+  --font: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between;
+  padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand-title { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
+.brand-hint { color: var(--muted); font-size: 12px; }
+.wallet { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill { padding: 5px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-raised); white-space: nowrap; }
+.pill b { color: var(--accent); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+main { display: flex; flex-direction: column; gap: 14px; padding: 16px 24px 32px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; font: inherit; }
+.tab.active { color: var(--text); border-color: var(--accent); background: var(--panel-raised); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+select, input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-raised); color: var(--text); font: inherit; }
+input[type="search"], input[type="text"] { min-width: 240px; }
+a.link { color: var(--accent); text-decoration: none; }
+a.link:hover { color: var(--accent-strong); }
+
+.notice { display: none; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); }
+.notice.ok { display: block; border-color: var(--ok); color: var(--ok); }
+.notice.err { display: block; border-color: var(--err); color: var(--err); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); min-width: 0; }
+.card.highlight { border-color: var(--accent); }
+.card-head { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.card-title { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.card-sub { color: var(--muted); font-size: 12px; }
+.vehicle-icon { width: 96px; height: 40px; object-fit: contain; flex: none; }
+.flag { width: 22px; height: 14px; object-fit: contain; vertical-align: -2px; margin-right: 4px; }
+.badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.badge { padding: 1px 7px; border-radius: 4px; background: var(--panel-raised); color: var(--muted); font-size: 12px; }
+.badge.owned { color: var(--ok); }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.price { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+button.buy { padding: 7px 16px; border: none; border-radius: 6px; background: var(--accent); color: #1b1408; font: inherit; font-weight: 600; cursor: pointer; }
+button.buy:hover { background: var(--accent-strong); }
+button.buy:disabled { background: var(--panel-raised); color: var(--muted); cursor: default; }
+button:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+.empty { color: var(--muted); padding: 24px 0; }

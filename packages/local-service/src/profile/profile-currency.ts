@@ -5,8 +5,9 @@
  *   warpointsPos:i64   silver lions earned in total
  *   warpointsNeg:i64   silver lions spent in total
  *   goldBalance:i      golden eagles (read and written as a 32-bit integer, 0x91b570 / 0x91b5cb)
- *   gjnBalance:i64     GJN balance for the offline store and market (implementation notes;
- *                      ignored by the client when loading a profile)
+ *   gjnBalanceCents:i64  GJN balance in hundredths (GJN prices have two decimals, like the USD
+ *                        price they equal); offline store and market only (implementation notes section
+ *                        5.1), the client ignores it
  *
  * The silver lion balance is warpointsPos - warpointsNeg; setting it keeps the amount spent
  * and adjusts the amount earned.
@@ -17,20 +18,21 @@ import { intField } from './blk-fields.ts';
 const EARNED = 'warpointsPos';
 const SPENT = 'warpointsNeg';
 const GOLD = 'goldBalance';
-const GJN = 'gjnBalance';
+const GJN = 'gjnBalanceCents';
 const MAX_GOLD = 0x7fffffff;
 
 export interface Balance {
   readonly silverLions: number;
   readonly goldenEagles: number;
-  readonly gjn: number;
+  /** GJN in hundredths. */
+  readonly gjnCents: number;
 }
 
 export function balanceOf(profile: BlkBlock): Balance {
   return {
     silverLions: intField(profile, EARNED) - intField(profile, SPENT),
     goldenEagles: intField(profile, GOLD),
-    gjn: intField(profile, GJN),
+    gjnCents: intField(profile, GJN),
   };
 }
 
@@ -44,7 +46,7 @@ export function setGoldenEagles(profile: BlkBlock, amount: number): void {
   setParam(profile, GOLD, { type: 'int', value: amount });
 }
 
-export function setGjn(profile: BlkBlock, amount: number): void {
+export function setGjnCents(profile: BlkBlock, amount: number): void {
   requireAmount(amount, Number.MAX_SAFE_INTEGER);
   setParam(profile, GJN, { type: 'int64', value: BigInt(amount) });
 }
@@ -60,11 +62,16 @@ export function addSilverLions(profile: BlkBlock, amount: number): void {
   setParam(profile, EARNED, { type: 'int64', value: BigInt(intField(profile, EARNED) + amount) });
 }
 
-export function payGjn(profile: BlkBlock, amount: number): void {
+export function addGjnCents(profile: BlkBlock, amount: number): void {
+  requireAmount(amount, Number.MAX_SAFE_INTEGER);
+  setGjnCents(profile, intField(profile, GJN) + amount);
+}
+
+export function payGjnCents(profile: BlkBlock, amount: number): void {
   requireAmount(amount, Number.MAX_SAFE_INTEGER);
   const current = intField(profile, GJN);
   if (current < amount) throw new RangeError('the player cannot afford this GJN price');
-  setGjn(profile, current - amount);
+  setGjnCents(profile, current - amount);
 }
 
 /** A price in the two in-game currencies. */

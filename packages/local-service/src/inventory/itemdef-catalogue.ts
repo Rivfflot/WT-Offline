@@ -7,7 +7,10 @@ import type { ExternalItemSources } from '../game-data/datasets/external-item-so
 import type { ItemDefinition } from '../game-data/datasets/item-catalogue.ts';
 import type { LocalizedText } from '../game-data/datasets/unit-names.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
-import { buildSupplyChests, COLLECTOR_CHEST_ID, TACTICAL_CHEST_ID } from './chest-defs.ts';
+import { buildSupplyChests } from './chest-defs.ts';
+import type { MarketplaceTuning } from './marketplace-tuning.ts';
+import type { RecyclingTuning } from './recycling-tuning.ts';
+import type { SupplyChestTuning } from './supply-chest-tuning.ts';
 import { buildCosmeticCoupons } from './coupons/cosmetic-coupons.ts';
 import { buildVehicleCoupons } from './coupons/vehicle-coupons.ts';
 import {
@@ -22,8 +25,14 @@ import {
 } from './itemdef-types.ts';
 import { buildRecyclingDefs } from './recycling-defs.ts';
 
-export { COLLECTOR_CHEST_ID, TACTICAL_CHEST_ID };
 export type { ExternalItemPrice, GeneratorDefinition, GeneratorRecipe };
+
+/** The tuning the external inventory is generated with. */
+export interface InventoryTuning {
+  readonly marketplace: MarketplaceTuning;
+  readonly supplyChests: SupplyChestTuning;
+  readonly recycling: RecyclingTuning;
+}
 
 export class InventoryCatalogue {
   readonly #defs = new Map<number, LocalizedItemDef>();
@@ -38,17 +47,18 @@ export class InventoryCatalogue {
     unitNames: Readonly<Record<string, LocalizedText>>,
     sources: ExternalItemSources,
     classicItems: readonly ItemDefinition[],
+    tuning: InventoryTuning,
   ) {
-    const vehicleCoupons = buildVehicleCoupons(vehicles, unitNames);
-    const cosmeticCoupons = buildCosmeticCoupons(sources);
-    const recycling = buildRecyclingDefs(classicItems);
+    const vehicleCoupons = buildVehicleCoupons(vehicles, unitNames, tuning.marketplace);
+    const cosmeticCoupons = buildCosmeticCoupons(sources, tuning.marketplace);
+    const recycling = buildRecyclingDefs(classicItems, tuning.recycling);
     const chests = buildSupplyChests({
       wrappersByPart: recycling.wrappersByPart,
       skinCouponIds: cosmeticCoupons.skinCouponIds,
       decalCouponIds: cosmeticCoupons.decalCouponIds,
       attachableCouponIds: cosmeticCoupons.attachableCouponIds,
       sortedMarketVehicles: vehicleCoupons.sortedVehicles,
-    });
+    }, tuning.supplyChests);
 
     for (const def of [...vehicleCoupons.defs, ...cosmeticCoupons.defs, ...recycling.defs, ...chests.defs]) {
       this.#defs.set(def.itemdefId, def);

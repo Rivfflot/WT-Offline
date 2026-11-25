@@ -13,8 +13,11 @@ export const ITEM_TYPES = ['rateBooster', 'personalDiscounts', 'wager', 'mission
 
 export class ItemCatalogue {
   readonly #items: ReadonlyMap<string, ItemDefinition>;
+  /** The most pieces one cln_buy_item may ask for (tuning/limits.jsonc). */
+  readonly maxPiecesPerPurchase: number;
 
-  constructor(definitions: readonly ItemDefinition[]) {
+  constructor(definitions: readonly ItemDefinition[], maxPiecesPerPurchase: number) {
+    this.maxPiecesPerPurchase = maxPiecesPerPurchase;
     const known = new Set<string>(ITEM_TYPES);
     this.#items = new Map(definitions.filter((item) => known.has(item.type)).map((item) => [item.name, item]));
   }

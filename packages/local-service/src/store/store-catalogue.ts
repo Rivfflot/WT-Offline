@@ -1,7 +1,8 @@
 /**
  * Local store catalogue: Golden Eagles packs, Silver Lions
  * packs, Premium Account durations (both Golden Eagles and GJN), and one vehicle pack per
- * gift vehicle in the tech tree.
+ * gift vehicle in the tech tree. What is sold and for how much is tuning (tuning/store.jsonc);
+ * which vehicles get a pack follows the game data (isPackVehicle).
  *
  * Pure domain catalogue: protocol-layer DataBlock serialization for `cln_get_entitlements_price_ex`
  * lives in `char/actions/store-actions.ts`.
@@ -9,6 +10,7 @@
 import type { StoreBundleGuids } from '../game-data/datasets/store-bundles.ts';
 import type { LocalizedText, UnitNamesMap } from '../game-data/datasets/unit-names.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
+import { vehiclePackContent, type StoreTuning } from './store-tuning.ts';
 
 export type StoreProductKind = 'eagles' | 'warpoints' | 'premium-gold' | 'premium-gjn' | 'vehicle-pack';
 
@@ -22,7 +24,7 @@ export interface StoreProduct {
   /** Price in Golden Eagles (in-game purchase via cln_buy_entitlement). */
   readonly goldCost?: number;
   /** Price in GJN (onlinePurchase via item_purchase.php or the local web store). */
-  readonly gjnCost?: number;
+  readonly gjnCostCents?: number;
   /** Golden Eagles granted on purchase. */
   readonly goldIncome?: number;
   /** Silver Lions granted on purchase. */
@@ -33,69 +35,17 @@ export interface StoreProduct {
   readonly vehicle?: CatalogueVehicle;
 }
 
-const EAGLES_PACKS: ReadonlyArray<{ readonly id: string; readonly gold: number; readonly gjn: number }> = [
-  { id: 'eagles150', gold: 150, gjn: 1 },
-  { id: 'eagles500', gold: 500, gjn: 3 },
-  { id: 'eagles1000', gold: 1_000, gjn: 6 },
-  { id: 'eagles2500', gold: 2_500, gjn: 14 },
-  { id: 'eagles5000', gold: 5_000, gjn: 25 },
-  { id: 'eagles10000', gold: 10_000, gjn: 50 },
-  { id: 'eagles15000', gold: 15_000, gjn: 72 },
-  { id: 'eagles20000', gold: 20_000, gjn: 95 },
-  { id: 'eagles25000', gold: 25_000, gjn: 115 },
-];
-
-const SILVER_LIONS_PACKS: ReadonlyArray<{ readonly id: string; readonly silver: number; readonly goldCost: number }> = [
-  { id: 'warpoints1k', silver: 1_000, goldCost: 3 },
-  { id: 'warpoints10k', silver: 10_000, goldCost: 30 },
-  { id: 'warpoints50k', silver: 50_000, goldCost: 120 },
-  { id: 'warpoints120k', silver: 120_000, goldCost: 300 },
-  { id: 'warpoints630k', silver: 630_000, goldCost: 1_500 },
-  { id: 'warpoints1300k', silver: 1_300_000, goldCost: 3_000 },
-];
-
-const PREMIUM_GOLD_TIERS: ReadonlyArray<{ readonly id: string; readonly days: number; readonly goldCost: number }> = [
-  { id: 'prem_1d', days: 1, goldCost: 190 },
-  { id: 'prem_7d', days: 7, goldCost: 690 },
-  { id: 'prem_15d', days: 15, goldCost: 1_190 },
-  { id: 'prem_30d', days: 30, goldCost: 1_900 },
-  { id: 'prem_90d', days: 90, goldCost: 4_900 },
-  { id: 'prem_365d', days: 365, goldCost: 14_900 },
-];
-
-const PREMIUM_GJN_TIERS: ReadonlyArray<{ readonly id: string; readonly days: number; readonly gjn: number }> = [
-  { id: 'wto_prem_20d', days: 20, gjn: 8 },
-  { id: 'wto_prem_60d', days: 60, gjn: 20 },
-  { id: 'wto_prem_180d', days: 180, gjn: 40 },
-];
-
-interface PackTier {
-  readonly gjn: number;
-  readonly bonusGold: number;
-  readonly bonusDays: number;
-}
-
-function packTierForRank(rank: number): PackTier {
-  if (rank <= 2) return { gjn: 15, bonusGold: 1_000, bonusDays: 7 };
-  if (rank === 3) return { gjn: 25, bonusGold: 1_000, bonusDays: 7 };
-  if (rank === 4) return { gjn: 35, bonusGold: 1_000, bonusDays: 7 };
-  if (rank === 5) return { gjn: 50, bonusGold: 2_000, bonusDays: 15 };
-  if (rank === 6) return { gjn: 60, bonusGold: 2_000, bonusDays: 15 };
-  if (rank === 7) return { gjn: 70, bonusGold: 2_500, bonusDays: 20 };
-  return { gjn: 75, bonusGold: 3_000, bonusDays: 30 };
-}
-
 export class StoreCatalogue {
   readonly #byId = new Map<string, StoreProduct>();
   readonly #byGuid = new Map<string, StoreProduct>();
 
-  constructor(vehicles: readonly CatalogueVehicle[], bundleGuids: StoreBundleGuids, names: UnitNamesMap) {
+  constructor(vehicles: readonly CatalogueVehicle[], bundleGuids: StoreBundleGuids, names: UnitNamesMap, tuning: StoreTuning) {
     const products: StoreProduct[] = [
-      ...buildEaglesProducts(bundleGuids),
-      ...buildSilverProducts(),
-      ...buildPremiumGoldProducts(),
-      ...buildPremiumGjnProducts(bundleGuids),
-      ...buildVehiclePackProducts(vehicles, names),
+      ...buildEaglesProducts(tuning, bundleGuids),
+      ...buildSilverProducts(tuning),
+      ...buildPremiumGoldProducts(tuning),
+      ...buildPremiumGjnProducts(tuning, bundleGuids),
+      ...buildVehiclePackProducts(tuning, vehicles, names),
     ];
 
     for (const product of products) {
@@ -117,45 +67,45 @@ export class StoreCatalogue {
   }
 }
 
-function buildEaglesProducts(bundleGuids: StoreBundleGuids): StoreProduct[] {
-  return EAGLES_PACKS.map((pack) => {
+function buildEaglesProducts(tuning: StoreTuning, bundleGuids: StoreBundleGuids): StoreProduct[] {
+  return tuning.goldenEaglePacks.map((pack) => {
     const guid = bundleGuids[pack.id];
     return {
       id: pack.id,
       kind: 'eagles',
       chapter: 'eagles',
-      title: { en: `${pack.gold.toLocaleString('en-US')} Golden Eagles`, zh: `${pack.gold.toLocaleString('en-US')} 金鹰` },
+      title: { en: `${pack.goldenEagles.toLocaleString('en-US')} Golden Eagles`, zh: `${pack.goldenEagles.toLocaleString('en-US')} 金鹰` },
       ...(guid ? { guid } : {}),
-      gjnCost: pack.gjn,
-      goldIncome: pack.gold,
+      gjnCostCents: pack.gjnCents,
+      goldIncome: pack.goldenEagles,
     };
   });
 }
 
-function buildSilverProducts(): StoreProduct[] {
-  return SILVER_LIONS_PACKS.map((pack) => ({
+function buildSilverProducts(tuning: StoreTuning): StoreProduct[] {
+  return tuning.silverLionPacks.map((pack) => ({
     id: pack.id,
     kind: 'warpoints',
     chapter: 'warpoints',
-    title: { en: `${pack.silver.toLocaleString('en-US')} Silver Lions`, zh: `${pack.silver.toLocaleString('en-US')} 银狮` },
-    goldCost: pack.goldCost,
-    silverIncome: pack.silver,
+    title: { en: `${pack.silverLions.toLocaleString('en-US')} Silver Lions`, zh: `${pack.silverLions.toLocaleString('en-US')} 银狮` },
+    goldCost: pack.goldenEagles,
+    silverIncome: pack.silverLions,
   }));
 }
 
-function buildPremiumGoldProducts(): StoreProduct[] {
-  return PREMIUM_GOLD_TIERS.map((tier) => ({
+function buildPremiumGoldProducts(tuning: StoreTuning): StoreProduct[] {
+  return tuning.premiumForGoldenEagles.map((tier) => ({
     id: tier.id,
     kind: 'premium-gold',
     chapter: 'premium',
     title: { en: `Premium Account (${tier.days}d)`, zh: `高级账户（${tier.days} 天）` },
-    goldCost: tier.goldCost,
+    goldCost: tier.price,
     premiumDays: tier.days,
   }));
 }
 
-function buildPremiumGjnProducts(bundleGuids: StoreBundleGuids): StoreProduct[] {
-  return PREMIUM_GJN_TIERS.map((tier) => {
+function buildPremiumGjnProducts(tuning: StoreTuning, bundleGuids: StoreBundleGuids): StoreProduct[] {
+  return tuning.premiumForGjn.map((tier) => {
     const guid = bundleGuids[tier.id];
     return {
       id: tier.id,
@@ -163,24 +113,24 @@ function buildPremiumGjnProducts(bundleGuids: StoreBundleGuids): StoreProduct[] 
       chapter: 'premium',
       title: { en: `Premium Account (${tier.days}d)`, zh: `高级账户（${tier.days} 天）` },
       ...(guid ? { guid } : {}),
-      gjnCost: tier.gjn,
+      gjnCostCents: tier.price,
       premiumDays: tier.days,
     };
   });
 }
 
-function buildVehiclePackProducts(vehicles: readonly CatalogueVehicle[], names: UnitNamesMap): StoreProduct[] {
+function buildVehiclePackProducts(tuning: StoreTuning, vehicles: readonly CatalogueVehicle[], names: UnitNamesMap): StoreProduct[] {
   return vehicles.filter(isPackVehicle).map((vehicle) => {
-    const tier = packTierForRank(vehicle.rank);
+    const content = vehiclePackContent(tuning, vehicle.name, vehicle.rank);
     const unitLabel = names[vehicle.name] ?? { en: vehicle.name, zh: vehicle.name };
     return {
       id: `wto_pack_${vehicle.name}`,
       kind: 'vehicle-pack',
       chapter: 'bonuses',
       title: { en: `${unitLabel.en} Pack`, zh: `${unitLabel.zh} 礼包` },
-      gjnCost: tier.gjn,
-      goldIncome: tier.bonusGold,
-      premiumDays: tier.bonusDays,
+      gjnCostCents: content.gjnCents,
+      ...(content.goldenEagles ? { goldIncome: content.goldenEagles } : {}),
+      ...(content.premiumDays ? { premiumDays: content.premiumDays } : {}),
       vehicle,
     };
   });

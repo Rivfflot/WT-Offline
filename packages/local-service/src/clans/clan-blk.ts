@@ -7,11 +7,8 @@
  * - `cln_clan_get_log`              paginated clan event log (`clanRequests.nut`)
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
+import type { ClanTuning } from './clan-tuning.ts';
 import {
-  HISTORY_DEPTH_DAYS,
-  MAX_ACTIVITY_PER_PERIOD,
-  MAX_CLAN_ACTIVITY,
-  REWARD_PERIOD_DAYS,
   totalPeriodActivityOf,
   type ClanLogEntry,
   type ClanMemberRecord,
@@ -31,8 +28,9 @@ const OPTIONAL_LOG_STRING_KEYS: ReadonlyArray<keyof Omit<ClanLogEntry, 'id' | 'e
   'uid', 'nick', 'role', 'old', 'new', 'name', 'type', 'tag', 'desc', 'slogan', 'region', 'announcement', 'status', 'comments',
 ];
 
-export function toClanInfoBlk(clan: ClanRecord, nowSec = Math.floor(Date.now() / 1000)): BlkBlock {
+export function toClanInfoBlk(clan: ClanRecord, tuning: ClanTuning, nowSec = Math.floor(Date.now() / 1000)): BlkBlock {
   const todayDay = Math.floor(nowSec / 86400);
+  const { maxPerPeriod, squadronRpPerFullPeriod, rewardPeriodDays, historyDepthDays } = tuning.activity;
   return {
     name: '',
     params: [
@@ -54,15 +52,15 @@ export function toClanInfoBlk(clan: ClanRecord, nowSec = Math.floor(Date.now() /
       int('region_last_updated', clan.regionLastUpdatedSec),
       str('type', clan.type),
       bool('autoaccept', clan.autoaccept),
-      int('maxActivityPerPeriod', MAX_ACTIVITY_PER_PERIOD),
-      int('maxClanActivity', MAX_CLAN_ACTIVITY),
-      int('rewardPeriodDays', REWARD_PERIOD_DAYS),
+      int('maxActivityPerPeriod', maxPerPeriod),
+      int('maxClanActivity', squadronRpPerFullPeriod),
+      int('rewardPeriodDays', rewardPeriodDays),
       bool('expRewardEnabled', true),
-      int('historyDepth', HISTORY_DEPTH_DAYS),
-      int('nextRewardDayId', todayDay + REWARD_PERIOD_DAYS),
+      int('historyDepth', historyDepthDays),
+      int('nextRewardDayId', todayDay + rewardPeriodDays),
     ],
     blocks: [
-      buildAstatBlock(clan),
+      buildAstatBlock(clan, tuning),
       buildMembershipReqBlock(clan),
       ...clan.members.map(memberToBlk),
       buildMemberRatingsBlock(clan),
@@ -90,8 +88,8 @@ export function toClanInfoBlk(clan: ClanRecord, nowSec = Math.floor(Date.now() /
   };
 }
 
-export function toClanLeaderboardRowBlk(clan: ClanRecord, pos: number): BlkBlock {
-  const periodAct = totalPeriodActivityOf(clan);
+export function toClanLeaderboardRowBlk(clan: ClanRecord, pos: number, tuning: ClanTuning): BlkBlock {
+  const periodAct = totalPeriodActivityOf(clan, tuning);
   return {
     name: 'clan',
     params: [
@@ -111,11 +109,11 @@ export function toClanLeaderboardRowBlk(clan: ClanRecord, pos: number): BlkBlock
       int('clan_activity_by_periods', periodAct),
       ...statParams(clan.stats),
     ],
-    blocks: [buildAstatBlock(clan), buildMembershipReqBlock(clan)],
+    blocks: [buildAstatBlock(clan, tuning), buildMembershipReqBlock(clan)],
   };
 }
 
-export function toClanShortInfoBlk(clan: ClanRecord): BlkBlock {
+export function toClanShortInfoBlk(clan: ClanRecord, tuning: ClanTuning): BlkBlock {
   return {
     name: clan.id,
     params: [
@@ -129,7 +127,7 @@ export function toClanShortInfoBlk(clan: ClanRecord): BlkBlock {
       int('mlimit', clan.mlimit),
       int('members_cnt', clan.members.length),
     ],
-    blocks: [buildAstatBlock(clan)],
+    blocks: [buildAstatBlock(clan, tuning)],
   };
 }
 
@@ -197,8 +195,8 @@ function logEntryToBlk(entry: ClanLogEntry): BlkBlock {
   return { name: 'log', params, blocks: [] };
 }
 
-function buildAstatBlock(clan: ClanRecord): BlkBlock {
-  const periodAct = totalPeriodActivityOf(clan);
+function buildAstatBlock(clan: ClanRecord, tuning: ClanTuning): BlkBlock {
+  const periodAct = totalPeriodActivityOf(clan, tuning);
   return {
     name: 'astat',
     params: [

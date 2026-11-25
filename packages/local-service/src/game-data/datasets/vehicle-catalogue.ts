@@ -25,9 +25,9 @@
 import type { BlkBlock } from '@wto/blk';
 import { boolField, numberField, stringField } from './blk-fields.ts';
 import type { Dataset } from './dataset.ts';
+import { shopEntriesByName } from './shop-tree.ts';
 
 const VEHICLE_ECONOMY = 'config/wpcost.blk';
-const SHOP = 'config/shop.blk';
 
 export interface CatalogueVehicle {
   readonly name: string;
@@ -64,10 +64,7 @@ export const vehicleCatalogue: Dataset<readonly CatalogueVehicle[]> = {
   id: 'vehicle-catalogue',
   version: 4,
   extract: (source) => {
-    const shopEntries = new Map<string, BlkBlock>();
-    for (const country of source.readBlk('char.vromfs.bin', SHOP).blocks) {
-      for (const entry of entriesBelow(country)) if (!shopEntries.has(entry.name)) shopEntries.set(entry.name, entry);
-    }
+    const shopEntries = shopEntriesByName(source);
     return source.readBlk('char.vromfs.bin', VEHICLE_ECONOMY).blocks.map((vehicle) => catalogueVehicle(vehicle, shopEntries.get(vehicle.name)));
   },
 };
@@ -98,9 +95,4 @@ function catalogueVehicle(vehicle: BlkBlock, shopEntry: BlkBlock | undefined): C
     openCostGold: numberField(vehicle, 'openCostGold') ?? 0,
     minOpenCostGold: numberField(vehicle, 'minOpenCostGold') ?? 0,
   };
-}
-
-/** Every block below a country: branches, columns, groups and vehicles (non-vehicles have no wpcost entry and are never looked up). */
-function entriesBelow(block: BlkBlock): BlkBlock[] {
-  return block.blocks.flatMap((child) => [child, ...entriesBelow(child)]);
 }

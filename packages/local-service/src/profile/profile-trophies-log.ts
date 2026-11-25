@@ -9,7 +9,6 @@ import { intField } from './blk-fields.ts';
 
 const TROPHIES = 'trophies';
 const USERLOGS = 'userlogs';
-const MAX_USERLOGS = 80;
 
 export const EULT_OPEN_TROPHY = 30;
 export const EULT_BUY_TROPHY = 20;
@@ -50,8 +49,11 @@ export function appendUserLog(profile: BlkBlock, entry: NewUserLogEntry): string
       blocks: [...(entry.bodyBlocks ?? [])],
     }],
   });
-  if (logs.blocks.length > MAX_USERLOGS) {
-    logs.blocks.splice(0, logs.blocks.length - MAX_USERLOGS);
-  }
   return idHex;
+}
+
+/** Keep only the newest `keep` user logs (tuning/limits.jsonc userLogsKept); run on every profile refresh. */
+export function trimUserLogs(profile: BlkBlock, keep: number): void {
+  const logs = findBlock(profile, USERLOGS);
+  if (logs && logs.blocks.length > keep) logs.blocks.splice(0, logs.blocks.length - keep);
 }

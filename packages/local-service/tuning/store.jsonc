@@ -1,0 +1,176 @@
+// 本地商店的商品和价格（功能清单 G 节；implementation notes 第 5、8 节）。
+// 原版的这些价格由 Gaijin 服务器下发，游戏文件里没有；这里是离线版的取值，出处见 implementation notes 第 8 节。
+{
+  // GJN 价格一律是官方 Gaijin 商店的美元价，1 GJN = 1 美元（用户原话 121）。
+
+  // 金鹰包：用 GJN 买（游戏内的付款窗口、本地网页商店）。
+  // id 必须和游戏 aces.vromfs.bin 的 config/gui.blk bundles/guid 里的名字一致，游戏靠它找到商品。
+  // 档位和价格按官方商店 catalog.php?category=GoldenEagles（2026-11-25）：官方只卖这 6 档（gui.blk 里另有 500、15000、20000 三档，官方不卖）；
+  // 5000 以上三档官方页面同时标原价和现价（$33、$66、$165），这里取现价。
+  "goldenEaglePacks": [
+    { "id": "eagles150", "goldenEagles": 150, "gjn": 0.99 },
+    { "id": "eagles1000", "goldenEagles": 1000, "gjn": 6.6 },
+    { "id": "eagles2500", "goldenEagles": 2500, "gjn": 16.5 },
+    { "id": "eagles5000", "goldenEagles": 5000, "gjn": 24.75 },
+    { "id": "eagles10000", "goldenEagles": 10000, "gjn": 49.5 },
+    { "id": "eagles25000", "goldenEagles": 25000, "gjn": 114 }
+  ],
+
+  // 银狮包：在游戏内的货币商店里用金鹰买。数值来自原作者项目 backend/COMMERCE.md（原作者注明出处是社区 wiki wikiwiki.jp 的"課金"页）。
+  "silverLionPacks": [
+    { "id": "warpoints1k", "silverLions": 1000, "goldenEagles": 3 },
+    { "id": "warpoints11k", "silverLions": 11000, "goldenEagles": 30 },
+    { "id": "warpoints58k", "silverLions": 58000, "goldenEagles": 150 },
+    { "id": "warpoints120k", "silverLions": 120000, "goldenEagles": 300 },
+    { "id": "warpoints630k", "silverLions": 630000, "goldenEagles": 1500 },
+    { "id": "warpoints1300k", "silverLions": 1300000, "goldenEagles": 3000 }
+  ],
+
+  // 高级账户：在游戏内的高级账户窗口里用金鹰买。
+  "premiumForGoldenEagles": [
+    { "id": "prem_1d", "days": 1, "goldenEagles": 190 },
+    { "id": "prem_7d", "days": 7, "goldenEagles": 690 },
+    { "id": "prem_15d", "days": 15, "goldenEagles": 1190 },
+    { "id": "prem_30d", "days": 30, "goldenEagles": 1900 },
+    { "id": "prem_90d", "days": 90, "goldenEagles": 4900 },
+    { "id": "prem_365d", "days": 365, "goldenEagles": 14900 }
+  ],
+
+  // 高级账户：用 GJN 买。id 必须和构建写进 gui.blk 的名字一致（packages/build/src/main-pack.ts EXTRA_STORE_BUNDLE_GUIDS）。
+  // 档位和价格按官方商店 catalog.php?category=PremiumAccount（2026-11-25）。
+  "premiumForGjn": [
+    { "id": "wto_prem_20d", "days": 20, "gjn": 7.49 },
+    { "id": "wto_prem_60d", "days": 60, "gjn": 19.99 },
+    { "id": "wto_prem_180d", "days": 180, "gjn": 39.99 }
+  ],
+
+  // 礼包载具：每辆科技树礼包车一个礼包，用 GJN 买，买下送载具和附赠内容。
+  "vehiclePacks": {
+    // 默认内容按载具等级：取第一个 upToRank 不小于载具等级的档位。
+    // 只用于官方价格查不到的车（implementation notes 第 8 节）。每档取官方礼包在该等级最常见的价格和附赠内容；
+    // 2 级官方没有单车礼包，按上面的规则落到 3 级那档。
+    "byRank": [
+      { "upToRank": 1, "gjn": 4.99, "goldenEagles": 0, "premiumDays": 7 },
+      { "upToRank": 3, "gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15 },
+      { "upToRank": 4, "gjn": 39.99, "goldenEagles": 1000, "premiumDays": 7 },
+      { "upToRank": 5, "gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15 },
+      { "upToRank": 6, "gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15 },
+      { "upToRank": 7, "gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20 },
+      { "upToRank": 99, "gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30 }
+    ],
+    // 单辆车的礼包内容，覆盖按等级的默认值；键是载具名（char.vromfs.bin config/wpcost.blk）。
+    // 价格是官方礼包的美元价（implementation notes，出处见 implementation notes 第 8 节）；
+    // 附赠的金鹰和高级账户天数按官方礼包页面写的内容。多车礼包（如 Two Fronts）里的每辆车各记一次整个礼包的价格。
+    "byVehicle": {
+      "a-26c-45-dt": {"gjn": 19.99, "goldenEagles": 2000, "premiumDays": 15},
+      "a_10a_early": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "a_7e_greece": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "ah_64d_lightweight_japan": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "alpha_jet_a_jabog41": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "arado_234b_2_mt": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "cf_188a_canada": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "cn_al_khalid_1": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "cn_mbt2000_sm": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "cn_plz_45": {"gjn": 39.99, "goldenEagles": 1000, "premiumDays": 7},
+      "cn_ztz_96b": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "f-4s": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "f-5c": {"gjn": 64.99, "goldenEagles": 2000, "premiumDays": 15},
+      "f4u-4b_vmf_214": {"gjn": 29.99, "goldenEagles": 1000, "premiumDays": 15},
+      "f_14d": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "f_16a_block_10_netz_mod": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "f_16am_block_20_mlu_netherlands": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "f_2a_adtw": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "fa_18c_early": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "fa_18c_switzerland": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "fa_18d_late": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "fr_battleship_richelieu_class_jean_bart": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "fr_leopard_2a4nl_les": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "fr_somua_sm": {"gjn": 44.99, "goldenEagles": 1000, "premiumDays": 7},
+      "germ_battleship_gneisenau_380mm": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "germ_erprobungstrager_3_achs_turm": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "germ_flakpanzer_IV_Ostwind_2_net": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "germ_leopard_2a4_pzbtl_123": {"gjn": 64.99, "goldenEagles": 2000, "premiumDays": 15},
+      "germ_leopard_2a4m_can": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "germ_leopard_2a4m_can_sm": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "germ_leopard_a1a1_120": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "germ_marder_clovis": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "germ_pzkpfw_38t_Aufklarungspanzer": {"gjn": 4.99, "goldenEagles": 0, "premiumDays": 7},
+      "germ_pzkpfw_VI_ausf_b_tiger_IIh_sla": {"gjn": 39.99, "goldenEagles": 1000, "premiumDays": 7},
+      "germ_pzkpfw_VI_ausf_h1_tiger_east": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "germ_pzkpfw_VI_ausf_h1_tiger_west": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "germ_schutzenpanzer_puma_vjtf_mod": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "hawk_t1a": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "ia_58a_pucara": {"gjn": 39.99, "goldenEagles": 2000, "premiumDays": 15},
+      "il_merkava_mk_3_raam_segol": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "it_battleship_giulio_cesare": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "it_c1_ariete_certezza": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "j_22m1a": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "jp_battleship_nagato": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "jp_type_16_mod": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "jp_type_61_mod": {"gjn": 39.99, "goldenEagles": 1000, "premiumDays": 7},
+      "jp_type_90b_camo": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "jp_type_90b_sm": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "ka_50": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "l_39za": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "mig-21_bis_lazur": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "mig_23ml": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "mig_29_9_12_sniper": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "mirage_f1c_200": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "p-51d-20-na": {"gjn": 29.99, "goldenEagles": 2000, "premiumDays": 15},
+      "q_5d": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "rah_66": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "saab_ajs37_early": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "saab_ja37di_f21": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "saab_jas39_pre_serie": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "su_25k": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "su_25tm": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "su_30mk2v_venezuela": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "su_30mkk": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "sw_cv_90105_tml": {"gjn": 64.99, "goldenEagles": 2000, "premiumDays": 15},
+      "sw_k9_vidar": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "sw_strv121b_christian2": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "tiger_had_spain": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "tornado_ids_de_wtd61": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "uk_a30_sp_avenger_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "uk_battleship_duke_of_york": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "uk_battleship_nelson": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "uk_challenger_1_mk_3_gulf": {"gjn": 64.99, "goldenEagles": 2000, "premiumDays": 15},
+      "uk_challenger_2_megatron_sm": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "uk_crusader_aa_mk_2_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "uk_olifant_optimering": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "uk_sherman_vc_firefly_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "uk_vickers_gbt_155": {"gjn": 39.99, "goldenEagles": 1000, "premiumDays": 7},
+      "us_battleship_colorado_class_maryland": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "us_destroyer_fletcher_bennion": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "us_m18_hellcat_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "us_m1_abrams_kvt": {"gjn": 64.99, "goldenEagles": 2000, "premiumDays": 15},
+      "us_m1a1_hc_usmc": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "us_m1a1_hc_usmc_sm": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "us_m3a1_stuart_usmc": {"gjn": 4.99, "goldenEagles": 0, "premiumDays": 7},
+      "us_m4a3e8_76w_sherman_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "us_m60a1_rise_mod": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "us_rdf_lt": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "us_skink_aa_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "us_stingray_2": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "us_t29": {"gjn": 39.99, "goldenEagles": 1000, "premiumDays": 7},
+      "us_t58": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "us_xm1_chrysler": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "ussr_battlecruiser_sevastopol": {"gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30},
+      "ussr_bmd_4m": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "ussr_bmpt_72": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "ussr_is_1_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "ussr_is_2m_kit_4rank": {"gjn": 59.99, "goldenEagles": 1000, "premiumDays": 15},
+      "ussr_is_6": {"gjn": 44.99, "goldenEagles": 1000, "premiumDays": 7},
+      "ussr_m53_59_kit_4rank": {"gjn": 59.99, "goldenEagles": 1000, "premiumDays": 15},
+      "ussr_object_120": {"gjn": 49.99, "goldenEagles": 2000, "premiumDays": 15},
+      "ussr_sdkfz_251_21_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "ussr_t_34_85_zis_53_kit_3rank": {"gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15},
+      "ussr_t_44_kit_4rank": {"gjn": 59.99, "goldenEagles": 1000, "premiumDays": 15},
+      "ussr_t_55_am": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},
+      "ussr_t_72av_turms": {"gjn": 64.99, "goldenEagles": 2000, "premiumDays": 15},
+      "ussr_t_80ue1": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "ussr_t_80ue1_sm": {"gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20},
+      "wyvern_s4": {"gjn": 29.99, "goldenEagles": 1000, "premiumDays": 15}
+    }
+  }
+}

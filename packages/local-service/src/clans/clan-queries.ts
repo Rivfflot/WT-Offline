@@ -2,6 +2,7 @@
  * Read-only search and leaderboard queries over the local squadron directory
  *.
  */
+import type { ClanTuning } from './clan-tuning.ts';
 import { stripClanDecorators } from './clan-lifecycle.ts';
 import { totalPeriodActivityOf, type ClanRecord } from './clan-types.ts';
 
@@ -40,8 +41,9 @@ export function findClanInList(
 export function queryClanLeaderboard(
   clans: readonly ClanRecord[],
   query: LeaderboardQuery,
+  tuning: ClanTuning,
 ): ReadonlyArray<{ readonly clan: ClanRecord; readonly pos: number }> {
-  const sorted = [...clans].sort((a, b) => metricOf(b, query.sortField) - metricOf(a, query.sortField));
+  const sorted = [...clans].sort((a, b) => metricOf(b, query.sortField, tuning) - metricOf(a, query.sortField, tuning));
   const withPos = sorted.map((clan, index) => ({ clan, pos: index }));
   if (query.clanId && query.clanId !== '-1') return withPos.filter((entry) => entry.clan.id === query.clanId);
 
@@ -63,11 +65,11 @@ export function queryClanLeaderboard(
   return filtered.slice(start, start + count);
 }
 
-function metricOf(clan: ClanRecord, sortField: string): number {
+function metricOf(clan: ClanRecord, sortField: string, tuning: ClanTuning): number {
   switch (sortField) {
     case 'activity':
     case 'clan_activity_by_periods':
-      return totalPeriodActivityOf(clan);
+      return totalPeriodActivityOf(clan, tuning);
     case 'members_cnt':
       return clan.members.length;
     case 'dr_era5_arc':

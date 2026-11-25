@@ -27,8 +27,10 @@ export function redirectNetworkConfig(root: BlkBlock, endpoint: LocalEndpoint): 
 
 function configureEnvironment(environment: BlkBlock, endpoint: LocalEndpoint): void {
   setParam(environment, 'enableSslCertCheck', { type: 'bool', value: false });
-  // Open the local web store directly without SSO redirection to login.gaijin.net.
-  setParam(environment, 'webstoreURL', { type: 'string', value: `http://${endpoint.host}:${endpoint.port}/store` });
+  // The local store page. The stock value carries URL tags; here only
+  // auto_local, so scripts/onlineShop/url.nut adds ?skin_lang=<game language> and opens it in
+  // the built-in browser. No auto_login: that goes through Gaijin's login.gaijin.net.
+  setParam(environment, 'webstoreURL', { type: 'string', value: `auto_local http://${endpoint.host}:${endpoint.port}/store` });
   const login = ensureBlock(environment, 'yuplay');
   for (const [key, value] of loginOverrides(endpoint)) setParam(login, key, { type: 'string', value });
 }

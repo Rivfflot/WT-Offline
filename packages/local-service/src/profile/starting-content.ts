@@ -21,6 +21,7 @@
  * Applying it again changes nothing, so it also brings older saves up to date
  * (profile-upgrades.ts). The starting money is only for new accounts (new-profile.ts).
  */
+import type { Balance } from './profile-currency.ts';
 import type { BlkBlock } from '@wto/blk';
 import type { ReserveVehicle } from '../game-data/datasets/reserve-vehicles.ts';
 import type { ShopBranches } from '../game-data/datasets/shop-branches.ts';
@@ -36,6 +37,8 @@ const FIRST_RANK = 1;
 export interface StartingContent {
   readonly reserveVehicles: readonly ReserveVehicle[];
   readonly branches: ShopBranches;
+  /** Starting money (tuning/new-profile.jsonc). */
+  readonly startingBalance: Balance;
 }
 
 export function applyStartingContent(profile: BlkBlock, content: StartingContent): void {

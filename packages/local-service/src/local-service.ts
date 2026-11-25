@@ -25,6 +25,10 @@ import { Router } from './server/router.ts';
 import { loadOrCreateCredentials } from './server/tls/tls-certificate.ts';
 import { StoreService } from './store/store-service.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
+import { loadTuning } from './tuning/tuning.ts';
+import { uiLabels } from './game-data/datasets/ui-labels.ts';
+import { webIcons } from './game-data/datasets/web-icons.ts';
+import { WebUiService } from './web-ui/web-ui-service.ts';
 
 export interface LocalServiceOptions {
   /** The player's game folder; its data packs are read, never written. */
@@ -50,17 +54,20 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const datasets = new DatasetCache(options.dataFolder, gameFiles, report);
   const gameModes = new GameModes(datasets.load(multiplayerMissions), datasets.load(shopCountries), report);
   const accounts = new AccountStore(options.dataFolder);
-  const clans = new ClanStore(options.dataFolder);
+  const tuning = loadTuning(options.dataFolder, report);
+  const clans = new ClanStore(options.dataFolder, tuning.clans);
   const cloudSettings = new CloudSettingsStore(options.dataFolder);
-  const { profiles, research } = setUpProfiles(options.dataFolder, gameFiles, datasets, { accounts, clans });
+  const { profiles, research } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans });
+  const webUi = new WebUiService(datasets.load(webIcons), datasets.load(uiLabels));
   gameFiles.releasePacks();
 
   let matching: MatchingService | undefined;
   const notifyInventoryChanged = () => matching?.broadcastNotify('mrpc.generic_notify', { from: 'inventory', func: 'changed' });
 
   const router = new Router([
-    new StoreService(accounts, profiles, research.store),
-    new MarketplaceService(accounts, profiles, research.inventory, notifyInventoryChanged),
+    webUi,
+    new StoreService(accounts, profiles, research.store, tuning.redeemCodes),
+    new MarketplaceService(accounts, profiles, research.inventory, notifyInventoryChanged, tuning.marketplace.maxPerPurchase),
     new InventoryService(accounts, profiles, research.inventory),
     new LoginService(accounts),
     new CharService(actionTable({ profiles, accounts, research, clans, cloudSettings, notifyInventoryChanged })),

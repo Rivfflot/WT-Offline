@@ -67,7 +67,7 @@ export interface MarketplaceListing {
   readonly itemdefId: number;
   readonly marketHashName: string;
   readonly category: MarketplaceCategory;
-  readonly gjnCost: number;
+  readonly gjnCostCents: number;
   readonly quality: number;
   readonly nameColor: string;
   readonly title: LocalizedText;

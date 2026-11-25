@@ -2,13 +2,13 @@
  * Squadron membership, candidate moderation, role changes, blacklist, and event-log helpers
  *.
  */
+import type { ClanTuning } from './clan-tuning.ts';
 import type { Account } from '../accounts/account-store.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import { buildDefaultPeriods } from './clan-seeds.ts';
 import {
   ClanRole,
   isAssignableClanRole,
-  MAX_ACTIVITY_PER_PERIOD,
   roleNameOf,
   type ClanLogEntry,
   type ClanRecord,
@@ -51,20 +51,21 @@ export function addMemberToClan(
   initiatorUid: string,
   initiatorNick: string,
   nowSec: number,
+  tuning: ClanTuning,
 ): void {
   if (clan.members.some((m) => m.uid === uid)) return;
-  const periods = buildDefaultPeriods(Math.floor(nowSec / 86400), MAX_ACTIVITY_PER_PERIOD);
+  const periods = buildDefaultPeriods(Math.floor(nowSec / 86400), tuning);
   clan.members.push({
     uid,
     nick,
     role,
     joinDateSec: nowSec,
-    curActivity: MAX_ACTIVITY_PER_PERIOD,
+    curActivity: tuning.activity.maxPerPeriod,
     totalActivity: periods.reduce((s, p) => s + p.activity, 0),
     earnedSquadronExp: periods.reduce((s, p) => s + p.exp, 0),
-    ratingArc: 1450,
-    ratingHist: 1500,
-    ratingSim: 1400,
+    ratingArc: tuning.playerRating.joiner.arc,
+    ratingHist: tuning.playerRating.joiner.hist,
+    ratingSim: tuning.playerRating.joiner.sim,
     periods,
   });
   appendClanLog(clan, {
@@ -85,6 +86,7 @@ export function requestOrCancelMembershipInState(
   account: Account,
   query: MembershipRequestQuery,
   nowSec: number,
+  tuning: ClanTuning,
 ): { readonly outcome: RuleOutcome; readonly mutated: boolean } {
   if (query.cancel || (!query.clanId && !query.clanName && !query.clanTag) || query.clanId === '-1') {
     clearCandidateEverywhere(clans, account.userId);
@@ -100,7 +102,7 @@ export function requestOrCancelMembershipInState(
 
   clearCandidateEverywhere(clans, account.userId);
   if (targetClan.autoaccept) {
-    addMemberToClan(targetClan, account.userId, account.nick, ClanRole.REGULAR, account.userId, account.nick, nowSec);
+    addMemberToClan(targetClan, account.userId, account.nick, ClanRole.REGULAR, account.userId, account.nick, nowSec, tuning);
   } else {
     targetClan.candidates.push({
       uid: account.userId,
@@ -145,6 +147,7 @@ export function acceptCandidateOnClan(
   targetNick: string,
   role: number,
   nowSec: number,
+  tuning: ClanTuning,
 ): boolean {
   if (!clan || !hasClanOfficerRight(clan, initiator.userId) || clan.members.length >= clan.mlimit) return false;
   const cand = clan.candidates.find((c) => c.uid === targetUid);
@@ -152,7 +155,7 @@ export function acceptCandidateOnClan(
   if (allClans.some((c) => c.members.some((m) => m.uid === targetUid))) return false;
   const assignedRole = isAssignableClanRole(clan.type, role) ? role : ClanRole.REGULAR;
   clearCandidateEverywhere(allClans, targetUid);
-  addMemberToClan(clan, targetUid, cand.nick || targetNick, assignedRole, initiator.userId, initiator.nick, nowSec);
+  addMemberToClan(clan, targetUid, cand.nick || targetNick, assignedRole, initiator.userId, initiator.nick, nowSec, tuning);
   return true;
 }
 

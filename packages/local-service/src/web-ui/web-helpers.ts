@@ -1,6 +1,7 @@
 /**
- * Shared static-asset server, JSON helpers, and explicit account resolution for local web UIs
- * (`/store` and `/trade.gaijin.net`; implementation notes).
+ * Shared static-asset server, JSON helpers, and explicit account resolution for the local web
+ * pages (`/store`, `/trade.gaijin.net` and the shared `/_wto/ui/` files). The game opens them in
+ * its built-in browser (Chromium 100; implementation notes).
  */
 import { readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -12,30 +13,37 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
 };
 
-const ALLOWED_ASSETS = new Set(['index.html', 'styles.css', 'app.js']);
+const PAGE_FILES = ['index.html', 'styles.css', 'app.js'];
 
 export interface StaticWebSite {
   serve(subPath: string, summaryPrefix: string): ServiceResponse | undefined;
 }
 
-export function createStaticWebSite(folderUrl: URL): StaticWebSite {
+/** Serve the listed files of one folder; only names on the list are ever read from disk. */
+export function createStaticWebSite(folderUrl: URL, files: readonly string[] = PAGE_FILES): StaticWebSite {
   const rootDir = fileURLToPath(folderUrl);
+  const allowed = new Set(files);
   return {
     serve(subPath: string, summaryPrefix: string): ServiceResponse | undefined {
       const normalized = subPath === '' || subPath === '/' ? 'index.html' : subPath.replace(/^\/+/, '');
-      if (!ALLOWED_ASSETS.has(normalized)) return undefined;
-      const contentType = CONTENT_TYPES[extname(normalized)] ?? 'application/octet-stream';
-      const body = readFileSync(join(rootDir, normalized));
-      return {
-        status: 200,
-        headers: { 'content-type': contentType, 'cache-control': 'no-cache' },
-        body,
-        logNotes: { summary: `${summaryPrefix}: ${normalized}` },
-      };
+      if (!allowed.has(normalized)) return undefined;
+      return contentResponse(normalized, readFileSync(join(rootDir, normalized)), `${summaryPrefix}: ${normalized}`);
     },
   };
+}
+
+/** A 200 answer whose content type follows the file name's extension. */
+export function contentResponse(fileName: string, body: Uint8Array | string, summary: string): ServiceResponse {
+  const contentType = CONTENT_TYPES[extname(fileName)] ?? 'application/octet-stream';
+  return { status: 200, headers: { 'content-type': contentType, 'cache-control': 'no-cache' }, body, logNotes: { summary } };
+}
+
+export function notFound(summary: string): ServiceResponse {
+  return { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Not found', logNotes: { summary } };
 }
 
 export function parseJsonBody(raw: Buffer): Record<string, unknown> {

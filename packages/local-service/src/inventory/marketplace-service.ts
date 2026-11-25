@@ -4,6 +4,7 @@
  * (vehicles, skins, decals, attachables, pilot/unlocks) with GJN, depositing coupons into
  * `extInventory` and pushing `mrpc.generic_notify` (`inventory.changed`) to active game clients.
  */
+import { gjnText } from '../store/redeem-codes.ts';
 import type { BlkBlock } from '@wto/blk';
 import type { AccountStore } from '../accounts/account-store.ts';
 import type { PlayerProfiles } from '../profile/player-profiles.ts';
@@ -32,17 +33,20 @@ export class MarketplaceService implements Service {
   readonly #profiles: PlayerProfiles;
   readonly #catalogue: InventoryCatalogue;
   readonly #notifyInventoryChanged: () => void;
+  readonly #maxPerPurchase: number;
 
   constructor(
     accounts: AccountStore,
     profiles: PlayerProfiles,
     catalogue: InventoryCatalogue,
     notifyInventoryChanged: () => void,
+    maxPerPurchase: number,
   ) {
     this.#accounts = accounts;
     this.#profiles = profiles;
     this.#catalogue = catalogue;
     this.#notifyInventoryChanged = notifyInventoryChanged;
+    this.#maxPerPurchase = maxPerPurchase;
   }
 
   accepts(request: ServiceRequest): boolean {
@@ -66,7 +70,7 @@ export class MarketplaceService implements Service {
   #state(request: ServiceRequest): ServiceResponse {
     const account = selectWebViewAccount(this.#accounts, request.query.get('userId'));
     const profile = account ? this.#profiles.profileOf(account.userId) : undefined;
-    const balance = profile ? balanceOf(profile) : { silverLions: 0, goldenEagles: 0, gjn: 0 };
+    const balance = profile ? balanceOf(profile) : { silverLions: 0, goldenEagles: 0, gjnCents: 0 };
 
     const heldCounts = new Map<number, number>();
     if (profile) {
@@ -94,17 +98,17 @@ export class MarketplaceService implements Service {
     const body = parseJsonBody(request.body);
     const account = requireWebActionAccount(this.#accounts, body.userId);
     if (!account) {
-      return jsonResponse({ ok: false, message: '未找到指定账号，请先在游戏客户端登录并在页面右上角选择账号。' }, 'marketplace buy: unknown account');
+      return jsonResponse({ ok: false, message: { zh: '没有找到这个账号，请先在右上角选择账号。', en: 'Account not found. Pick an account at the top right first.' } }, 'marketplace buy: unknown account');
     }
 
     const itemdefId = Number(body.itemdefId ?? 0);
     const rawQuantity = body.quantity === undefined ? 1 : Number(body.quantity);
-    if (!Number.isSafeInteger(itemdefId) || itemdefId <= 0 || !Number.isSafeInteger(rawQuantity) || rawQuantity < 1 || rawQuantity > 20) {
-      return jsonResponse({ ok: false, message: '请求参数无效（每次购买数量需为 1～20 的整数）。' }, 'marketplace buy: bad params');
+    if (!Number.isSafeInteger(itemdefId) || itemdefId <= 0 || !Number.isSafeInteger(rawQuantity) || rawQuantity < 1 || rawQuantity > this.#maxPerPurchase) {
+      return jsonResponse({ ok: false, message: { zh: `请求无效：每次购买 1～${this.#maxPerPurchase} 张。`, en: `Invalid request: buy 1 to ${this.#maxPerPurchase} coupons at a time.` } }, 'marketplace buy: bad params');
     }
     const quantity = rawQuantity;
     const listing = this.#catalogue.marketplaceListing(itemdefId);
-    if (!listing) return jsonResponse({ ok: false, message: '未找到该兑换券商品。' }, `marketplace buy: unknown ${itemdefId}`);
+    if (!listing) return jsonResponse({ ok: false, message: { zh: '没有找到这张兑换券。', en: 'Coupon not found.' } }, `marketplace buy: unknown ${itemdefId}`);
 
     let errorReason: 'NOT_FOUND' | 'NOT_ENOUGH_GJN' | undefined;
     this.#profiles.updateWhen(account.userId, (saved) => {
@@ -117,17 +121,20 @@ export class MarketplaceService implements Service {
     });
 
     if (errorReason === 'NOT_ENOUGH_GJN') {
-      return jsonResponse({ ok: false, message: 'GJN 余额不足（可通过存档修改器或商店兑换码补充 GJN）。' }, `marketplace buy ${itemdefId}: NOMONEY`);
+      return jsonResponse({ ok: false, message: { zh: 'GJN 不够。可以在商店的"兑换码"页用 GJN 充值码补充。', en: 'Not enough GJN. A GJN code on the Redeem tab of the store adds more.' } }, `marketplace buy ${itemdefId}: NOMONEY`);
     }
     if (errorReason) {
-      return jsonResponse({ ok: false, message: '购买失败。' }, `marketplace buy ${itemdefId}: ${errorReason}`);
+      return jsonResponse({ ok: false, message: { zh: '购买失败。', en: 'Purchase failed.' } }, `marketplace buy ${itemdefId}: ${errorReason}`);
     }
 
     this.#notifyInventoryChanged();
     return jsonResponse({
       ok: true,
-      message: `已购买「${listing.title.zh}」兑换券 x${quantity}！已同步至游戏库存，可在机库【道具 → 库存】中使用兑换。`,
-    }, `marketplace buy ${itemdefId} x${quantity} (${listing.gjnCost * quantity} GJN)`);
+      message: {
+        zh: `已购买「${listing.title.zh}」兑换券 ×${quantity}，已放进游戏库存，可在机库的"道具 → 库存"里使用。`,
+        en: `Bought ${quantity} × "${listing.title.en}" coupon. It is in your inventory (Items → Inventory in the hangar).`,
+      },
+    }, `marketplace buy ${itemdefId} x${quantity} (${gjnText(listing.gjnCostCents * quantity)} GJN)`);
   }
 }
 

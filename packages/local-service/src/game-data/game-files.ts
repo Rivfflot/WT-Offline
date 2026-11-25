@@ -7,7 +7,13 @@ import type { BlkBlock } from '@wto/blk';
 import { GamePack } from './game-pack.ts';
 
 /** The data packs the local service reads (file names in the game folder). */
-export type GamePackName = 'char.vromfs.bin' | 'mis.vromfs.bin' | 'aces.vromfs.bin' | 'gui.vromfs.bin' | 'lang.vromfs.bin';
+export type GamePackName =
+  | 'char.vromfs.bin'
+  | 'mis.vromfs.bin'
+  | 'aces.vromfs.bin'
+  | 'gui.vromfs.bin'
+  | 'lang.vromfs.bin'
+  | 'ui/atlases.vromfs.bin';
 
 /** What identifies one version of a pack file cheaply (implementation notes, first check). */
 export interface PackStamp {

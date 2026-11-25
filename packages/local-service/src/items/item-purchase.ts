@@ -13,11 +13,9 @@ import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts
 import { isForSale, type ItemCatalogue } from './item-catalogue.ts';
 import { grantItem } from './item-grants.ts';
 
-const MAX_PIECES = 1000;
-
 export function buyItem(profile: BlkBlock, catalogue: ItemCatalogue, name: string, pieces: number, offered: Price, now: ServerTime): RuleOutcome {
   const item = catalogue.item(name);
-  if (!item || pieces < 1 || pieces > MAX_PIECES) return refused('BAD_PARAMS');
+  if (!item || pieces < 1 || pieces > catalogue.maxPiecesPerPurchase) return refused('BAD_PARAMS');
   if (!isForSale(item)) return refused('NOT_AVAILABLE');
   const price: Price = { silverLions: item.silverLions * pieces, goldenEagles: item.goldenEagles * pieces };
   if (price.silverLions !== offered.silverLions || price.goldenEagles !== offered.goldenEagles) return refused('PRICE_CHANGED');

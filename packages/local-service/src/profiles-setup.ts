@@ -11,6 +11,7 @@ import { reserveVehicles } from './game-data/datasets/reserve-vehicles.ts';
 import { shopBranches } from './game-data/datasets/shop-branches.ts';
 import type { GameFiles } from './game-data/game-files.ts';
 import { removeExpiredItems } from './items/item-expiry.ts';
+import { trimUserLogs } from './profile/profile-trophies-log.ts';
 import { refreshModuleState } from './modifications/module-state.ts';
 import { PlayerProfiles } from './profile/player-profiles.ts';
 import { profileUpgrades } from './profile/profile-upgrades.ts';
@@ -19,6 +20,7 @@ import type { StartingContent } from './profile/starting-content.ts';
 import { loadResearchRules, type ResearchRules } from './research/research-rules.ts';
 import { refreshResearchState } from './research/research-state.ts';
 import { SaveStore } from './saves/save-store.ts';
+import type { Tuning } from './tuning/tuning.ts';
 
 export interface ProfileServices {
   readonly profiles: PlayerProfiles;
@@ -34,13 +36,15 @@ export function setUpProfiles(
   dataFolder: string,
   gameFiles: GameFiles,
   datasets: DatasetCache,
+  tuning: Tuning,
   sync?: ProfileSyncContext,
 ): ProfileServices {
   const startingContent: StartingContent = {
     reserveVehicles: datasets.load(reserveVehicles),
     branches: datasets.load(shopBranches),
+    startingBalance: tuning.newProfile.startingBalance,
   };
-  const research = loadResearchRules(datasets);
+  const research = loadResearchRules(datasets, tuning);
   const saves = new SaveStore(dataFolder, profileUpgrades(startingContent));
   const profiles = new PlayerProfiles(saves, gameFiles, startingContent, (profile, userId) => {
     const account = sync?.accounts.byUserId(userId);
@@ -48,6 +52,7 @@ export function setUpProfiles(
     refreshResearchState(profile, research);
     refreshModuleState(profile, research.equipment);
     removeExpiredItems(profile, serverTimeNow());
+    trimUserLogs(profile, tuning.limits.userLogsKept);
   });
   return { profiles, research };
 }

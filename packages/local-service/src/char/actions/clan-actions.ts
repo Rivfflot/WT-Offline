@@ -62,7 +62,7 @@ export function clanGetAction(accounts: AccountStore, clans: ClanStore): CharAct
       ? clans.clanOfUser(account.userId)?.clan
       : clans.findClan({ clanId, clanName, clanTag });
     if (!clan) return { kind: 'error', code: 'CLAN_NOT_FOUND' };
-    return { kind: 'data', blk: toClanInfoBlk(clan) };
+    return { kind: 'data', blk: toClanInfoBlk(clan, clans.tuning) };
   });
 }
 
@@ -77,7 +77,7 @@ export function clanGetLeaderboardAction(clans: ClanStore): CharActionHandler {
       filterNotFull: headerOrPayloadBool(context, 'filterNotFull') ?? false,
       filterAutoAccept: headerOrPayloadBool(context, 'filterAutoAccept') ?? false,
     });
-    return { kind: 'data', blk: { name: '', params: [], blocks: rows.map((r) => toClanLeaderboardRowBlk(r.clan, r.pos)) } };
+    return { kind: 'data', blk: { name: '', params: [], blocks: rows.map((r) => toClanLeaderboardRowBlk(r.clan, r.pos, clans.tuning)) } };
   };
 }
 
@@ -93,7 +93,7 @@ export function clanFindByPrefixAction(clans: ClanStore): CharActionHandler {
       filterNotFull: headerOrPayloadBool(context, 'filterNotFull') ?? false,
       filterAutoAccept: headerOrPayloadBool(context, 'filterAutoAccept') ?? false,
     });
-    return { kind: 'data', blk: { name: '', params: [], blocks: rows.map((r) => toClanLeaderboardRowBlk(r.clan, r.pos)) } };
+    return { kind: 'data', blk: { name: '', params: [], blocks: rows.map((r) => toClanLeaderboardRowBlk(r.clan, r.pos, clans.tuning)) } };
   };
 }
 
@@ -105,7 +105,7 @@ export function clansListShortInfoAction(clans: ClanStore): CharActionHandler {
       .map((p) => (p.value as { type: 'string'; value: string }).value);
     const blocks = requestedIds.flatMap((id) => {
       const clan = clans.byId(id);
-      return clan ? [toClanShortInfoBlk(clan)] : [];
+      return clan ? [toClanShortInfoBlk(clan, clans.tuning)] : [];
     });
     return { kind: 'data', blk: { name: '', params: [], blocks } };
   };

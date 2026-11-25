@@ -10,11 +10,9 @@ import { canAfford, pay, type Price } from '../profile/profile-currency.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import { appendClanLog, clearCandidateEverywhere, hasClanManageRight } from './clan-membership.ts';
 import { buildDefaultPeriods } from './clan-seeds.ts';
+import type { ClanTuning } from './clan-tuning.ts';
 import {
-  BATTALION_INITIAL_MEMBER_LIMIT,
   ClanRole,
-  MAX_ACTIVITY_PER_PERIOD,
-  NORMAL_CLAN_MEMBER_LIMIT,
   type ClanMemberRecord,
   type ClanRecord,
 } from './clan-types.ts';
@@ -54,6 +52,7 @@ export function createClanInState(
   profile: BlkBlock,
   account: Account,
   economy: ClanEconomy,
+  tuning: ClanTuning,
   input: CreateClanInput,
   nowSec: number,
 ): RuleOutcome {
@@ -74,7 +73,7 @@ export function createClanInState(
 
   clearCandidateEverywhere(state.clans, account.userId);
   pay(profile, expectedPrice);
-  state.clans.unshift(buildCreatedClanRecord(String(state.nextClanId++), account, name, tag, input, nowSec));
+  state.clans.unshift(buildCreatedClanRecord(String(state.nextClanId++), account, name, tag, input, nowSec, tuning));
   return ACCEPTED;
 }
 
@@ -108,6 +107,7 @@ export function upgradeClanToNormalInState(
   profile: BlkBlock,
   account: Account,
   economy: ClanEconomy,
+  tuning: ClanTuning,
   input: { readonly tag: string; readonly desc: string; readonly announcement: string },
   nowSec: number,
 ): RuleOutcome {
@@ -123,7 +123,7 @@ export function upgradeClanToNormalInState(
 
   pay(profile, price);
   clan.type = 'normal';
-  clan.mlimit = NORMAL_CLAN_MEMBER_LIMIT;
+  clan.mlimit = tuning.memberLimits.normal;
   clan.tag = nextTag;
   clan.lastPaidTag = nextTag;
   clan.desc = input.desc;
@@ -252,19 +252,20 @@ function buildCreatedClanRecord(
   tag: string,
   input: CreateClanInput,
   nowSec: number,
+  tuning: ClanTuning,
 ): ClanRecord {
-  const periods = buildDefaultPeriods(Math.floor(nowSec / 86400), MAX_ACTIVITY_PER_PERIOD);
+  const periods = buildDefaultPeriods(Math.floor(nowSec / 86400), tuning);
   const leader: ClanMemberRecord = {
     uid: account.userId,
     nick: account.nick,
     role: ClanRole.LEADER,
     joinDateSec: nowSec,
-    curActivity: MAX_ACTIVITY_PER_PERIOD,
+    curActivity: tuning.activity.maxPerPeriod,
     totalActivity: periods.reduce((s, p) => s + p.activity, 0),
     earnedSquadronExp: periods.reduce((s, p) => s + p.exp, 0),
-    ratingArc: 1500,
-    ratingHist: 1500,
-    ratingSim: 1500,
+    ratingArc: tuning.playerRating.founder.arc,
+    ratingHist: tuning.playerRating.founder.hist,
+    ratingSim: tuning.playerRating.founder.sim,
     periods,
   };
   const desc = input.type === 'normal' ? input.desc : '';
@@ -272,7 +273,7 @@ function buildCreatedClanRecord(
     id, name, tag, lastPaidTag: tag, type: input.type,
     slogan: input.slogan, desc, announcement: input.announcement, region: input.region,
     status: 'open', autoaccept: true,
-    mlimit: input.type === 'battalion' ? BATTALION_INITIAL_MEMBER_LIMIT : NORMAL_CLAN_MEMBER_LIMIT,
+    mlimit: input.type === 'battalion' ? tuning.memberLimits.battalionInitial : tuning.memberLimits.normal,
     mspent: 0, cdateSec: nowSec,
     changedByUid: account.userId, changedByNick: account.nick, changedTimeSec: nowSec,
     regionLastUpdatedSec: input.region ? nowSec : 0,

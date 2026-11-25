@@ -12,17 +12,7 @@ import {
   type LocalizedItemDef,
   type MarketplaceListing,
 } from '../itemdef-types.ts';
-
-export const MARKET_VEHICLE_GJN_BY_RANK: Readonly<Record<number, number>> = {
-  1: 8,
-  2: 14,
-  3: 22,
-  4: 35,
-  5: 48,
-  6: 59,
-  7: 69,
-  8: 75,
-};
+import { vehicleCouponPrice, type MarketplaceTuning } from '../marketplace-tuning.ts';
 
 export interface VehicleCouponBuildResult {
   readonly defs: readonly LocalizedItemDef[];
@@ -35,6 +25,7 @@ export interface VehicleCouponBuildResult {
 export function buildVehicleCoupons(
   vehicles: readonly CatalogueVehicle[],
   unitNames: Readonly<Record<string, LocalizedText>>,
+  tuning: MarketplaceTuning,
 ): VehicleCouponBuildResult {
   const defs: LocalizedItemDef[] = [];
   const coupons: Array<readonly [number, CouponAction]> = [];
@@ -47,9 +38,8 @@ export function buildVehicleCoupons(
   for (const vehicle of sortedVehicles) {
     const id = vehicle.marketplaceItemdefId!;
     const unitTitle = unitNames[vehicle.name] ?? { en: vehicle.name, zh: vehicle.name };
-    const quality = vehicle.rank >= 6 ? 4 : vehicle.rank >= 4 ? 3 : 2;
-    const color = QUALITY_COLORS[quality] ?? '45aacc';
-    const gjnCost = MARKET_VEHICLE_GJN_BY_RANK[vehicle.rank] ?? 45;
+    const { gjnCents: gjnCostCents, quality } = vehicleCouponPrice(tuning, vehicle.name, vehicle.rank);
+    const color = QUALITY_COLORS[quality] ?? '';
     const tagType = unitClassTag(vehicle.unitClass);
 
     defs.push(makeLocalizedItemDef(id, {
@@ -71,7 +61,7 @@ export function buildVehicleCoupons(
       itemdefId: id,
       marketHashName: vehicle.name,
       category: 'vehicle',
-      gjnCost,
+      gjnCostCents,
       quality,
       nameColor: color,
       title: unitTitle,

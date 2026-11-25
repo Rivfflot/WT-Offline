@@ -33,37 +33,43 @@ export interface ClanEconomy {
 
 export const clanEconomy: Dataset<ClanEconomy> = {
   id: 'clan-economy',
-  version: 2,
+  version: 3,
   extract: (source) => {
     const wp = source.readBlk('char.vromfs.bin', WARPOINTS);
+    const required = (key: string): number => {
+      const value = numberField(wp, key);
+      if (value === undefined) throw new Error(`${WARPOINTS} has no ${key}; this game build differs from the verified ones`);
+      return value;
+    };
+    // scripts/clans/clanType.nut reads these costs as `blk?[name] ?? 0`; 2.61.0.37 has no
+    // clanCreateWPCost, costWPPrimaryInfo or costWPSecondaryInfo, so they are 0 there too.
+    const clientDefaultZero = (key: string): number => numberField(wp, key) ?? 0;
     return {
-      normalCreateGold: numberField(wp, 'clanCreateGoldCost') ?? 2500,
-      normalCreateSilver: numberField(wp, 'clanCreateWPCost') ?? 0,
-      normalPrimaryEditGold: numberField(wp, 'costGoldPrimaryInfo') ?? 2500,
-      normalPrimaryEditSilver: numberField(wp, 'costWPPrimaryInfo') ?? 0,
-      normalSecondaryEditGold: numberField(wp, 'costGoldSecondaryInfo') ?? 0,
-      normalSecondaryEditSilver: numberField(wp, 'costWPSecondaryInfo') ?? 0,
-      battalionCreateGold: numberField(wp, 'battalionCreateGoldCost') ?? 0,
-      battalionCreateSilver: numberField(wp, 'battalionCreateWPCost') ?? 1_000_000,
-      battalionPrimaryEditGold: numberField(wp, 'battalionCostGoldPrimaryInfo') ?? 0,
-      battalionPrimaryEditSilver: numberField(wp, 'battalionCostWPPrimaryInfo') ?? 1_000_000,
-      battalionSecondaryEditGold: numberField(wp, 'battalionCostGoldSecondaryInfo') ?? 0,
-      battalionSecondaryEditSilver: numberField(wp, 'battalionCostWPSecondaryInfo') ?? 0,
-      battalionMembersUpgradeGold: numberField(wp, 'battalionMembersUpgradeCost') ?? 225,
-      battalionMembersUpgradeStep: numberField(wp, 'battalionMembersUpgradeStep') ?? 10,
-      battalionMembersUpgradeLimit: numberField(wp, 'battalionMembersUpgradeLimit') ?? 110,
-      upgradeBattalionToNormalGold: numberField(wp, 'clanUpgradeCostGoldBattalionToNormal') ?? 2500,
-      upgradeBattalionToNormalSilver: numberField(wp, 'clanUpgradeCostWPBattalionToNormal') ?? 0,
-      normalFreeDecorators: readDecorList(findBlock(wp, 'clanTagDecorators'), ['--', '..', '==', '^^', '[]']),
-      battalionFreeDecorators: readDecorList(findBlock(wp, 'battalionTagDecorators'), ['**']),
+      normalCreateGold: required('clanCreateGoldCost'),
+      normalCreateSilver: clientDefaultZero('clanCreateWPCost'),
+      normalPrimaryEditGold: clientDefaultZero('costGoldPrimaryInfo'),
+      normalPrimaryEditSilver: clientDefaultZero('costWPPrimaryInfo'),
+      normalSecondaryEditGold: required('costGoldSecondaryInfo'),
+      normalSecondaryEditSilver: clientDefaultZero('costWPSecondaryInfo'),
+      battalionCreateGold: required('battalionCreateGoldCost'),
+      battalionCreateSilver: clientDefaultZero('battalionCreateWPCost'),
+      battalionPrimaryEditGold: clientDefaultZero('battalionCostGoldPrimaryInfo'),
+      battalionPrimaryEditSilver: required('battalionCostWPPrimaryInfo'),
+      battalionSecondaryEditGold: required('battalionCostGoldSecondaryInfo'),
+      battalionSecondaryEditSilver: required('battalionCostWPSecondaryInfo'),
+      battalionMembersUpgradeGold: required('battalionMembersUpgradeCost'),
+      battalionMembersUpgradeStep: required('battalionMembersUpgradeStep'),
+      battalionMembersUpgradeLimit: required('battalionMembersUpgradeLimit'),
+      upgradeBattalionToNormalGold: required('clanUpgradeCostGoldBattalionToNormal'),
+      upgradeBattalionToNormalSilver: clientDefaultZero('clanUpgradeCostWPBattalionToNormal'),
+      normalFreeDecorators: readDecorList(wp, 'clanTagDecorators'),
+      battalionFreeDecorators: readDecorList(wp, 'battalionTagDecorators'),
     };
   },
 };
 
-function readDecorList(block: BlkBlock | undefined, fallback: readonly string[]): readonly string[] {
-  if (!block) return fallback;
-  const values = block.params
-    .filter((p) => p.name === 'decor' && p.value.type === 'string')
-    .map((p) => (p.value as { type: 'string'; value: string }).value);
-  return values.length > 0 ? values : fallback;
+function readDecorList(wp: BlkBlock, blockName: string): readonly string[] {
+  const block = findBlock(wp, blockName);
+  if (!block) throw new Error(`${WARPOINTS} has no ${blockName}; this game build differs from the verified ones`);
+  return block.params.flatMap((p) => (p.name === 'decor' && p.value.type === 'string' ? [p.value.value] : []));
 }

@@ -1,49 +1,44 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>War Thunder Offline — 本地 GJN 交易所</title>
+  <title>WTOffline</title>
+  <link rel="stylesheet" href="/_wto/ui/common.css" />
   <link rel="stylesheet" href="/trade.gaijin.net/styles.css" />
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div class="brand">
-      <h1>War Thunder Offline 本地交易所 (GJN Market)</h1>
-      <p>购买的兑换券直接存入玩家外部库存并实时推送至游戏（机库 → 道具 → 库存中可直接使用兑换）</p>
+      <div class="brand-title" data-t="title"></div>
+      <div class="brand-hint" data-t="hint"></div>
     </div>
     <div class="wallet">
-      <a class="link-btn" href="/store">前往礼包与金鹰商店</a>
-      <select id="accountSelect" title="当前离线账号"></select>
-      <div class="pill">GJN 余额：<strong class="gjn" id="balGjn">0</strong> GJN</div>
-      <div class="pill">金鹰：<strong id="balGold">0</strong></div>
-      <div class="pill">银狮：<strong id="balSilver">0</strong></div>
+      <a class="link" id="storeLink" data-t="toStore"></a>
+      <select id="accountSelect"></select>
+      <span class="pill">GJN<b id="gjnVal">0</b></span>
+      <span class="pill"><span data-t="eagles"></span><b id="goldVal">0</b></span>
+      <span class="pill"><span data-t="lions"></span><b id="silverVal">0</b></span>
     </div>
   </header>
   <main>
-    <div id="toast"></div>
+    <div id="notice" class="notice"></div>
     <div class="tabs" id="tabs">
-      <button class="tab active" data-cat="all">全部兑换券</button>
-      <button class="tab" data-cat="vehicle">市场载具券</button>
-      <button class="tab" data-cat="skin">涂装券</button>
-      <button class="tab" data-cat="attachable">3D 挂件券</button>
-      <button class="tab" data-cat="decal">贴花券</button>
-      <button class="tab" data-cat="unlock">头像与解锁券</button>
+      <button class="tab active" data-cat="all" data-t="catAll"></button>
+      <button class="tab" data-cat="vehicle" data-t="catVehicle"></button>
+      <button class="tab" data-cat="skin" data-t="catSkin"></button>
+      <button class="tab" data-cat="attachable" data-t="catAttachable"></button>
+      <button class="tab" data-cat="decal" data-t="catDecal"></button>
+      <button class="tab" data-cat="unlock" data-t="catUnlock"></button>
     </div>
     <div class="filters">
-      <select id="countryFilter"><option value="">全部国家</option></select>
-      <select id="classFilter">
-        <option value="">全部兵种</option>
-        <option value="aircraft">固定翼飞机</option>
-        <option value="helicopter">直升机</option>
-        <option value="tank">陆战载具</option>
-        <option value="ship">远洋舰艇</option>
-        <option value="boat">近岸舰艇</option>
-      </select>
-      <input id="searchInput" placeholder="搜索载具、涂装、挂件或编号..." />
+      <input id="searchInput" type="search" />
+      <select id="countryFilter"></select>
+      <select id="classFilter"></select>
     </div>
     <div class="grid" id="grid"></div>
   </main>
+  <script src="/_wto/ui/common.js"></script>
   <script src="/trade.gaijin.net/app.js"></script>
 </body>
 </html>

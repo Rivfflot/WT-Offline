@@ -1,0 +1,54 @@
+// 新版库存里的银狮补给箱（道具商店里用银狮买，开箱掉落兑换券或经典道具；implementation notes 第 6～8 节）。
+// 原作者没有对应的箱子，下面的数值都是离线版自定。
+//
+// 每组奖品写一种，"weightEach" 是组里每一项的权重：
+//   { "classicItems": { "recyclePart": 零件编号, "pick": 取几种 } }   经典道具包装券，按回收零件分类（299000 备用载具、299001 加成卡、299002 折扣、299003 任务令、299004 合同），按名字排序后取前几种
+//   { "coupons": { "kind": "skin|decal|attachable", "skip": 跳过前几张, "pick": 取几张 } }   外观兑换券，按编号排序
+//   { "marketVehicles": { "minRank": 1, "maxRank": 4, "pick": 6 } }  交易所载具券，按等级、国家、名字排序后各国轮流取
+{
+  // 开箱一次最多买几个（游戏道具商店里的数量上限）
+  "maxPerPurchase": 10,
+  "chests": [
+    {
+      "id": 910001,
+      "openerId": 910101,
+      "silverLions": 60000,
+      "quality": 2,
+      "icon": "!#ui/images/chests/items_box2.avif",
+      "title": { "zh": "战术物资补给箱", "en": "Tactical Supply Chest" },
+      "description": {
+        "zh": "银狮物资补给箱：内含加成卡、通用备用载具、涂装/贴花/挂件券及 I～IV 级交易所载具兑换券（点击可查看各项掉率）。",
+        "en": "Silver Lion supply chest with boosters, universal backups, decoration coupons and Rank I-IV marketplace vehicle coupons."
+      },
+      "prizes": [
+        { "classicItems": { "recyclePart": 299000, "pick": 3 }, "weightEach": 80 },
+        { "classicItems": { "recyclePart": 299001, "pick": 5 }, "weightEach": 80 },
+        { "classicItems": { "recyclePart": 299003, "pick": 2 }, "weightEach": 80 },
+        { "coupons": { "kind": "skin", "skip": 0, "pick": 3 }, "weightEach": 18 },
+        { "coupons": { "kind": "decal", "skip": 0, "pick": 2 }, "weightEach": 18 },
+        { "coupons": { "kind": "attachable", "skip": 0, "pick": 3 }, "weightEach": 18 },
+        { "marketVehicles": { "minRank": 1, "maxRank": 4, "pick": 6 }, "weightEach": 4 }
+      ]
+    },
+    {
+      "id": 910002,
+      "openerId": 910102,
+      "silverLions": 250000,
+      "quality": 4,
+      "icon": "!#ui/images/chests/items_box3.avif",
+      "title": { "zh": "典藏收藏家补给箱", "en": "Collector's Supply Chest" },
+      "description": {
+        "zh": "高阶银狮补给箱：V 级以上交易所载具券和挂件、涂装券的掉率更高。",
+        "en": "High-tier Silver Lion supply chest with better odds for Rank V+ marketplace vehicle and decoration coupons."
+      },
+      "prizes": [
+        { "classicItems": { "recyclePart": 299000, "pick": 3 }, "weightEach": 45 },
+        { "classicItems": { "recyclePart": 299001, "pick": 2 }, "weightEach": 45 },
+        { "coupons": { "kind": "skin", "skip": 3, "pick": 5 }, "weightEach": 22 },
+        { "coupons": { "kind": "decal", "skip": 2, "pick": 2 }, "weightEach": 22 },
+        { "coupons": { "kind": "attachable", "skip": 3, "pick": 5 }, "weightEach": 22 },
+        { "marketVehicles": { "minRank": 5, "maxRank": 99, "pick": 10 }, "weightEach": 12 }
+      ]
+    }
+  ]
+}

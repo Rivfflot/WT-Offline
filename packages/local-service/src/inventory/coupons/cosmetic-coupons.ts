@@ -14,9 +14,7 @@ import {
   type LocalizedItemDef,
   type MarketplaceListing,
 } from '../itemdef-types.ts';
-
-export const DECOR_COUPON_GJN = { skin: 5, decal: 3, attachable: 8 } as const;
-export const UNLOCK_COUPON_GJN = 6;
+import type { MarketplaceTuning } from '../marketplace-tuning.ts';
 
 const ICON_BY_KIND = {
   skin: '!#ui/gameuiskin#item_type_skin.svg',
@@ -41,7 +39,7 @@ export interface CosmeticCouponBuildResult {
   readonly workshopStubs: readonly LocalizedItemDef[];
 }
 
-export function buildCosmeticCoupons(sources: ExternalItemSources): CosmeticCouponBuildResult {
+export function buildCosmeticCoupons(sources: ExternalItemSources, tuning: MarketplaceTuning): CosmeticCouponBuildResult {
   const defs: LocalizedItemDef[] = [];
   const coupons: Array<readonly [number, CouponAction]> = [];
   const listings: MarketplaceListing[] = [];
@@ -51,7 +49,7 @@ export function buildCosmeticCoupons(sources: ExternalItemSources): CosmeticCoup
 
   const sortedDecors = [...sources.decorCoupons].sort((a, b) => a.itemdefId - b.itemdefId);
   for (const decor of sortedDecors) {
-    const built = buildSingleDecorCoupon(decor);
+    const built = buildSingleDecorCoupon(decor, tuning);
     defs.push(built.def);
     coupons.push([decor.itemdefId, built.action]);
     listings.push(built.listing);
@@ -62,7 +60,7 @@ export function buildCosmeticCoupons(sources: ExternalItemSources): CosmeticCoup
 
   const sortedUnlocks = [...sources.unlockCoupons].sort((a, b) => a.itemdefId - b.itemdefId);
   for (const unlock of sortedUnlocks) {
-    const built = buildSingleUnlockCoupon(unlock);
+    const built = buildSingleUnlockCoupon(unlock, tuning);
     defs.push(built.def);
     coupons.push([unlock.itemdefId, built.action]);
     listings.push(built.listing);
@@ -81,13 +79,13 @@ export function buildCosmeticCoupons(sources: ExternalItemSources): CosmeticCoup
   return { defs, coupons, listings, skinCouponIds, decalCouponIds, attachableCouponIds, workshopStubs };
 }
 
-function buildSingleDecorCoupon(decor: MarketplaceDecorCoupon): {
+function buildSingleDecorCoupon(decor: MarketplaceDecorCoupon, tuning: MarketplaceTuning): {
   readonly def: LocalizedItemDef;
   readonly action: CouponAction;
   readonly listing: MarketplaceListing;
 } {
-  const quality = decor.kind === 'attachable' ? 3 : 2;
-  const color = QUALITY_COLORS[quality] ?? '45aacc';
+  const { gjnCents, quality } = tuning.cosmeticCoupons[decor.kind];
+  const color = QUALITY_COLORS[quality] ?? '';
   const hashName = `${decor.kind}_${decor.itemdefId}`;
   const def = makeLocalizedItemDef(decor.itemdefId, {
     type: 'item',
@@ -107,7 +105,7 @@ function buildSingleDecorCoupon(decor: MarketplaceDecorCoupon): {
     itemdefId: decor.itemdefId,
     marketHashName: hashName,
     category: decor.kind,
-    gjnCost: DECOR_COUPON_GJN[decor.kind],
+    gjnCostCents: gjnCents,
     quality,
     nameColor: color,
     title: decor.name,
@@ -117,13 +115,13 @@ function buildSingleDecorCoupon(decor: MarketplaceDecorCoupon): {
   return { def, action, listing };
 }
 
-function buildSingleUnlockCoupon(unlock: MarketplaceUnlockCoupon): {
+function buildSingleUnlockCoupon(unlock: MarketplaceUnlockCoupon, tuning: MarketplaceTuning): {
   readonly def: LocalizedItemDef;
   readonly action: CouponAction;
   readonly listing: MarketplaceListing;
 } {
-  const quality = 3;
-  const color = QUALITY_COLORS[quality] ?? '5599ff';
+  const { gjnCents, quality } = tuning.cosmeticCoupons.unlock;
+  const color = QUALITY_COLORS[quality] ?? '';
   const hashName = `unlock_${unlock.itemdefId}`;
   const def = makeLocalizedItemDef(unlock.itemdefId, {
     type: 'item',
@@ -143,7 +141,7 @@ function buildSingleUnlockCoupon(unlock: MarketplaceUnlockCoupon): {
     itemdefId: unlock.itemdefId,
     marketHashName: hashName,
     category: 'unlock',
-    gjnCost: UNLOCK_COUPON_GJN,
+    gjnCostCents: gjnCents,
     quality,
     nameColor: color,
     title: unlock.name,

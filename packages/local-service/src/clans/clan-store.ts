@@ -40,16 +40,20 @@ import {
 } from './clan-membership.ts';
 import { findClanInList, queryClanLeaderboard, type LeaderboardQuery } from './clan-queries.ts';
 import { createDefaultClans } from './clan-seeds.ts';
+import type { ClanTuning } from './clan-tuning.ts';
 import type { ClanBestReward, ClanMemberRecord, ClanRecord } from './clan-types.ts';
 
 export type { LeaderboardQuery };
 
 export class ClanStore {
   readonly #filePath: string;
+  /** tuning/clans.jsonc; the clan actions serialize clan info with it too. */
+  readonly tuning: ClanTuning;
   #state: StoredClansState;
 
-  constructor(dataFolder: string) {
+  constructor(dataFolder: string, tuning: ClanTuning) {
     this.#filePath = join(dataFolder, 'clans.json');
+    this.tuning = tuning;
     this.#state = this.#loadOrSeed();
   }
 
@@ -58,7 +62,7 @@ export class ClanStore {
       const parsed = JSON.parse(readFileSync(this.#filePath, 'utf8')) as StoredClansState;
       if (Array.isArray(parsed.clans) && typeof parsed.nextClanId === 'number') return parsed;
     }
-    const seeded: StoredClansState = { nextClanId: 600001, clans: createDefaultClans() };
+    const seeded: StoredClansState = { nextClanId: this.tuning.firstNewClanId, clans: createDefaultClans(this.tuning) };
     this.#save(seeded);
     return seeded;
   }
@@ -128,11 +132,11 @@ export class ClanStore {
   }
 
   queryLeaderboard(query: LeaderboardQuery): ReadonlyArray<{ readonly clan: ClanRecord; readonly pos: number }> {
-    return queryClanLeaderboard(this.#state.clans, query);
+    return queryClanLeaderboard(this.#state.clans, query, this.tuning);
   }
 
   createClan(profile: BlkBlock, account: Account, economy: ClanEconomy, input: CreateClanInput, nowSec = nowSeconds()): RuleOutcome {
-    const outcome = createClanInState(this.#state, profile, account, economy, input, nowSec);
+    const outcome = createClanInState(this.#state, profile, account, economy, this.tuning, input, nowSec);
     if (outcome.ok) {
       this.#save();
       this.syncProfile(profile, account);
@@ -157,7 +161,7 @@ export class ClanStore {
     input: { readonly tag: string; readonly desc: string; readonly announcement: string },
     nowSec = nowSeconds(),
   ): RuleOutcome {
-    const outcome = upgradeClanToNormalInState(this.#state.clans, this.#resolveClan(clanId, account.userId), profile, account, economy, input, nowSec);
+    const outcome = upgradeClanToNormalInState(this.#state.clans, this.#resolveClan(clanId, account.userId), profile, account, economy, this.tuning, input, nowSec);
     if (outcome.ok) {
       this.#save();
       this.syncProfile(profile, account);
@@ -185,7 +189,7 @@ export class ClanStore {
   }
 
   requestOrCancelMembership(profile: BlkBlock, account: Account, query: MembershipRequestQuery, nowSec = nowSeconds()): RuleOutcome {
-    const res = requestOrCancelMembershipInState(this.#state.clans, this.findClan(query), Boolean(this.clanOfUser(account.userId)), account, query, nowSec);
+    const res = requestOrCancelMembershipInState(this.#state.clans, this.findClan(query), Boolean(this.clanOfUser(account.userId)), account, query, nowSec, this.tuning);
     if (res.mutated) {
       this.#save();
       this.syncProfile(profile, account);
@@ -213,7 +217,7 @@ export class ClanStore {
   }
 
   acceptCandidate(initiator: Account, clanId: string | undefined, targetUid: string, targetNick: string, role: number, nowSec = nowSeconds()): boolean {
-    if (!acceptCandidateOnClan(this.#state.clans, this.#resolveClan(clanId, initiator.userId), initiator, targetUid, targetNick, role, nowSec)) return false;
+    if (!acceptCandidateOnClan(this.#state.clans, this.#resolveClan(clanId, initiator.userId), initiator, targetUid, targetNick, role, nowSec, this.tuning)) return false;
     this.#save();
     return true;
   }

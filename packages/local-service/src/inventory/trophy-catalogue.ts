@@ -18,6 +18,7 @@ import type { ServerTime } from '../profile/server-time.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import { pickAcrossCountries } from './chest-defs.ts';
 import { pickWeighted } from './inventory-rules.ts';
+import type { GroupWeight, SupplyTrophySpec, TrophyPrizeSpec, TrophyTuning } from './trophy-tuning.ts';
 
 export type TrophyPrize =
   | { readonly kind: 'warpoints'; readonly amount: number; readonly weight: number }
@@ -38,40 +39,18 @@ export interface TrophyDefinition {
   readonly prizes: readonly TrophyPrize[];
 }
 
-export const DIRECT_UNIT_GOLD_BY_RANK: Readonly<Record<number, number>> = {
-  1: 850,
-  2: 1450,
-  3: 2600,
-  4: 4880,
-  5: 6980,
-  6: 8380,
-  7: 9650,
-  8: 10900,
-};
-
 export class TrophyCatalogue {
   readonly #trophies: readonly TrophyDefinition[];
   readonly #byId = new Map<string, TrophyDefinition>();
 
-  constructor(vehicles: readonly CatalogueVehicle[], classicItems: readonly ItemDefinition[]) {
-    const boosterIds = classicItems
-      .filter((item) => item.type === 'rateBooster' && item.expiresAt === undefined)
-      .map((item) => item.name)
-      .sort((a, b) => a.localeCompare(b))
-      .slice(0, 6);
-    const hasUniversalSpare = classicItems.some((item) => item.name === 'item_universal_spare');
-
-    const sortedEventVehicles = vehicles
+  constructor(vehicles: readonly CatalogueVehicle[], classicItems: readonly ItemDefinition[], tuning: TrophyTuning) {
+    const eventVehicles = vehicles
       .filter((v) => v.event && !v.marketplaceItemdefId && !v.onlyShownWhenOwned && v.inTechTree)
       .sort((a, b) => (a.rank - b.rank) || a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
-
-    const silverUnits = pickAcrossCountries(sortedEventVehicles.filter((v) => v.rank <= 3), 4);
-    const veteranUnits = pickAcrossCountries(sortedEventVehicles.filter((v) => v.rank >= 4), 6);
-
+    const pools: PrizePools = { eventVehicles, classicItems };
     this.#trophies = [
-      buildSilverSupplyTrophy(silverUnits, boosterIds, hasUniversalSpare),
-      buildVeteranSupplyTrophy(veteranUnits.length ? veteranUnits : silverUnits, boosterIds, hasUniversalSpare),
-      ...sortedEventVehicles.map(buildDirectUnitTrophy),
+      ...tuning.supplyTrophies.map((spec) => supplyTrophy(spec, pools)),
+      ...eventVehicles.map((vehicle) => directVehicleTrophy(vehicle, tuning.directVehicleGoldenEagles)),
     ];
     for (const trophy of this.#trophies) this.#byId.set(trophy.id, trophy);
   }
@@ -85,54 +64,67 @@ export class TrophyCatalogue {
   }
 }
 
-function buildSilverSupplyTrophy(units: readonly CatalogueVehicle[], boosterIds: readonly string[], hasSpare: boolean): TrophyDefinition {
+interface PrizePools {
+  /** Event vehicles not sold on the marketplace, sorted by (rank, country, name). */
+  readonly eventVehicles: readonly CatalogueVehicle[];
+  readonly classicItems: readonly ItemDefinition[];
+}
+
+function supplyTrophy(spec: SupplyTrophySpec, pools: PrizePools): TrophyDefinition {
   return {
-    id: 'wto_silver_supply_trophy',
-    iconStyle: 'small_wooden_box',
-    silverLions: 50_000,
-    goldenEagles: 0,
+    id: spec.id,
+    iconStyle: spec.iconStyle,
+    silverLions: spec.silverLions,
+    goldenEagles: spec.goldenEagles,
     showChances: true,
     repeatable: true,
     instantOpening: false,
     numTotal: 0,
-    prizes: [
-      ...units.map((v): TrophyPrize => ({ kind: 'unit', unitName: v.name, parts: v.parts, weight: 2 })),
-      { kind: 'warpoints', amount: 250_000, weight: 8 },
-      { kind: 'warpoints', amount: 75_000, weight: 20 },
-      { kind: 'warpoints', amount: 25_000, weight: 35 },
-      ...(hasSpare ? [{ kind: 'item', itemName: 'item_universal_spare', count: 3, weight: 25 } as const] : []),
-      ...boosterIds.map((itemName): TrophyPrize => ({ kind: 'item', itemName, count: 1, weight: 20 })),
-    ],
+    prizes: spec.prizes.flatMap((prize) => resolvePrize(spec.id, prize, pools)),
   };
 }
 
-function buildVeteranSupplyTrophy(units: readonly CatalogueVehicle[], boosterIds: readonly string[], hasSpare: boolean): TrophyDefinition {
-  return {
-    id: 'wto_veteran_supply_trophy',
-    iconStyle: 'big_chest',
-    silverLions: 150_000,
-    goldenEagles: 0,
-    showChances: true,
-    repeatable: true,
-    instantOpening: false,
-    numTotal: 0,
-    prizes: [
-      ...units.map((v): TrophyPrize => ({ kind: 'unit', unitName: v.name, parts: v.parts, weight: 4 })),
-      { kind: 'gold', amount: 150, weight: 10 },
-      { kind: 'warpoints', amount: 500_000, weight: 12 },
-      { kind: 'warpoints', amount: 120_000, weight: 28 },
-      ...(hasSpare ? [{ kind: 'item', itemName: 'item_universal_spare', count: 5, weight: 30 } as const] : []),
-      ...boosterIds.slice(0, 4).map((itemName): TrophyPrize => ({ kind: 'item', itemName, count: 1, weight: 22 })),
-    ],
-  };
+/** Turn one prize entry of the tuning file into concrete prizes. */
+function resolvePrize(trophyId: string, spec: TrophyPrizeSpec, pools: PrizePools): TrophyPrize[] {
+  switch (spec.kind) {
+    case 'silverLions':
+      return [{ kind: 'warpoints', amount: spec.amount, weight: spec.weight }];
+    case 'goldenEagles':
+      return [{ kind: 'gold', amount: spec.amount, weight: spec.weight }];
+    case 'item':
+      if (!pools.classicItems.some((item) => item.name === spec.item)) {
+        throw new Error(`tuning file trophies.jsonc: ${trophyId} names item ${spec.item}, which config/items.blk of this game version does not have`);
+      }
+      return [{ kind: 'item', itemName: spec.item, count: spec.count, weight: spec.weight }];
+    case 'itemsOfType': {
+      const names = pools.classicItems
+        .filter((item) => item.type === spec.itemType && item.expiresAt === undefined)
+        .map((item) => item.name)
+        .sort((a, b) => a.localeCompare(b))
+        .slice(0, spec.pick);
+      const weight = weightEach(spec.weight, names.length);
+      return names.map((itemName): TrophyPrize => ({ kind: 'item', itemName, count: spec.count, weight }));
+    }
+    case 'eventVehicles': {
+      const inRange = pools.eventVehicles.filter((v) => v.rank >= spec.minRank && v.rank <= spec.maxRank);
+      const picked = pickAcrossCountries(inRange, spec.pick);
+      const weight = weightEach(spec.weight, picked.length);
+      return picked.map((v): TrophyPrize => ({ kind: 'unit', unitName: v.name, parts: v.parts, weight }));
+    }
+  }
 }
 
-function buildDirectUnitTrophy(vehicle: CatalogueVehicle): TrophyDefinition {
+function weightEach(weight: GroupWeight, count: number): number {
+  if ('each' in weight) return weight.each;
+  return count > 0 ? weight.total / count : 0;
+}
+
+function directVehicleTrophy(vehicle: CatalogueVehicle, goldenEagles: number): TrophyDefinition {
   return {
     id: `wto_prize_unit_${vehicle.name}`,
     iconStyle: 'ammo_box',
     silverLions: 0,
-    goldenEagles: DIRECT_UNIT_GOLD_BY_RANK[vehicle.rank] ?? 6090,
+    goldenEagles,
     showChances: false,
     repeatable: false,
     instantOpening: true,

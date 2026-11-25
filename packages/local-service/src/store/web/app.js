@@ -1,151 +1,164 @@
-const COUNTRY_NAMES = {
-  country_usa: '美国', country_germany: '德国', country_ussr: '苏联', country_britain: '英国',
-  country_japan: '日本', country_china: '中国', country_italy: '意大利', country_france: '法国',
-  country_sweden: '瑞典', country_israel: '以色列'
-};
+// Local store page, shown in the game's built-in browser.
+'use strict';
 
-let state = { accounts: [], activeUserId: '', balance: { gjn: 0, goldenEagles: 0, silverLions: 0 }, premiumDays: 0, products: [] };
+const T = {
+  zh: {
+    title: 'WTOffline 本地商店', hint: '买完关闭本窗口，机库会自动刷新', toMarket: '前往交易所',
+    eagles: '金鹰', lions: '银狮', premium: '高级账户', premiumOff: '未开通', premiumLeft: '剩余 {days} 天',
+    tabPacks: '礼包载具', tabPremium: '高级账户', tabEagles: '金鹰', tabRedeem: '兑换码',
+    search: '搜索载具名称', allCountries: '全部国家', allRanks: '全部等级', rank: '{rank} 级',
+    containsEagles: '附赠 {n} 金鹰', containsPremium: '附赠 {days} 天高级账户', premiumDays: '{days} 天高级账户',
+    buy: '购买', owned: '已拥有', pickAccount: '请先选择账号', redeem: '兑换', codePlaceholder: '输入兑换码', empty: '没有符合条件的商品',
+  },
+  en: {
+    title: 'WTOffline Store', hint: 'Close this window after buying to refresh the hangar', toMarket: 'Go to Marketplace',
+    eagles: 'Golden Eagles', lions: 'Silver Lions', premium: 'Premium', premiumOff: 'inactive', premiumLeft: '{days} days left',
+    tabPacks: 'Vehicle packs', tabPremium: 'Premium Account', tabEagles: 'Golden Eagles', tabRedeem: 'Redeem code',
+    search: 'Search vehicles', allCountries: 'All nations', allRanks: 'All ranks', rank: 'Rank {rank}',
+    containsEagles: '+{n} Golden Eagles', containsPremium: '+{days} days of Premium Account', premiumDays: '{days} days of Premium Account',
+    buy: 'Buy', owned: 'Owned', pickAccount: 'Pick an account first', redeem: 'Redeem', codePlaceholder: 'Enter a code', empty: 'Nothing matches the filters',
+  },
+};
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const t = (key, params) => WtoUi.tr(T, key, params);
+const $ = (id) => document.getElementById(id);
+
+let state = { accounts: [], activeUserId: '', balance: { gjnCents: 0, goldenEagles: 0, silverLions: 0 }, premiumDays: 0, products: [], redeemHelp: [] };
 let currentTab = 'vehicle-pack';
 
-function showNotice(text, ok) {
-  const el = document.getElementById('notice');
-  el.textContent = text;
-  el.className = 'notice ' + (ok ? 'ok' : 'err');
+function applyStaticTexts() {
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  $('searchInput').placeholder = t('search');
+  $('codeInput').placeholder = t('codePlaceholder');
+  $('marketLink').href = WtoUi.pageLink('/trade.gaijin.net/');
 }
 
 async function loadState(userId) {
-  const qs = userId ? '?userId=' + encodeURIComponent(userId) : '';
-  const res = await fetch('/store/api/state' + qs);
-  state = await res.json();
+  state = await WtoUi.getJson('/store/api/state' + (userId ? '?userId=' + encodeURIComponent(userId) : ''));
+  if (userId && !state.activeUserId) return loadState('');
+  if (state.activeUserId) WtoUi.saveAccount(state.activeUserId);
   renderHeader();
-  populateFilters();
+  renderFilters();
   renderContent();
 }
 
 function renderHeader() {
-  const sel = document.getElementById('playerSelect');
-  sel.innerHTML = '';
-  for (const acc of state.accounts) {
-    const opt = document.createElement('option');
-    opt.value = acc.userId;
-    opt.textContent = acc.nick + ' (' + acc.login + ')';
-    if (acc.userId === state.activeUserId) opt.selected = true;
-    sel.appendChild(opt);
-  }
-  document.getElementById('gjnVal').textContent = state.balance.gjn.toLocaleString() + ' GJN';
-  document.getElementById('goldVal').textContent = state.balance.goldenEagles.toLocaleString();
-  document.getElementById('silverVal').textContent = state.balance.silverLions.toLocaleString();
-  document.getElementById('premVal').textContent = state.premiumDays > 0 ? ('剩余 ' + state.premiumDays + ' 天') : '未激活';
+  WtoUi.fillAccountSelect($('accountSelect'), state.accounts, state.activeUserId);
+  $('gjnVal').textContent = WtoUi.gjn(state.balance.gjnCents);
+  $('goldVal').textContent = WtoUi.num(state.balance.goldenEagles);
+  $('silverVal').textContent = WtoUi.num(state.balance.silverLions);
+  $('premVal').textContent = state.premiumDays > 0 ? t('premiumLeft', { days: state.premiumDays }) : t('premiumOff');
 }
 
-function populateFilters() {
-  const cSel = document.getElementById('countryFilter');
-  const prevC = cSel.value;
-  const countries = [...new Set(state.products.filter(p => p.country).map(p => p.country))];
-  cSel.innerHTML = '<option value="">全部国家</option>';
-  for (const c of countries) {
-    const opt = document.createElement('option');
-    opt.value = c;
-    opt.textContent = COUNTRY_NAMES[c] || c;
-    if (c === prevC) opt.selected = true;
-    cSel.appendChild(opt);
-  }
-  const rSel = document.getElementById('rankFilter');
-  const prevR = rSel.value;
-  const ranks = [...new Set(state.products.filter(p => p.rank).map(p => p.rank))].sort((a, b) => a - b);
-  rSel.innerHTML = '<option value="">全部等级</option>';
-  for (const r of ranks) {
-    const opt = document.createElement('option');
-    opt.value = String(r);
-    opt.textContent = '等级 ' + r;
-    if (String(r) === prevR) opt.selected = true;
-    rSel.appendChild(opt);
-  }
+function fillSelect(select, firstText, values, textOf) {
+  const previous = select.value;
+  select.innerHTML = '';
+  select.appendChild(new Option(firstText, ''));
+  for (const value of values) select.appendChild(new Option(textOf(value), String(value), false, String(value) === previous));
+}
+
+function renderFilters() {
+  const packs = state.products.filter((p) => p.kind === 'vehicle-pack');
+  fillSelect($('countryFilter'), t('allCountries'), [...new Set(packs.map((p) => p.country))], WtoUi.label);
+  fillSelect($('rankFilter'), t('allRanks'), [...new Set(packs.map((p) => p.rank))].sort((a, b) => a - b), (r) => t('rank', { rank: ROMAN[r] || r }));
+}
+
+function matchesFilters(product) {
+  if (product.kind !== currentTab) return false;
+  if (currentTab !== 'vehicle-pack') return true;
+  const country = $('countryFilter').value;
+  const rank = $('rankFilter').value;
+  const query = $('searchInput').value.trim().toLowerCase();
+  if (country && product.country !== country) return false;
+  if (rank && String(product.rank) !== rank) return false;
+  return !query || [product.title.zh, product.title.en, product.unitName].some((s) => (s || '').toLowerCase().includes(query));
 }
 
 function renderContent() {
   const isRedeem = currentTab === 'redeem';
-  document.getElementById('redeemPanel').style.display = isRedeem ? 'block' : 'none';
-  document.getElementById('grid').style.display = isRedeem ? 'none' : 'grid';
-  document.getElementById('packFilters').style.display = currentTab === 'vehicle-pack' ? 'flex' : 'none';
-  if (isRedeem) return;
+  $('redeemPanel').hidden = !isRedeem;
+  $('grid').hidden = isRedeem;
+  $('packFilters').hidden = currentTab !== 'vehicle-pack';
+  if (isRedeem) return renderRedeemHelp();
 
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const cFilter = document.getElementById('countryFilter').value;
-  const rFilter = document.getElementById('rankFilter').value;
-  const grid = document.getElementById('grid');
+  const grid = $('grid');
   grid.innerHTML = '';
+  const items = state.products.filter(matchesFilters);
+  if (items.length === 0) grid.innerHTML = '<div class="empty">' + WtoUi.escapeHtml(t('empty')) + '</div>';
+  for (const product of items) grid.appendChild(productCard(product));
+}
 
-  const items = state.products.filter(p => {
-    if (p.kind !== currentTab) return false;
-    if (currentTab === 'vehicle-pack') {
-      if (cFilter && p.country !== cFilter) return false;
-      if (rFilter && String(p.rank) !== rFilter) return false;
-      if (q && !(p.titleZh.toLowerCase().includes(q) || p.titleEn.toLowerCase().includes(q) || (p.unitName || '').toLowerCase().includes(q))) return false;
-    }
-    return true;
-  });
-
-  for (const item of items) {
-    const card = document.createElement('div');
-    card.className = 'card';
-    const details = [];
-    if (item.country) details.push((COUNTRY_NAMES[item.country] || item.country) + ' · 等级 ' + item.rank);
-    if (item.goldIncome) details.push('包含金鹰：' + item.goldIncome.toLocaleString());
-    if (item.premiumDays) details.push('包含高级账户：' + item.premiumDays + ' 天');
-    card.innerHTML = '<div><h3></h3><div class="meta"></div></div><div class="card-foot"><span class="price"></span><button class="buy"></button></div>';
-    card.querySelector('h3').textContent = item.titleZh;
-    card.querySelector('.meta').textContent = details.join(' ｜ ');
-    card.querySelector('.price').textContent = item.gjnCost + ' GJN';
-    const btn = card.querySelector('button');
-    if (item.owned) {
-      btn.textContent = '已拥有';
-      btn.disabled = true;
-    } else if (!state.activeUserId) {
-      btn.textContent = '请先登录游戏';
-      btn.disabled = true;
-    } else {
-      btn.textContent = '购买';
-      btn.onclick = () => buyItem(item.id);
-    }
-    grid.appendChild(card);
+function productCard(product) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  if (product.unitName) head.appendChild(WtoUi.iconImg('vehicle', product.unitName, 'vehicle-icon'));
+  const titles = document.createElement('div');
+  titles.innerHTML = '<h3 class="card-title"></h3><div class="card-sub"></div>';
+  titles.querySelector('.card-title').textContent = WtoUi.text(product.title);
+  if (product.country) {
+    const sub = titles.querySelector('.card-sub');
+    sub.appendChild(WtoUi.iconImg('flag', product.country, 'flag'));
+    sub.appendChild(document.createTextNode(WtoUi.label(product.country) + ' · ' + t('rank', { rank: ROMAN[product.rank] || product.rank })));
   }
+  head.appendChild(titles);
+  card.appendChild(head);
+
+  const contents = [];
+  if (product.kind === 'premium-gjn') contents.push(t('premiumDays', { days: product.premiumDays }));
+  else if (product.premiumDays) contents.push(t('containsPremium', { days: product.premiumDays }));
+  if (product.kind === 'vehicle-pack' && product.goldIncome) contents.push(t('containsEagles', { n: WtoUi.num(product.goldIncome) }));
+  if (contents.length) {
+    const list = document.createElement('ul');
+    list.className = 'contents';
+    for (const line of contents) list.appendChild(Object.assign(document.createElement('li'), { textContent: line }));
+    card.appendChild(list);
+  }
+
+  const foot = document.createElement('div');
+  foot.className = 'card-foot';
+  foot.innerHTML = '<span class="price"></span><button class="buy"></button>';
+  foot.querySelector('.price').textContent = WtoUi.gjn(product.gjnCostCents) + ' GJN';
+  const button = foot.querySelector('button');
+  button.textContent = product.owned ? t('owned') : state.activeUserId ? t('buy') : t('pickAccount');
+  button.disabled = product.owned || !state.activeUserId;
+  button.onclick = () => buy(product.id);
+  card.appendChild(foot);
+  return card;
 }
 
-async function buyItem(productId) {
-  const res = await fetch('/store/api/buy', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId: state.activeUserId, productId })
-  });
-  const data = await res.json();
-  showNotice(data.message, data.ok);
+function renderRedeemHelp() {
+  const list = $('redeemHelp');
+  list.innerHTML = '';
+  for (const line of state.redeemHelp) list.appendChild(Object.assign(document.createElement('li'), { textContent: WtoUi.text(line) }));
+}
+
+async function buy(productId) {
+  const result = await WtoUi.postJson('/store/api/buy', { userId: state.activeUserId, productId });
+  WtoUi.showNotice($('notice'), WtoUi.text(result.message), result.ok);
   await loadState(state.activeUserId);
 }
 
-document.getElementById('playerSelect').onchange = (e) => loadState(e.target.value);
-document.getElementById('searchInput').oninput = renderContent;
-document.getElementById('countryFilter').onchange = renderContent;
-document.getElementById('rankFilter').onchange = renderContent;
-for (const tab of document.querySelectorAll('.tab')) {
-  tab.onclick = () => {
-    for (const t of document.querySelectorAll('.tab')) t.classList.remove('active');
-    tab.classList.add('active');
-    currentTab = tab.dataset.tab;
-    renderContent();
-  };
-}
-document.getElementById('redeemBtn').onclick = async () => {
-  const code = document.getElementById('codeInput').value;
-  const res = await fetch('/store/api/redeem', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId: state.activeUserId, code })
-  });
-  const data = await res.json();
-  showNotice(data.message, data.ok);
-  if (data.ok) document.getElementById('codeInput').value = '';
+async function redeem() {
+  const result = await WtoUi.postJson('/store/api/redeem', { userId: state.activeUserId, code: $('codeInput').value });
+  WtoUi.showNotice($('notice'), WtoUi.text(result.message), result.ok);
+  if (result.ok) $('codeInput').value = '';
   await loadState(state.activeUserId);
+}
+
+$('accountSelect').onchange = (event) => loadState(event.target.value);
+$('searchInput').oninput = renderContent;
+$('countryFilter').onchange = renderContent;
+$('rankFilter').onchange = renderContent;
+$('redeemBtn').onclick = redeem;
+$('tabs').onclick = (event) => {
+  const tab = event.target.closest('.tab');
+  if (!tab) return;
+  for (const other of document.querySelectorAll('.tab')) other.classList.toggle('active', other === tab);
+  currentTab = tab.dataset.tab;
+  renderContent();
 };
 
-loadState('');
+applyStaticTexts();
+WtoUi.loadLabels().then(() => loadState(WtoUi.savedAccount()));
