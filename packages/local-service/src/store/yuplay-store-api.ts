@@ -77,7 +77,7 @@ export class YuplayStoreApi {
     const account = this.#account(form);
     if (!account) return yuplayAnswer('LOGINERROR', {}, 'item_purchase: unknown token');
     const rawPay = form.get('pay');
-    // YU2_PAY_NONE ("老福爷付过了", gui-patches/online-shop/free-offline-payment-method) omits `pay` in PurchaseAction::run.
+    // The free offline payment method passes YU2_PAY_NONE, so PurchaseAction::run omits `pay`.
     const payMethod = rawPay === null ? 'free' : rawPay.toLowerCase();
     if (payMethod !== 'gjn' && payMethod !== 'free') {
       return yuplayAnswer('BADPAYMENT', {}, `item_purchase: unsupported pay=${rawPay}`);

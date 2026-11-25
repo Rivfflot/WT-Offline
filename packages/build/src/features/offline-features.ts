@@ -9,8 +9,7 @@
  * every branch's base tutorial offer. `scripts/tutorials/tutorialsData.nut` gates air and naval
  * base tutorials on `AllowedToSkipBaseTutorials` and ground base tutorials (`lightTank`,
  * `lightTank_action`) on `AllowedToSkipBaseTankTutorials`; without both, `NextTutorialHandler`
- * hides its "do not ask me again" checkbox and close button until the tutorial is started once
- * (local verification).
+ * hides its "do not ask me again" checkbox and close button until the tutorial is started once.
  *
  * PaymentMethods: lets scripts/onlineShop/onlinePurchase.nut offer GJN payment directly
  * inside the Golden Eagles and Premium Account windows (stock game_settings.blk restricts it

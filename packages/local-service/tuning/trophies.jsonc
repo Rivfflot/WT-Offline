@@ -1,19 +1,19 @@
-// 经典战利品箱（功能清单 H 节"银狮补给箱""奖池载具直购"；implementation notes 第 7、8 节）。
-// 原版的箱子由服务器下发，客户端数据里没有；客户端按奖品权重自己算出并公示每项概率（calcTrophiesDropChance）。
+// Classic trophy chests, including Silver Lion supply chests and direct event vehicle purchases.
+// The server supplies chest definitions. The client uses calcTrophiesDropChance to display probabilities from the item weights.
 //
-// 每项奖品写一种：
-//   { "silverLions": 数量, "weight": 权重 }
-//   { "goldenEagles": 数量, "weight": 权重 }
-//   { "item": "道具名", "count": 张数, "weight": 权重 }                     道具名见 char.vromfs.bin config/items.blk
-//   { "itemsOfType": "道具类型", "pick": 取几种, "count": 每种张数, ... }   类型：rateBooster、wager、universalSpare 等；只取永久道具，按名字排序后取前几种
-//   { "eventVehicles": { "minRank": 1, "maxRank": 3, "pick": 4 }, ... }    活动载具（不在交易所卖的），按等级、国家、名字排序后各国轮流取
-// 一组奖品（itemsOfType、eventVehicles）写 "weightEach"（每项的权重）或 "weightTotal"（整组的权重，平分给每项）。
-// 已拥有的载具不会被抽到。
+// Use one entry format per reward.
+//   { "silverLions": <amount>, "weight": <weight> }
+//   { "goldenEagles": <amount>, "weight": <weight> }
+//   { "item": "<item name>", "count": <quantity>, "weight": <weight> } uses an item name from config/items.blk in char.vromfs.bin.
+//   { "itemsOfType": "<type>", "pick": <items to select>, "count": <quantity per item>, ... } takes the first permanent items by name.
+//   { "eventVehicles": { "minRank": 1, "maxRank": 3, "pick": 4 }, ... } selects non-market event vehicles by rank, nation rotation, and name.
+// For grouped rewards, weightEach applies to each reward and weightTotal is divided evenly across the group.
+// Owned vehicles are excluded from the draw.
 {
   "supplyTrophies": [
     {
-      // 银狮补给箱。价格和奖品权重来自原作者项目 data/offline-crate-rules.json（silverPerDraw、rawWeights，
-      // 权重相加为 100，即每抽的百分比）。原作者的"50 GJN"奖品（权重 0.01）在经典战利品箱里没有对应的奖品类型，没有放进来。
+      // The Silver Lion chest uses silverPerDraw and rawWeights from the reference offline-crate-rules.json.
+      // The reference weights sum to 100. The classic trophy format has no GJN reward, so the 50 GJN entry is omitted.
       "id": "wto_silver_supply_trophy",
       "iconStyle": "small_wooden_box",
       "silverLions": 60000,
@@ -33,7 +33,7 @@
       ]
     },
     {
-      // 老兵补给箱：原作者没有对应的箱子，离线版自定。
+      // The Veteran Supply Chest uses offline-specific prices and rewards.
       "id": "wto_veteran_supply_trophy",
       "iconStyle": "big_chest",
       "silverLions": 150000,
@@ -49,6 +49,6 @@
     }
   ],
 
-  // 奖池载具直购：每辆活动载具一个只能买一次的箱子，用金鹰买。价格来自原作者 offline-crate-rules.json 的 directVehiclePriceGE。
+  // Each event vehicle has a one-time Golden Eagle purchase. The price comes from directVehiclePriceGE in the reference chest rules.
   "directVehicles": { "goldenEagles": 20000 }
 }

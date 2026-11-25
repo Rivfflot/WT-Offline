@@ -1,44 +1,44 @@
-// 联队（功能清单 I 节；implementation notes 第 1～3 节）。原版的联队名录、活跃度结算由服务器维护，这里都是离线版的取值。
+// Local squadron catalogue and activity rules.
 {
-  // 活跃度和联队研发点。前四项本地服务原样写进联队信息回复给客户端（maxActivityPerPeriod、maxClanActivity、rewardPeriodDays、historyDepth）。
+  // Set activity and squadron RP. The service reports maxActivityPerPeriod, maxClanActivity, rewardPeriodDays, and historyDepth in squadron replies.
   "activity": {
-    "maxPerPeriod": 360,             // 每个结算周期的活跃度上限
-    "squadronRpPerFullPeriod": 20000, // 活跃度满额时一个周期得到的联队研发点
-    "rewardPeriodDays": 3,            // 结算周期（天）
-    "historyDepthDays": 14,           // 客户端显示的活跃度历史长度（天）
-    // 玩家加入或创建联队时直接给几个满额周期的记录，不用真等几天就能研发联队载具（implementation notes 第 3.4 节）
+    "maxPerPeriod": 360,             // Activity cap per reward period.
+    "squadronRpPerFullPeriod": 20000, // Squadron RP awarded for a full activity period.
+    "rewardPeriodDays": 3,            // Reward period in days.
+    "historyDepthDays": 14,           // Activity history displayed by the client, in days.
+    // Seed full periods on creation or joining so squadron research can start immediately.
     "startingPeriods": 3
   },
 
-  // 成员上限：正式联队，以及战斗群（battalion）刚建立时的上限（战斗群扩编的费用和步长来自游戏数据 warpoints.blk）
+  // Set the full squadron cap and initial battalion cap. Expansion cost and step size are read from warpoints.blk.
   "memberLimits": { "normal": 128, "battalionInitial": 10 },
 
-  // 联队排行榜上显示的周期活跃度 = min(maxActivity, 成员当前活跃度之和 × activityMultiplier)，让几名 NPC 也能显示出满编联队的规模
+  // Displayed leaderboard activity is min(maxActivity, summed member activity * activityMultiplier), so small NPC rosters can represent full squadrons.
   "leaderboard": { "activityMultiplier": 10, "maxActivity": 100000 },
 
-  // 玩家新建联队的编号从这里开始
+  // Starting ID for player-created squadrons.
   "firstNewClanId": 600001,
 
-  // 玩家的个人联队评分（街机、历史、全真）：自己建队时、加入别人的联队时
+  // Personal arcade, realistic, and simulator squadron ratings for squadron creation and joining.
   "playerRating": {
     "founder": { "arc": 1500, "hist": 1500, "sim": 1500 },
     "joiner": { "arc": 1450, "hist": 1500, "sim": 1400 }
   },
 
-  // 第一次运行时生成的预置联队（<数据目录>/clans.json 不存在时）
+  // Seed these squadrons when clans.json does not yet exist in the data directory.
   "presetClans": {
-    "createdDaysAgo": 180,       // 第一支预置联队的建立时间；每支联队再加上自己的 createdAfterDays
+    "createdDaysAgo": 180,       // Age of the first seeded squadron before applying each squadron's createdAfterDays offset.
     "memberJoinSpacingMinutes": 60,
-    // 每支预置联队的累计战绩（客户端联队信息里的统计）
+    // Lifetime stats displayed for each seeded squadron.
     "stats": {
       "akills_arc": 4280, "akills_hist": 6150, "akills_sim": 1420,
       "gkills_arc": 7890, "gkills_hist": 11240, "gkills_sim": 2680,
       "deaths_arc": 5120, "deaths_hist": 6890, "deaths_sim": 1950,
       "ftime_arc": 18400, "ftime_hist": 32600, "ftime_sim": 8900
     },
-    // NPC 成员的个人评分 = max(下限, 联队评分 − 排位序号 × 步长)，按街机、历史、全真分别算
+    // For each game mode, subtract the rank offset from the squadron rating and use the configured minimum as the lower bound.
     "memberRating": { "step": { "arc": 45, "hist": 50, "sim": 40 }, "floor": { "arc": 800, "hist": 850, "sim": 700 } },
-    // role：LEADER（指挥官）、DEPUTY（副指挥官）、OFFICER（军官）、SERGEANT（军士）、REGULAR（普通成员）；activity 是当前周期活跃度
+    // role is LEADER, DEPUTY, OFFICER, SERGEANT, or REGULAR. activity is the current period's activity.
     "clans": [
       {
         "id": "500001", "tag": "[WTOF]", "name": "War Thunder Offline Guard", "type": "normal",

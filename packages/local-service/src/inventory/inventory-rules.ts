@@ -258,7 +258,7 @@ export function buyMarketplaceCoupon(
   return { ok: true, item: grantExternalItem(profile, itemdefId, quantity) };
 }
 
-/** Direct free marketplace coupon claim ("老福爷付过了") without deducting GJN. */
+/** Claim a marketplace coupon with the free offline payment method. */
 export function buyFreeMarketplaceCoupon(
   profile: BlkBlock,
   catalogue: InventoryCatalogue,

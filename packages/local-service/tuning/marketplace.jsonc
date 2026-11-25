@@ -1,16 +1,16 @@
-// 本地交易所（功能清单 G 节"市场"；implementation notes 第 6、8 节）：用 GJN 买兑换券，买到的券进游戏库存。
-// GJN 可以写两位小数（官方 GJN 价格等于美元价格）。
+// The local marketplace sells coupons for GJN and places purchases in the game inventory.
+// GJN supports two decimal places and uses the official USD-equivalent prices.
 {
-  // 每次最多买几张
+  // Maximum coupon quantity per purchase.
   "maxPerPurchase": 20,
 
-  // 卖给系统时扣除的手续费比例（0～0.99）。官方交易所的手续费是 15%（classInfo.market_fee = 0.15）。
+  // Fee withheld when selling coupons back to the system, from 0 to 0.99. The official marketplace fee is 15% (classInfo.market_fee = 0.15).
   "sellFeeRate": 0.15,
 
-  // 载具券（shop.blk 里有 marketplaceItemdefId 的载具）
+  // Vehicle coupons use vehicles with a marketplaceItemdefId in shop.blk.
   "vehicleCoupons": {
-    // 单辆车的价格（GJN）。来源：官方交易所快照 implementation notes
-    // （2026-11-26，取最低卖价；无人在售时取最高求购价）；快照里没有的车保留原作者 2026-11-02 的记录。
+    // Per-vehicle GJN prices use implementation notes.
+    // Use the lowest sell listing or the highest buy order when no sell listing exists. Keep the 2026-11-02 reference price for unmatched vehicles.
     "byVehicle": {
       "a6m6c": 27.96,
       "a_7k": 91.9,
@@ -246,18 +246,18 @@
       "yak-3_eremin": 35.0,
       "yak-9t_france": 37.8
     },
-    // 上表没有的载具（例如游戏更新新加的）按等级定价：取第一个 upToRank 不小于载具等级的档位。离线版自定。
+    // For unlisted vehicles, use the first upToRank tier at or above the vehicle's rank.
     "byRank": [
       { "upToRank": 1, "gjn": 8 }, { "upToRank": 2, "gjn": 14 }, { "upToRank": 3, "gjn": 22 }, { "upToRank": 4, "gjn": 35 },
       { "upToRank": 5, "gjn": 48 }, { "upToRank": 6, "gjn": 59 }, { "upToRank": 7, "gjn": 69 }, { "upToRank": 99, "gjn": 75 }
     ],
-    // 券的品质（决定名字颜色），按载具等级。离线版自定。
+    // Vehicle rank determines coupon rarity and the displayed name color.
     "qualityByRank": [ { "upToRank": 3, "quality": 2 }, { "upToRank": 5, "quality": 3 }, { "upToRank": 99, "quality": 4 } ]
   },
 
-  // 外观券和解锁券：每类一个价格（GJN）和品质。离线版自定。
+  // Cosmetic and unlock coupon prices and rarities have category defaults.
   "cosmeticCoupons": {
-    // 按资源名（贴花、挂件、头像解锁名）单独定价（GJN），来源同上快照；没有的按下面各类默认价。
+    // Resource-specific GJN prices use the same snapshot. Unlisted resources use the category default.
     "byResource": {
       "akms_ag": 0.55,
       "aks_74u": 0.88,

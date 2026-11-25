@@ -1,4 +1,4 @@
-/** Typed content of tuning/new-profile.jsonc: a new save's starting money (local verification). */
+/** Typed starting balances loaded from tuning/new-profile.jsonc. */
 import type { TuningReader } from '../tuning/tuning-reader.ts';
 import type { Balance } from './profile-currency.ts';
 

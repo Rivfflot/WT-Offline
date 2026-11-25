@@ -102,5 +102,74 @@ const WtoUi = (() => {
     element.className = 'notice ' + (ok ? 'ok' : 'err');
   }
 
-  return { lang, query, text, tr, num, gjn, escapeHtml, label, getJson, postJson, loadLabels, iconImg, savedAccount, saveAccount, clearSavedAccount, fillAccountSelect, pageLink, showNotice };
+  // Resolve images from the player's asset pack, reachable public URLs, or local game data.
+  const ONLINE_PROBE = 'https://static-ggc.gaijin.net/units/ussr_object_292.png';
+  let officialImages = { base: 'https://static-ggc.gaijin.net/', byKey: {} };
+  let packIndex = new Set();
+  let online = false;
+
+  /** Load the official image table, the asset pack index and probe the official site (2.5 s at most). */
+  async function loadImageSources() {
+    const table = fetch('/_wto/ui/official-images.json').then((r) => r.json()).then((j) => { officialImages = j; }).catch(() => {});
+    const pack = fetch('/_wto/ui/asset-pack/index.json').then((r) => (r.ok ? r.json() : [])).then((list) => { packIndex = new Set(list); }).catch(() => {});
+    const probe = new Promise((resolve) => {
+      const img = new Image();
+      const timer = setTimeout(() => resolve(false), 2500);
+      img.onload = () => { clearTimeout(timer); resolve(true); };
+      img.onerror = () => { clearTimeout(timer); resolve(false); };
+      img.src = ONLINE_PROBE + '?t=' + Date.now();
+    }).then((ok) => { online = ok; });
+    await Promise.all([table, pack, probe]);
+  }
+
+  /** Candidate image sources for official URLs: asset-pack copies first, then (if online) the URLs. */
+  function sourcesFor(urls) {
+    const out = [];
+    for (const url of urls) {
+      const key = url.replace(/^https?:\/\//, '');
+      if (packIndex.has(key)) out.push('/_wto/ui/asset-pack/' + key);
+    }
+    if (online) out.push(...urls);
+    return out;
+  }
+
+  /** An <img> that walks through `sources` and ends at `fallback` (a local URL) or hides itself. */
+  function tieredImg(sources, fallback, className) {
+    const img = document.createElement('img');
+    img.className = className;
+    img.alt = '';
+    const queue = [...sources, ...(fallback ? [fallback] : [])];
+    const next = () => {
+      const src = queue.shift();
+      if (src) img.src = src; else img.style.visibility = 'hidden';
+    };
+    img.onerror = next;
+    next();
+    return img;
+  }
+
+  const officialUrl = (key) => (officialImages.byKey[key] ? officialImages.base + officialImages.byKey[key] : '');
+
+  /** A vehicle picture: market render, encyclopedia render, then the game's silhouette. */
+  function vehicleImg(unitName, className) {
+    const urls = [officialUrl(unitName), 'https://static.encyclopedia.warthunder.com/images/' + unitName.toLowerCase() + '.png'].filter(Boolean);
+    return tieredImg(sourcesFor(urls), '/_wto/ui/vehicle/' + encodeURIComponent(unitName) + '.svg', className);
+  }
+
+  /** An item picture by its resource key (decal, attachable, avatar), with an optional local fallback. */
+  function itemImg(key, fallback, className) {
+    const url = officialUrl(key);
+    return tieredImg(sourcesFor(url ? [url] : []), fallback, className);
+  }
+
+  /** A store product picture by its official store GUID, then a fallback. */
+  function storeImg(guid, fallback, className) {
+    const urls = guid ? ['https://static-store.gaijin.net/img/items/' + guid + '.jpg'] : [];
+    return tieredImg(sourcesFor(urls), fallback, className);
+  }
+
+  return {
+    lang, query, text, tr, num, gjn, escapeHtml, label, getJson, postJson, loadLabels, iconImg, savedAccount, saveAccount,
+    clearSavedAccount, fillAccountSelect, pageLink, showNotice, loadImageSources, vehicleImg, itemImg, storeImg, tieredImg,
+  };
 })();

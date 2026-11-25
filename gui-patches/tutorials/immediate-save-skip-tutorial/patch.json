@@ -9,7 +9,7 @@
   },
 
   "derivation": {
-    "requirement": "用户反馈（反馈20261125.md，原话 129 方案 A）：新手教程询问窗设置「不再询问」后应稳定持久化，不应在重启游戏后反复重弹。",
+    "requirement": "Persist the tutorial opt-out immediately so it remains set when the client restarts.",
     "cause": "原版 saveLocalByAccount 默认回调 saveProfile()（scripts/clientState/saveProfile.nut SAVE_TIMEOUT = 60000）仅启动 60 秒延迟定时器，期间既不写本地磁盘也不向本地服务发送请求；若 60 秒内进程异常退出或被外部终止，跳过标记即丢失。",
     "lighter_options_ruled_out": [
       "仅靠本地服务：勾选后的 60 秒窗口内客户端不发出任何网络请求，本地服务无从获知勾选状态。"

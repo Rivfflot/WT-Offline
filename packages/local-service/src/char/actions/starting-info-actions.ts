@@ -19,8 +19,8 @@
  * has a chosen vehicle type but no chosen country (scripts/tutorials.nut checkTutorialOnStart:
  * needAutoStartTutorial = !hasRunTutorialDialog(), which is false while
  * scripts/user/newbieTutorialDisplay.nut reqFirstCountryChoice() holds). With the country
- * chosen, they offer the tutorial instead, which the player may skip (local verification; the
- * skip itself is the feature AllowedToSkipBaseTutorials, set by the build).
+ * chosen, they offer the tutorial. The build enables AllowedToSkipBaseTutorials so the
+ * player can skip it.
  */
 import { findParam } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';

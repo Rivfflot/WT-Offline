@@ -4,7 +4,7 @@
  *   weaponPresets{
  *     fa_18d_late{
  *       custom0{
- *         name:t="编组方案 #1"
+ *         name:t="Custom preset #1"
  *         Weapon{ preset:t="aim_120_default_slot4" slot:i=4 }
  *         ...
  *       }

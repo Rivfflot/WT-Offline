@@ -1,7 +1,7 @@
-// 离线版自定的上限（原版由服务器决定，客户端数据里没有）。游戏规定的上限（例如备用载具最多 100 个，scripts/weaponry/weaponryConsts.nut）不在这里，按游戏的来。
+// Limits defined by the offline service. Limits enforced by the game, such as the spare cap in weaponryConsts.nut, are defined separately.
 {
-  // 一次最多买几张经典道具（cln_buy_item 的数量）
+  // Maximum classic item quantity per cln_buy_item purchase.
   "itemPiecesPerPurchase": 1000,
-  // 存档里最多保留几条开箱记录（userlogs，客户端用它播放开箱动画、核对奖品），超出的删最早的
+  // Maximum retained chest records. The client uses userlogs for chest animations and rewards. Older entries are evicted first.
   "userLogsKept": 80
 }

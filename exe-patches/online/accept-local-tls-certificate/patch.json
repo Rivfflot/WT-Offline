@@ -8,7 +8,7 @@
   },
 
   "derivation": {
-    "requirement": "handover 6.1 方案 B（用户原话 82、115）与功能清单 G「礼包商店」「兑换码」。被 wto_ws.dll 改道到本地服务的 https 请求（api.gaijinent.com 的 GJN 付款、商品信息、兑换码等）必须能完成 TLS 握手并把请求送达本地服务。",
+    "requirement": "HTTPS requests routed to the local service must complete their TLS handshake for purchases, product information, and code redemption.",
     "cause": "network.blk 的 enableSslCertCheck 只被 0x155c950 的 4 个调用点读取；dagor.http（httpRequest）等请求不读它，保留了 libcurl 默认的证书链和主机名校验。实测日志：newsfeed.gap.gaijin.net 握手后报 SSL peer certificate or SSH remote key was not OK。",
     "lighter_options_ruled_out": [
       "network.blk 的 enableSslCertCheck：已设为 false，但 dagor.http 等路径根本不读取这个配置。",

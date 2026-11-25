@@ -1,2 +1,84 @@
-/* Marketplace page only; the shared layout is /_wto/ui/common.css. */
-.card-title.quality { color: var(--quality, var(--text)); }
+/* Local marketplace page, laid out like the official Gaijin Market (implementation notes
+   section 4; Chromium 100: no :has(), container queries or CSS nesting). Fonts fall back to system fonts. */
+:root {
+  --bg: #1c1f23; --surface: #272a2e; --lift: #2e3238; --cyan: #31e3ee; --red: #bf2d36; --green: #2a826d;
+  --text: #cbd7dc; --muted: #ffffff80; --hair: #ffffff0d; --disabled: #ffffff24;
+  --font: Inter, "Source Sans Pro", "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/18px var(--font); min-width: 1024px; }
+::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: var(--disabled); border-radius: 4px; }
+
+.head { position: sticky; top: 0; z-index: 100; height: 72px; display: flex; align-items: center; padding: 8px 16px 4px; background: var(--surface); }
+.logo { display: flex; flex-direction: column; color: #fff; }
+.logo-top { font-size: 16px; font-weight: 500; opacity: 0.8; line-height: 18px; }
+.logo-main { font-size: 22px; font-weight: 700; line-height: 24px; letter-spacing: 0.02em; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.nav-item { display: flex; align-items: center; gap: 6px; height: 40px; padding: 10px 8px; border-radius: 8px; color: var(--text); text-decoration: none; }
+.nav-item:hover { background: var(--hair); }
+.nav-item.muted { color: var(--muted); }
+.wallet b { color: #ffda7c; font-size: 16px; }
+.coin { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a8, #d9a43a 70%); }
+.nav-select { height: 40px; padding: 0 10px; border: none; border-radius: 8px; background: var(--lift); color: #fff; font: inherit; }
+
+.layout { display: flex; gap: 24px; padding: 24px; align-items: flex-start; }
+.filters { flex: none; width: 250px; padding: 16px; border-radius: 5px; background: var(--surface); font-family: "Golos UI", var(--font); position: sticky; top: 96px; }
+.filters-caption { color: #fff; font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
+.filter-group { padding: 10px 0; border-top: 1px solid var(--hair); }
+.filter-group h3 { margin: 0 0 8px; color: #fff; font-size: 14px; font-weight: 600; }
+.filter-group select { width: 100%; height: 34px; border: none; border-radius: 5px; background: var(--lift); color: #fff; font: inherit; padding: 0 8px; }
+.check { display: flex; align-items: center; gap: 8px; height: 24px; font-size: 15px; cursor: pointer; }
+.check input { accent-color: var(--cyan); }
+
+.screen { flex: 1; min-width: 0; }
+.controls { display: flex; gap: 16px; align-items: center; height: 48px; }
+.search { flex: 1; max-width: 420px; }
+.search input { width: 100%; height: 48px; padding: 8px 16px; border: none; border-radius: 8px; background: #06090d4f; color: #fff; font: 16px var(--font); box-shadow: inset 0 -1px #ffffff1a; outline: none; }
+.search input:focus { background: #06090d9e; box-shadow: inset 0 -1px #ffffff4d; }
+.control { margin-left: auto; min-width: 180px; height: 40px; border: none; border-radius: 5px; background: var(--surface); color: #fff; font: inherit; padding: 0 10px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; margin: 24px 0; }
+.lot { position: relative; display: flex; flex-direction: column; height: 352px; max-width: 260px; border-radius: 5px; background: var(--surface); overflow: hidden; cursor: pointer; transition: transform 0.15s; }
+.lot:hover { transform: translateY(-2px); }
+.lot.highlight { outline: 2px solid var(--cyan); }
+.rarity { position: absolute; left: 0; right: 0; top: 0; height: 45%; opacity: 0.35; }
+.rarity::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: inherit; opacity: 1; }
+.lot-image { position: relative; height: 180px; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.lot-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.lot-meta { position: relative; padding: 0 14px; }
+.project { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.project img { width: 16px; height: 11px; }
+.lot-name { height: 53px; margin: 8px 0; color: #fff; font-size: 16px; line-height: 20px; overflow: hidden; word-break: break-word; }
+.lot-stats { margin-top: auto; padding: 0 14px 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.lot-held { color: var(--cyan); font-size: 13px; }
+.lot-price { color: #fff; font-size: 17px; font-weight: 600; }
+.lot-price small { color: #2dd4aa; font-size: 12px; font-weight: 400; margin-right: 4px; }
+.empty { color: var(--muted); padding: 40px 0; }
+
+.notice { display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: var(--surface); }
+.notice.ok { display: block; color: #2dd4aa; } .notice.err { display: block; color: #ff6b73; }
+
+.modal { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; background: #0b0f16db; }
+.card-detail { position: relative; width: 960px; margin: 45px auto; border-radius: 5px; background: var(--surface); box-shadow: 0 24px 32px #00000061; overflow: hidden; }
+.detail-glow { height: 2px; box-shadow: 0 6px 16px var(--glow); background: var(--glow); }
+.detail-title { margin: 29px 64px 16px 24px; color: #fff; font-size: 24px; font-weight: 400; }
+.detail-close { position: absolute; top: 2px; right: 0; width: 40px; height: 40px; border: none; background: #0000002b; color: #fff; font-size: 22px; cursor: pointer; }
+.detail-info { display: flex; gap: 24px; padding: 0 24px; }
+.detail-image { flex: none; width: 440px; height: 260px; display: flex; align-items: center; justify-content: center; border-radius: 5px; background: radial-gradient(50% 50% at 50% 50%, #272a2e99 0%, #272a2ef0 85%, #272a2e 100%), var(--glow); }
+.detail-image img { max-width: 92%; max-height: 92%; object-fit: contain; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 4px 10px; border-radius: 2px; color: #000; font-size: 12px; font-weight: 600; }
+.tag.game { background: #12151a9e; color: #fff; }
+.detail-desc { margin-top: 12px; color: var(--text); }
+.orders { display: flex; padding: 32px 24px; gap: 24px; }
+.orders > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.big { width: 280px; height: 56px; border: none; border-radius: 5px; color: #fff; font: 700 16px var(--font); cursor: pointer; }
+.big.sell { background: var(--green); box-shadow: 0 4px 8px #00392c80; }
+.big.buy { background: var(--red); box-shadow: 0 4px 8px #7b000080; }
+.big.free { background: transparent; border: 1px solid #ffda7c; color: #ffda7c; box-shadow: none; height: 44px; }
+.big:disabled { background: var(--disabled); color: #ffffff66; border-color: transparent; box-shadow: none; cursor: default; }
+.totals { color: var(--muted); font-size: 15px; text-align: center; }
+.totals b { color: #fff; }
+.ticker { padding: 16px 64px; background: #0000001a; color: var(--text); font-weight: 600; }

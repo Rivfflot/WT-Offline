@@ -1,5 +1,5 @@
 /**
- * Local accounts behind the login service (implementation notes, "本地账号").
+ * Local accounts behind the login service.
  *
  * Signing in with a login name that does not exist yet registers it with the password given;
  * later sign-ins must use the same password. Accounts are kept in <data>/accounts.json.

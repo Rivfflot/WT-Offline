@@ -1,4 +1,4 @@
-// 新存档的初始货币（原话 98：新存档初始 500 金鹰、15 万银狮，和正版新账号一样）。gjn 可以写两位小数。
+// Starting balances for a new save. GJN supports two decimal places.
 {
   "silverLions": 150000,
   "goldenEagles": 500,

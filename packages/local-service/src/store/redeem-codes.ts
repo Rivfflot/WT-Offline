@@ -1,7 +1,6 @@
 /**
- * Redeem codes and offline cheat codes (implementation notes section G; implementation notes section
- * 5.3; local verification). Which codes exist and what they grant is tuning
- * (tuning/redeem-codes.jsonc); the texts shown to the player are built from those values.
+ * Load redemption codes and their rewards from tuning/redeem-codes.jsonc. Player-facing
+ * descriptions use the same values.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { LocalizedText } from '../game-data/datasets/unit-names.ts';

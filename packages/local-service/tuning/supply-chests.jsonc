@@ -1,12 +1,12 @@
-// 新版库存里的银狮补给箱（道具商店里用银狮买，开箱掉落兑换券或经典道具；implementation notes 第 6～8 节）。
-// 原作者没有对应的箱子，下面的数值都是离线版自定。
+// External inventory supply chests cost Silver Lions and award coupons or classic items.
+// The offline service defines these chest prices and rewards.
 //
-// 每组奖品写一种，"weightEach" 是组里每一项的权重：
-//   { "classicItems": { "recyclePart": 零件编号, "pick": 取几种 } }   经典道具包装券，按回收零件分类（299000 备用载具、299001 加成卡、299002 折扣、299003 任务令、299004 合同），按名字排序后取前几种
-//   { "coupons": { "kind": "skin|decal|attachable", "skip": 跳过前几张, "pick": 取几张 } }   外观兑换券，按编号排序
-//   { "marketVehicles": { "minRank": 1, "maxRank": 4, "pick": 6 } }  交易所载具券，按等级、国家、名字排序后各国轮流取
+// Use one entry format per reward group. weightEach applies to each selected item.
+//   classicItems selects permanent item coupons by recyclePart, then takes the first pick items by name. See recycling.jsonc for part IDs.
+//   coupons selects cosmetic coupons by kind, then applies skip and pick in item ID order.
+//   marketVehicles selects vehicle coupons within the rank range, rotating by nation and ordering by rank and name.
 {
-  // 开箱一次最多买几个（游戏道具商店里的数量上限）
+  // Maximum number of chests per purchase in the in-game item shop.
   "maxPerPurchase": 10,
   "chests": [
     {

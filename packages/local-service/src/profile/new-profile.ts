@@ -1,7 +1,7 @@
 /**
  * A new account's profile: Gaijin's own new-account template from the player's game files
  * (config/default_user.blk), plus the offline starting content (starting-content.ts) and the
- * starting money (tuning/new-profile.jsonc; local verification), which the template does not have.
+ * starting balances defined separately in tuning/new-profile.jsonc.
  */
 import type { BlkBlock } from '@wto/blk';
 import { setGjnCents, setGoldenEagles, setSilverLions } from './profile-currency.ts';

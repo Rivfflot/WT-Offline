@@ -1,12 +1,12 @@
-// 本地商店的商品和价格（功能清单 G 节；implementation notes 第 5、8 节）。
-// 原版的这些价格由 Gaijin 服务器下发，游戏文件里没有；这里是离线版的取值，出处见 implementation notes 第 8 节。
+// Local store products and prices.
+// The stock store receives prices from the server. The offline price sources are documented in implementation notes.
 {
-  // GJN 价格一律是官方 Gaijin 商店的美元价，1 GJN = 1 美元（用户原话 121）。
+  // GJN prices use the official USD prices at 1 GJN per USD.
 
-  // 金鹰包：用 GJN 买（游戏内的付款窗口、本地网页商店）。
-  // id 必须和游戏 aces.vromfs.bin 的 config/gui.blk bundles/guid 里的名字一致，游戏靠它找到商品。
-  // 档位和价格按官方商店 catalog.php?category=GoldenEagles（2026-11-25）：官方只卖这 6 档（gui.blk 里另有 500、15000、20000 三档，官方不卖）；
-  // 5000 以上三档官方页面同时标原价和现价（$33、$66、$165），这里取现价。
+  // Golden Eagle packs use GJN in both the in-game payment dialog and the local web store.
+  // The id must match the entry in bundles/guid in config/gui.blk from aces.vromfs.bin.
+  // These six tiers were available in the official GoldenEagles catalogue on 2026-11-25.
+  // For tiers of 5,000 Eagles or more, use the listed sale price instead of the original price.
   "goldenEaglePacks": [
     { "id": "eagles150", "goldenEagles": 150, "gjn": 0.99 },
     { "id": "eagles1000", "goldenEagles": 1000, "gjn": 6.6 },
@@ -16,7 +16,7 @@
     { "id": "eagles25000", "goldenEagles": 25000, "gjn": 114 }
   ],
 
-  // 银狮包：在游戏内的货币商店里用金鹰买。数值来自原作者项目 backend/COMMERCE.md（原作者注明出处是社区 wiki wikiwiki.jp 的"課金"页）。
+  // Silver Lion packs cost Golden Eagles. The reference pricing table cites the community wiki's pricing page.
   "silverLionPacks": [
     { "id": "warpoints1k", "silverLions": 1000, "goldenEagles": 3 },
     { "id": "warpoints11k", "silverLions": 11000, "goldenEagles": 30 },
@@ -26,7 +26,7 @@
     { "id": "warpoints1300k", "silverLions": 1300000, "goldenEagles": 3000 }
   ],
 
-  // 高级账户：在游戏内的高级账户窗口里用金鹰买。
+  // These premium account terms are purchased with Golden Eagles in the game.
   "premiumForGoldenEagles": [
     { "id": "prem_1d", "days": 1, "goldenEagles": 190 },
     { "id": "prem_7d", "days": 7, "goldenEagles": 690 },
@@ -36,20 +36,20 @@
     { "id": "prem_365d", "days": 365, "goldenEagles": 14900 }
   ],
 
-  // 高级账户：用 GJN 买。id 必须和构建写进 gui.blk 的名字一致（packages/build/src/main-pack.ts EXTRA_STORE_BUNDLE_GUIDS）。
-  // 档位和价格按官方商店 catalog.php?category=PremiumAccount（2026-11-25）。
+  // These premium account terms are purchased with GJN. Their IDs must match the build's bundle GUID entries.
+  // Terms and prices use the official PremiumAccount catalogue from 2026-11-25.
   "premiumForGjn": [
     { "id": "wto_prem_20d", "days": 20, "gjn": 7.49 },
     { "id": "wto_prem_60d", "days": 60, "gjn": 19.99 },
     { "id": "wto_prem_180d", "days": 180, "gjn": 39.99 }
   ],
 
-  // 礼包载具：按官方礼包售卖（多车礼包一次给多辆车及附赠内容，其余科技树礼包车每辆车一个礼包），用 GJN 买（或用"老福爷付过了"直接买下）。
+  // Vehicle packs contain one or more vehicles and their bonuses. The local store supports GJN and free offline payment.
   "vehiclePacks": {
-    // 多车礼包（5 个三车礼包、9 个国家的新手礼包；用户原话 123 方案 A）：买下一次发放列表中全部载具及附赠的金鹰、高级账户天数、银狮。
-    // 这里列出的载具不再另外生成单车礼包。名称不手写，运行时从玩家的游戏语言包读取：
-    //   - groupKey：取 lang/units.csv 的科技树折叠组名（如 shop/group/germ_tiger_east_west_group）拼成礼包名；
-    //   - starter: true：取第一辆车所属国家在 lang/menu.csv 的国家名拼成新手礼包名。
+    // Multi-vehicle and national starter packs grant the listed vehicles, Golden Eagles, premium time, and Silver Lions in one purchase.
+    // Vehicles in these packs are excluded from single-vehicle packs. Pack names are generated from game localization data.
+    //   groupKey uses the tech tree group name from lang/units.csv, such as shop/group/germ_tiger_east_west_group.
+    //   starter uses the first vehicle's country name from lang/_common_languages.csv.
     "multiVehiclePacks": [
       {
         "id": "wto_pack_two_fronts",
@@ -173,9 +173,9 @@
         "silverLions": 120000
       }
     ],
-    // 默认内容按载具等级：取第一个 upToRank 不小于载具等级的档位。
-    // 只用于官方价格查不到的车（implementation notes 第 8 节）。每档取官方礼包在该等级最常见的价格和附赠内容；
-    // 2 级官方没有单车礼包，按上面的规则落到 3 级那档。
+    // Choose the first upToRank tier that includes the vehicle's rank.
+    // Fallback tiers use the most common official price and pack contents when an exact official price is unavailable.
+    // Rank II falls under the rank III tier because the official catalogue has no rank II single-vehicle pack.
     "byRank": [
       { "upToRank": 1, "gjn": 4.99, "goldenEagles": 0, "premiumDays": 7 },
       { "upToRank": 3, "gjn": 34.99, "goldenEagles": 1000, "premiumDays": 15 },
@@ -185,9 +185,9 @@
       { "upToRank": 7, "gjn": 69.99, "goldenEagles": 2500, "premiumDays": 20 },
       { "upToRank": 99, "gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30 }
     ],
-    // 单辆车的礼包内容，覆盖按等级的默认值；键是载具名（char.vromfs.bin config/wpcost.blk）。
-    // 价格是官方礼包的美元价（implementation notes，出处见 implementation notes 第 8 节）；
-    // 附赠的金鹰和高级账户天数按官方礼包页面写的内容。
+    // Per-vehicle overrides use vehicle IDs from config/wpcost.blk in char.vromfs.bin.
+    // GJN prices use the official USD prices in implementation notes.
+    // Golden Eagle and premium time bonuses match the listed pack contents.
     "byVehicle": {
       "a-26c-45-dt": {"gjn": 19.99, "goldenEagles": 2000, "premiumDays": 15},
       "a_10a_early": {"gjn": 59.99, "goldenEagles": 2000, "premiumDays": 15},

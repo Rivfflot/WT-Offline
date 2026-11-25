@@ -3,47 +3,54 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WTOffline</title>
-  <link rel="stylesheet" href="/_wto/ui/common.css" />
+  <title>Gaijin.Net Store · WTOffline</title>
   <link rel="stylesheet" href="/store/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-title" data-t="title"></div>
-      <div class="brand-hint" data-t="hint"></div>
+  <div class="page">
+    <div class="gbar">
+      <span class="gbar-logo">G</span>
+      <span class="gbar-item active" data-t="store"></span>
+      <a class="gbar-item" id="marketLink" data-t="toMarket"></a>
+      <span class="gbar-right">
+        <span class="gbar-money">GJN <b id="gjnVal">0</b></span>
+        <span class="gbar-money"><span data-t="eagles"></span> <b id="goldVal">0</b></span>
+        <span class="gbar-money"><span data-t="lions"></span> <b id="silverVal">0</b></span>
+        <span class="gbar-money"><span data-t="premium"></span> <b id="premVal"></b></span>
+        <select id="accountSelect"></select>
+      </span>
     </div>
-    <div class="wallet">
-      <a class="link" id="marketLink" data-t="toMarket"></a>
-      <select id="accountSelect"></select>
-      <span class="pill">GJN<b id="gjnVal">0</b></span>
-      <span class="pill"><span data-t="eagles"></span><b id="goldVal">0</b></span>
-      <span class="pill"><span data-t="lions"></span><b id="silverVal">0</b></span>
-      <span class="pill"><span data-t="premium"></span><b id="premVal"></b></span>
-    </div>
-  </header>
-  <main>
+    <nav class="snav" id="tabs">
+      <span class="wt-logo"><span class="wt-mark"></span>WAR THUNDER</span>
+      <a class="snav-item active" data-tab="vehicle-pack" data-t="tabPacks"></a>
+      <a class="snav-item" data-tab="eagles" data-t="tabEagles"></a>
+      <a class="snav-item" data-tab="premium-gjn" data-t="tabPremium"></a>
+      <a class="snav-item" data-tab="redeem" data-t="tabRedeem"></a>
+    </nav>
     <div id="notice" class="notice"></div>
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-tab="vehicle-pack" data-t="tabPacks"></button>
-      <button class="tab" data-tab="premium-gjn" data-t="tabPremium"></button>
-      <button class="tab" data-tab="eagles" data-t="tabEagles"></button>
-      <button class="tab" data-tab="redeem" data-t="tabRedeem"></button>
-    </div>
-    <div class="filters" id="packFilters">
-      <input id="searchInput" type="search" />
-      <select id="countryFilter"></select>
-      <select id="rankFilter"></select>
-    </div>
-    <div class="grid" id="grid"></div>
+    <section id="catalog">
+      <div class="frow" id="packFilters">
+        <select id="countryFilter"></select>
+        <select id="rankFilter"></select>
+        <input id="searchInput" type="search" />
+        <select id="sortSelect" class="sort">
+          <option value="best" data-t="sortBest"></option>
+          <option value="priceAsc" data-t="sortPriceAsc"></option>
+          <option value="priceDesc" data-t="sortPriceDesc"></option>
+        </select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+    <section class="detail" id="detail" hidden></section>
     <section class="redeem" id="redeemPanel" hidden>
       <div class="redeem-row">
         <input id="codeInput" type="text" />
-        <button class="buy" id="redeemBtn" data-t="redeem"></button>
+        <button class="btn-main" id="redeemBtn" data-t="redeem"></button>
       </div>
       <ul class="redeem-help" id="redeemHelp"></ul>
     </section>
-  </main>
+    <footer class="foot" data-t="footer"></footer>
+  </div>
   <script src="/_wto/ui/common.js"></script>
   <script src="/store/app.js"></script>
 </body>

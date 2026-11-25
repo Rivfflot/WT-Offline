@@ -11,7 +11,7 @@
     "lighter_options_ruled_out": [
       "原生自带：没有找到换公钥或关闭加密的配置项、启动参数。",
       "本地服务：拿不到会话密钥就无法回复（第五轮实测：本地服务回明文，客户端 15 秒后超时）。",
-      "改代码让客户端不加密：要改客户端逻辑，不加密的分支用途未查清；用户选了换公钥（原话 83）。"
+      "Changing the matching encryption path would alter client protocol behavior. The use of the unencrypted branch has not been established."
     ],
     "conclusion": "改 exe 的数据（一段 PEM 文本），不改代码。新公钥与原公钥都是 2048 位、指数 65537，PEM 文本长度相同（451 字节），原地替换。",
     "if_not_applied": "匹配服务器连不上，机库一直显示\"正在连接服务器\"，槽位栏不出现。"

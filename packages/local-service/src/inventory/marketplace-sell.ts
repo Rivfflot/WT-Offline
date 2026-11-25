@@ -1,7 +1,6 @@
 /**
- * Selling marketplace coupons back to the system (offline design, local verification): the player
- * gets the listing price minus `sellFeeRate` (tuning/marketplace.jsonc, default 15 % like the
- * official market's `market_fee`) credited as GJN; the coupons leave `extInventory`.
+ * Selling a coupon back to the system removes it from `extInventory` and credits the listing
+ * price less the configured `sellFeeRate` as GJN. See tuning/marketplace.jsonc.
  */
 import type { BlkBlock } from '@wto/blk';
 import { addGjnCents } from '../profile/profile-currency.ts';

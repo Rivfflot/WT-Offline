@@ -1,4 +1,4 @@
-/** Typed content of tuning/redeem-codes.jsonc (implementation notes; local verification). */
+/** Typed redemption code settings from tuning/redeem-codes.jsonc. */
 import type { TuningReader } from '../tuning/tuning-reader.ts';
 
 export interface PatternCodeTuning {

@@ -3,8 +3,8 @@
  * char.vromfs.bin config/mislist.blk ("skirmish"); the vehicle-type requirement keeps only
  * missions that say the class is allowed.
  *
- * Missions made for the newbie modes (names containing "newbie") stay out: the offline
- * version has no newbie restriction (local verification, docs/implementation notes).
+ * Exclude missions whose names contain "newbie" from the standard offline mission pools.
+ * See docs/implementation notes.
  */
 import type { MissionSelection } from './game-mode-declaration.ts';
 

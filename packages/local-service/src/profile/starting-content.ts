@@ -7,10 +7,10 @@
  *   only offer reserve vehicles the player owns (scripts/slotbar/slotbarStateData.nut
  *   checkReserveUnit: isBought), so without them a new player only has aircraft.
  * - Rank I open for research in every country's branches (profile-eras.ts), as online;
- *   without it the whole tech tree is locked (local verification). Higher ranks open through
+ *   this allows research to start immediately. Higher ranks open through
  *   research.
  * - The base tutorials that gate a difficulty count as completed on every difficulty, so no
- *   game mode asks for a tutorial first (user quotes 87, 92; the tutorials stay playable).
+ *   game mode requires a tutorial first. The tutorials remain playable.
  *   The stock rule (gui.vromfs.bin scripts/tutorials/tutorialsState.nut isDiffUnlocked)
  *   locks historical and simulator battles for a vehicle type until the player has either
  *   played 60 s in one of them or completed the type's required tutorial on that difficulty;

@@ -3,41 +3,55 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WTOffline</title>
-  <link rel="stylesheet" href="/_wto/ui/common.css" />
+  <title>Gaijin Market · WTOffline</title>
   <link rel="stylesheet" href="/trade.gaijin.net/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-title" data-t="title"></div>
-      <div class="brand-hint" data-t="hint"></div>
-    </div>
-    <div class="wallet">
-      <a class="link" id="storeLink" data-t="toStore"></a>
-      <select id="accountSelect"></select>
-      <span class="pill">GJN<b id="gjnVal">0</b></span>
-      <span class="pill"><span data-t="eagles"></span><b id="goldVal">0</b></span>
-      <span class="pill"><span data-t="lions"></span><b id="silverVal">0</b></span>
-    </div>
+  <header class="head">
+    <div class="logo"><span class="logo-top">Gaijin.Net</span><span class="logo-main">MARKET</span></div>
+    <nav class="nav">
+      <a class="nav-item" id="storeLink" data-t="toStore"></a>
+      <span class="nav-item wallet"><span class="coin"></span><b id="gjnVal">0</b></span>
+      <span class="nav-item muted"><span data-t="eagles"></span> <b id="goldVal">0</b></span>
+      <select id="accountSelect" class="nav-select"></select>
+    </nav>
   </header>
-  <main>
-    <div id="notice" class="notice"></div>
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-cat="all" data-t="catAll"></button>
-      <button class="tab" data-cat="vehicle" data-t="catVehicle"></button>
-      <button class="tab" data-cat="skin" data-t="catSkin"></button>
-      <button class="tab" data-cat="attachable" data-t="catAttachable"></button>
-      <button class="tab" data-cat="decal" data-t="catDecal"></button>
-      <button class="tab" data-cat="unlock" data-t="catUnlock"></button>
-    </div>
-    <div class="filters">
-      <input id="searchInput" type="search" />
-      <select id="countryFilter"></select>
-      <select id="classFilter"></select>
-    </div>
-    <div class="grid" id="grid"></div>
-  </main>
+  <div class="layout">
+    <aside class="filters">
+      <div class="filters-caption" data-t="filters"></div>
+      <div class="filter-group">
+        <h3 data-t="itemType"></h3>
+        <div id="typeFilters"></div>
+      </div>
+      <div class="filter-group">
+        <h3 data-t="country"></h3>
+        <select id="countryFilter"></select>
+      </div>
+      <div class="filter-group">
+        <h3 data-t="vehicleClass"></h3>
+        <select id="classFilter"></select>
+      </div>
+      <div class="filter-group">
+        <label class="check"><input type="checkbox" id="heldOnly" /> <span data-t="heldOnly"></span></label>
+      </div>
+    </aside>
+    <main class="screen">
+      <div id="notice" class="notice"></div>
+      <div class="controls">
+        <div class="search"><input id="searchInput" type="search" /></div>
+        <select id="sortSelect" class="control">
+          <option value="popular" data-t="sortPopular"></option>
+          <option value="name" data-t="sortName"></option>
+          <option value="priceAsc" data-t="sortPriceAsc"></option>
+          <option value="priceDesc" data-t="sortPriceDesc"></option>
+        </select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </main>
+  </div>
+  <div class="modal" id="modal" hidden>
+    <div class="card-detail" id="detail"></div>
+  </div>
   <script src="/_wto/ui/common.js"></script>
   <script src="/trade.gaijin.net/app.js"></script>
 </body>

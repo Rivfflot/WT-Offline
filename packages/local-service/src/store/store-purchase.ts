@@ -55,7 +55,7 @@ export function buyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFilet
   return { ok: true };
 }
 
-/** Direct free purchase ("老福爷付过了") for players who prefer not to farm GJN. */
+/** Grant a store product using the free offline payment method. */
 export function buyFreeStoreProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): GjnPurchaseOutcome {
   if (product.gjnCostCents === undefined) return { ok: false, reason: 'NOT_FOUND' };
   if (!canBuyGjnProduct(profile, product, nowFiletime)) return { ok: false, reason: 'ALREADY_BOUGHT' };

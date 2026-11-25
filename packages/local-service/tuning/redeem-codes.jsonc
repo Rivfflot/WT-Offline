@@ -1,22 +1,22 @@
-// 兑换码（功能清单 G 节；implementation notes 第 5.3 节）。在本地网页商店和游戏原生的兑换码窗口里都能用，输入不分大小写。
-// 原话 116：GJN 充值码和新手礼包码保留，定位是给玩家的作弊码。
+// Redemption codes work in the local web store and the in-game dialog. Input is case-insensitive.
+// GJN balance codes and the starter code are optional offline cheats.
 {
-  // 高级账户天数码：<前缀>-<天数>D，例如 PREMIUM-30D。
+  // Premium time codes use <prefix>-<days>D, for example PREMIUM-30D.
   "premiumDays": {
     "prefixes": ["PREMIUM", "WTO-PREM", "PREM", "VIP"],
     "maxDays": 3650,
-    // 页面上展示的示例
+    // Examples shown in the store.
     "examples": ["PREMIUM-7D", "PREMIUM-30D", "PREMIUM-365D"]
   },
 
-  // GJN 充值码（作弊码）：<前缀>-<数量>，例如 WTO-GJN-1000。
+  // Optional GJN cheats use <prefix>-<amount>, for example WTO-GJN-1000.
   "gjn": {
     "prefixes": ["WTO-GJN", "GJN"],
     "maxAmount": 1000000,
     "examples": ["WTO-GJN-100", "WTO-GJN-1000"]
   },
 
-  // 固定兑换码：每个存档只能用一次。奖励可以写 premiumDays（高级账户天数）、goldenEagles（金鹰）、silverLions（银狮）、gjn，不写的就是 0。
+  // Fixed codes are redeemable once per save. Omitted premiumDays, goldenEagles, silverLions, and gjn rewards default to zero.
   "fixedCodes": {
     "WTO-STARTER": { "premiumDays": 7, "goldenEagles": 1000, "gjn": 100 }
   }
