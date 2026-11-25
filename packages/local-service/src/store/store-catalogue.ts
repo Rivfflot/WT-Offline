@@ -1,16 +1,19 @@
 /**
  * Local store catalogue: Golden Eagles packs, Silver Lions
- * packs, Premium Account durations (both Golden Eagles and GJN), and one vehicle pack per
- * gift vehicle in the tech tree. What is sold and for how much is tuning (tuning/store.jsonc);
- * which vehicles get a pack follows the game data (isPackVehicle).
+ * packs, Premium Account durations (both Golden Eagles and GJN), multi-vehicle bundles/starter
+ * packs, and one vehicle pack per remaining gift vehicle in the tech tree. What is sold and for
+ * how much is tuning (tuning/store.jsonc); which vehicles get a single-vehicle pack follows the
+ * game data (isPackVehicle).
  *
  * Pure domain catalogue: protocol-layer DataBlock serialization for `cln_get_entitlements_price_ex`
  * lives in `char/actions/store-actions.ts`.
  */
 import type { StoreBundleGuids } from '../game-data/datasets/store-bundles.ts';
+import type { UiLabels } from '../game-data/datasets/ui-labels.ts';
 import type { LocalizedText, UnitNamesMap } from '../game-data/datasets/unit-names.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
-import { vehiclePackContent, type StoreTuning } from './store-tuning.ts';
+import { TuningError } from '../tuning/tuning-reader.ts';
+import { vehiclePackContent, type MultiPackNaming, type StoreTuning } from './store-tuning.ts';
 
 export type StoreProductKind = 'eagles' | 'warpoints' | 'premium-gold' | 'premium-gjn' | 'vehicle-pack';
 
@@ -31,24 +34,33 @@ export interface StoreProduct {
   readonly silverIncome?: number;
   /** Premium Account days granted on purchase. */
   readonly premiumDays?: number;
-  /** Gift vehicle granted on purchase, with any split-vehicle parts. */
-  readonly vehicle?: CatalogueVehicle;
+  /** Vehicles granted on purchase (1 for single packs, 2-3 for starter/bundle packs), with any split-vehicle parts. */
+  readonly vehicles?: readonly CatalogueVehicle[];
+  /** Localized names of `vehicles` in the same order. */
+  readonly vehicleTitles?: readonly LocalizedText[];
 }
 
 export class StoreCatalogue {
   readonly #byId = new Map<string, StoreProduct>();
   readonly #byGuid = new Map<string, StoreProduct>();
 
-  constructor(vehicles: readonly CatalogueVehicle[], bundleGuids: StoreBundleGuids, names: UnitNamesMap, tuning: StoreTuning) {
+  constructor(
+    vehicles: readonly CatalogueVehicle[],
+    bundleGuids: StoreBundleGuids,
+    names: UnitNamesMap,
+    labels: UiLabels,
+    tuning: StoreTuning,
+  ) {
     const products: StoreProduct[] = [
       ...buildEaglesProducts(tuning, bundleGuids),
       ...buildSilverProducts(tuning),
       ...buildPremiumGoldProducts(tuning),
       ...buildPremiumGjnProducts(tuning, bundleGuids),
-      ...buildVehiclePackProducts(tuning, vehicles, names),
+      ...buildVehiclePackProducts(tuning, vehicles, names, labels),
     ];
 
     for (const product of products) {
+      if (this.#byId.has(product.id)) throw new TuningError(`store catalogue: duplicate product id "${product.id}"`);
       this.#byId.set(product.id, product);
       if (product.guid) this.#byGuid.set(product.guid.toUpperCase(), product);
     }
@@ -119,21 +131,73 @@ function buildPremiumGjnProducts(tuning: StoreTuning, bundleGuids: StoreBundleGu
   });
 }
 
-function buildVehiclePackProducts(tuning: StoreTuning, vehicles: readonly CatalogueVehicle[], names: UnitNamesMap): StoreProduct[] {
-  return vehicles.filter(isPackVehicle).map((vehicle) => {
-    const content = vehiclePackContent(tuning, vehicle.name, vehicle.rank);
-    const unitLabel = names[vehicle.name] ?? { en: vehicle.name, zh: vehicle.name };
+function buildVehiclePackProducts(
+  tuning: StoreTuning,
+  vehicles: readonly CatalogueVehicle[],
+  names: UnitNamesMap,
+  labels: UiLabels,
+): StoreProduct[] {
+  const byName = new Map(vehicles.map((vehicle) => [vehicle.name, vehicle]));
+  const inMultiPack = new Set<string>();
+  const multiPacks: StoreProduct[] = tuning.multiVehiclePacks.map((pack) => {
+    const packVehicles = pack.vehicles.map((unitName) => {
+      const found = byName.get(unitName);
+      if (!found) throw new TuningError(`tuning file store.jsonc: multiVehiclePacks (${pack.id}) references unknown vehicle "${unitName}"`);
+      inMultiPack.add(unitName);
+      return found;
+    });
     return {
-      id: `wto_pack_${vehicle.name}`,
+      id: pack.id,
       kind: 'vehicle-pack',
       chapter: 'bonuses',
-      title: { en: `${unitLabel.en} Pack`, zh: `${unitLabel.zh} 礼包` },
-      gjnCostCents: content.gjnCents,
-      ...(content.goldenEagles ? { goldIncome: content.goldenEagles } : {}),
-      ...(content.premiumDays ? { premiumDays: content.premiumDays } : {}),
-      vehicle,
+      title: resolveMultiPackTitle(pack.id, pack.naming, packVehicles[0]!, names, labels),
+      gjnCostCents: pack.gjnCents,
+      ...(pack.goldenEagles ? { goldIncome: pack.goldenEagles } : {}),
+      ...(pack.silverLions ? { silverIncome: pack.silverLions } : {}),
+      ...(pack.premiumDays ? { premiumDays: pack.premiumDays } : {}),
+      vehicles: packVehicles,
+      vehicleTitles: packVehicles.map((vehicle) => names[vehicle.name] ?? { en: vehicle.name, zh: vehicle.name }),
     };
   });
+
+  const singlePacks: StoreProduct[] = vehicles
+    .filter((vehicle) => isPackVehicle(vehicle) && !inMultiPack.has(vehicle.name))
+    .map((vehicle) => {
+      const content = vehiclePackContent(tuning, vehicle.name, vehicle.rank);
+      const unitLabel = names[vehicle.name] ?? { en: vehicle.name, zh: vehicle.name };
+      return {
+        id: `wto_pack_${vehicle.name}`,
+        kind: 'vehicle-pack',
+        chapter: 'bonuses',
+        title: { en: `${unitLabel.en} Pack`, zh: `${unitLabel.zh} 礼包` },
+        gjnCostCents: content.gjnCents,
+        ...(content.goldenEagles ? { goldIncome: content.goldenEagles } : {}),
+        ...(content.silverLions ? { silverIncome: content.silverLions } : {}),
+        ...(content.premiumDays ? { premiumDays: content.premiumDays } : {}),
+        vehicles: [vehicle],
+        vehicleTitles: [unitLabel],
+      };
+    });
+
+  return [...multiPacks, ...singlePacks];
+}
+
+function resolveMultiPackTitle(
+  packId: string,
+  naming: MultiPackNaming,
+  firstVehicle: CatalogueVehicle,
+  names: UnitNamesMap,
+  labels: UiLabels,
+): LocalizedText {
+  if (naming.kind === 'custom') return naming.title;
+  if (naming.kind === 'group') {
+    const group = names[naming.groupKey];
+    if (!group) throw new Error(`lang/units.csv has no "${naming.groupKey}" entry for multi-vehicle pack "${packId}"`);
+    return { en: `${group.en} Pack`, zh: `${group.zh}礼包` };
+  }
+  const country = labels[firstVehicle.country];
+  if (!country) throw new Error(`lang/menu.csv has no "${firstVehicle.country}" entry for starter pack "${packId}"`);
+  return { en: `${country.en} Starter Pack`, zh: `${country.zh}新手礼包` };
 }
 
 function isPackVehicle(vehicle: CatalogueVehicle): boolean {

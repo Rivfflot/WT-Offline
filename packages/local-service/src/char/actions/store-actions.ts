@@ -6,7 +6,7 @@
  *   full profile update). Note: `cln_buy_entitlement_and_get_reward_for_day` is not referenced
  *   anywhere in 2.61.0.37 GUI scripts and is intentionally not registered.
  */
-import { emptyBlock, setParam, type BlkBlock } from '@wto/blk';
+import { appendParam, emptyBlock, setParam, type BlkBlock } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
@@ -69,10 +69,13 @@ function buildEntitlementsPriceBlk(products: readonly StoreProduct[]): BlkBlock 
       setParam(block, 'alias', { type: 'string', value: 'PremiumAccount' });
       setParam(block, 'group', { type: 'string', value: 'PremiumAccount' });
       setParam(block, 'ttl', { type: 'int', value: product.premiumDays! });
-    } else if (product.kind === 'vehicle-pack' && product.vehicle) {
+    } else if (product.kind === 'vehicle-pack' && product.vehicles) {
       setParam(block, 'onlinePurchase', { type: 'bool', value: true });
-      setParam(block, 'aircraftGift', { type: 'string', value: product.vehicle.name });
+      for (const vehicle of product.vehicles) {
+        appendParam(block, 'aircraftGift', { type: 'string', value: vehicle.name });
+      }
       if (product.goldIncome) setParam(block, 'goldIncome', { type: 'int', value: product.goldIncome });
+      if (product.silverIncome) setParam(block, 'wpIncome', { type: 'int', value: product.silverIncome });
     }
 
     root.blocks.push(block);

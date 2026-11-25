@@ -38,19 +38,16 @@ export type GjnPurchaseOutcome =
 
 export function canBuyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): boolean {
   if (product.gjnCostCents === undefined) return false;
-  if (product.kind === 'vehicle-pack' && product.vehicle) {
-    return !ownsVehicle(profile, product.vehicle.name) && !hasEntitlement(profile, product.id, nowFiletime);
+  if (product.kind === 'vehicle-pack' && product.vehicles) {
+    if (hasEntitlement(profile, product.id, nowFiletime)) return false;
+    return !product.vehicles.every((vehicle) => ownsVehicle(profile, vehicle.name));
   }
   return true;
 }
 
 export function buyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): GjnPurchaseOutcome {
   if (product.gjnCostCents === undefined) return { ok: false, reason: 'NOT_FOUND' };
-  if (product.kind === 'vehicle-pack' && product.vehicle) {
-    if (ownsVehicle(profile, product.vehicle.name) || hasEntitlement(profile, product.id, nowFiletime)) {
-      return { ok: false, reason: 'ALREADY_BOUGHT' };
-    }
-  }
+  if (!canBuyGjnProduct(profile, product, nowFiletime)) return { ok: false, reason: 'ALREADY_BOUGHT' };
   if (balanceOf(profile).gjnCents < product.gjnCostCents) return { ok: false, reason: 'NOT_ENOUGH_GJN' };
 
   payGjnCents(profile, product.gjnCostCents);
@@ -58,13 +55,18 @@ export function buyGjnProduct(profile: BlkBlock, product: StoreProduct, nowFilet
   return { ok: true };
 }
 
+
 function grantProductRewards(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): void {
   if (product.id !== 'PremiumAccount') recordEntitlementPurchase(profile, product.id);
   if (product.goldIncome) addGoldenEagles(profile, product.goldIncome);
   if (product.silverIncome) addSilverLions(profile, product.silverIncome);
   if (product.premiumDays) extendPremiumAccount(profile, product.premiumDays, nowFiletime);
-  if (product.vehicle) {
-    addOwnedVehicle(profile, product.vehicle.name);
-    for (const part of product.vehicle.parts) addOwnedVehicle(profile, part);
+  if (product.vehicles) {
+    for (const vehicle of product.vehicles) {
+      if (!ownsVehicle(profile, vehicle.name)) addOwnedVehicle(profile, vehicle.name);
+      for (const part of vehicle.parts) {
+        if (!ownsVehicle(profile, part)) addOwnedVehicle(profile, part);
+      }
+    }
   }
 }

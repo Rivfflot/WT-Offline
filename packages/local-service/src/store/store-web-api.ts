@@ -67,7 +67,6 @@ export class StoreWebApi {
     if (!product || product.gjnCostCents === undefined) {
       return jsonResponse({ ok: false, message: { zh: '没有找到这个商品。', en: 'Product not found.' } }, 'store web buy: unknown product');
     }
-
     let outcome: GjnPurchaseOutcome = { ok: false, reason: 'NOT_FOUND' };
     const now = serverTimeNow();
     this.#profiles.updateWhen(account.userId, (saved) => {
@@ -101,21 +100,35 @@ function purchaseMessage(outcome: GjnPurchaseOutcome, product: StoreProduct): Lo
     };
   }
   if (outcome.reason === 'NOT_ENOUGH_GJN') {
-    return { zh: `GJN 不够：需要 ${cost} GJN。可以在"兑换码"页用 GJN 充值码补充。`, en: `Not enough GJN: ${cost} GJN needed. A GJN code on the Redeem tab adds more.` };
+    return { zh: `GJN 不够：需要 ${cost} GJN，可在"兑换码"页用 GJN 充值码补充。`, en: `Not enough GJN: ${cost} GJN needed. Use a GJN code on the Redeem tab.` };
   }
-  if (outcome.reason === 'ALREADY_BOUGHT') return { zh: '你已经拥有这辆载具。', en: 'You already own this vehicle.' };
+  if (outcome.reason === 'ALREADY_BOUGHT') return { zh: '你已经拥有该礼包内的载具。', en: 'You already own the vehicle(s) in this pack.' };
   return { zh: '这个商品现在买不了。', en: 'This product cannot be bought right now.' };
 }
 
 function webProduct(product: StoreProduct, owned: boolean): Record<string, unknown> {
+  const vehicles = product.vehicles;
+  const firstVehicle = vehicles?.[0];
+  const ranks = vehicles ? [...new Set(vehicles.map((vehicle) => vehicle.rank))].sort((a, b) => a - b) : undefined;
   return {
     id: product.id,
     kind: product.kind,
     title: product.title,
     gjnCostCents: product.gjnCostCents,
     ...(product.goldIncome ? { goldIncome: product.goldIncome } : {}),
+    ...(product.silverIncome ? { silverIncome: product.silverIncome } : {}),
     ...(product.premiumDays ? { premiumDays: product.premiumDays } : {}),
-    ...(product.vehicle ? { unitName: product.vehicle.name, country: product.vehicle.country, rank: product.vehicle.rank } : {}),
+    ...(firstVehicle && vehicles ? {
+      unitName: firstVehicle.name,
+      country: firstVehicle.country,
+      rank: ranks![ranks!.length - 1]!,
+      ranks,
+      vehicles: vehicles.map((vehicle, index) => ({
+        unitName: vehicle.name,
+        rank: vehicle.rank,
+        title: product.vehicleTitles?.[index] ?? { en: vehicle.name, zh: vehicle.name },
+      })),
+    } : {}),
     owned,
   };
 }

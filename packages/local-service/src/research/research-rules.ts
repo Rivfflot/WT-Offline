@@ -19,6 +19,7 @@ import { clanEconomy, type ClanEconomy } from '../game-data/datasets/clan-econom
 import { itemCatalogue } from '../game-data/datasets/item-catalogue.ts';
 import { externalItemSources } from '../game-data/datasets/external-item-sources.ts';
 import { storeBundles } from '../game-data/datasets/store-bundles.ts';
+import { uiLabels } from '../game-data/datasets/ui-labels.ts';
 import { unitNames } from '../game-data/datasets/unit-names.ts';
 import { InventoryCatalogue } from '../inventory/itemdef-catalogue.ts';
 import { TrophyCatalogue } from '../inventory/trophy-catalogue.ts';
@@ -72,7 +73,7 @@ export function loadResearchRules(datasets: DatasetCache, tuning: Tuning): Resea
     crew: new CrewSkillCatalogue(datasets.load(crewSkillData)),
     unlocks: new UnlockShop(datasets.load(unlockPrices)),
     items: new ItemCatalogue(classicItemDefs, tuning.limits.itemPiecesPerPurchase),
-    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames, tuning.store),
+    store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames, datasets.load(uiLabels), tuning.store),
     inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs, tuning),
     trophies: new TrophyCatalogue(vehicles, classicItemDefs, tuning.trophies),
     clanEconomy: datasets.load(clanEconomy),

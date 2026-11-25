@@ -14,7 +14,7 @@ export type UnitNamesMap = Readonly<Record<string, LocalizedText>>;
 
 export const unitNames: Dataset<UnitNamesMap> = {
   id: 'unit-names',
-  version: 1,
+  version: 2,
   extract: (source) => {
     const lines = source.readText('lang.vromfs.bin', UNITS_CSV).split(/\r?\n/);
     const header = parseSemicolonCsvRow(lines[0] ?? '');
@@ -24,28 +24,35 @@ export const unitNames: Dataset<UnitNamesMap> = {
 
     const shopNames = new Map<string, LocalizedText>();
     const fullNames = new Map<string, LocalizedText>();
+    const groupNames = new Map<string, LocalizedText>();
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i]!;
       if (!line.startsWith('"')) continue;
       const firstSemi = line.indexOf(';');
       if (firstSemi <= 2) continue;
       const key = line.slice(1, firstSemi - 1);
-      const isShop = key.endsWith('_shop');
-      const isFull = !isShop && key.endsWith('_0');
-      if (!isShop && !isFull) continue;
+      const isGroup = key.startsWith('shop/group/');
+      const isShop = !isGroup && key.endsWith('_shop');
+      const isFull = !isGroup && !isShop && key.endsWith('_0');
+      if (!isGroup && !isShop && !isFull) continue;
 
       const cols = parseSemicolonCsvRow(line);
       const en = cleanLangText(cols[enCol] ?? '');
       if (!en) continue;
       const zh = cleanLangText((hzhCol >= 0 ? cols[hzhCol] : '') || (zhCol >= 0 ? cols[zhCol] : '') || en);
-      const unitId = key.slice(0, isShop ? -5 : -2);
-      if (isShop) shopNames.set(unitId, { en, zh });
-      else fullNames.set(unitId, { en, zh });
+      if (isGroup) {
+        groupNames.set(key, { en, zh });
+      } else {
+        const unitId = key.slice(0, isShop ? -5 : -2);
+        if (isShop) shopNames.set(unitId, { en, zh });
+        else fullNames.set(unitId, { en, zh });
+      }
     }
 
     const result: Record<string, LocalizedText> = {};
     for (const [unitId, text] of fullNames) result[unitId] = text;
     for (const [unitId, text] of shopNames) result[unitId] = text;
+    for (const [groupKey, text] of groupNames) result[groupKey] = text;
     return result;
   },
 };

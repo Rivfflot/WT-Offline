@@ -29,6 +29,11 @@ export function setParam(block: BlkBlock, name: string, value: BlkValue): void {
   block.params = block.params.filter((param, position) => position <= index || param.name !== name);
 }
 
+/** Append a parameter called `name` without touching existing parameters of the same name (for repeated BLK keys such as `aircraftGift:t`). */
+export function appendParam(block: BlkBlock, name: string, value: BlkValue): void {
+  block.params.push({ name, value });
+}
+
 /** Visit every parameter of the tree, depth first, with the path of block names leading to it. */
 export function visitParams(block: BlkBlock, visit: (param: BlkParam, path: readonly string[]) => void,
                             path: readonly string[] = []): void {
