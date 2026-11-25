@@ -9,7 +9,7 @@ import type { Account, AccountStore } from '../accounts/account-store.ts';
 import { userIdFromToken } from '../login/session-credentials.ts';
 import type { PlayerProfiles } from '../profile/player-profiles.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../server/exchange.ts';
-import { jsonResponse } from '../web-ui/web-helpers.ts';
+import { signedInventoryJsonResponse } from './content-sign/content-signature.ts';
 import { exchangeInventoryItems, type ExchangeItemDelta } from './inventory-rules.ts';
 import { deltaToInventoryJson, parseExchangeItemsRequest, toInventoryJsonList } from './inventory-wire.ts';
 import type { InventoryCatalogue } from './itemdef-catalogue.ts';
@@ -47,9 +47,9 @@ export class InventoryService implements Service {
       case 'ExchangeItems':
         return this.#exchangeItems(request);
       case 'CancelDelayedExchange':
-        return jsonResponse({ response: { item_json: [] } }, 'CancelDelayedExchange -> 0 items');
+        return signedInventoryJsonResponse({ response: { item_json: [] } }, 'CancelDelayedExchange -> 0 items');
       default:
-        return jsonResponse({ response: {} }, `${action || '(no action)'} -> empty response`);
+        return signedInventoryJsonResponse({ response: {} }, `${action || '(no action)'} -> empty response`);
     }
   }
 
@@ -57,7 +57,7 @@ export class InventoryService implements Service {
     const account = this.#resolveAccount(request);
     if (!account) return errorResponse('UNAUTHORIZED', 'GetInventory: unknown account');
     const items = toInventoryJsonList(this.#profiles.profileOf(account.userId), account.userId);
-    return jsonResponse({ response: { item_json: items } }, `GetInventory -> ${items.length} stack(s)`);
+    return signedInventoryJsonResponse({ response: { item_json: items } }, `GetInventory -> ${items.length} stack(s)`);
   }
 
   #getItemDefs(request: ServiceRequest): ServiceResponse {
@@ -65,13 +65,13 @@ export class InventoryService implements Service {
     const language = headerOf(request, 'language') ?? 'english';
     const ids = rawIds.split(',').map((part) => Number(part.trim())).filter((n) => Number.isSafeInteger(n) && n > 0);
     const defs = this.#catalogue.itemDefs(ids, language);
-    return jsonResponse({ response: { itemdef_json: defs } }, `GetItemDefsClient (${defs.length} defs, lang=${language})`);
+    return signedInventoryJsonResponse({ response: { itemdef_json: defs } }, `GetItemDefsClient (${defs.length} defs, lang=${language})`);
   }
 
   #getItemPrices(request: ServiceRequest): ServiceResponse {
     const currency = headerOf(request, 'currency') === 'WTE' ? 'WTE' : 'WTS';
     const itemPrices = this.#catalogue.pricesForCurrency(currency);
-    return jsonResponse({ response: { itemPrices } }, `GetItemPrices (${currency}) -> ${itemPrices.length} item(s)`);
+    return signedInventoryJsonResponse({ response: { itemPrices } }, `GetItemPrices (${currency}) -> ${itemPrices.length} item(s)`);
   }
 
   #getItemDefChances(request: ServiceRequest): ServiceResponse {
@@ -79,7 +79,7 @@ export class InventoryService implements Service {
     const generatorId = Number(rawId.trim());
     const chances = Number.isSafeInteger(generatorId) ? this.#catalogue.chancesForGenerator(generatorId) : undefined;
     const response: Record<string, unknown> = chances ? { [String(generatorId)]: chances } : {};
-    return jsonResponse({ response }, `GetItemDefChances (${generatorId}) -> ${chances?.length ?? 0} drop(s)`);
+    return signedInventoryJsonResponse({ response }, `GetItemDefChances (${generatorId}) -> ${chances?.length ?? 0} drop(s)`);
   }
 
   #exchangeItems(request: ServiceRequest): ServiceResponse {
@@ -103,7 +103,7 @@ export class InventoryService implements Service {
 
     if (!delta) return errorResponse(errorCode, `ExchangeItems (${parsed.outputItemDefId}) -> ${errorCode}`);
     const jsonDelta = deltaToInventoryJson(delta, account.userId);
-    return jsonResponse({ response: { item_json: jsonDelta } }, `ExchangeItems (${parsed.outputItemDefId} x${parsed.quantity}) -> ${jsonDelta.length} delta item(s)`);
+    return signedInventoryJsonResponse({ response: { item_json: jsonDelta } }, `ExchangeItems (${parsed.outputItemDefId} x${parsed.quantity}) -> ${jsonDelta.length} delta item(s)`);
   }
 
   #resolveAccount(request: ServiceRequest): Account | undefined {
