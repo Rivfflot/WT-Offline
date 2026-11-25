@@ -18,21 +18,29 @@ import {
 import { withAccount } from './account-context.ts';
 import { headerOrPayloadInt, headerOrPayloadString } from './payload-params.ts';
 
-/** `cln_get_meta_blk`: returns schema, compression negotiation, and saved block versions/hashes. */
+/**
+ * `cln_get_meta_blk`: returns schema, compression negotiation, and saved block versions/hashes.
+ * `GetMetaHandler::handleResponse` (0x46659c0 -> 0x3280a50) parses the raw HTTP body directly
+ * with `DataBlock::loadFromStream` without stripping the `'i'` char compression marker.
+ */
 export function getMetaBlkAction(accounts: AccountStore, cloudSettings: CloudSettingsStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => ({
-    kind: 'data',
+    kind: 'raw-blk',
     blk: cloudSettings.buildMetaBlk(account.userId),
   }));
 }
 
-/** `cln_get_general_blk`: returns `ContainerBlk` (`version:i`, `content { ... }`) for a valid `blkType`. */
+/**
+ * `cln_get_general_blk`: returns `ContainerBlk` (`version:i`, `content { ... }`) for a valid `blkType`.
+ * `LoadingHandler::handleResponse` (0x4667930 -> `ContainerBlk::load` 0x466a9e0 -> 0x3280a50)
+ * likewise reads bare binary BLK directly from the HTTP response buffer.
+ */
 export function getGeneralBlkAction(accounts: AccountStore, cloudSettings: CloudSettingsStore): CharActionHandler {
   return (context) => withAccount(context, accounts, (account) => {
     const blkType = headerOrPayloadString(context, 'blkType');
     if (!blkType || !isSupportedGeneralBlkType(blkType)) return { kind: 'error', code: 'BAD_PARAM' };
     const stored = cloudSettings.loadContainer(account.userId, blkType) ?? buildContainerBlk(1, emptyBlock('content'));
-    return { kind: 'data', blk: stored };
+    return { kind: 'raw-blk', blk: stored };
   });
 }
 
