@@ -2,6 +2,6 @@
 {
   // Maximum classic item quantity per cln_buy_item purchase.
   "itemPiecesPerPurchase": 1000,
-  // Maximum retained chest records. The client uses userlogs for chest animations and rewards. Older entries are evicted first.
+  // Number of recent user logs to retain. Older unread purchase receipts are kept until acknowledged.
   "userLogsKept": 80
 }
