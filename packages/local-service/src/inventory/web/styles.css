@@ -57,8 +57,18 @@ body { background: var(--bg); color: var(--text); font: 14px/18px var(--font); m
 .lot-price small { color: #2dd4aa; font-size: 12px; font-weight: 400; margin-right: 4px; }
 .empty { color: var(--muted); padding: 40px 0; }
 
-.notice { display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: var(--surface); }
-.notice.ok { display: block; color: #2dd4aa; } .notice.err { display: block; color: #ff6b73; }
+.notice {
+  position: fixed;
+  z-index: 1001;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+}
+.notice.ok, .notice.err { padding: 10px 14px; border-radius: 8px; background: var(--surface); }
+.notice.ok { color: #2dd4aa; }
+.notice.err { color: #ff6b73; }
 
 .modal { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; background: #0b0f16db; }
 .card-detail { position: relative; width: 960px; margin: 45px auto; border-radius: 5px; background: var(--surface); box-shadow: 0 24px 32px #00000061; overflow: hidden; }
