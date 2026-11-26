@@ -1,0 +1,30 @@
+{
+  "id": "online-shop/refresh-profile-after-currency-shop-close",
+  "title": "Refresh the current profile after the currency shop closes",
+  "file": "scripts/onlineshop/onlineshop.nut",
+  "program_behaviour": {
+    "stock": "The close handler invokes its registered close callback. Automatic updates while open depend on overlay or application activity.",
+    "patched": "The close handler also schedules a full profile update through the existing entitlement task."
+  },
+  "derivation": {
+    "requirement": "Refresh the hangar after leaving the currency shop, including when no purchase was made.",
+    "cause": "The native shop can close without transitioning through the focus or overlay state that starts the existing refresh.",
+    "lighter_options_ruled_out": [
+      "The local service observes requests and grants. The window lifecycle is managed by the client.",
+      "Rely on the existing overlay activity check. A native currency shop can close without opening an overlay."
+    ],
+    "if_not_applied": "Closing the native currency shop does not always request a fresh profile."
+  },
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "evidence": [
+    "2.61.0.37 scripts/onlineshop/onlineshop.nut: onDestroy, popCloseFunc, and the existing entitlement refresh task.",
+    "2.61.0.37 scripts/onlineshop/entitlementsupdate.nut: updateEntitlementsLimited(true)."
+  ],
+  "edit": {
+    "find": "  function onDestroy() {\r\n    this.popCloseFunc()\r\n  }",
+    "replace": "  function onDestroy() {\r\n    this.popCloseFunc()\r\n    addTask(updateEntitlementsLimited(true), null, @() updateGamercards())\r\n  }"
+  }
+}
