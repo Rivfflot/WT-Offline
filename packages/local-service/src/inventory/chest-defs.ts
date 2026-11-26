@@ -92,7 +92,14 @@ function createChestPair(spec: SupplyChestSpec, drops: readonly GeneratorDrop[],
     item_quality: spec.quality,
     name_color: color,
     used_to_create: `${spec.openerId}x1`,
-    tags: `type:chest;showChances:yes;allowToBuyAmount:${maxPerPurchase};isAllowSkipOpeningAnim:yes;hideMarketablePropDesc:yes`,
+    tags: [
+      'type:chest',
+      'openingWndStyle:silverCommon',
+      'showChances:yes',
+      `allowToBuyAmount:${maxPerPurchase}`,
+      'isAllowSkipOpeningAnim:yes',
+      'hideMarketablePropDesc:yes',
+    ].join(';'),
     icon_url: spec.icon,
   }, spec.title, spec.description);
 
