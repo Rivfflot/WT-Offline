@@ -196,10 +196,15 @@ function validateRecipeMaterials(
   materials: readonly ExchangeMaterialInput[],
 ): string | undefined {
   const providedByDef = new Map<number, number>();
+  const providedByStack = new Map<string, number>();
   for (const mat of materials) {
     if (!mat.itemid || !Number.isSafeInteger(mat.quantity) || mat.quantity < 1) return 'BAD_MATERIALS';
-    const held = externalItemByUid(profile, String(mat.itemid));
-    if (!held || held.itemDefId !== Number(mat.itemdefid) || held.quantity < mat.quantity) return 'NOT_ENOUGH_ITEMS';
+    const held = externalItemByUid(profile, mat.itemid);
+    const stackQuantity = (providedByStack.get(mat.itemid) ?? 0) + mat.quantity;
+    if (!held || (mat.itemdefid !== undefined && held.itemDefId !== mat.itemdefid) || held.quantity < stackQuantity) {
+      return 'NOT_ENOUGH_ITEMS';
+    }
+    providedByStack.set(mat.itemid, stackQuantity);
     providedByDef.set(held.itemDefId, (providedByDef.get(held.itemDefId) ?? 0) + mat.quantity);
   }
   const matches = gen.recipes.some((recipe) =>

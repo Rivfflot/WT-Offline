@@ -9,7 +9,8 @@ import type { InventoryItemJson } from './itemdef-types.ts';
 
 export interface ExchangeMaterialInput {
   readonly itemid: string;
-  readonly itemdefid: number;
+  /** Present in the object form. The native tuple identifies the stack by itemid. */
+  readonly itemdefid?: number;
   readonly quantity: number;
 }
 
@@ -58,6 +59,13 @@ export function parseExchangeItemsRequest(rawText: string): ParsedExchangeReques
   if (!Number.isSafeInteger(outputItemDefId) || !Number.isSafeInteger(quantity)) return undefined;
   const rawMaterials = Array.isArray(parsed.materials) ? parsed.materials : [];
   const materials: ExchangeMaterialInput[] = rawMaterials.flatMap((m) => {
+    if (Array.isArray(m) && m.length === 2) {
+      const [itemId, count] = m;
+      return [{
+        itemid: typeof itemId === 'string' ? itemId : '',
+        quantity: typeof count === 'number' ? count : 0,
+      }];
+    }
     if (typeof m !== 'object' || m === null) return [];
     const rec = m as Record<string, unknown>;
     return [{
