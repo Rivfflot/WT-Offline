@@ -100,7 +100,7 @@ function sorted(listings) {
 }
 
 function listingImage(listing, className) {
-  return listing.category === 'vehicle' ? WtoUi.vehicleImg(listing.targetKey, className) : WtoUi.itemImg(listing.targetKey, '', className);
+  return listing.category === 'vehicle' ? WtoUi.vehicleImg(listing.targetKey, className) : WtoUi.itemImg(listing.category, listing.targetKey, className);
 }
 
 function renderGrid() {

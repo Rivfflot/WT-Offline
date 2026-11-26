@@ -102,74 +102,135 @@ const WtoUi = (() => {
     element.className = 'notice ' + (ok ? 'ok' : 'err');
   }
 
-  // Resolve images from the player's asset pack, reachable public URLs, or local game data.
-  const ONLINE_PROBE = 'https://static-ggc.gaijin.net/units/ussr_object_292.png';
-  let officialImages = { base: 'https://static-ggc.gaijin.net/', byKey: {} };
+  const ASSET_PACK = '/_wto/ui/asset-pack/';
+  let officialImages = { base: '', byKey: {} };
+  let officialStore = { base: '', byProduct: {} };
   let packIndex = new Set();
-  let online = false;
 
-  /** Load the official image table, the asset pack index and probe the official site (2.5 s at most). */
-  async function loadImageSources() {
-    const table = fetch('/_wto/ui/official-images.json').then((r) => r.json()).then((j) => { officialImages = j; }).catch(() => {});
-    const pack = fetch('/_wto/ui/asset-pack/index.json').then((r) => (r.ok ? r.json() : [])).then((list) => { packIndex = new Set(list); }).catch(() => {});
-    const probe = new Promise((resolve) => {
-      const img = new Image();
-      const timer = setTimeout(() => resolve(false), 2500);
-      img.onload = () => { clearTimeout(timer); resolve(true); };
-      img.onerror = () => { clearTimeout(timer); resolve(false); };
-      img.src = ONLINE_PROBE + '?t=' + Date.now();
-    }).then((ok) => { online = ok; });
-    await Promise.all([table, pack, probe]);
-  }
-
-  /** Candidate image sources for official URLs: asset-pack copies first, then (if online) the URLs. */
-  function sourcesFor(urls) {
-    const out = [];
-    for (const url of urls) {
-      const key = url.replace(/^https?:\/\//, '');
-      if (packIndex.has(key)) out.push('/_wto/ui/asset-pack/' + key);
+  async function mediaJson(url, fallback) {
+    try {
+      const response = await fetch(url);
+      return response.ok ? await response.json() : fallback;
+    } catch (error) {
+      return fallback;
     }
-    if (online) out.push(...urls);
-    return out;
   }
 
-  /** An <img> that walks through `sources` and ends at `fallback` (a local URL) or hides itself. */
-  function tieredImg(sources, fallback, className) {
+  /** Page startup depends only on metadata served by the local service. */
+  async function loadImageSources(withStore = false) {
+    const [images, index, store] = await Promise.all([
+      mediaJson('/_wto/ui/official-images.json', officialImages),
+      mediaJson(ASSET_PACK + 'index.json', []),
+      withStore ? mediaJson('/_wto/ui/official-store-media.json', officialStore) : officialStore,
+    ]);
+    officialImages = images;
+    officialStore = store;
+    packIndex = new Set(Array.isArray(index) ? index : []);
+  }
+
+  function publicImageAvailable(url) {
+    return new Promise((resolve) => {
+      const probe = new Image();
+      const finish = (available) => {
+        clearTimeout(timer);
+        probe.onload = probe.onerror = null;
+        if (!available) probe.removeAttribute('src');
+        resolve(available);
+      };
+      const timer = setTimeout(() => finish(false), 2500);
+      probe.crossOrigin = 'anonymous';
+      probe.referrerPolicy = 'no-referrer';
+      probe.onload = () => finish(true);
+      probe.onerror = () => finish(false);
+      probe.src = url;
+    });
+  }
+
+  async function preferPublicImage(img, urls) {
+    for (const url of urls) {
+      if (!img.isConnected) return;
+      const ready = await publicImageAvailable(url);
+      if (ready && img.isConnected) {
+        const previous = img.getAttribute('src');
+        img.onload = null;
+        img.onerror = () => {
+          img.onerror = null;
+          if (previous) img.src = previous;
+          else img.style.visibility = 'hidden';
+        };
+        img.style.visibility = '';
+        img.src = url;
+        return;
+      }
+    }
+  }
+
+  /** Use downloaded art first and show game art while attempting the public URL. */
+  function tieredImg(urls, fallbacks, className) {
     const img = document.createElement('img');
     img.className = className;
     img.alt = '';
-    const queue = [...sources, ...(fallback ? [fallback] : [])];
-    const next = () => {
-      const src = queue.shift();
-      if (src) img.src = src; else img.style.visibility = 'hidden';
-    };
-    img.onerror = next;
-    next();
+    img.loading = 'lazy';
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    const official = [...new Set(urls.filter(Boolean))];
+    const packed = official.map((url) => url.replace(/^https:\/\//, ''))
+      .filter((key) => packIndex.has(key))
+      .map((key) => ASSET_PACK + key);
+    const local = [...packed, ...fallbacks];
+    const upgrade = () => queueMicrotask(() => { void preferPublicImage(img, official); });
+
+    function nextLocal() {
+      const url = local.shift();
+      if (!url) {
+        img.style.visibility = 'hidden';
+        upgrade();
+        return;
+      }
+      img.onload = url.startsWith(ASSET_PACK) ? null : upgrade;
+      img.src = url;
+    }
+
+    img.onerror = nextLocal;
+    nextLocal();
     return img;
   }
 
-  const officialUrl = (key) => (officialImages.byKey[key] ? officialImages.base + officialImages.byKey[key] : '');
+  const officialUrl = (key) => {
+    const path = officialImages.byKey[key] || officialImages.byKey[key.toLowerCase()];
+    return path ? officialImages.base + path : '';
+  };
 
-  /** A vehicle picture: market render, encyclopedia render, then the game's silhouette. */
+  const artworkUrl = (kind, key) => '/_wto/ui/art/' + kind + '/' + encodeURIComponent(key);
+
+  function vehicleUrls(unitName) {
+    return [officialUrl(unitName), 'https://static.encyclopedia.warthunder.com/images/' + unitName.toLowerCase() + '.png'];
+  }
+
   function vehicleImg(unitName, className) {
-    const urls = [officialUrl(unitName), 'https://static.encyclopedia.warthunder.com/images/' + unitName.toLowerCase() + '.png'].filter(Boolean);
-    return tieredImg(sourcesFor(urls), '/_wto/ui/vehicle/' + encodeURIComponent(unitName) + '.svg', className);
+    return tieredImg(vehicleUrls(unitName), [artworkUrl('vehicle', unitName)], className);
   }
 
-  /** An item picture by its resource key (decal, attachable, avatar), with an optional local fallback. */
-  function itemImg(key, fallback, className) {
-    const url = officialUrl(key);
-    return tieredImg(sourcesFor(url ? [url] : []), fallback, className);
+  function itemImg(kind, key, className) {
+    return tieredImg([officialUrl(key)], [artworkUrl(kind, key)], className);
   }
 
-  /** A store product picture by its official store GUID, then a fallback. */
-  function storeImg(guid, fallback, className) {
-    const urls = guid ? ['https://static-store.gaijin.net/img/items/' + guid + '.jpg'] : [];
-    return tieredImg(sourcesFor(urls), fallback, className);
+  function storeMedia(productId) {
+    const entry = officialStore.byProduct[productId];
+    if (!entry) return { cover: '', screenshots: [], videos: [] };
+    const url = (path) => officialStore.base + path;
+    const clips = new Map();
+    for (const path of entry.videos || []) {
+      const name = path.replace(/\.(webm|mp4)$/i, '');
+      const sources = clips.get(name) || [];
+      sources.push(url(path));
+      clips.set(name, sources);
+    }
+    return { cover: url(entry.cover), screenshots: (entry.screenshots || []).map(url), videos: [...clips.values()] };
   }
 
   return {
     lang, query, text, tr, num, gjn, escapeHtml, label, getJson, postJson, loadLabels, iconImg, savedAccount, saveAccount,
-    clearSavedAccount, fillAccountSelect, pageLink, showNotice, loadImageSources, vehicleImg, itemImg, storeImg, tieredImg,
+    clearSavedAccount, fillAccountSelect, pageLink, showNotice, loadImageSources, artworkUrl, vehicleUrls, vehicleImg, itemImg, storeMedia, tieredImg,
   };
 })();

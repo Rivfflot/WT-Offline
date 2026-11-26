@@ -124,6 +124,7 @@ function webProduct(product: StoreProduct, owned: boolean): Record<string, unkno
   return {
     id: product.id,
     ...(product.guid ? { guid: product.guid } : {}),
+    ...(product.artworkGroup ? { artworkGroup: product.artworkGroup } : {}),
     kind: product.kind,
     title: product.title,
     gjnCostCents: product.gjnCostCents,

@@ -44,6 +44,7 @@ import { StoreService } from './store/store-service.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
 import { loadTuning, type Tuning } from './tuning/tuning.ts';
 import { UnlockShop } from './unlocks/unlock-purchase.ts';
+import { GameArtwork } from './web-ui/game-artwork.ts';
 import { WebUiService } from './web-ui/web-ui-service.ts';
 
 export interface LocalServiceOptions {
@@ -77,7 +78,13 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const labels = datasets.load(uiLabels);
   const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
   const { clanEconomy: squadronEconomy, ...catalogues } = loadDomainCatalogues(datasets, tuning, vehicles, labels);
-  const webUi = new WebUiService(datasets.load(webIcons), labels, options.dataFolder);
+  const storeProducts = catalogues.store.allProducts();
+  const artwork = new GameArtwork(options.gameFolder, {
+    vehicles: storeProducts.flatMap((product) => product.vehicles?.map((vehicle) => vehicle.name) ?? []),
+    groups: storeProducts.flatMap((product) => product.artworkGroup ? [product.artworkGroup] : []),
+    listings: catalogues.inventory.marketplaceListings(),
+  }, report);
+  const webUi = new WebUiService(datasets.load(webIcons), labels, options.dataFolder, artwork);
   gameFiles.releasePacks();
 
   let matching: MatchingService | undefined;

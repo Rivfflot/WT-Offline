@@ -1,0 +1,2189 @@
+{
+  "base": "https://static-store.gaijin.net/",
+  "byProduct": {
+    "eagles1000": {
+      "cover": "img/items/668B1208-EF1B-42BD-B9E1-F540B6EB89CD.jpg",
+      "screenshots": [
+        "img/screenshots/668B1208-EF1B-42BD-B9E1-F540B6EB89CD/big/1.jpg"
+      ]
+    },
+    "eagles10000": {
+      "cover": "img/items/99F1A7B2-043D-43EA-B376-05F158E14085.jpg",
+      "screenshots": [
+        "img/screenshots/99F1A7B2-043D-43EA-B376-05F158E14085/big/1.jpg"
+      ]
+    },
+    "eagles150": {
+      "cover": "img/items/41B9A05C-92F8-450C-85D2-B77091033B1D.jpg",
+      "screenshots": [
+        "img/screenshots/41B9A05C-92F8-450C-85D2-B77091033B1D/big/1.jpg"
+      ]
+    },
+    "eagles2500": {
+      "cover": "img/items/6673008D-A324-48CF-869A-2A67E9F7656A.jpg",
+      "screenshots": [
+        "img/screenshots/6673008D-A324-48CF-869A-2A67E9F7656A/big/1.jpg"
+      ]
+    },
+    "eagles25000": {
+      "cover": "img/items/7881C61E-E279-4A4C-9B60-2112C0DABAA6.jpg",
+      "screenshots": [
+        "img/screenshots/7881C61E-E279-4A4C-9B60-2112C0DABAA6/big/1.jpg"
+      ]
+    },
+    "eagles5000": {
+      "cover": "img/items/ABFFC61D-093A-4298-B22B-358E3C6941E2.jpg",
+      "screenshots": [
+        "img/screenshots/ABFFC61D-093A-4298-B22B-358E3C6941E2/big/1.jpg"
+      ]
+    },
+    "wto_pack_a_10a_early": {
+      "cover": "img/items/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC.jpg",
+      "screenshots": [
+        "img/screenshots/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC/big/001.jpg",
+        "img/screenshots/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC/big/002.jpg",
+        "img/screenshots/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC/big/003.jpg",
+        "img/screenshots/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC/big/004.jpg",
+        "img/screenshots/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC/big/005.jpg"
+      ],
+      "videos": [
+        "video/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC/wt_a_10a_early_video.webm",
+        "video/899EBF8F-1A2B-4173-890B-0DB64D4AC9FC/wt_a_10a_early_video.mp4"
+      ]
+    },
+    "wto_pack_a_7e_greece": {
+      "cover": "img/items/6CB1E927-9BB3-49E4-94A9-292D71EE81EF.jpg",
+      "screenshots": [
+        "img/screenshots/6CB1E927-9BB3-49E4-94A9-292D71EE81EF/big/001.jpg",
+        "img/screenshots/6CB1E927-9BB3-49E4-94A9-292D71EE81EF/big/002.jpg",
+        "img/screenshots/6CB1E927-9BB3-49E4-94A9-292D71EE81EF/big/003.jpg",
+        "img/screenshots/6CB1E927-9BB3-49E4-94A9-292D71EE81EF/big/004.jpg",
+        "img/screenshots/6CB1E927-9BB3-49E4-94A9-292D71EE81EF/big/005.jpg"
+      ],
+      "videos": [
+        "video/6CB1E927-9BB3-49E4-94A9-292D71EE81EF/a_7e_greece_video.webm",
+        "video/6CB1E927-9BB3-49E4-94A9-292D71EE81EF/a_7e_greece_video.mp4"
+      ]
+    },
+    "wto_pack_alpha_jet_a_jabog41": {
+      "cover": "img/items/0817591F-2E77-462D-882A-E3494752164F.jpg",
+      "screenshots": [
+        "img/screenshots/0817591F-2E77-462D-882A-E3494752164F/big/001.jpg",
+        "img/screenshots/0817591F-2E77-462D-882A-E3494752164F/big/002.jpg",
+        "img/screenshots/0817591F-2E77-462D-882A-E3494752164F/big/003.jpg",
+        "img/screenshots/0817591F-2E77-462D-882A-E3494752164F/big/004.jpg",
+        "img/screenshots/0817591F-2E77-462D-882A-E3494752164F/big/005.jpg"
+      ],
+      "videos": [
+        "video/0817591F-2E77-462D-882A-E3494752164F/wt_alpha_jet_a_jabog_41_video.webm",
+        "video/0817591F-2E77-462D-882A-E3494752164F/wt_alpha_jet_a_jabog_41_video.mp4"
+      ]
+    },
+    "wto_pack_arado_234b_2_mt": {
+      "cover": "img/items/F7553362-C0D6-40CC-9F75-1D3A00217C58.jpg",
+      "screenshots": [
+        "img/screenshots/F7553362-C0D6-40CC-9F75-1D3A00217C58/big/001.jpg",
+        "img/screenshots/F7553362-C0D6-40CC-9F75-1D3A00217C58/big/002.jpg",
+        "img/screenshots/F7553362-C0D6-40CC-9F75-1D3A00217C58/big/003.jpg",
+        "img/screenshots/F7553362-C0D6-40CC-9F75-1D3A00217C58/big/004.jpg",
+        "img/screenshots/F7553362-C0D6-40CC-9F75-1D3A00217C58/big/005.jpg"
+      ],
+      "videos": [
+        "video/F7553362-C0D6-40CC-9F75-1D3A00217C58/arado_234b_2_mt_video.webm",
+        "video/F7553362-C0D6-40CC-9F75-1D3A00217C58/arado_234b_2_mt_video.mp4"
+      ]
+    },
+    "wto_pack_british_starter": {
+      "cover": "img/items/D21716F6-D412-4101-B281-B7CE1B37F155.jpg",
+      "screenshots": [
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/1.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/10.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/2.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/3.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/4.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/5.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/6.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/7.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/8.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/9.jpg"
+      ],
+      "videos": [
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/spitfiremkiia_ep_video.webm",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/uk_crusader_mk_2_the_saint_video.webm",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/spitfiremkiia_ep_video.mp4",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/uk_crusader_mk_2_the_saint_video.mp4"
+      ]
+    },
+    "wto_pack_cf_188a_canada": {
+      "cover": "img/items/510FDC55-7781-4652-AD92-1CA575820262.jpg",
+      "screenshots": [
+        "img/screenshots/510FDC55-7781-4652-AD92-1CA575820262/big/001.jpg",
+        "img/screenshots/510FDC55-7781-4652-AD92-1CA575820262/big/002.jpg",
+        "img/screenshots/510FDC55-7781-4652-AD92-1CA575820262/big/003.jpg",
+        "img/screenshots/510FDC55-7781-4652-AD92-1CA575820262/big/004.jpg",
+        "img/screenshots/510FDC55-7781-4652-AD92-1CA575820262/big/005.jpg"
+      ],
+      "videos": [
+        "video/510FDC55-7781-4652-AD92-1CA575820262/wt_cf_188a_video.webm",
+        "video/510FDC55-7781-4652-AD92-1CA575820262/wt_cf_188a_video.mp4"
+      ]
+    },
+    "wto_pack_chinese_starter": {
+      "cover": "img/items/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A.jpg",
+      "screenshots": [
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/1.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/2.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/3.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/4.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/5.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/6.jpg"
+      ],
+      "videos": [
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_m3a3_1st_ptg_video.webm",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_h_81a_2_video.webm",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_m3a3_1st_ptg_video.mp4",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_h_81a_2_video.mp4"
+      ]
+    },
+    "wto_pack_cn_al_khalid_1": {
+      "cover": "img/items/0708A9E2-064E-4852-AB35-AEBF2E41D97B.jpg",
+      "screenshots": [
+        "img/screenshots/0708A9E2-064E-4852-AB35-AEBF2E41D97B/big/001.jpg",
+        "img/screenshots/0708A9E2-064E-4852-AB35-AEBF2E41D97B/big/002.jpg",
+        "img/screenshots/0708A9E2-064E-4852-AB35-AEBF2E41D97B/big/003.jpg",
+        "img/screenshots/0708A9E2-064E-4852-AB35-AEBF2E41D97B/big/004.jpg",
+        "img/screenshots/0708A9E2-064E-4852-AB35-AEBF2E41D97B/big/005.jpg"
+      ],
+      "videos": [
+        "video/0708A9E2-064E-4852-AB35-AEBF2E41D97B/al_khalid_video.webm",
+        "video/0708A9E2-064E-4852-AB35-AEBF2E41D97B/al_khalid_video.mp4"
+      ]
+    },
+    "wto_pack_cn_m3a3_stuart_1st_ptg": {
+      "cover": "img/items/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A.jpg",
+      "screenshots": [
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/1.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/2.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/3.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/4.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/5.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/6.jpg"
+      ],
+      "videos": [
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_m3a3_1st_ptg_video.webm",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_h_81a_2_video.webm",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_m3a3_1st_ptg_video.mp4",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_h_81a_2_video.mp4"
+      ]
+    },
+    "wto_pack_cn_mbt2000_sm": {
+      "cover": "img/items/46977593-9CE4-477A-8F1D-3EEE10308E68.jpg",
+      "screenshots": [
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/001.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/002.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/003.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/004.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/005.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/006.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/007.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/008.jpg",
+        "img/screenshots/46977593-9CE4-477A-8F1D-3EEE10308E68/big/009.jpg"
+      ],
+      "videos": [
+        "video/46977593-9CE4-477A-8F1D-3EEE10308E68/wt_sm_ling_video.webm",
+        "video/46977593-9CE4-477A-8F1D-3EEE10308E68/Ling_voice_video.webm",
+        "video/46977593-9CE4-477A-8F1D-3EEE10308E68/wt_sm_ling_video.mp4",
+        "video/46977593-9CE4-477A-8F1D-3EEE10308E68/Ling_voice_video.mp4"
+      ]
+    },
+    "wto_pack_cn_plz_45": {
+      "cover": "img/items/4C065AD4-DBC6-4907-A894-9EAFEA7CF497.jpg",
+      "screenshots": [
+        "img/screenshots/4C065AD4-DBC6-4907-A894-9EAFEA7CF497/big/001.jpg",
+        "img/screenshots/4C065AD4-DBC6-4907-A894-9EAFEA7CF497/big/002.jpg",
+        "img/screenshots/4C065AD4-DBC6-4907-A894-9EAFEA7CF497/big/003.jpg",
+        "img/screenshots/4C065AD4-DBC6-4907-A894-9EAFEA7CF497/big/004.jpg",
+        "img/screenshots/4C065AD4-DBC6-4907-A894-9EAFEA7CF497/big/005.jpg"
+      ],
+      "videos": [
+        "video/4C065AD4-DBC6-4907-A894-9EAFEA7CF497/cn_plz_45_video.webm",
+        "video/4C065AD4-DBC6-4907-A894-9EAFEA7CF497/cn_plz_45_video.mp4"
+      ]
+    },
+    "wto_pack_cn_ztz_96b": {
+      "cover": "img/items/481BE003-2ED8-452B-A215-D5F309838E38.jpg",
+      "screenshots": [
+        "img/screenshots/481BE003-2ED8-452B-A215-D5F309838E38/big/001.jpg",
+        "img/screenshots/481BE003-2ED8-452B-A215-D5F309838E38/big/002.jpg",
+        "img/screenshots/481BE003-2ED8-452B-A215-D5F309838E38/big/003.jpg",
+        "img/screenshots/481BE003-2ED8-452B-A215-D5F309838E38/big/004.jpg",
+        "img/screenshots/481BE003-2ED8-452B-A215-D5F309838E38/big/005.jpg",
+        "img/screenshots/481BE003-2ED8-452B-A215-D5F309838E38/big/006.jpg"
+      ],
+      "videos": [
+        "video/481BE003-2ED8-452B-A215-D5F309838E38/wt_ztz96b_video.webm",
+        "video/481BE003-2ED8-452B-A215-D5F309838E38/wt_ztz96b_video.mp4"
+      ]
+    },
+    "wto_pack_echoes_of_overlord": {
+      "cover": "img/items/280F806B-0D64-44BF-AA89-880B4D0A927F.jpg",
+      "screenshots": [
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/001.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/002.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/003.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/004.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/005.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/006.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/007.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/008.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/009.jpg"
+      ],
+      "videos": [
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_f_14d": {
+      "cover": "img/items/29F405FD-A3D2-4657-BE8B-1756CFA445BF.jpg",
+      "screenshots": [
+        "img/screenshots/29F405FD-A3D2-4657-BE8B-1756CFA445BF/big/001.jpg",
+        "img/screenshots/29F405FD-A3D2-4657-BE8B-1756CFA445BF/big/002.jpg",
+        "img/screenshots/29F405FD-A3D2-4657-BE8B-1756CFA445BF/big/003.jpg",
+        "img/screenshots/29F405FD-A3D2-4657-BE8B-1756CFA445BF/big/004.jpg",
+        "img/screenshots/29F405FD-A3D2-4657-BE8B-1756CFA445BF/big/005.jpg"
+      ],
+      "videos": [
+        "video/29F405FD-A3D2-4657-BE8B-1756CFA445BF/f_14d_video.webm",
+        "video/29F405FD-A3D2-4657-BE8B-1756CFA445BF/f_14d_video.mp4"
+      ]
+    },
+    "wto_pack_f_16a_block_10_netz_mod": {
+      "cover": "img/items/A9E29559-3974-42AC-A544-563CFFCD8E43.jpg",
+      "screenshots": [
+        "img/screenshots/A9E29559-3974-42AC-A544-563CFFCD8E43/big/1.jpg",
+        "img/screenshots/A9E29559-3974-42AC-A544-563CFFCD8E43/big/2.jpg",
+        "img/screenshots/A9E29559-3974-42AC-A544-563CFFCD8E43/big/3.jpg",
+        "img/screenshots/A9E29559-3974-42AC-A544-563CFFCD8E43/big/4.jpg",
+        "img/screenshots/A9E29559-3974-42AC-A544-563CFFCD8E43/big/5.jpg"
+      ],
+      "videos": [
+        "video/A9E29559-3974-42AC-A544-563CFFCD8E43/wt_f_16a_block_10_netz_mod_video.webm",
+        "video/A9E29559-3974-42AC-A544-563CFFCD8E43/wt_f_16a_block_10_netz_mod_video.mp4"
+      ]
+    },
+    "wto_pack_f_16am_block_20_mlu_netherlands": {
+      "cover": "img/items/836E561E-2DA4-4B95-B844-F300C9A251BD.jpg",
+      "screenshots": [
+        "img/screenshots/836E561E-2DA4-4B95-B844-F300C9A251BD/big/001.jpg",
+        "img/screenshots/836E561E-2DA4-4B95-B844-F300C9A251BD/big/002.jpg",
+        "img/screenshots/836E561E-2DA4-4B95-B844-F300C9A251BD/big/003.jpg",
+        "img/screenshots/836E561E-2DA4-4B95-B844-F300C9A251BD/big/004.jpg",
+        "img/screenshots/836E561E-2DA4-4B95-B844-F300C9A251BD/big/005.jpg"
+      ],
+      "videos": [
+        "video/836E561E-2DA4-4B95-B844-F300C9A251BD/f_16am_block_20_mlu_netherlands_video.webm",
+        "video/836E561E-2DA4-4B95-B844-F300C9A251BD/f_16am_block_20_mlu_netherlands_video.mp4"
+      ]
+    },
+    "wto_pack_f_2a_adtw": {
+      "cover": "img/items/7D030FA9-81BE-448D-9911-73F12439C5FE.jpg",
+      "screenshots": [
+        "img/screenshots/7D030FA9-81BE-448D-9911-73F12439C5FE/big/001.jpg",
+        "img/screenshots/7D030FA9-81BE-448D-9911-73F12439C5FE/big/002.jpg",
+        "img/screenshots/7D030FA9-81BE-448D-9911-73F12439C5FE/big/003.jpg",
+        "img/screenshots/7D030FA9-81BE-448D-9911-73F12439C5FE/big/004.jpg",
+        "img/screenshots/7D030FA9-81BE-448D-9911-73F12439C5FE/big/005.jpg"
+      ],
+      "videos": [
+        "video/7D030FA9-81BE-448D-9911-73F12439C5FE/wt_f_2a_adtw_video.webm",
+        "video/7D030FA9-81BE-448D-9911-73F12439C5FE/wt_f_2a_adtw_video.mp4"
+      ]
+    },
+    "wto_pack_f-4s": {
+      "cover": "img/items/063B7FA8-7355-404E-AA64-BFE725D90DC6.jpg",
+      "screenshots": [
+        "img/screenshots/063B7FA8-7355-404E-AA64-BFE725D90DC6/big/1.jpg",
+        "img/screenshots/063B7FA8-7355-404E-AA64-BFE725D90DC6/big/2.jpg",
+        "img/screenshots/063B7FA8-7355-404E-AA64-BFE725D90DC6/big/3.jpg",
+        "img/screenshots/063B7FA8-7355-404E-AA64-BFE725D90DC6/big/4.jpg",
+        "img/screenshots/063B7FA8-7355-404E-AA64-BFE725D90DC6/big/5.jpg"
+      ],
+      "videos": [
+        "video/063B7FA8-7355-404E-AA64-BFE725D90DC6/wt_f-4s_video.webm",
+        "video/063B7FA8-7355-404E-AA64-BFE725D90DC6/wt_f-4s_video.mp4"
+      ]
+    },
+    "wto_pack_f-5c": {
+      "cover": "img/items/AC166790-BFF1-4304-9C6D-B8C3F2F24491.jpg",
+      "screenshots": [
+        "img/screenshots/AC166790-BFF1-4304-9C6D-B8C3F2F24491/big/1.jpg",
+        "img/screenshots/AC166790-BFF1-4304-9C6D-B8C3F2F24491/big/2.jpg",
+        "img/screenshots/AC166790-BFF1-4304-9C6D-B8C3F2F24491/big/3.jpg",
+        "img/screenshots/AC166790-BFF1-4304-9C6D-B8C3F2F24491/big/4.jpg",
+        "img/screenshots/AC166790-BFF1-4304-9C6D-B8C3F2F24491/big/5.jpg"
+      ],
+      "videos": [
+        "video/AC166790-BFF1-4304-9C6D-B8C3F2F24491/us_f_5c.webm"
+      ]
+    },
+    "wto_pack_fa_18c_early": {
+      "cover": "img/items/9372D0D1-A051-4B2E-804F-E0DD04CFEE15.jpg",
+      "screenshots": [
+        "img/screenshots/9372D0D1-A051-4B2E-804F-E0DD04CFEE15/big/001.jpg",
+        "img/screenshots/9372D0D1-A051-4B2E-804F-E0DD04CFEE15/big/002.jpg",
+        "img/screenshots/9372D0D1-A051-4B2E-804F-E0DD04CFEE15/big/003.jpg",
+        "img/screenshots/9372D0D1-A051-4B2E-804F-E0DD04CFEE15/big/004.jpg"
+      ],
+      "videos": [
+        "video/9372D0D1-A051-4B2E-804F-E0DD04CFEE15/FA_18C_Early_video.webm",
+        "video/9372D0D1-A051-4B2E-804F-E0DD04CFEE15/FA_18C_Early_video.mp4"
+      ]
+    },
+    "wto_pack_fa_18c_switzerland": {
+      "cover": "img/items/35213D88-27E4-4CEC-BA8B-77239CBD892A.jpg",
+      "screenshots": [
+        "img/screenshots/35213D88-27E4-4CEC-BA8B-77239CBD892A/big/001.jpg",
+        "img/screenshots/35213D88-27E4-4CEC-BA8B-77239CBD892A/big/002.jpg",
+        "img/screenshots/35213D88-27E4-4CEC-BA8B-77239CBD892A/big/003.jpg",
+        "img/screenshots/35213D88-27E4-4CEC-BA8B-77239CBD892A/big/004.jpg",
+        "img/screenshots/35213D88-27E4-4CEC-BA8B-77239CBD892A/big/005.jpg"
+      ],
+      "videos": [
+        "video/35213D88-27E4-4CEC-BA8B-77239CBD892A/wt_fa_18c_switzerland_video.webm",
+        "video/35213D88-27E4-4CEC-BA8B-77239CBD892A/wt_fa_18c_switzerland_video.mp4"
+      ]
+    },
+    "wto_pack_fa_18d_late": {
+      "cover": "img/items/DEBCED7E-D630-47B2-92E0-6733D3FF4E62.jpg",
+      "screenshots": [
+        "img/screenshots/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/big/001.jpg",
+        "img/screenshots/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/big/002.jpg",
+        "img/screenshots/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/big/003.jpg",
+        "img/screenshots/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/big/004.jpg",
+        "img/screenshots/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/big/005.jpg",
+        "img/screenshots/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/big/006.jpg"
+      ],
+      "videos": [
+        "video/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/fa_18d_late_video.webm",
+        "video/DEBCED7E-D630-47B2-92E0-6733D3FF4E62/fa_18d_late_video.mp4"
+      ]
+    },
+    "wto_pack_fokker_d21_mod20": {
+      "cover": "img/items/393027FD-AA43-4482-8625-18EC566BFF76.jpg",
+      "screenshots": [
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/1.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/2.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/3.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/4.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/5.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/6.jpg"
+      ],
+      "videos": [
+        "video/393027FD-AA43-4482-8625-18EC566BFF76/strv_m41.webm"
+      ]
+    },
+    "wto_pack_fr_b1_ter": {
+      "cover": "img/items/0CDBA933-D54C-4957-A6E7-EE7E108D7630.jpg",
+      "screenshots": [
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/001.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/002.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/003.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/004.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/005.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/006.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/007.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/008.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/009.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/010.jpg"
+      ],
+      "videos": [
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/p-40f-5_france_ep_video.webm",
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/p-40f-5_france_ep_video.mp4",
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/fr_b1_ter_video.mp4"
+      ]
+    },
+    "wto_pack_fr_battleship_richelieu_class_jean_bart": {
+      "cover": "img/items/B636A114-EE5D-4CE5-887E-F399EA83CD3E.jpg",
+      "screenshots": [
+        "img/screenshots/B636A114-EE5D-4CE5-887E-F399EA83CD3E/big/001.jpg",
+        "img/screenshots/B636A114-EE5D-4CE5-887E-F399EA83CD3E/big/002.jpg",
+        "img/screenshots/B636A114-EE5D-4CE5-887E-F399EA83CD3E/big/003.jpg",
+        "img/screenshots/B636A114-EE5D-4CE5-887E-F399EA83CD3E/big/004.jpg",
+        "img/screenshots/B636A114-EE5D-4CE5-887E-F399EA83CD3E/big/005.jpg"
+      ],
+      "videos": [
+        "video/B636A114-EE5D-4CE5-887E-F399EA83CD3E/fr_battleship_richelieu_class_jean_bart_video.webm",
+        "video/B636A114-EE5D-4CE5-887E-F399EA83CD3E/fr_battleship_richelieu_class_jean_bart_video.mp4"
+      ]
+    },
+    "wto_pack_fr_leopard_2a4nl_les": {
+      "cover": "img/items/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3.jpg",
+      "screenshots": [
+        "img/screenshots/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3/big/001.jpg",
+        "img/screenshots/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3/big/002.jpg",
+        "img/screenshots/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3/big/003.jpg",
+        "img/screenshots/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3/big/004.jpg",
+        "img/screenshots/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3/big/005.jpg"
+      ],
+      "videos": [
+        "video/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3/wt_leopard_2_les_video.webm",
+        "video/4C6D2F50-97F6-4E6E-9DEC-A49DB6F6B8E3/wt_leopard_2_les_video.mp4"
+      ]
+    },
+    "wto_pack_fr_somua_sm": {
+      "cover": "img/items/5443810A-3AF1-46D5-8698-E712A09BFBC8.jpg",
+      "screenshots": [
+        "img/screenshots/5443810A-3AF1-46D5-8698-E712A09BFBC8/big/1.jpg",
+        "img/screenshots/5443810A-3AF1-46D5-8698-E712A09BFBC8/big/2.jpg",
+        "img/screenshots/5443810A-3AF1-46D5-8698-E712A09BFBC8/big/3.jpg",
+        "img/screenshots/5443810A-3AF1-46D5-8698-E712A09BFBC8/big/4.jpg",
+        "img/screenshots/5443810A-3AF1-46D5-8698-E712A09BFBC8/big/5.jpg"
+      ],
+      "videos": [
+        "video/5443810A-3AF1-46D5-8698-E712A09BFBC8/fr_somua_sm_video.webm",
+        "video/5443810A-3AF1-46D5-8698-E712A09BFBC8/fr_somua_sm_video.mp4"
+      ]
+    },
+    "wto_pack_french_starter": {
+      "cover": "img/items/0CDBA933-D54C-4957-A6E7-EE7E108D7630.jpg",
+      "screenshots": [
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/001.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/002.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/003.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/004.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/005.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/006.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/007.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/008.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/009.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/010.jpg"
+      ],
+      "videos": [
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/p-40f-5_france_ep_video.webm",
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/p-40f-5_france_ep_video.mp4",
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/fr_b1_ter_video.mp4"
+      ]
+    },
+    "wto_pack_germ_battleship_gneisenau_380mm": {
+      "cover": "img/items/7444549A-783E-4489-A761-359D5B89BF61.jpg",
+      "screenshots": [
+        "img/screenshots/7444549A-783E-4489-A761-359D5B89BF61/big/1.jpg",
+        "img/screenshots/7444549A-783E-4489-A761-359D5B89BF61/big/2.jpg",
+        "img/screenshots/7444549A-783E-4489-A761-359D5B89BF61/big/3.jpg",
+        "img/screenshots/7444549A-783E-4489-A761-359D5B89BF61/big/4.jpg",
+        "img/screenshots/7444549A-783E-4489-A761-359D5B89BF61/big/5.jpg"
+      ],
+      "videos": [
+        "video/7444549A-783E-4489-A761-359D5B89BF61/wt_gneisenau_video.webm",
+        "video/7444549A-783E-4489-A761-359D5B89BF61/wt_gneisenau_video.mp4"
+      ]
+    },
+    "wto_pack_germ_erprobungstrager_3_achs_turm": {
+      "cover": "img/items/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1.jpg",
+      "screenshots": [
+        "img/screenshots/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1/big/1.jpg",
+        "img/screenshots/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1/big/2.jpg",
+        "img/screenshots/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1/big/3.jpg",
+        "img/screenshots/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1/big/4.jpg",
+        "img/screenshots/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1/big/5.jpg"
+      ],
+      "videos": [
+        "video/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1/wt_turm_iii_video.webm",
+        "video/8106B5B6-1744-4B67-BE1E-BF4B4E5A92C1/wt_turm_iii_video.mp4"
+      ]
+    },
+    "wto_pack_germ_flakpanzer_IV_Ostwind_2_net": {
+      "cover": "img/items/608653E4-2DE2-4D09-A189-C4522E51FAC6.jpg",
+      "screenshots": [
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/1.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/2.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/3.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/4.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/5.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/6.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/7.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/8.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/9.jpg"
+      ],
+      "videos": [
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.mp4"
+      ]
+    },
+    "wto_pack_germ_leopard_2a4_pzbtl_123": {
+      "cover": "img/items/4CA5150B-A593-4385-AA8F-239709D357C9.jpg",
+      "screenshots": [
+        "img/screenshots/4CA5150B-A593-4385-AA8F-239709D357C9/big/1.jpg",
+        "img/screenshots/4CA5150B-A593-4385-AA8F-239709D357C9/big/2.jpg",
+        "img/screenshots/4CA5150B-A593-4385-AA8F-239709D357C9/big/3.jpg",
+        "img/screenshots/4CA5150B-A593-4385-AA8F-239709D357C9/big/4.jpg",
+        "img/screenshots/4CA5150B-A593-4385-AA8F-239709D357C9/big/5.jpg"
+      ],
+      "videos": [
+        "video/4CA5150B-A593-4385-AA8F-239709D357C9/leopard_2a4_video.webm"
+      ]
+    },
+    "wto_pack_germ_leopard_2a4m_can": {
+      "cover": "img/items/6E2CFA1C-660C-4C02-A177-6453A14B1572.jpg",
+      "screenshots": [
+        "img/screenshots/6E2CFA1C-660C-4C02-A177-6453A14B1572/big/1.jpg",
+        "img/screenshots/6E2CFA1C-660C-4C02-A177-6453A14B1572/big/2.jpg",
+        "img/screenshots/6E2CFA1C-660C-4C02-A177-6453A14B1572/big/3.jpg"
+      ],
+      "videos": [
+        "video/6E2CFA1C-660C-4C02-A177-6453A14B1572/wt_leopard_2a4m_can_video.webm",
+        "video/6E2CFA1C-660C-4C02-A177-6453A14B1572/wt_leopard_2a4m_can_video.mp4"
+      ]
+    },
+    "wto_pack_germ_leopard_2a4m_can_sm": {
+      "cover": "img/items/F709F3E0-FF2B-4107-A65D-06A49C0296F8.jpg",
+      "screenshots": [
+        "img/screenshots/F709F3E0-FF2B-4107-A65D-06A49C0296F8/big/001.jpg",
+        "img/screenshots/F709F3E0-FF2B-4107-A65D-06A49C0296F8/big/002.jpg",
+        "img/screenshots/F709F3E0-FF2B-4107-A65D-06A49C0296F8/big/003.jpg",
+        "img/screenshots/F709F3E0-FF2B-4107-A65D-06A49C0296F8/big/004.jpg",
+        "img/screenshots/F709F3E0-FF2B-4107-A65D-06A49C0296F8/big/005.jpg",
+        "img/screenshots/F709F3E0-FF2B-4107-A65D-06A49C0296F8/big/006.jpg",
+        "img/screenshots/F709F3E0-FF2B-4107-A65D-06A49C0296F8/big/007.jpg"
+      ],
+      "videos": [
+        "video/F709F3E0-FF2B-4107-A65D-06A49C0296F8/Elsa_voice_video.webm",
+        "video/F709F3E0-FF2B-4107-A65D-06A49C0296F8/germ_leopard_2a4m_can_sm_video.webm",
+        "video/F709F3E0-FF2B-4107-A65D-06A49C0296F8/Elsa_voice_video.mp4",
+        "video/F709F3E0-FF2B-4107-A65D-06A49C0296F8/germ_leopard_2a4m_can_sm_video.mp4"
+      ]
+    },
+    "wto_pack_germ_leopard_a1a1_120": {
+      "cover": "img/items/C11E0447-9591-460C-B138-84DAEFEBB119.jpg",
+      "screenshots": [
+        "img/screenshots/C11E0447-9591-460C-B138-84DAEFEBB119/big/1.jpg",
+        "img/screenshots/C11E0447-9591-460C-B138-84DAEFEBB119/big/2.jpg",
+        "img/screenshots/C11E0447-9591-460C-B138-84DAEFEBB119/big/3.jpg",
+        "img/screenshots/C11E0447-9591-460C-B138-84DAEFEBB119/big/4.jpg",
+        "img/screenshots/C11E0447-9591-460C-B138-84DAEFEBB119/big/5.jpg"
+      ],
+      "videos": [
+        "video/C11E0447-9591-460C-B138-84DAEFEBB119/wt_germ_leopard_a1a1_120_video.webm",
+        "video/C11E0447-9591-460C-B138-84DAEFEBB119/wt_germ_leopard_a1a1_120_video.mp4"
+      ]
+    },
+    "wto_pack_germ_marder_clovis": {
+      "cover": "img/items/9578C4C9-67FF-4C34-89BE-C818FE6929FB.jpg",
+      "screenshots": [
+        "img/screenshots/9578C4C9-67FF-4C34-89BE-C818FE6929FB/big/1.jpg",
+        "img/screenshots/9578C4C9-67FF-4C34-89BE-C818FE6929FB/big/2.jpg",
+        "img/screenshots/9578C4C9-67FF-4C34-89BE-C818FE6929FB/big/3.jpg",
+        "img/screenshots/9578C4C9-67FF-4C34-89BE-C818FE6929FB/big/4.jpg",
+        "img/screenshots/9578C4C9-67FF-4C34-89BE-C818FE6929FB/big/5.jpg"
+      ],
+      "videos": [
+        "video/9578C4C9-67FF-4C34-89BE-C818FE6929FB/wt_marder_clovis_video.webm",
+        "video/9578C4C9-67FF-4C34-89BE-C818FE6929FB/wt_marder_clovis_video.mp4"
+      ]
+    },
+    "wto_pack_germ_pzkpfw_38t_Aufklarungspanzer": {
+      "cover": "img/items/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23.jpg",
+      "screenshots": [
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/1.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/2.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/3.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/4.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/5.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/6.jpg"
+      ],
+      "videos": [
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/ju_87_r_2_video.webm",
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/sdkfz_140_video.webm",
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/ju_87_r_2_video.mp4"
+      ]
+    },
+    "wto_pack_germ_pzkpfw_VI_ausf_b_tiger_IIh_sla": {
+      "cover": "img/items/564E9F92-4620-43C8-88F5-8C0582FA0E2B.jpg",
+      "screenshots": [
+        "img/screenshots/564E9F92-4620-43C8-88F5-8C0582FA0E2B/big/1.jpg",
+        "img/screenshots/564E9F92-4620-43C8-88F5-8C0582FA0E2B/big/2.jpg",
+        "img/screenshots/564E9F92-4620-43C8-88F5-8C0582FA0E2B/big/3.jpg",
+        "img/screenshots/564E9F92-4620-43C8-88F5-8C0582FA0E2B/big/4.jpg",
+        "img/screenshots/564E9F92-4620-43C8-88F5-8C0582FA0E2B/big/5.jpg"
+      ],
+      "videos": [
+        "video/564E9F92-4620-43C8-88F5-8C0582FA0E2B/wt_king_tiger_video.webm",
+        "video/564E9F92-4620-43C8-88F5-8C0582FA0E2B/wt_king_tiger_video.mp4"
+      ]
+    },
+    "wto_pack_germ_pzkpfw_VI_ausf_h1_tiger_east": {
+      "cover": "img/items/608653E4-2DE2-4D09-A189-C4522E51FAC6.jpg",
+      "screenshots": [
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/1.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/2.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/3.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/4.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/5.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/6.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/7.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/8.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/9.jpg"
+      ],
+      "videos": [
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.mp4"
+      ]
+    },
+    "wto_pack_germ_pzkpfw_VI_ausf_h1_tiger_west": {
+      "cover": "img/items/608653E4-2DE2-4D09-A189-C4522E51FAC6.jpg",
+      "screenshots": [
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/1.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/2.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/3.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/4.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/5.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/6.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/7.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/8.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/9.jpg"
+      ],
+      "videos": [
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.mp4"
+      ]
+    },
+    "wto_pack_germ_schutzenpanzer_puma_vjtf_mod": {
+      "cover": "img/items/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C.jpg",
+      "screenshots": [
+        "img/screenshots/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C/big/001.jpg",
+        "img/screenshots/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C/big/002.jpg",
+        "img/screenshots/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C/big/003.jpg",
+        "img/screenshots/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C/big/004.jpg",
+        "img/screenshots/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C/big/005.jpg"
+      ],
+      "videos": [
+        "video/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C/ger_schutzenpanzer_puma_vjtf_mod_video.webm",
+        "video/3BD46BEB-75E7-4436-88F1-FDBEF4B3D73C/ger_schutzenpanzer_puma_vjtf_mod_video.mp4"
+      ]
+    },
+    "wto_pack_germany_beginners": {
+      "cover": "img/items/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23.jpg",
+      "screenshots": [
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/1.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/2.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/3.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/4.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/5.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/6.jpg"
+      ],
+      "videos": [
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/ju_87_r_2_video.webm",
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/sdkfz_140_video.webm",
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/ju_87_r_2_video.mp4"
+      ]
+    },
+    "wto_pack_hawk_t1a": {
+      "cover": "img/items/58488DC1-72E1-421B-818B-71C2BF065089.jpg",
+      "screenshots": [
+        "img/screenshots/58488DC1-72E1-421B-818B-71C2BF065089/big/001.jpg",
+        "img/screenshots/58488DC1-72E1-421B-818B-71C2BF065089/big/002.jpg",
+        "img/screenshots/58488DC1-72E1-421B-818B-71C2BF065089/big/003.jpg",
+        "img/screenshots/58488DC1-72E1-421B-818B-71C2BF065089/big/004.jpg",
+        "img/screenshots/58488DC1-72E1-421B-818B-71C2BF065089/big/005.jpg"
+      ],
+      "videos": [
+        "video/58488DC1-72E1-421B-818B-71C2BF065089/wt_hawk_t1a_video.webm",
+        "video/58488DC1-72E1-421B-818B-71C2BF065089/wt_hawk_t1a_video.mp4"
+      ]
+    },
+    "wto_pack_hell_on_wheels": {
+      "cover": "img/items/A4A808FB-9754-489E-8595-0A9A022BC5ED.jpg",
+      "screenshots": [
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/001.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/002.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/003.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/004.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/005.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/006.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/007.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/008.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/009.jpg"
+      ],
+      "videos": [
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m18_hellcat_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_i-153_m62_zhukovskiy": {
+      "cover": "img/items/D38751EC-E41A-4273-8276-30CB04F7B0DB.jpg",
+      "screenshots": [
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/1.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/2.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/3.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/4.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/5.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/6.jpg"
+      ],
+      "videos": [
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_ussr_t_126sp_video.webm",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_153_m62_zhukovskiy_video.webm",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_ussr_t_126sp_video.mp4",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_153_m62_zhukovskiy_video.mp4"
+      ]
+    },
+    "wto_pack_ia_58a_pucara": {
+      "cover": "img/items/F192D8C2-ECB3-4960-A372-C979737289CB.jpg",
+      "screenshots": [
+        "img/screenshots/F192D8C2-ECB3-4960-A372-C979737289CB/big/001.jpg",
+        "img/screenshots/F192D8C2-ECB3-4960-A372-C979737289CB/big/002.jpg",
+        "img/screenshots/F192D8C2-ECB3-4960-A372-C979737289CB/big/003.jpg",
+        "img/screenshots/F192D8C2-ECB3-4960-A372-C979737289CB/big/004.jpg",
+        "img/screenshots/F192D8C2-ECB3-4960-A372-C979737289CB/big/005.jpg"
+      ],
+      "videos": [
+        "video/F192D8C2-ECB3-4960-A372-C979737289CB/wt_ia_58a_pucara_video.webm",
+        "video/F192D8C2-ECB3-4960-A372-C979737289CB/wt_ia_58a_pucara_video.mp4"
+      ]
+    },
+    "wto_pack_il_merkava_mk_3_raam_segol": {
+      "cover": "img/items/AA6A5E40-5738-4C9A-B99C-1AB20024C22E.jpg",
+      "screenshots": [
+        "img/screenshots/AA6A5E40-5738-4C9A-B99C-1AB20024C22E/big/001.jpg",
+        "img/screenshots/AA6A5E40-5738-4C9A-B99C-1AB20024C22E/big/002.jpg",
+        "img/screenshots/AA6A5E40-5738-4C9A-B99C-1AB20024C22E/big/003.jpg",
+        "img/screenshots/AA6A5E40-5738-4C9A-B99C-1AB20024C22E/big/004.jpg",
+        "img/screenshots/AA6A5E40-5738-4C9A-B99C-1AB20024C22E/big/005.jpg"
+      ],
+      "videos": [
+        "video/AA6A5E40-5738-4C9A-B99C-1AB20024C22E/wt_merkava_raam_segol_video.webm"
+      ]
+    },
+    "wto_pack_in_may_45": {
+      "cover": "img/items/20E83F55-A0A5-475F-B574-C22F407C54F4.jpg",
+      "screenshots": [
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/001.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/002.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/003.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/004.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/005.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/006.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/007.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/008.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/009.jpg"
+      ],
+      "videos": [
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_sdkfz_251_21_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_it_battleship_giulio_cesare": {
+      "cover": "img/items/0510ADF4-E320-441B-B71E-FD92B6958532.jpg",
+      "screenshots": [
+        "img/screenshots/0510ADF4-E320-441B-B71E-FD92B6958532/big/001.jpg",
+        "img/screenshots/0510ADF4-E320-441B-B71E-FD92B6958532/big/002.jpg",
+        "img/screenshots/0510ADF4-E320-441B-B71E-FD92B6958532/big/003.jpg",
+        "img/screenshots/0510ADF4-E320-441B-B71E-FD92B6958532/big/004.jpg",
+        "img/screenshots/0510ADF4-E320-441B-B71E-FD92B6958532/big/005.jpg"
+      ],
+      "videos": [
+        "video/0510ADF4-E320-441B-B71E-FD92B6958532/it_battleship_giulio_cesare_video.webm",
+        "video/0510ADF4-E320-441B-B71E-FD92B6958532/it_battleship_giulio_cesare_video.mp4"
+      ]
+    },
+    "wto_pack_it_c1_ariete_certezza": {
+      "cover": "img/items/2143D9F8-8362-4020-BB7F-33F34FCFC298.jpg",
+      "screenshots": [
+        "img/screenshots/2143D9F8-8362-4020-BB7F-33F34FCFC298/big/1.jpg",
+        "img/screenshots/2143D9F8-8362-4020-BB7F-33F34FCFC298/big/2.jpg",
+        "img/screenshots/2143D9F8-8362-4020-BB7F-33F34FCFC298/big/3.jpg",
+        "img/screenshots/2143D9F8-8362-4020-BB7F-33F34FCFC298/big/4.jpg",
+        "img/screenshots/2143D9F8-8362-4020-BB7F-33F34FCFC298/big/5.jpg"
+      ],
+      "videos": [
+        "video/2143D9F8-8362-4020-BB7F-33F34FCFC298/wt_it_ariete_certezza_video.webm",
+        "video/2143D9F8-8362-4020-BB7F-33F34FCFC298/wt_it_ariete_certezza_video.mp4"
+      ]
+    },
+    "wto_pack_it_m14_41_47_40": {
+      "cover": "img/items/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54.jpg",
+      "screenshots": [
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/1.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/2.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/3.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/4.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/5.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/6.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/7.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/8.jpg"
+      ],
+      "videos": [
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_it_m14_41_47_40_video.webm",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_re_2001_serie1_ep_video.webm",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_it_m14_41_47_40_video.mp4",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_re_2001_serie1_ep_video.mp4"
+      ]
+    },
+    "wto_pack_italian_starter": {
+      "cover": "img/items/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54.jpg",
+      "screenshots": [
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/1.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/2.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/3.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/4.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/5.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/6.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/7.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/8.jpg"
+      ],
+      "videos": [
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_it_m14_41_47_40_video.webm",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_re_2001_serie1_ep_video.webm",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_it_m14_41_47_40_video.mp4",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_re_2001_serie1_ep_video.mp4"
+      ]
+    },
+    "wto_pack_j_22m1a": {
+      "cover": "img/items/12C540C8-0CE9-4395-95F6-413AB3F3DF49.jpg",
+      "screenshots": [
+        "img/screenshots/12C540C8-0CE9-4395-95F6-413AB3F3DF49/big/001.jpg",
+        "img/screenshots/12C540C8-0CE9-4395-95F6-413AB3F3DF49/big/002.jpg",
+        "img/screenshots/12C540C8-0CE9-4395-95F6-413AB3F3DF49/big/003.jpg",
+        "img/screenshots/12C540C8-0CE9-4395-95F6-413AB3F3DF49/big/004.jpg",
+        "img/screenshots/12C540C8-0CE9-4395-95F6-413AB3F3DF49/big/005.jpg"
+      ],
+      "videos": [
+        "video/12C540C8-0CE9-4395-95F6-413AB3F3DF49/wt_j_22m1a_video.webm",
+        "video/12C540C8-0CE9-4395-95F6-413AB3F3DF49/wt_j_22m1a_video.mp4"
+      ]
+    },
+    "wto_pack_japanese_starter": {
+      "cover": "img/items/6D7A19BB-8680-4354-8FFC-3707D365697E.jpg",
+      "screenshots": [
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/1.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/10.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/2.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/3.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/4.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/5.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/6.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/7.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/8.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/9.jpg"
+      ],
+      "videos": [
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_ki_44_1_ep_video.webm",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_jp_type_1_chi_he_5th_regiment_video.webm",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_ki_44_1_ep_video.mp4",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_jp_type_1_chi_he_5th_regiment_video.mp4"
+      ]
+    },
+    "wto_pack_jp_battleship_nagato": {
+      "cover": "img/items/E7378F60-BC62-4630-B34A-774C8567C186.jpg",
+      "screenshots": [
+        "img/screenshots/E7378F60-BC62-4630-B34A-774C8567C186/big/001.jpg",
+        "img/screenshots/E7378F60-BC62-4630-B34A-774C8567C186/big/002.jpg",
+        "img/screenshots/E7378F60-BC62-4630-B34A-774C8567C186/big/003.jpg",
+        "img/screenshots/E7378F60-BC62-4630-B34A-774C8567C186/big/004.jpg",
+        "img/screenshots/E7378F60-BC62-4630-B34A-774C8567C186/big/005.jpg"
+      ],
+      "videos": [
+        "video/E7378F60-BC62-4630-B34A-774C8567C186/wt_jp_battleship_nagato_video.webm",
+        "video/E7378F60-BC62-4630-B34A-774C8567C186/wt_jp_battleship_nagato_video.mp4"
+      ]
+    },
+    "wto_pack_jp_type_1_chi_he_5th_regiment": {
+      "cover": "img/items/6D7A19BB-8680-4354-8FFC-3707D365697E.jpg",
+      "screenshots": [
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/1.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/10.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/2.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/3.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/4.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/5.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/6.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/7.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/8.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/9.jpg"
+      ],
+      "videos": [
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_ki_44_1_ep_video.webm",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_jp_type_1_chi_he_5th_regiment_video.webm",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_ki_44_1_ep_video.mp4",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_jp_type_1_chi_he_5th_regiment_video.mp4"
+      ]
+    },
+    "wto_pack_jp_type_16_mod": {
+      "cover": "img/items/EF4A7840-5215-4557-AB46-49485A7306E4.jpg",
+      "screenshots": [
+        "img/screenshots/EF4A7840-5215-4557-AB46-49485A7306E4/big/1.jpg",
+        "img/screenshots/EF4A7840-5215-4557-AB46-49485A7306E4/big/2.jpg",
+        "img/screenshots/EF4A7840-5215-4557-AB46-49485A7306E4/big/3.jpg",
+        "img/screenshots/EF4A7840-5215-4557-AB46-49485A7306E4/big/4.jpg",
+        "img/screenshots/EF4A7840-5215-4557-AB46-49485A7306E4/big/5.jpg"
+      ],
+      "videos": [
+        "video/EF4A7840-5215-4557-AB46-49485A7306E4/Type_16_chained_video.webm",
+        "video/EF4A7840-5215-4557-AB46-49485A7306E4/Type_16_chained_video.mp4"
+      ]
+    },
+    "wto_pack_jp_type_61_mod": {
+      "cover": "img/items/E03AC52F-B513-4516-8589-E2465CD6C9BC.jpg",
+      "screenshots": [
+        "img/screenshots/E03AC52F-B513-4516-8589-E2465CD6C9BC/big/001.jpg",
+        "img/screenshots/E03AC52F-B513-4516-8589-E2465CD6C9BC/big/002.jpg",
+        "img/screenshots/E03AC52F-B513-4516-8589-E2465CD6C9BC/big/003.jpg",
+        "img/screenshots/E03AC52F-B513-4516-8589-E2465CD6C9BC/big/004.jpg",
+        "img/screenshots/E03AC52F-B513-4516-8589-E2465CD6C9BC/big/005.jpg"
+      ],
+      "videos": [
+        "video/E03AC52F-B513-4516-8589-E2465CD6C9BC/wt_type_61_b_video.webm",
+        "video/E03AC52F-B513-4516-8589-E2465CD6C9BC/wt_type_61_b_video.mp4"
+      ]
+    },
+    "wto_pack_jp_type_90b_camo": {
+      "cover": "img/items/BF677F63-697B-4527-BEA6-56A1561E7D97.jpg",
+      "screenshots": [
+        "img/screenshots/BF677F63-697B-4527-BEA6-56A1561E7D97/big/1.jpg",
+        "img/screenshots/BF677F63-697B-4527-BEA6-56A1561E7D97/big/2.jpg",
+        "img/screenshots/BF677F63-697B-4527-BEA6-56A1561E7D97/big/3.jpg",
+        "img/screenshots/BF677F63-697B-4527-BEA6-56A1561E7D97/big/4.jpg",
+        "img/screenshots/BF677F63-697B-4527-BEA6-56A1561E7D97/big/5.jpg"
+      ],
+      "videos": [
+        "video/BF677F63-697B-4527-BEA6-56A1561E7D97/wt_type_90b_fuji_video.webm",
+        "video/BF677F63-697B-4527-BEA6-56A1561E7D97/wt_type_90b_fuji_video.mp4"
+      ]
+    },
+    "wto_pack_jp_type_90b_sm": {
+      "cover": "img/items/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02.jpg",
+      "screenshots": [
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/001.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/002.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/003.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/004.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/005.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/006.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/007.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/008.jpg",
+        "img/screenshots/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/big/009.jpg"
+      ],
+      "videos": [
+        "video/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/wt_sm_usagi_video.webm",
+        "video/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/Usagi_voice_video.webm",
+        "video/CE39C50F-02B1-4CF3-B9A4-4AEAEEB9BC02/Usagi_voice_video.mp4"
+      ]
+    },
+    "wto_pack_ju-87r-2_snake": {
+      "cover": "img/items/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23.jpg",
+      "screenshots": [
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/1.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/2.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/3.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/4.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/5.jpg",
+        "img/screenshots/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/big/6.jpg"
+      ],
+      "videos": [
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/ju_87_r_2_video.webm",
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/sdkfz_140_video.webm",
+        "video/2DBE0EE3-6B3D-4B40-97C3-A56E9C971C23/ju_87_r_2_video.mp4"
+      ]
+    },
+    "wto_pack_ka_50": {
+      "cover": "img/items/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847.jpg",
+      "screenshots": [
+        "img/screenshots/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847/big/1.jpg",
+        "img/screenshots/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847/big/2.jpg",
+        "img/screenshots/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847/big/3.jpg",
+        "img/screenshots/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847/big/4.jpg",
+        "img/screenshots/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847/big/5.jpg"
+      ],
+      "videos": [
+        "video/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847/ka_50.webm",
+        "video/B9E88B57-8BFC-4FB3-9EA9-9ED00DA44847/ka_50.mp4"
+      ]
+    },
+    "wto_pack_ki_44_1_ep": {
+      "cover": "img/items/6D7A19BB-8680-4354-8FFC-3707D365697E.jpg",
+      "screenshots": [
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/1.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/10.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/2.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/3.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/4.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/5.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/6.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/7.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/8.jpg",
+        "img/screenshots/6D7A19BB-8680-4354-8FFC-3707D365697E/big/9.jpg"
+      ],
+      "videos": [
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_ki_44_1_ep_video.webm",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_jp_type_1_chi_he_5th_regiment_video.webm",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_ki_44_1_ep_video.mp4",
+        "video/6D7A19BB-8680-4354-8FFC-3707D365697E/wt_jp_type_1_chi_he_5th_regiment_video.mp4"
+      ]
+    },
+    "wto_pack_l_39za": {
+      "cover": "img/items/D2770CAB-6FC8-43FC-8C6C-266F02C74645.jpg",
+      "screenshots": [
+        "img/screenshots/D2770CAB-6FC8-43FC-8C6C-266F02C74645/big/1.jpg",
+        "img/screenshots/D2770CAB-6FC8-43FC-8C6C-266F02C74645/big/2.jpg",
+        "img/screenshots/D2770CAB-6FC8-43FC-8C6C-266F02C74645/big/3.jpg",
+        "img/screenshots/D2770CAB-6FC8-43FC-8C6C-266F02C74645/big/4.jpg",
+        "img/screenshots/D2770CAB-6FC8-43FC-8C6C-266F02C74645/big/5.jpg"
+      ],
+      "videos": [
+        "video/D2770CAB-6FC8-43FC-8C6C-266F02C74645/wt_l_39za_video.webm",
+        "video/D2770CAB-6FC8-43FC-8C6C-266F02C74645/wt_l_39za_video.mp4"
+      ]
+    },
+    "wto_pack_mig_23ml": {
+      "cover": "img/items/F0ECF126-10A5-4194-8F50-45B9F67ED3CD.jpg",
+      "screenshots": [
+        "img/screenshots/F0ECF126-10A5-4194-8F50-45B9F67ED3CD/big/1.jpg",
+        "img/screenshots/F0ECF126-10A5-4194-8F50-45B9F67ED3CD/big/2.jpg",
+        "img/screenshots/F0ECF126-10A5-4194-8F50-45B9F67ED3CD/big/3.jpg",
+        "img/screenshots/F0ECF126-10A5-4194-8F50-45B9F67ED3CD/big/4.jpg",
+        "img/screenshots/F0ECF126-10A5-4194-8F50-45B9F67ED3CD/big/5.jpg"
+      ],
+      "videos": [
+        "video/F0ECF126-10A5-4194-8F50-45B9F67ED3CD/wt_mig_23ml_video.webm"
+      ]
+    },
+    "wto_pack_mig_29_9_12_sniper": {
+      "cover": "img/items/F9D534D1-84A4-4809-A970-AF076775F2EE.jpg",
+      "screenshots": [
+        "img/screenshots/F9D534D1-84A4-4809-A970-AF076775F2EE/big/001.jpg",
+        "img/screenshots/F9D534D1-84A4-4809-A970-AF076775F2EE/big/002.jpg",
+        "img/screenshots/F9D534D1-84A4-4809-A970-AF076775F2EE/big/003.jpg",
+        "img/screenshots/F9D534D1-84A4-4809-A970-AF076775F2EE/big/004.jpg",
+        "img/screenshots/F9D534D1-84A4-4809-A970-AF076775F2EE/big/005.jpg"
+      ],
+      "videos": [
+        "video/F9D534D1-84A4-4809-A970-AF076775F2EE/wt_mig_29_sniper_video.webm",
+        "video/F9D534D1-84A4-4809-A970-AF076775F2EE/wt_mig_29_sniper_video.mp4"
+      ]
+    },
+    "wto_pack_mig-21_bis_lazur": {
+      "cover": "img/items/DF217E60-0406-44B7-AC9E-F0A9D719B9CF.jpg",
+      "screenshots": [
+        "img/screenshots/DF217E60-0406-44B7-AC9E-F0A9D719B9CF/big/1.jpg",
+        "img/screenshots/DF217E60-0406-44B7-AC9E-F0A9D719B9CF/big/2.jpg",
+        "img/screenshots/DF217E60-0406-44B7-AC9E-F0A9D719B9CF/big/3.jpg",
+        "img/screenshots/DF217E60-0406-44B7-AC9E-F0A9D719B9CF/big/4.jpg",
+        "img/screenshots/DF217E60-0406-44B7-AC9E-F0A9D719B9CF/big/5.jpg"
+      ],
+      "videos": [
+        "video/DF217E60-0406-44B7-AC9E-F0A9D719B9CF/mig_21_bis_lazur_video.webm"
+      ]
+    },
+    "wto_pack_mirage_f1c_200": {
+      "cover": "img/items/FF6E600B-5804-4F8D-8EB6-2933D5271FF6.jpg",
+      "screenshots": [
+        "img/screenshots/FF6E600B-5804-4F8D-8EB6-2933D5271FF6/big/001.jpg",
+        "img/screenshots/FF6E600B-5804-4F8D-8EB6-2933D5271FF6/big/002.jpg",
+        "img/screenshots/FF6E600B-5804-4F8D-8EB6-2933D5271FF6/big/003.jpg",
+        "img/screenshots/FF6E600B-5804-4F8D-8EB6-2933D5271FF6/big/004.jpg",
+        "img/screenshots/FF6E600B-5804-4F8D-8EB6-2933D5271FF6/big/005.jpg"
+      ],
+      "videos": [
+        "video/FF6E600B-5804-4F8D-8EB6-2933D5271FF6/wt_mirage_f1c_200_video.webm",
+        "video/FF6E600B-5804-4F8D-8EB6-2933D5271FF6/wt_mirage_f1c_200_video.mp4"
+      ]
+    },
+    "wto_pack_p-36a_rasmussen": {
+      "cover": "img/items/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB.jpg",
+      "screenshots": [
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/1.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/2.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/3.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/4.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/5.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/6.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/7.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/8.jpg"
+      ],
+      "videos": [
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_p_36a_rasmussen_video.webm",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_us_m3a1_stuart_usmc_video.webm",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_p_36a_rasmussen_video.mp4",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_us_m3a1_stuart_usmc_video.mp4"
+      ]
+    },
+    "wto_pack_p-40c_china": {
+      "cover": "img/items/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A.jpg",
+      "screenshots": [
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/1.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/2.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/3.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/4.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/5.jpg",
+        "img/screenshots/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/big/6.jpg"
+      ],
+      "videos": [
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_m3a3_1st_ptg_video.webm",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_h_81a_2_video.webm",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_m3a3_1st_ptg_video.mp4",
+        "video/FA9C88CA-0D1A-4852-BC11-6CF60BFA013A/wt_cn_h_81a_2_video.mp4"
+      ]
+    },
+    "wto_pack_p-40f-5_france_ep": {
+      "cover": "img/items/0CDBA933-D54C-4957-A6E7-EE7E108D7630.jpg",
+      "screenshots": [
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/001.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/002.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/003.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/004.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/005.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/006.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/007.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/008.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/009.jpg",
+        "img/screenshots/0CDBA933-D54C-4957-A6E7-EE7E108D7630/big/010.jpg"
+      ],
+      "videos": [
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/p-40f-5_france_ep_video.webm",
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/p-40f-5_france_ep_video.mp4",
+        "video/0CDBA933-D54C-4957-A6E7-EE7E108D7630/fr_b1_ter_video.mp4"
+      ]
+    },
+    "wto_pack_p-51d-20-na": {
+      "cover": "img/items/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E.jpg",
+      "screenshots": [
+        "img/screenshots/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E/big/1.jpg",
+        "img/screenshots/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E/big/2.jpg",
+        "img/screenshots/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E/big/3.jpg",
+        "img/screenshots/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E/big/4.jpg",
+        "img/screenshots/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E/big/5.jpg"
+      ],
+      "videos": [
+        "video/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E/wt_p_51d_20_na_video.webm",
+        "video/E2910BBF-95D5-4E7B-8F75-2ACEBB8E0D0E/wt_p_51d_20_na_video.mp4"
+      ]
+    },
+    "wto_pack_q_5d": {
+      "cover": "img/items/411E2024-7334-4E7D-AF70-F41C51380B1A.jpg",
+      "screenshots": [
+        "img/screenshots/411E2024-7334-4E7D-AF70-F41C51380B1A/big/001.jpg",
+        "img/screenshots/411E2024-7334-4E7D-AF70-F41C51380B1A/big/002.jpg",
+        "img/screenshots/411E2024-7334-4E7D-AF70-F41C51380B1A/big/003.jpg",
+        "img/screenshots/411E2024-7334-4E7D-AF70-F41C51380B1A/big/004.jpg",
+        "img/screenshots/411E2024-7334-4E7D-AF70-F41C51380B1A/big/005.jpg"
+      ],
+      "videos": [
+        "video/411E2024-7334-4E7D-AF70-F41C51380B1A/wt_q_5d_video.webm",
+        "video/411E2024-7334-4E7D-AF70-F41C51380B1A/wt_q_5d_video.mp4"
+      ]
+    },
+    "wto_pack_rah_66": {
+      "cover": "img/items/66FAC0B0-1348-494B-9C35-CEB08AE908CA.jpg",
+      "screenshots": [
+        "img/screenshots/66FAC0B0-1348-494B-9C35-CEB08AE908CA/big/1.jpg",
+        "img/screenshots/66FAC0B0-1348-494B-9C35-CEB08AE908CA/big/2.jpg",
+        "img/screenshots/66FAC0B0-1348-494B-9C35-CEB08AE908CA/big/3.jpg",
+        "img/screenshots/66FAC0B0-1348-494B-9C35-CEB08AE908CA/big/4.jpg",
+        "img/screenshots/66FAC0B0-1348-494B-9C35-CEB08AE908CA/big/5.jpg"
+      ],
+      "videos": [
+        "video/66FAC0B0-1348-494B-9C35-CEB08AE908CA/wt_rah_66_comanche_video.webm",
+        "video/66FAC0B0-1348-494B-9C35-CEB08AE908CA/wt_rah_66_comanche_video.mp4"
+      ]
+    },
+    "wto_pack_re_2001_serie1_ep": {
+      "cover": "img/items/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54.jpg",
+      "screenshots": [
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/1.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/2.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/3.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/4.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/5.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/6.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/7.jpg",
+        "img/screenshots/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/big/8.jpg"
+      ],
+      "videos": [
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_it_m14_41_47_40_video.webm",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_re_2001_serie1_ep_video.webm",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_it_m14_41_47_40_video.mp4",
+        "video/CF7C23B8-23C5-4E29-99BD-49AA8DE5BC54/wt_re_2001_serie1_ep_video.mp4"
+      ]
+    },
+    "wto_pack_saab_ajs37_early": {
+      "cover": "img/items/893D94F2-612A-4847-818D-C5AD1085E957.jpg",
+      "screenshots": [
+        "img/screenshots/893D94F2-612A-4847-818D-C5AD1085E957/big/001.jpg",
+        "img/screenshots/893D94F2-612A-4847-818D-C5AD1085E957/big/002.jpg",
+        "img/screenshots/893D94F2-612A-4847-818D-C5AD1085E957/big/003.jpg",
+        "img/screenshots/893D94F2-612A-4847-818D-C5AD1085E957/big/004.jpg",
+        "img/screenshots/893D94F2-612A-4847-818D-C5AD1085E957/big/005.jpg"
+      ],
+      "videos": [
+        "video/893D94F2-612A-4847-818D-C5AD1085E957/wt_saab_ajs37_early_video.webm",
+        "video/893D94F2-612A-4847-818D-C5AD1085E957/wt_saab_ajs37_early_video.mp4"
+      ]
+    },
+    "wto_pack_saab_ja37di_f21": {
+      "cover": "img/items/13109B51-8BE3-4A06-AD6E-6E474484B29F.jpg",
+      "screenshots": [
+        "img/screenshots/13109B51-8BE3-4A06-AD6E-6E474484B29F/big/001.jpg",
+        "img/screenshots/13109B51-8BE3-4A06-AD6E-6E474484B29F/big/002.jpg",
+        "img/screenshots/13109B51-8BE3-4A06-AD6E-6E474484B29F/big/003.jpg",
+        "img/screenshots/13109B51-8BE3-4A06-AD6E-6E474484B29F/big/004.jpg",
+        "img/screenshots/13109B51-8BE3-4A06-AD6E-6E474484B29F/big/005.jpg"
+      ],
+      "videos": [
+        "video/13109B51-8BE3-4A06-AD6E-6E474484B29F/ja_37di_viggen_video.webm",
+        "video/13109B51-8BE3-4A06-AD6E-6E474484B29F/ja_37di_viggen_video.mp4"
+      ]
+    },
+    "wto_pack_saab_jas39_pre_serie": {
+      "cover": "img/items/7E2779A7-4A3D-4324-9B69-6525CA2702F5.jpg",
+      "screenshots": [
+        "img/screenshots/7E2779A7-4A3D-4324-9B69-6525CA2702F5/big/001.jpg",
+        "img/screenshots/7E2779A7-4A3D-4324-9B69-6525CA2702F5/big/002.jpg",
+        "img/screenshots/7E2779A7-4A3D-4324-9B69-6525CA2702F5/big/003.jpg",
+        "img/screenshots/7E2779A7-4A3D-4324-9B69-6525CA2702F5/big/004.jpg",
+        "img/screenshots/7E2779A7-4A3D-4324-9B69-6525CA2702F5/big/005.jpg"
+      ],
+      "videos": [
+        "video/7E2779A7-4A3D-4324-9B69-6525CA2702F5/saab_jas39_pre_serie_video.webm",
+        "video/7E2779A7-4A3D-4324-9B69-6525CA2702F5/saab_jas39_pre_serie_video.mp4"
+      ]
+    },
+    "wto_pack_spitfiremkiia_ep": {
+      "cover": "img/items/D21716F6-D412-4101-B281-B7CE1B37F155.jpg",
+      "screenshots": [
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/1.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/10.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/2.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/3.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/4.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/5.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/6.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/7.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/8.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/9.jpg"
+      ],
+      "videos": [
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/spitfiremkiia_ep_video.webm",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/uk_crusader_mk_2_the_saint_video.webm",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/spitfiremkiia_ep_video.mp4",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/uk_crusader_mk_2_the_saint_video.mp4"
+      ]
+    },
+    "wto_pack_su_25k": {
+      "cover": "img/items/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A.jpg",
+      "screenshots": [
+        "img/screenshots/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A/big/1.jpg",
+        "img/screenshots/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A/big/2.jpg",
+        "img/screenshots/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A/big/3.jpg",
+        "img/screenshots/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A/big/4.jpg",
+        "img/screenshots/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A/big/5.jpg"
+      ],
+      "videos": [
+        "video/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A/wt_su_25k_video.webm",
+        "video/C7E99B2A-C906-41F4-9F4F-35CD02AACF1A/wt_su_25k_video.mp4"
+      ]
+    },
+    "wto_pack_su_25tm": {
+      "cover": "img/items/E1B3474C-84ED-46D8-893C-CAF5E181A6F4.jpg",
+      "screenshots": [
+        "img/screenshots/E1B3474C-84ED-46D8-893C-CAF5E181A6F4/big/1.jpg",
+        "img/screenshots/E1B3474C-84ED-46D8-893C-CAF5E181A6F4/big/2.jpg",
+        "img/screenshots/E1B3474C-84ED-46D8-893C-CAF5E181A6F4/big/3.jpg",
+        "img/screenshots/E1B3474C-84ED-46D8-893C-CAF5E181A6F4/big/4.jpg",
+        "img/screenshots/E1B3474C-84ED-46D8-893C-CAF5E181A6F4/big/5.jpg"
+      ],
+      "videos": [
+        "video/E1B3474C-84ED-46D8-893C-CAF5E181A6F4/wt_su_39_video.webm",
+        "video/E1B3474C-84ED-46D8-893C-CAF5E181A6F4/wt_su_39_video.mp4"
+      ]
+    },
+    "wto_pack_su_30mk2v_venezuela": {
+      "cover": "img/items/57782E3F-99A7-471B-9A80-6D6EA7DA2A43.jpg",
+      "screenshots": [
+        "img/screenshots/57782E3F-99A7-471B-9A80-6D6EA7DA2A43/big/001.jpg",
+        "img/screenshots/57782E3F-99A7-471B-9A80-6D6EA7DA2A43/big/002.jpg",
+        "img/screenshots/57782E3F-99A7-471B-9A80-6D6EA7DA2A43/big/003.jpg",
+        "img/screenshots/57782E3F-99A7-471B-9A80-6D6EA7DA2A43/big/004.jpg",
+        "img/screenshots/57782E3F-99A7-471B-9A80-6D6EA7DA2A43/big/005.jpg"
+      ],
+      "videos": [
+        "video/57782E3F-99A7-471B-9A80-6D6EA7DA2A43/wt_su_30mk2_amv_video.webm",
+        "video/57782E3F-99A7-471B-9A80-6D6EA7DA2A43/wt_su_30mk2_amv_video.mp4"
+      ]
+    },
+    "wto_pack_su_30mkk": {
+      "cover": "img/items/DFFD132E-DD85-4E96-9930-875D46AFFB33.jpg",
+      "screenshots": [
+        "img/screenshots/DFFD132E-DD85-4E96-9930-875D46AFFB33/big/001.jpg",
+        "img/screenshots/DFFD132E-DD85-4E96-9930-875D46AFFB33/big/002.jpg",
+        "img/screenshots/DFFD132E-DD85-4E96-9930-875D46AFFB33/big/003.jpg",
+        "img/screenshots/DFFD132E-DD85-4E96-9930-875D46AFFB33/big/004.jpg",
+        "img/screenshots/DFFD132E-DD85-4E96-9930-875D46AFFB33/big/005.jpg"
+      ],
+      "videos": [
+        "video/DFFD132E-DD85-4E96-9930-875D46AFFB33/wt_su_30mkk_video.webm",
+        "video/DFFD132E-DD85-4E96-9930-875D46AFFB33/wt_su_30mkk_video.mp4"
+      ]
+    },
+    "wto_pack_sw_cv_90105_tml": {
+      "cover": "img/items/6DABEC0D-13D3-4188-8DF4-F3E7F04F0AB9.jpg",
+      "screenshots": [
+        "img/screenshots/6DABEC0D-13D3-4188-8DF4-F3E7F04F0AB9/big/1.jpg",
+        "img/screenshots/6DABEC0D-13D3-4188-8DF4-F3E7F04F0AB9/big/2.jpg",
+        "img/screenshots/6DABEC0D-13D3-4188-8DF4-F3E7F04F0AB9/big/3.jpg",
+        "img/screenshots/6DABEC0D-13D3-4188-8DF4-F3E7F04F0AB9/big/4.jpg",
+        "img/screenshots/6DABEC0D-13D3-4188-8DF4-F3E7F04F0AB9/big/5.jpg"
+      ],
+      "videos": [
+        "video/6DABEC0D-13D3-4188-8DF4-F3E7F04F0AB9/cv_90105_xc8_video.webm"
+      ]
+    },
+    "wto_pack_sw_k9_vidar": {
+      "cover": "img/items/6879123A-CEE9-44FE-9A38-C712F3D044C8.jpg",
+      "screenshots": [
+        "img/screenshots/6879123A-CEE9-44FE-9A38-C712F3D044C8/big/1.jpg",
+        "img/screenshots/6879123A-CEE9-44FE-9A38-C712F3D044C8/big/2.jpg",
+        "img/screenshots/6879123A-CEE9-44FE-9A38-C712F3D044C8/big/3.jpg",
+        "img/screenshots/6879123A-CEE9-44FE-9A38-C712F3D044C8/big/4.jpg",
+        "img/screenshots/6879123A-CEE9-44FE-9A38-C712F3D044C8/big/5.jpg",
+        "img/screenshots/6879123A-CEE9-44FE-9A38-C712F3D044C8/big/6.jpg"
+      ],
+      "videos": [
+        "video/6879123A-CEE9-44FE-9A38-C712F3D044C8/K9_video.webm",
+        "video/6879123A-CEE9-44FE-9A38-C712F3D044C8/K9_video.mp4"
+      ]
+    },
+    "wto_pack_sw_strv_m41_s1": {
+      "cover": "img/items/393027FD-AA43-4482-8625-18EC566BFF76.jpg",
+      "screenshots": [
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/1.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/2.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/3.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/4.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/5.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/6.jpg"
+      ],
+      "videos": [
+        "video/393027FD-AA43-4482-8625-18EC566BFF76/strv_m41.webm"
+      ]
+    },
+    "wto_pack_sw_strv121b_christian2": {
+      "cover": "img/items/1589BF36-74C3-478D-B341-11E02122B13E.jpg",
+      "screenshots": [
+        "img/screenshots/1589BF36-74C3-478D-B341-11E02122B13E/big/1.jpg",
+        "img/screenshots/1589BF36-74C3-478D-B341-11E02122B13E/big/2.jpg",
+        "img/screenshots/1589BF36-74C3-478D-B341-11E02122B13E/big/3.jpg",
+        "img/screenshots/1589BF36-74C3-478D-B341-11E02122B13E/big/4.jpg",
+        "img/screenshots/1589BF36-74C3-478D-B341-11E02122B13E/big/5.jpg",
+        "img/screenshots/1589BF36-74C3-478D-B341-11E02122B13E/big/6.jpg"
+      ],
+      "videos": [
+        "video/1589BF36-74C3-478D-B341-11E02122B13E/wt_strv_121b_christian_ii_video.webm",
+        "video/1589BF36-74C3-478D-B341-11E02122B13E/wt_strv_121b_christian_ii_video.mp4"
+      ]
+    },
+    "wto_pack_swedish_starter": {
+      "cover": "img/items/393027FD-AA43-4482-8625-18EC566BFF76.jpg",
+      "screenshots": [
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/1.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/2.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/3.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/4.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/5.jpg",
+        "img/screenshots/393027FD-AA43-4482-8625-18EC566BFF76/big/6.jpg"
+      ],
+      "videos": [
+        "video/393027FD-AA43-4482-8625-18EC566BFF76/strv_m41.webm"
+      ]
+    },
+    "wto_pack_tiger_had_spain": {
+      "cover": "img/items/496C2934-386F-4A60-B966-EE23D200899F.jpg",
+      "screenshots": [
+        "img/screenshots/496C2934-386F-4A60-B966-EE23D200899F/big/1.jpg",
+        "img/screenshots/496C2934-386F-4A60-B966-EE23D200899F/big/2.jpg",
+        "img/screenshots/496C2934-386F-4A60-B966-EE23D200899F/big/3.jpg",
+        "img/screenshots/496C2934-386F-4A60-B966-EE23D200899F/big/4.jpg",
+        "img/screenshots/496C2934-386F-4A60-B966-EE23D200899F/big/5.jpg"
+      ],
+      "videos": [
+        "video/496C2934-386F-4A60-B966-EE23D200899F/wt_tigre_had_e_video.webm",
+        "video/496C2934-386F-4A60-B966-EE23D200899F/wt_tigre_had_e_video.mp4"
+      ]
+    },
+    "wto_pack_tornado_ids_de_wtd61": {
+      "cover": "img/items/73AA8D0F-33BF-462E-A550-13EB6D51E48C.jpg",
+      "screenshots": [
+        "img/screenshots/73AA8D0F-33BF-462E-A550-13EB6D51E48C/big/1.jpg",
+        "img/screenshots/73AA8D0F-33BF-462E-A550-13EB6D51E48C/big/2.jpg",
+        "img/screenshots/73AA8D0F-33BF-462E-A550-13EB6D51E48C/big/3.jpg",
+        "img/screenshots/73AA8D0F-33BF-462E-A550-13EB6D51E48C/big/4.jpg",
+        "img/screenshots/73AA8D0F-33BF-462E-A550-13EB6D51E48C/big/5.jpg"
+      ],
+      "videos": [
+        "video/73AA8D0F-33BF-462E-A550-13EB6D51E48C/wt_tornado_ids_wtd61_video.webm",
+        "video/73AA8D0F-33BF-462E-A550-13EB6D51E48C/wt_tornado_ids_wtd61_video.mp4"
+      ]
+    },
+    "wto_pack_two_fronts": {
+      "cover": "img/items/608653E4-2DE2-4D09-A189-C4522E51FAC6.jpg",
+      "screenshots": [
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/1.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/2.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/3.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/4.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/5.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/6.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/7.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/8.jpg",
+        "img/screenshots/608653E4-2DE2-4D09-A189-C4522E51FAC6/big/9.jpg"
+      ],
+      "videos": [
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.webm",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_east_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_pzkpfw_vi_ausf_h1_tiger_west_video.mp4",
+        "video/608653E4-2DE2-4D09-A189-C4522E51FAC6/wt_germ_flakpanzer_iv_ostwind_2_net_video.mp4"
+      ]
+    },
+    "wto_pack_uk_a30_sp_avenger_kit_3rank": {
+      "cover": "img/items/280F806B-0D64-44BF-AA89-880B4D0A927F.jpg",
+      "screenshots": [
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/001.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/002.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/003.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/004.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/005.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/006.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/007.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/008.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/009.jpg"
+      ],
+      "videos": [
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_uk_battleship_duke_of_york": {
+      "cover": "img/items/93B3FFC6-424C-4178-818E-3F9F4946E3B1.jpg",
+      "screenshots": [
+        "img/screenshots/93B3FFC6-424C-4178-818E-3F9F4946E3B1/big/001.jpg",
+        "img/screenshots/93B3FFC6-424C-4178-818E-3F9F4946E3B1/big/002.jpg",
+        "img/screenshots/93B3FFC6-424C-4178-818E-3F9F4946E3B1/big/003.jpg",
+        "img/screenshots/93B3FFC6-424C-4178-818E-3F9F4946E3B1/big/004.jpg",
+        "img/screenshots/93B3FFC6-424C-4178-818E-3F9F4946E3B1/big/005.jpg"
+      ],
+      "videos": [
+        "video/93B3FFC6-424C-4178-818E-3F9F4946E3B1/uk_battleship_duke_of_york_video.webm",
+        "video/93B3FFC6-424C-4178-818E-3F9F4946E3B1/uk_battleship_duke_of_york_video.mp4"
+      ]
+    },
+    "wto_pack_uk_battleship_nelson": {
+      "cover": "img/items/23CF91C6-4CF2-4556-8067-2B71144E33AA.jpg",
+      "screenshots": [
+        "img/screenshots/23CF91C6-4CF2-4556-8067-2B71144E33AA/big/001.jpg",
+        "img/screenshots/23CF91C6-4CF2-4556-8067-2B71144E33AA/big/002.jpg",
+        "img/screenshots/23CF91C6-4CF2-4556-8067-2B71144E33AA/big/003.jpg",
+        "img/screenshots/23CF91C6-4CF2-4556-8067-2B71144E33AA/big/004.jpg",
+        "img/screenshots/23CF91C6-4CF2-4556-8067-2B71144E33AA/big/005.jpg"
+      ],
+      "videos": [
+        "video/23CF91C6-4CF2-4556-8067-2B71144E33AA/wt_hms_nelson_video.webm",
+        "video/23CF91C6-4CF2-4556-8067-2B71144E33AA/wt_hms_nelson_video.mp4"
+      ]
+    },
+    "wto_pack_uk_challenger_1_mk_3_gulf": {
+      "cover": "img/items/B931D6EC-A331-4695-9E7D-486B331FDFBF.jpg",
+      "screenshots": [
+        "img/screenshots/B931D6EC-A331-4695-9E7D-486B331FDFBF/big/001.jpg",
+        "img/screenshots/B931D6EC-A331-4695-9E7D-486B331FDFBF/big/002.jpg",
+        "img/screenshots/B931D6EC-A331-4695-9E7D-486B331FDFBF/big/003.jpg",
+        "img/screenshots/B931D6EC-A331-4695-9E7D-486B331FDFBF/big/004.jpg"
+      ],
+      "videos": [
+        "video/B931D6EC-A331-4695-9E7D-486B331FDFBF/challenger_ds_video.webm",
+        "video/B931D6EC-A331-4695-9E7D-486B331FDFBF/challenger_ds_video.mp4"
+      ]
+    },
+    "wto_pack_uk_challenger_2_megatron_sm": {
+      "cover": "img/items/D39FA4B2-1CD2-4153-B271-1149CBEBCC21.jpg",
+      "screenshots": [
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/001.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/002.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/003.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/004.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/005.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/006.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/007.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/008.jpg",
+        "img/screenshots/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/big/009.jpg"
+      ],
+      "videos": [
+        "video/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/wt_sm_emily_video.webm",
+        "video/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/Emily_voice_video.webm",
+        "video/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/wt_sm_emily_video.mp4",
+        "video/D39FA4B2-1CD2-4153-B271-1149CBEBCC21/Emily_voice_video.mp4"
+      ]
+    },
+    "wto_pack_uk_crusader_aa_mk_2_kit_3rank": {
+      "cover": "img/items/280F806B-0D64-44BF-AA89-880B4D0A927F.jpg",
+      "screenshots": [
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/001.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/002.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/003.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/004.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/005.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/006.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/007.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/008.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/009.jpg"
+      ],
+      "videos": [
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_uk_crusader_mk_2_the_saint": {
+      "cover": "img/items/D21716F6-D412-4101-B281-B7CE1B37F155.jpg",
+      "screenshots": [
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/1.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/10.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/2.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/3.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/4.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/5.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/6.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/7.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/8.jpg",
+        "img/screenshots/D21716F6-D412-4101-B281-B7CE1B37F155/big/9.jpg"
+      ],
+      "videos": [
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/spitfiremkiia_ep_video.webm",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/uk_crusader_mk_2_the_saint_video.webm",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/spitfiremkiia_ep_video.mp4",
+        "video/D21716F6-D412-4101-B281-B7CE1B37F155/uk_crusader_mk_2_the_saint_video.mp4"
+      ]
+    },
+    "wto_pack_uk_olifant_optimering": {
+      "cover": "img/items/EF804D88-79D1-4918-BAFC-B8A8EBE5759B.jpg",
+      "screenshots": [
+        "img/screenshots/EF804D88-79D1-4918-BAFC-B8A8EBE5759B/big/001.jpg",
+        "img/screenshots/EF804D88-79D1-4918-BAFC-B8A8EBE5759B/big/002.jpg",
+        "img/screenshots/EF804D88-79D1-4918-BAFC-B8A8EBE5759B/big/003.jpg",
+        "img/screenshots/EF804D88-79D1-4918-BAFC-B8A8EBE5759B/big/004.jpg",
+        "img/screenshots/EF804D88-79D1-4918-BAFC-B8A8EBE5759B/big/005.jpg"
+      ],
+      "videos": [
+        "video/EF804D88-79D1-4918-BAFC-B8A8EBE5759B/wt_oliphant_optimering_video.webm",
+        "video/EF804D88-79D1-4918-BAFC-B8A8EBE5759B/wt_oliphant_optimering_video.mp4"
+      ]
+    },
+    "wto_pack_uk_sherman_vc_firefly_kit_3rank": {
+      "cover": "img/items/280F806B-0D64-44BF-AA89-880B4D0A927F.jpg",
+      "screenshots": [
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/001.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/002.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/003.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/004.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/005.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/006.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/007.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/008.jpg",
+        "img/screenshots/280F806B-0D64-44BF-AA89-880B4D0A927F/big/009.jpg"
+      ],
+      "videos": [
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.webm",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_a30_sp_avenger_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_sherman_vc_firefly_kit_3rank_video.mp4",
+        "video/280F806B-0D64-44BF-AA89-880B4D0A927F/uk_crusader_aa_mk_2_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_us_battleship_colorado_class_maryland": {
+      "cover": "img/items/BB131A1F-763F-4301-AACE-D2E2BB230E7B.jpg",
+      "screenshots": [
+        "img/screenshots/BB131A1F-763F-4301-AACE-D2E2BB230E7B/big/001.jpg",
+        "img/screenshots/BB131A1F-763F-4301-AACE-D2E2BB230E7B/big/002.jpg",
+        "img/screenshots/BB131A1F-763F-4301-AACE-D2E2BB230E7B/big/003.jpg",
+        "img/screenshots/BB131A1F-763F-4301-AACE-D2E2BB230E7B/big/004.jpg",
+        "img/screenshots/BB131A1F-763F-4301-AACE-D2E2BB230E7B/big/005.jpg"
+      ],
+      "videos": [
+        "video/BB131A1F-763F-4301-AACE-D2E2BB230E7B/wt_uss_maryland_video.webm",
+        "video/BB131A1F-763F-4301-AACE-D2E2BB230E7B/wt_uss_maryland_video.mp4"
+      ]
+    },
+    "wto_pack_us_m1_abrams_kvt": {
+      "cover": "img/items/13D29ED8-966C-411B-8674-0A78EDED44AE.jpg",
+      "screenshots": [
+        "img/screenshots/13D29ED8-966C-411B-8674-0A78EDED44AE/big/001.jpg",
+        "img/screenshots/13D29ED8-966C-411B-8674-0A78EDED44AE/big/002.jpg",
+        "img/screenshots/13D29ED8-966C-411B-8674-0A78EDED44AE/big/003.jpg",
+        "img/screenshots/13D29ED8-966C-411B-8674-0A78EDED44AE/big/004.jpg",
+        "img/screenshots/13D29ED8-966C-411B-8674-0A78EDED44AE/big/005.jpg"
+      ],
+      "videos": [
+        "video/13D29ED8-966C-411B-8674-0A78EDED44AE/wt_m1_kvt_video.webm",
+        "video/13D29ED8-966C-411B-8674-0A78EDED44AE/wt_m1_kvt_video.mp4"
+      ]
+    },
+    "wto_pack_us_m18_hellcat_kit_3rank": {
+      "cover": "img/items/A4A808FB-9754-489E-8595-0A9A022BC5ED.jpg",
+      "screenshots": [
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/001.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/002.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/003.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/004.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/005.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/006.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/007.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/008.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/009.jpg"
+      ],
+      "videos": [
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m18_hellcat_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_us_m1a1_hc_usmc": {
+      "cover": "img/items/93C08733-B40D-4C3B-B1FA-8639E33C3BC7.jpg",
+      "screenshots": [
+        "img/screenshots/93C08733-B40D-4C3B-B1FA-8639E33C3BC7/big/1.jpg",
+        "img/screenshots/93C08733-B40D-4C3B-B1FA-8639E33C3BC7/big/2.jpg",
+        "img/screenshots/93C08733-B40D-4C3B-B1FA-8639E33C3BC7/big/3.jpg",
+        "img/screenshots/93C08733-B40D-4C3B-B1FA-8639E33C3BC7/big/4.jpg",
+        "img/screenshots/93C08733-B40D-4C3B-B1FA-8639E33C3BC7/big/5.jpg"
+      ],
+      "videos": [
+        "video/93C08733-B40D-4C3B-B1FA-8639E33C3BC7/wt_us_m1a1_hc_usmc_video.webm",
+        "video/93C08733-B40D-4C3B-B1FA-8639E33C3BC7/wt_us_m1a1_hc_usmc_video.mp4"
+      ]
+    },
+    "wto_pack_us_m1a1_hc_usmc_sm": {
+      "cover": "img/items/833D7958-03E9-46CD-8BC3-59D11347D75F.jpg",
+      "screenshots": [
+        "img/screenshots/833D7958-03E9-46CD-8BC3-59D11347D75F/big/001.jpg",
+        "img/screenshots/833D7958-03E9-46CD-8BC3-59D11347D75F/big/002.jpg",
+        "img/screenshots/833D7958-03E9-46CD-8BC3-59D11347D75F/big/003.jpg",
+        "img/screenshots/833D7958-03E9-46CD-8BC3-59D11347D75F/big/004.jpg",
+        "img/screenshots/833D7958-03E9-46CD-8BC3-59D11347D75F/big/005.jpg",
+        "img/screenshots/833D7958-03E9-46CD-8BC3-59D11347D75F/big/006.jpg",
+        "img/screenshots/833D7958-03E9-46CD-8BC3-59D11347D75F/big/007.jpg"
+      ],
+      "videos": [
+        "video/833D7958-03E9-46CD-8BC3-59D11347D75F/us_m1a1_hc_usmc_sm_video.webm",
+        "video/833D7958-03E9-46CD-8BC3-59D11347D75F/Kate_voice_video.webm",
+        "video/833D7958-03E9-46CD-8BC3-59D11347D75F/us_m1a1_hc_usmc_sm_video.mp4",
+        "video/833D7958-03E9-46CD-8BC3-59D11347D75F/Kate_voice_video.mp4"
+      ]
+    },
+    "wto_pack_us_m3a1_stuart_usmc": {
+      "cover": "img/items/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB.jpg",
+      "screenshots": [
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/1.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/2.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/3.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/4.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/5.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/6.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/7.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/8.jpg"
+      ],
+      "videos": [
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_p_36a_rasmussen_video.webm",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_us_m3a1_stuart_usmc_video.webm",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_p_36a_rasmussen_video.mp4",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_us_m3a1_stuart_usmc_video.mp4"
+      ]
+    },
+    "wto_pack_us_m4a3e8_76w_sherman_kit_3rank": {
+      "cover": "img/items/A4A808FB-9754-489E-8595-0A9A022BC5ED.jpg",
+      "screenshots": [
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/001.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/002.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/003.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/004.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/005.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/006.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/007.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/008.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/009.jpg"
+      ],
+      "videos": [
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m18_hellcat_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_us_m60a1_rise_mod": {
+      "cover": "img/items/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC.jpg",
+      "screenshots": [
+        "img/screenshots/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC/big/001.jpg",
+        "img/screenshots/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC/big/002.jpg",
+        "img/screenshots/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC/big/003.jpg",
+        "img/screenshots/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC/big/004.jpg",
+        "img/screenshots/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC/big/005.jpg"
+      ],
+      "videos": [
+        "video/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC/us_m60a1_rise_mod_video.webm",
+        "video/4E7FEF3D-43D1-4612-A850-8D1FC6F009AC/us_m60a1_rise_mod_video.mp4"
+      ]
+    },
+    "wto_pack_us_rdf_lt": {
+      "cover": "img/items/BD1909AE-2772-468C-A98F-7CA85EBF5CEB.jpg",
+      "screenshots": [
+        "img/screenshots/BD1909AE-2772-468C-A98F-7CA85EBF5CEB/big/1.jpg",
+        "img/screenshots/BD1909AE-2772-468C-A98F-7CA85EBF5CEB/big/2.jpg",
+        "img/screenshots/BD1909AE-2772-468C-A98F-7CA85EBF5CEB/big/3.jpg",
+        "img/screenshots/BD1909AE-2772-468C-A98F-7CA85EBF5CEB/big/4.jpg",
+        "img/screenshots/BD1909AE-2772-468C-A98F-7CA85EBF5CEB/big/5.jpg"
+      ],
+      "videos": [
+        "video/BD1909AE-2772-468C-A98F-7CA85EBF5CEB/wt_rdf_lt_video.webm",
+        "video/BD1909AE-2772-468C-A98F-7CA85EBF5CEB/wt_rdf_lt_video.mp4"
+      ]
+    },
+    "wto_pack_us_skink_aa_kit_3rank": {
+      "cover": "img/items/A4A808FB-9754-489E-8595-0A9A022BC5ED.jpg",
+      "screenshots": [
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/001.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/002.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/003.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/004.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/005.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/006.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/007.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/008.jpg",
+        "img/screenshots/A4A808FB-9754-489E-8595-0A9A022BC5ED/big/009.jpg"
+      ],
+      "videos": [
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.webm",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_skink_aa_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m4a3e8_76w_sherman_kit_3rank_video.mp4",
+        "video/A4A808FB-9754-489E-8595-0A9A022BC5ED/us_m18_hellcat_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_us_starter": {
+      "cover": "img/items/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB.jpg",
+      "screenshots": [
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/1.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/2.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/3.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/4.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/5.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/6.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/7.jpg",
+        "img/screenshots/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/big/8.jpg"
+      ],
+      "videos": [
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_p_36a_rasmussen_video.webm",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_us_m3a1_stuart_usmc_video.webm",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_p_36a_rasmussen_video.mp4",
+        "video/5D5C3CA1-6D59-4123-ACFF-571F88F24DBB/wt_us_m3a1_stuart_usmc_video.mp4"
+      ]
+    },
+    "wto_pack_us_stingray_2": {
+      "cover": "img/items/9B20CF9A-DA65-4D17-A690-FB490E2A0186.jpg",
+      "screenshots": [
+        "img/screenshots/9B20CF9A-DA65-4D17-A690-FB490E2A0186/big/001.jpg",
+        "img/screenshots/9B20CF9A-DA65-4D17-A690-FB490E2A0186/big/002.jpg",
+        "img/screenshots/9B20CF9A-DA65-4D17-A690-FB490E2A0186/big/003.jpg",
+        "img/screenshots/9B20CF9A-DA65-4D17-A690-FB490E2A0186/big/004.jpg",
+        "img/screenshots/9B20CF9A-DA65-4D17-A690-FB490E2A0186/big/005.jpg"
+      ],
+      "videos": [
+        "video/9B20CF9A-DA65-4D17-A690-FB490E2A0186/wt_us_stingray_2_video.webm",
+        "video/9B20CF9A-DA65-4D17-A690-FB490E2A0186/wt_us_stingray_2_video.mp4"
+      ]
+    },
+    "wto_pack_us_t29": {
+      "cover": "img/items/99745A05-B151-42D6-9A8A-F6BFAFDB0340.jpg",
+      "screenshots": [
+        "img/screenshots/99745A05-B151-42D6-9A8A-F6BFAFDB0340/big/001.jpg",
+        "img/screenshots/99745A05-B151-42D6-9A8A-F6BFAFDB0340/big/002.jpg",
+        "img/screenshots/99745A05-B151-42D6-9A8A-F6BFAFDB0340/big/003.jpg",
+        "img/screenshots/99745A05-B151-42D6-9A8A-F6BFAFDB0340/big/004.jpg",
+        "img/screenshots/99745A05-B151-42D6-9A8A-F6BFAFDB0340/big/005.jpg"
+      ],
+      "videos": [
+        "video/99745A05-B151-42D6-9A8A-F6BFAFDB0340/wt_us_t29_video.webm",
+        "video/99745A05-B151-42D6-9A8A-F6BFAFDB0340/wt_us_t29_video.mp4"
+      ]
+    },
+    "wto_pack_us_t58": {
+      "cover": "img/items/28F87A70-03B5-432D-9703-7B5535EF41B6.jpg",
+      "screenshots": [
+        "img/screenshots/28F87A70-03B5-432D-9703-7B5535EF41B6/big/001.jpg",
+        "img/screenshots/28F87A70-03B5-432D-9703-7B5535EF41B6/big/002.jpg",
+        "img/screenshots/28F87A70-03B5-432D-9703-7B5535EF41B6/big/003.jpg",
+        "img/screenshots/28F87A70-03B5-432D-9703-7B5535EF41B6/big/004.jpg",
+        "img/screenshots/28F87A70-03B5-432D-9703-7B5535EF41B6/big/005.jpg",
+        "img/screenshots/28F87A70-03B5-432D-9703-7B5535EF41B6/big/006.jpg"
+      ],
+      "videos": [
+        "video/28F87A70-03B5-432D-9703-7B5535EF41B6/wt_t58_video.webm",
+        "video/28F87A70-03B5-432D-9703-7B5535EF41B6/wt_t58_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_battlecruiser_sevastopol": {
+      "cover": "img/items/6E14C768-18E7-4F3B-B798-6287C47AAE05.jpg",
+      "screenshots": [
+        "img/screenshots/6E14C768-18E7-4F3B-B798-6287C47AAE05/big/001.jpg",
+        "img/screenshots/6E14C768-18E7-4F3B-B798-6287C47AAE05/big/002.jpg",
+        "img/screenshots/6E14C768-18E7-4F3B-B798-6287C47AAE05/big/003.jpg",
+        "img/screenshots/6E14C768-18E7-4F3B-B798-6287C47AAE05/big/004.jpg",
+        "img/screenshots/6E14C768-18E7-4F3B-B798-6287C47AAE05/big/005.jpg"
+      ],
+      "videos": [
+        "video/6E14C768-18E7-4F3B-B798-6287C47AAE05/ussr_battlecruiser_sevastopol_video.webm",
+        "video/6E14C768-18E7-4F3B-B798-6287C47AAE05/ussr_battlecruiser_sevastopol_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_bmd_4m": {
+      "cover": "img/items/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE.jpg",
+      "screenshots": [
+        "img/screenshots/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE/big/1.jpg",
+        "img/screenshots/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE/big/2.jpg",
+        "img/screenshots/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE/big/3.jpg",
+        "img/screenshots/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE/big/4.jpg",
+        "img/screenshots/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE/big/5.jpg"
+      ],
+      "videos": [
+        "video/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE/wt_bmd_4m_video.webm",
+        "video/BE67B9D5-DCCB-47EE-B78F-CDEBF2918DEE/wt_bmd_4m_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_bmpt_72": {
+      "cover": "img/items/3FD82592-4B80-4C89-9C3D-57FC9EAA0920.jpg",
+      "screenshots": [
+        "img/screenshots/3FD82592-4B80-4C89-9C3D-57FC9EAA0920/big/001.jpg",
+        "img/screenshots/3FD82592-4B80-4C89-9C3D-57FC9EAA0920/big/002.jpg",
+        "img/screenshots/3FD82592-4B80-4C89-9C3D-57FC9EAA0920/big/003.jpg",
+        "img/screenshots/3FD82592-4B80-4C89-9C3D-57FC9EAA0920/big/004.jpg",
+        "img/screenshots/3FD82592-4B80-4C89-9C3D-57FC9EAA0920/big/005.jpg"
+      ],
+      "videos": [
+        "video/3FD82592-4B80-4C89-9C3D-57FC9EAA0920/ussr_bmpt_72_terminator_2_video.webm",
+        "video/3FD82592-4B80-4C89-9C3D-57FC9EAA0920/ussr_bmpt_72_terminator_2_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_is_1_kit_3rank": {
+      "cover": "img/items/20E83F55-A0A5-475F-B574-C22F407C54F4.jpg",
+      "screenshots": [
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/001.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/002.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/003.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/004.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/005.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/006.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/007.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/008.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/009.jpg"
+      ],
+      "videos": [
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_sdkfz_251_21_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_is_2m_kit_4rank": {
+      "cover": "img/items/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3.jpg",
+      "screenshots": [
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/001.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/002.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/003.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/004.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/005.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/006.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/007.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/008.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/009.jpg"
+      ],
+      "videos": [
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_t_44_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_is_2m_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_m53_59_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_t_44_kit_4rank_video.mp4",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_is_2m_kit_4rank_video.mp4",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_m53_59_kit_4rank_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_is_6": {
+      "cover": "img/items/45E8B779-1227-48CA-BCAA-A67DA2B5F99A.jpg",
+      "screenshots": [
+        "img/screenshots/45E8B779-1227-48CA-BCAA-A67DA2B5F99A/big/1.jpg",
+        "img/screenshots/45E8B779-1227-48CA-BCAA-A67DA2B5F99A/big/2.jpg",
+        "img/screenshots/45E8B779-1227-48CA-BCAA-A67DA2B5F99A/big/3.jpg",
+        "img/screenshots/45E8B779-1227-48CA-BCAA-A67DA2B5F99A/big/4.jpg",
+        "img/screenshots/45E8B779-1227-48CA-BCAA-A67DA2B5F99A/big/5.jpg"
+      ],
+      "videos": [
+        "video/45E8B779-1227-48CA-BCAA-A67DA2B5F99A/is_6.webm"
+      ]
+    },
+    "wto_pack_ussr_m53_59_kit_4rank": {
+      "cover": "img/items/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3.jpg",
+      "screenshots": [
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/001.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/002.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/003.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/004.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/005.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/006.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/007.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/008.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/009.jpg"
+      ],
+      "videos": [
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_t_44_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_is_2m_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_m53_59_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_t_44_kit_4rank_video.mp4",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_is_2m_kit_4rank_video.mp4",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_m53_59_kit_4rank_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_object_120": {
+      "cover": "img/items/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08.jpg",
+      "screenshots": [
+        "img/screenshots/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08/big/1.jpg",
+        "img/screenshots/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08/big/2.jpg",
+        "img/screenshots/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08/big/3.jpg",
+        "img/screenshots/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08/big/4.jpg",
+        "img/screenshots/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08/big/5.jpg"
+      ],
+      "videos": [
+        "video/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08/wt_ussr_object_120_video.webm",
+        "video/25DDBB62-BFF0-44D5-8C17-A1DDE70CAF08/wt_ussr_object_120_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_sdkfz_251_21_kit_3rank": {
+      "cover": "img/items/20E83F55-A0A5-475F-B574-C22F407C54F4.jpg",
+      "screenshots": [
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/001.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/002.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/003.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/004.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/005.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/006.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/007.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/008.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/009.jpg"
+      ],
+      "videos": [
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_sdkfz_251_21_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_starter": {
+      "cover": "img/items/D38751EC-E41A-4273-8276-30CB04F7B0DB.jpg",
+      "screenshots": [
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/1.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/2.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/3.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/4.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/5.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/6.jpg"
+      ],
+      "videos": [
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_ussr_t_126sp_video.webm",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_153_m62_zhukovskiy_video.webm",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_ussr_t_126sp_video.mp4",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_153_m62_zhukovskiy_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_t_126sp": {
+      "cover": "img/items/D38751EC-E41A-4273-8276-30CB04F7B0DB.jpg",
+      "screenshots": [
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/1.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/2.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/3.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/4.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/5.jpg",
+        "img/screenshots/D38751EC-E41A-4273-8276-30CB04F7B0DB/big/6.jpg"
+      ],
+      "videos": [
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_ussr_t_126sp_video.webm",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_153_m62_zhukovskiy_video.webm",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_ussr_t_126sp_video.mp4",
+        "video/D38751EC-E41A-4273-8276-30CB04F7B0DB/wt_153_m62_zhukovskiy_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_t_34_85_zis_53_kit_3rank": {
+      "cover": "img/items/20E83F55-A0A5-475F-B574-C22F407C54F4.jpg",
+      "screenshots": [
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/001.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/002.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/003.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/004.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/005.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/006.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/007.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/008.jpg",
+        "img/screenshots/20E83F55-A0A5-475F-B574-C22F407C54F4/big/009.jpg"
+      ],
+      "videos": [
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.webm",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_t_34_85_zis_53_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_is_1_kit_3rank_video.mp4",
+        "video/20E83F55-A0A5-475F-B574-C22F407C54F4/ussr_sdkfz_251_21_kit_3rank_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_t_44_kit_4rank": {
+      "cover": "img/items/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3.jpg",
+      "screenshots": [
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/001.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/002.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/003.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/004.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/005.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/006.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/007.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/008.jpg",
+        "img/screenshots/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/big/009.jpg"
+      ],
+      "videos": [
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_t_44_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_is_2m_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_m53_59_kit_4rank_video.webm",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_t_44_kit_4rank_video.mp4",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_is_2m_kit_4rank_video.mp4",
+        "video/30B2D3AE-DE75-4EC7-9924-8E4D4997F4E3/ussr_m53_59_kit_4rank_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_t_55_am": {
+      "cover": "img/items/E4A7A677-82EB-4B16-B412-4E8F37C35C3E.jpg",
+      "screenshots": [
+        "img/screenshots/E4A7A677-82EB-4B16-B412-4E8F37C35C3E/big/1.jpg",
+        "img/screenshots/E4A7A677-82EB-4B16-B412-4E8F37C35C3E/big/2.jpg",
+        "img/screenshots/E4A7A677-82EB-4B16-B412-4E8F37C35C3E/big/3.jpg",
+        "img/screenshots/E4A7A677-82EB-4B16-B412-4E8F37C35C3E/big/4.jpg",
+        "img/screenshots/E4A7A677-82EB-4B16-B412-4E8F37C35C3E/big/5.jpg"
+      ],
+      "videos": [
+        "video/E4A7A677-82EB-4B16-B412-4E8F37C35C3E/wt_ussr_t_55_am_video.webm",
+        "video/E4A7A677-82EB-4B16-B412-4E8F37C35C3E/wt_ussr_t_55_am_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_t_72av_turms": {
+      "cover": "img/items/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA.jpg",
+      "screenshots": [
+        "img/screenshots/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA/big/1.jpg",
+        "img/screenshots/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA/big/2.jpg",
+        "img/screenshots/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA/big/3.jpg",
+        "img/screenshots/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA/big/4.jpg",
+        "img/screenshots/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA/big/5.jpg"
+      ],
+      "videos": [
+        "video/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA/ussr_t_72av_turms.webm",
+        "video/AC2B3755-8F5A-48C0-9128-D0C9CD748EEA/ussr_t_72av_turms.mp4"
+      ]
+    },
+    "wto_pack_ussr_t_80ue1": {
+      "cover": "img/items/3643E898-04E1-4F5C-8E70-31A8777C57F4.jpg",
+      "screenshots": [
+        "img/screenshots/3643E898-04E1-4F5C-8E70-31A8777C57F4/big/001.jpg",
+        "img/screenshots/3643E898-04E1-4F5C-8E70-31A8777C57F4/big/002.jpg",
+        "img/screenshots/3643E898-04E1-4F5C-8E70-31A8777C57F4/big/003.jpg",
+        "img/screenshots/3643E898-04E1-4F5C-8E70-31A8777C57F4/big/004.jpg",
+        "img/screenshots/3643E898-04E1-4F5C-8E70-31A8777C57F4/big/005.jpg"
+      ],
+      "videos": [
+        "video/3643E898-04E1-4F5C-8E70-31A8777C57F4/wt_t_80ue_1_video.webm",
+        "video/3643E898-04E1-4F5C-8E70-31A8777C57F4/wt_t_80ue_1_video.mp4"
+      ]
+    },
+    "wto_pack_ussr_t_80ue1_sm": {
+      "cover": "img/items/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930.jpg",
+      "screenshots": [
+        "img/screenshots/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/big/001.jpg",
+        "img/screenshots/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/big/002.jpg",
+        "img/screenshots/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/big/003.jpg",
+        "img/screenshots/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/big/004.jpg",
+        "img/screenshots/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/big/005.jpg",
+        "img/screenshots/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/big/006.jpg",
+        "img/screenshots/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/big/007.jpg"
+      ],
+      "videos": [
+        "video/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/ussr_t_80ue1_sm_video.webm",
+        "video/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/Mariya_voice_video.webm",
+        "video/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/ussr_t_80ue1_sm_video.mp4",
+        "video/7B8AC50A-A18B-4D5F-8D96-A72CAC25D930/Mariya_voice_video.mp4"
+      ]
+    },
+    "wto_pack_wyvern_s4": {
+      "cover": "img/items/20740B62-1B12-4CAB-A252-FE9F586708FB.jpg",
+      "screenshots": [
+        "img/screenshots/20740B62-1B12-4CAB-A252-FE9F586708FB/big/1.jpg",
+        "img/screenshots/20740B62-1B12-4CAB-A252-FE9F586708FB/big/2.jpg",
+        "img/screenshots/20740B62-1B12-4CAB-A252-FE9F586708FB/big/3.jpg",
+        "img/screenshots/20740B62-1B12-4CAB-A252-FE9F586708FB/big/4.jpg",
+        "img/screenshots/20740B62-1B12-4CAB-A252-FE9F586708FB/big/5.jpg",
+        "img/screenshots/20740B62-1B12-4CAB-A252-FE9F586708FB/big/6.jpg"
+      ],
+      "videos": [
+        "video/20740B62-1B12-4CAB-A252-FE9F586708FB/wt_wyvern_s4_video.webm",
+        "video/20740B62-1B12-4CAB-A252-FE9F586708FB/wt_wyvern_s4_video.mp4"
+      ]
+    },
+    "wto_prem_180d": {
+      "cover": "img/items/B335ABE1-20D3-44B2-908E-EBAAA9BA8729.jpg",
+      "screenshots": [
+        "img/screenshots/B335ABE1-20D3-44B2-908E-EBAAA9BA8729/big/1.jpg"
+      ]
+    },
+    "wto_prem_20d": {
+      "cover": "img/items/D3917D58-6ABE-4965-A51F-45AAF015CEC0.jpg",
+      "screenshots": [
+        "img/screenshots/D3917D58-6ABE-4965-A51F-45AAF015CEC0/big/1.jpg"
+      ]
+    },
+    "wto_prem_60d": {
+      "cover": "img/items/8574A4EF-E2DD-4BA7-BBAC-59E7B6AD4585.jpg",
+      "screenshots": [
+        "img/screenshots/8574A4EF-E2DD-4BA7-BBAC-59E7B6AD4585/big/1.jpg"
+      ]
+    }
+  }
+}

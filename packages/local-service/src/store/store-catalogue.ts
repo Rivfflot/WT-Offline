@@ -37,6 +37,8 @@ export interface StoreProduct {
   readonly premiumDays?: number;
   /** Vehicles granted on purchase (1 for single packs, 2-3 for starter/bundle packs), with any split-vehicle parts. */
   readonly vehicles?: readonly CatalogueVehicle[];
+  /** Stock group artwork resource name for a multi-vehicle pack. */
+  readonly artworkGroup?: string;
   /** Localized names of `vehicles` in the same order. */
   readonly vehicleTitles?: readonly LocalizedText[];
 }
@@ -153,6 +155,7 @@ function buildVehiclePackProducts(
       kind: 'vehicle-pack',
       chapter: 'bonuses',
       title: resolveMultiPackTitle(pack.id, pack.naming, packVehicles[0]!, names, labels),
+      ...(pack.naming.kind === 'group' ? { artworkGroup: pack.naming.groupKey.slice('shop/group/'.length) } : {}),
       gjnCostCents: pack.gjnCents,
       ...(pack.goldenEagles ? { goldIncome: pack.goldenEagles } : {}),
       ...(pack.silverLions ? { silverIncome: pack.silverLions } : {}),
