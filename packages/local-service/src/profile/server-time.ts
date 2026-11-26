@@ -21,6 +21,10 @@ export function serverTimeNow(): ServerTime {
   return serverTimeFromUnixMs(Date.now());
 }
 
+export function serverTimeToUnixSeconds(time: ServerTime): number {
+  return Number((time - UNIX_EPOCH) / (1000n * TICKS_PER_MILLISECOND));
+}
+
 /** A whole or fractional number of hours as ticks. */
 export function hoursToTicks(hours: number): bigint {
   return BigInt(Math.round(hours * 3_600_000)) * TICKS_PER_MILLISECOND;

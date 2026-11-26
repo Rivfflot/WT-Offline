@@ -1,0 +1,29 @@
+{
+  "id": "online-shop/return-entitlement-reward-handler",
+  "title": "Open a receipt using the persisted grant",
+  "file": "scripts/onlineshop/entitlementrewardwnd.nut",
+  "program_behaviour": {
+    "stock": "showEntitlement opens the configured reward handler without returning it.",
+    "patched": "Accept a grant override for saved purchases and return the handler opened by the GUI manager."
+  },
+  "derivation": {
+    "requirement": "Present each saved entitlement purchase and acknowledge the log after its receipt opens.",
+    "cause": "A saved purchase can grant fewer items than the current catalogue lists, and the log should be marked seen only once the window opens.",
+    "lighter_options_ruled_out": [
+      "Assume the dialog opened if the product is present. The modal manager may still fail to create the handler."
+    ],
+    "if_not_applied": "The calling code cannot distinguish successful display from an unavailable receipt."
+  },
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "evidence": [
+    "2.61.0.37 scripts/onlineshop/entitlementrewardwnd.nut: showEntitlement.",
+    "2.61.0.37 scripts/sqDagui/framework/baseGuiHandlerManager.nut: loadHandler returns the loaded handler."
+  ],
+  "edit": {
+    "find": "function showEntitlement(entitlementId, params = {}) {\r\n  let config = getEntitlementConfig(entitlementId)\r\n  if (!config) {\r\n    logerr($\"Entitlement Reward: Could not find entitlement config {entitlementId}\")\r\n    return\r\n  }\r\n\r\n  handlersManager.loadHandler(EntitlementRewardWnd, {\r\n    entitlementConfig = config\r\n    viewParams = params\r\n  })\r\n}",
+    "replace": "function showEntitlement(entitlementId, params = {}, granted = null) {\r\n  let config = getEntitlementConfig(entitlementId)\r\n  if (!config) {\r\n    logerr($\"Entitlement Reward: Could not find entitlement config {entitlementId}\")\r\n    return\r\n  }\r\n\r\n  return handlersManager.loadHandler(EntitlementRewardWnd, {\r\n    entitlementConfig = granted == null ? config : config.__merge(granted)\r\n    viewParams = params\r\n  })\r\n}"
+  }
+}

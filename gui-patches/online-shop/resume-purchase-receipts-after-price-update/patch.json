@@ -1,0 +1,30 @@
+{
+  "id": "online-shop/resume-purchase-receipts-after-price-update",
+  "title": "Open pending receipts when the price table arrives",
+  "file": "scripts/userlog/userlogdata.nut",
+  "program_behaviour": {
+    "stock": "The reward scan runs on profile updates and after the reward window closes.",
+    "patched": "Resume the reward scan when a price update completes for waiting purchase receipts."
+  },
+  "derivation": {
+    "requirement": "A successful purchase can be displayed when its profile arrives ahead of the price table.",
+    "cause": "The catalogue and profile are returned by different native tasks.",
+    "lighter_options_ruled_out": [
+      "Wait for the next profile update. A player can remain in the hangar without another profile request after the current refresh."
+    ],
+    "if_not_applied": "A recorded receipt can remain unread until an unrelated profile update."
+  },
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "evidence": [
+    "2.61.0.37 scripts/utils/configs.nut: ENTITLEMENTS_PRICE broadcasts EntitlementsPriceUpdated.",
+    "2.61.0.37 scripts/utils/configbase.nut: checkUpdate and the existing price update task.",
+    "2.61.0.37 scripts/userlog/userlogdata.nut: listener registration for reward scans."
+  ],
+  "edit": {
+    "find": "  UpdateGamercard = @(_p) checkNewNotificationUserlogs()\r\n})",
+    "replace": "  UpdateGamercard = @(_p) checkNewNotificationUserlogs()\r\n  EntitlementsPriceUpdated = function(_p) {\r\n    if (!waitingForPurchasePrices)\r\n      return\r\n\r\n    waitingForPurchasePrices = false\r\n    checkNewNotificationUserlogs()\r\n  }\r\n})"
+  }
+}

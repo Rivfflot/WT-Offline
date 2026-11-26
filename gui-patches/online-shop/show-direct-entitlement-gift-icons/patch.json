@@ -1,0 +1,28 @@
+{
+  "id": "online-shop/show-direct-entitlement-gift-icons",
+  "title": "Include awarded Premium Account days in the receipt icon list",
+  "file": "scripts/onlineshop/entitlementview.nut",
+  "program_behaviour": {
+    "stock": "Gift icons are listed for current catalogue products.",
+    "patched": "Use the same entitlement gift resolver as the reward list."
+  },
+  "derivation": {
+    "requirement": "Include awarded Premium Account days in the receipt icon list",
+    "cause": "A duration recorded by a purchase does not always correspond to a current product ID.",
+    "lighter_options_ruled_out": [
+      "List the new gift only as text. The award would be omitted from the icon count."
+    ],
+    "if_not_applied": "The receipt art would omit awarded Premium Account days."
+  },
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "evidence": [
+    "2.61.0.37 scripts/onlineshop/entitlementview.nut: getSortedLayersIcons and reward_entitlement."
+  ],
+  "edit": {
+    "find": "    .filter(@(entId) getEntitlementConfig(entId) != null)\r\n",
+    "replace": "    .filter(@(gift) getEntitlementGiftConfig(gift) != null)\r\n"
+  }
+}

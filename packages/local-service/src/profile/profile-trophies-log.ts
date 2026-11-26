@@ -4,12 +4,16 @@
  * - `userlogs{ <16-hex-id>{ type:i=<EULT> time:i=<unixSec> roomId:i64=0 [disabled:b=yes] body{ ... } } }`
  *   (UserLog::serialize 0x95f160, entry fields 0x95ec30; EULT_OPEN_TROPHY = 30 at 0x1a5599b).
  */
-import { ensureBlock, findBlock, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
+import { appendParam, emptyBlock, ensureBlock, findBlock, findParam, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
 import { intField } from './blk-fields.ts';
+import { serverTimeToUnixSeconds, type ServerTime } from './server-time.ts';
 
 const TROPHIES = 'trophies';
 const USERLOGS = 'userlogs';
+const PURCHASE_RECEIPT = 'purchaseReceipt';
 
+// Registered by the client at 0x1a5569e (2.61.0.37).
+const EULT_BUYENTITLEMENT = 13;
 export const EULT_OPEN_TROPHY = 30;
 export const EULT_BUY_TROPHY = 20;
 
@@ -34,8 +38,16 @@ export interface NewUserLogEntry {
 
 export function appendUserLog(profile: BlkBlock, entry: NewUserLogEntry): string {
   const logs = ensureBlock(profile, USERLOGS);
-  const seq = logs.blocks.length + 1;
-  const idHex = ((BigInt(entry.timeSec) * 1000n) + BigInt(seq)).toString(16).padStart(16, '0');
+  const timeId = BigInt(entry.timeSec) * 1000n;
+  // Older entries may be out of timestamp order after a system clock correction.
+  let highestId = 0n;
+  for (const log of logs.blocks) {
+    if (!/^[0-9a-f]{16}$/i.test(log.name)) continue;
+    const logId = BigInt('0x' + log.name);
+    if (logId > highestId) highestId = logId;
+  }
+  const id = timeId > highestId ? timeId : highestId + 1n;
+  const idHex = id.toString(16).padStart(16, '0');
   logs.blocks.push({
     name: idHex,
     params: [
@@ -52,6 +64,40 @@ export function appendUserLog(profile: BlkBlock, entry: NewUserLogEntry): string
   return idHex;
 }
 
+interface EntitlementPurchase {
+  readonly productId: string;
+  readonly goldenEagleCost: number | undefined;
+  readonly goldenEagles: number;
+  readonly silverLions: number;
+  readonly premiumDays: number;
+  readonly vehicles: readonly string[];
+}
+
+export function appendEntitlementPurchase(
+  profile: BlkBlock, purchase: EntitlementPurchase, time: ServerTime,
+): void {
+  const bodyParams: BlkParam[] = [
+    { name: 'name', value: { type: 'string', value: purchase.productId } },
+  ];
+  if (purchase.goldenEagleCost !== undefined) {
+    bodyParams.push({ name: 'cost', value: { type: 'int', value: purchase.goldenEagleCost } });
+  }
+
+  const receipt = emptyBlock(PURCHASE_RECEIPT);
+  if (purchase.goldenEagles > 0) setParam(receipt, 'goldIncome', { type: 'int', value: purchase.goldenEagles });
+  if (purchase.silverLions > 0) setParam(receipt, 'wpIncome', { type: 'int64', value: BigInt(purchase.silverLions) });
+  if (purchase.premiumDays > 0) setParam(receipt, 'premiumDays', { type: 'int', value: purchase.premiumDays });
+  for (const vehicle of purchase.vehicles) {
+    appendParam(receipt, 'aircraftGift', { type: 'string', value: vehicle });
+  }
+  appendUserLog(profile, {
+    type: EULT_BUYENTITLEMENT,
+    timeSec: serverTimeToUnixSeconds(time),
+    bodyParams,
+    bodyBlocks: [receipt],
+  });
+}
+
 /** Mark seen user logs as disabled (`cln_update` `haveToDisable:b=yes` -> `disabled:b=yes`, 0x95ed29/0x95ed66). */
 export function disableUserLogs(profile: BlkBlock, ids: Iterable<string>): void {
   const logs = findBlock(profile, USERLOGS);
@@ -62,8 +108,18 @@ export function disableUserLogs(profile: BlkBlock, ids: Iterable<string>): void 
   }
 }
 
-/** Keep only the newest `keep` user logs (tuning/limits.jsonc userLogsKept); run on every profile refresh. */
+function isPendingPurchaseReceipt(log: BlkBlock): boolean {
+  if (intField(log, 'type') !== EULT_BUYENTITLEMENT) return false;
+  const disabled = findParam(log, 'disabled')?.value;
+  if (disabled?.type === 'bool' && disabled.value) return false;
+  const body = findBlock(log, 'body');
+  return body !== undefined && findBlock(body, PURCHASE_RECEIPT) !== undefined;
+}
+
+/** Keep the newest `keep` user logs and any purchase receipts the client has not seen. */
 export function trimUserLogs(profile: BlkBlock, keep: number): void {
   const logs = findBlock(profile, USERLOGS);
-  if (logs && logs.blocks.length > keep) logs.blocks.splice(0, logs.blocks.length - keep);
+  if (!logs || logs.blocks.length <= keep) return;
+  const cutoff = logs.blocks.length - keep;
+  logs.blocks = logs.blocks.filter((log, index) => index >= cutoff || isPendingPurchaseReceipt(log));
 }

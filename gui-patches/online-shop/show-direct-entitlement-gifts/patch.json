@@ -1,0 +1,28 @@
+{
+  "id": "online-shop/show-direct-entitlement-gifts",
+  "title": "Render awarded Premium Account days in purchase receipts",
+  "file": "scripts/onlineshop/entitlementview.nut",
+  "program_behaviour": {
+    "stock": "Entitlement gift entries are resolved from catalog IDs.",
+    "patched": "The same gift renderer accepts a Premium Account gift carrying its awarded duration."
+  },
+  "derivation": {
+    "requirement": "Render awarded Premium Account days in purchase receipts",
+    "cause": "A pack can grant a duration that is not sold as a separate catalogue product.",
+    "lighter_options_ruled_out": [
+      "Look up a separate Premium Account SKU by duration. Pack durations are independently configurable."
+    ],
+    "if_not_applied": "The receipt can omit Premium Account days granted by a pack."
+  },
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "evidence": [
+    "2.61.0.37 scripts/onlineshop/entitlementview.nut: getEntitlementGiftView uses the Premium Account icon and getEntitlementName."
+  ],
+  "edit": {
+    "find": "let getEntitlementGiftView = @(entitlement) (entitlement?.entitlementGift ?? []).map(function(giftId) {\r\n  let config = getEntitlementConfig(giftId)",
+    "replace": "let getEntitlementGiftConfig = @(gift) type(gift) == \"table\" ? gift : getEntitlementConfig(gift)\r\n\r\nlet getEntitlementGiftView = @(entitlement) (entitlement?.entitlementGift ?? []).map(function(gift) {\r\n  let config = getEntitlementGiftConfig(gift)"
+  }
+}
