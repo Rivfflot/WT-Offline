@@ -70,6 +70,8 @@ function buildEntitlementsPriceBlk(products: readonly StoreProduct[]): BlkBlock 
       setParam(block, 'ttl', { type: 'int', value: product.premiumDays! });
     } else if (product.kind === 'vehicle-pack' && product.vehicles) {
       setParam(block, 'onlinePurchase', { type: 'bool', value: true });
+      setParam(block, 'wtoTitleEn', { type: 'string', value: product.title.en });
+      setParam(block, 'wtoTitleZh', { type: 'string', value: product.title.zh });
       for (const vehicle of product.vehicles) {
         appendParam(block, 'aircraftGift', { type: 'string', value: vehicle.name });
       }
