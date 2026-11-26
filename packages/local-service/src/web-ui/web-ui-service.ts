@@ -8,11 +8,12 @@
  *   vehicle/<vehicle>.svg           the game's silhouette icon of a vehicle (web-icons dataset)
  *   flag/<country>.svg              the game's country flag (web-icons dataset)
  *   official-store-media.json       public store cover, screenshot and video paths by product
+ *   store-media/<path>             cached public store media from the manifest
  *   art/<kind>/<key>                 game artwork for vehicles, products and coupons
  *   asset-pack/<path>               the player's own optional copy of official images, made by
  *                                   asset-pack-cli.ts into <data folder>/asset-pack/
  * Icons and names come from the player's game files at start-up; nothing of Gaijin's is shipped.
- * Image order on the pages: asset pack → official site (when reachable) → game files.
+ * Store media prefers the asset pack and the service cache before fetching the public file.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
@@ -20,6 +21,7 @@ import type { WebIcons } from '../game-data/datasets/web-icons.ts';
 import type { UiLabels } from '../game-data/datasets/ui-labels.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../server/exchange.ts';
 import type { GameArtwork } from './game-artwork.ts';
+import { StoreMediaCache, STORE_MEDIA_PREFIX } from './store-media-cache.ts';
 import { contentResponse, createStaticWebSite, notFound } from './web-helpers.ts';
 
 const PREFIX = '/_wto/ui/';
@@ -35,21 +37,24 @@ export class WebUiService implements Service {
   readonly #labels: string;
   readonly #packDir: string;
   readonly #artwork: GameArtwork;
+  readonly #storeMedia: StoreMediaCache;
 
   constructor(icons: WebIcons, labels: UiLabels, dataFolder: string, artwork: GameArtwork) {
     this.#icons = icons;
     this.#labels = JSON.stringify(labels);
     this.#packDir = resolve(dataFolder, 'asset-pack');
     this.#artwork = artwork;
+    this.#storeMedia = new StoreMediaCache(dataFolder);
   }
 
   accepts(request: ServiceRequest): boolean {
     return request.originalHost === undefined && request.method === 'GET' && request.path.startsWith(PREFIX);
   }
 
-  handle(request: ServiceRequest): ServiceResponse {
+  handle(request: ServiceRequest): ServiceResponse | Promise<ServiceResponse> {
     const subPath = request.path.slice(PREFIX.length);
     if (subPath === 'labels.json') return contentResponse(subPath, this.#labels, 'web ui: labels');
+    if (subPath.startsWith(STORE_MEDIA_PREFIX)) return this.#storeMedia.serve(subPath.slice(STORE_MEDIA_PREFIX.length), request.headers.range);
     if (subPath.startsWith(PACK_PREFIX)) return this.#packFile(subPath.slice(PACK_PREFIX.length));
     const art = ART_PATH.exec(subPath);
     if (art) return this.#gamePicture(art[1]!, art[2]!);

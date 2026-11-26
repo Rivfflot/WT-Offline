@@ -103,8 +103,9 @@ const WtoUi = (() => {
   }
 
   const ASSET_PACK = '/_wto/ui/asset-pack/';
+  const STORE_MEDIA = '/_wto/ui/store-media/';
   let officialImages = { base: '', byKey: {} };
-  let officialStore = { base: '', byProduct: {} };
+  let officialStore = { byProduct: {}, catalogOrder: {} };
   let packIndex = new Set();
 
   async function mediaJson(url, fallback) {
@@ -128,7 +129,7 @@ const WtoUi = (() => {
     packIndex = new Set(Array.isArray(index) ? index : []);
   }
 
-  function publicImageAvailable(url) {
+  function imageAvailable(url) {
     return new Promise((resolve) => {
       const probe = new Image();
       const finish = (available) => {
@@ -137,7 +138,7 @@ const WtoUi = (() => {
         if (!available) probe.removeAttribute('src');
         resolve(available);
       };
-      const timer = setTimeout(() => finish(false), 2500);
+      const timer = setTimeout(() => finish(false), url.startsWith(STORE_MEDIA) ? 8500 : 2500);
       probe.crossOrigin = 'anonymous';
       probe.referrerPolicy = 'no-referrer';
       probe.onload = () => finish(true);
@@ -149,7 +150,7 @@ const WtoUi = (() => {
   async function preferPublicImage(img, urls) {
     for (const url of urls) {
       if (!img.isConnected) return;
-      const ready = await publicImageAvailable(url);
+      const ready = await imageAvailable(url);
       if (ready && img.isConnected) {
         const previous = img.getAttribute('src');
         img.onload = null;
@@ -165,7 +166,7 @@ const WtoUi = (() => {
     }
   }
 
-  /** Use downloaded art first and show game art while attempting the public URL. */
+  /** Use packed art first and show game art while attempting an official source. */
   function tieredImg(urls, fallbacks, className) {
     const img = document.createElement('img');
     img.className = className;
@@ -215,10 +216,14 @@ const WtoUi = (() => {
     return tieredImg([officialUrl(key)], [artworkUrl(kind, key)], className);
   }
 
+  function storeOrder(mode) {
+    return officialStore.catalogOrder?.[mode] || [];
+  }
+
   function storeMedia(productId) {
     const entry = officialStore.byProduct[productId];
     if (!entry) return { cover: '', screenshots: [], videos: [] };
-    const url = (path) => officialStore.base + path;
+    const url = (path) => path ? STORE_MEDIA + path : '';
     const clips = new Map();
     for (const path of entry.videos || []) {
       const name = path.replace(/\.(webm|mp4)$/i, '');
@@ -231,6 +236,6 @@ const WtoUi = (() => {
 
   return {
     lang, query, text, tr, num, gjn, escapeHtml, label, getJson, postJson, loadLabels, iconImg, savedAccount, saveAccount,
-    clearSavedAccount, fillAccountSelect, pageLink, showNotice, loadImageSources, artworkUrl, vehicleUrls, vehicleImg, itemImg, storeMedia, tieredImg,
+    clearSavedAccount, fillAccountSelect, pageLink, showNotice, loadImageSources, artworkUrl, vehicleUrls, vehicleImg, itemImg, storeMedia, storeOrder, tieredImg,
   };
 })();

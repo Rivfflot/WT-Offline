@@ -39,11 +39,13 @@ export interface LogNotes {
   readonly redactedRequestBody?: string;
   readonly requestText?: string;
   readonly responseText?: string;
+  /** Public media bytes can already be recovered from the local media cache. */
+  readonly omitResponseBody?: boolean;
 }
 
 /** A Gaijin service emulated by the local service (one protocol-layer module each). */
 export interface Service {
   readonly name: string;
   accepts(request: ServiceRequest): boolean;
-  handle(request: ServiceRequest): ServiceResponse;
+  handle(request: ServiceRequest): ServiceResponse | Promise<ServiceResponse>;
 }

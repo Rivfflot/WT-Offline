@@ -61,6 +61,9 @@ function productCard(product, checkout, openProduct) {
   const open = storeButton('product-open');
   const art = makeElement('span', 'product-art');
   art.append(productImage(product));
+  if (WtoUi.storeOrder('bestSellers').includes(product.id)) {
+    art.append(makeElement('span', 'product-badge', t('bestSeller')));
+  }
   const info = makeElement('span', 'product-info');
   info.append(makeElement('span', 'product-title', WtoUi.text(product.title)));
   if (product.unitName) {
@@ -90,14 +93,7 @@ function recommendationTile(product, openProduct) {
   return tile;
 }
 
-function renderFeatured(root, products, openProduct) {
-  const [lead, ...more] = recommendedPacks(products);
-  root.hidden = !lead;
-  if (!lead) {
-    root.replaceChildren();
-    return;
-  }
-  root.setAttribute('aria-label', t('featured'));
+function featuredBanner(lead, openProduct) {
   const hero = storeButton('featured-hero');
   const { screenshots } = WtoUi.storeMedia(lead.id);
   const image = screenshots.length ? productScreenshot(lead, screenshots[0]) : productImage(lead);
@@ -111,12 +107,12 @@ function renderFeatured(root, products, openProduct) {
   );
   hero.append(image, copy);
   hero.onclick = () => openProduct(lead);
-  const tiles = makeElement('div', 'recommendation-list');
-  tiles.append(...more.map((product) => recommendationTile(product, openProduct)));
-  root.replaceChildren(hero, tiles);
+  return hero;
 }
 
 function renderPackDetail(root, product, checkout, products, openProduct, backToCatalog) {
+  const autoplay = !root.firstElementChild || root.dataset.productId !== product.id;
+  root.dataset.productId = product.id;
   root.innerHTML = '<header class="detail-head"><button type="button" class="back"></button><h1 tabindex="-1"></h1><div class="detail-meta"></div></header>'
     + '<div class="detail-grid"><div class="detail-main"><section class="gallery"></section><section class="bonus" hidden></section></div>'
     + '<aside><div class="buy-panel"><div class="detail-price"></div><div class="detail-actions"></div><div class="includes"></div></div>'
@@ -126,7 +122,7 @@ function renderPackDetail(root, product, checkout, products, openProduct, backTo
   back.onclick = backToCatalog;
   root.querySelector('h1').textContent = WtoUi.text(product.title);
   if (product.unitName) root.querySelector('.detail-meta').append(vehicleMeta(product));
-  mountStoreGallery(root.querySelector('.gallery'), product);
+  mountStoreGallery(root.querySelector('.gallery'), product, autoplay);
 
   const price = root.querySelector('.detail-price');
   price.append(makeElement('span', '', t('packPrice')), makeElement('strong', '', storePrice(product.gjnCostCents)));

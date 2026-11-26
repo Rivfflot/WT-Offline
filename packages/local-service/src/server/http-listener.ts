@@ -20,21 +20,23 @@ export type ConnectionNumbers = (socket: Socket) => number;
 
 export function createHttpServer(router: Router, log: TrafficLog, connectionOf: ConnectionNumbers): Server {
   const server = createServer({ requestTimeout: 0, headersTimeout: 0, keepAliveTimeout: 0 }, (incoming, outgoing) => {
-    readBody(incoming).then(
+    void readBody(incoming).then(
       (body) => respond(incoming, outgoing, body),
-      () => outgoing.writeHead(413).end(),
-    );
+      () => { outgoing.writeHead(413).end(); },
+    ).catch((error: Error) => outgoing.destroy(error));
   });
 
-  function respond(incoming: IncomingMessage, outgoing: ServerResponse, body: Buffer): void {
+  async function respond(incoming: IncomingMessage, outgoing: ServerResponse, body: Buffer): Promise<void> {
     const target = parseRequestTarget(incoming.url ?? '/', incoming.headers.host);
     if (target.originalHost === undefined && target.path === HEALTH_PATH) {
       outgoing.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ app: 'wto-local-service', pid: process.pid }));
       return;
     }
     const request: ServiceRequest = { method: incoming.method ?? 'GET', ...target, headers: incoming.headers, body };
-    const { service, response } = router.route(request);
-    log.exchange(request, service, response, connectionOf(incoming.socket));
+    const connection = connectionOf(incoming.socket);
+    const { service, response } = await router.route(request);
+    if (outgoing.destroyed) return;
+    log.exchange(request, service, response, connection);
     outgoing.writeHead(response.status, response.headers ?? {});
     outgoing.end(response.body ?? '');
   }

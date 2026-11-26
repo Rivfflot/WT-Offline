@@ -16,13 +16,13 @@ export class Router {
     this.#services = services;
   }
 
-  route(request: ServiceRequest): RoutedResponse {
+  async route(request: ServiceRequest): Promise<RoutedResponse> {
     const service = this.#services.find((candidate) => candidate.accepts(request));
     if (!service) {
       return { service: 'none', response: { status: 404, body: 'no local service for this request', logNotes: { unhandled: true } } };
     }
     try {
-      return { service: service.name, response: service.handle(request) };
+      return { service: service.name, response: await service.handle(request) };
     } catch (error) {
       const message = error instanceof Error ? error.stack ?? error.message : String(error);
       return { service: service.name, response: { status: 500, body: 'local service error', logNotes: { summary: 'ERROR', responseText: message } } };

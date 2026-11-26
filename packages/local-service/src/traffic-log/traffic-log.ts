@@ -42,7 +42,7 @@ export class TrafficLog {
     const files = {
       request: this.#writeBody(id, 'req.bin', notes.redactedRequestBody ?? request.body),
       requestText: this.#writeBody(id, 'req.txt', notes.requestText),
-      response: this.#writeBody(id, 'resp.bin', response.body),
+      response: notes.omitResponseBody ? null : this.#writeBody(id, 'resp.bin', response.body),
       responseText: this.#writeBody(id, 'resp.txt', notes.responseText),
     };
     this.#append({
