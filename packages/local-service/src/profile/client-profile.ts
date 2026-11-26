@@ -10,10 +10,12 @@
  */
 import { setParam, type BlkBlock } from '@wto/blk';
 import type { Account } from '../accounts/account-store.ts';
+import { clearStoreCart } from './profile-store-cart.ts';
 import { serverTimeNow } from './server-time.ts';
 
 export function clientProfile(saved: BlkBlock, account: Account): BlkBlock {
   const profile = structuredClone(saved);
+  clearStoreCart(profile);
   setParam(profile, 'charDrivenNick', { type: 'string', value: account.nick });
   setParam(profile, 'serverTime', { type: 'int64', value: serverTimeNow() });
   return profile;

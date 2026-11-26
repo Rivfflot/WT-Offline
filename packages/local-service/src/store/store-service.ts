@@ -14,7 +14,9 @@ import { StoreWebApi } from './store-web-api.ts';
 import { YUPLAY_STORE_PATHS, YuplayStoreApi } from './yuplay-store-api.ts';
 
 const PAGE_PREFIX = '/store';
-const STORE_PAGE = createStaticWebSite(new URL('./web/', import.meta.url));
+const STORE_PAGE = createStaticWebSite(new URL('./web/', import.meta.url), [
+  'index.html', 'styles.css', 'product.css', 'checkout.css', 'app.js', 'products.js', 'gallery.js', 'checkout.js',
+]);
 const STORE_API_HOSTS = new Set(['api.gaijinent.com', 'store.gaijin.net']);
 
 export class StoreService implements Service {

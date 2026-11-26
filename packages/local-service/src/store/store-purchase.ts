@@ -65,6 +65,37 @@ export function buyFreeStoreProduct(profile: BlkBlock, product: StoreProduct, no
   return { ok: true };
 }
 
+export type StoreCheckoutOutcome =
+  | { readonly ok: true; readonly costCents: number }
+  | { readonly ok: false; readonly reason: 'NOT_FOUND' | 'ALREADY_BOUGHT'; readonly productId: string }
+  | { readonly ok: false; readonly reason: 'NOT_ENOUGH_GJN'; readonly costCents: number };
+
+/** Stage every grant before committing the rewards and charge to the player's profile. */
+export function buyStoreCart(
+  profile: BlkBlock,
+  products: readonly StoreProduct[],
+  payMethod: 'gjn' | 'free',
+  nowFiletime: bigint,
+): StoreCheckoutOutcome {
+  const draft = structuredClone(profile);
+  let costCents = 0;
+
+  for (const product of products) {
+    const price = product.gjnCostCents;
+    if (price === undefined) return { ok: false, reason: 'NOT_FOUND', productId: product.id };
+    if (!canBuyGjnProduct(draft, product, nowFiletime)) return { ok: false, reason: 'ALREADY_BOUGHT', productId: product.id };
+    grantProductRewards(draft, product, nowFiletime);
+    costCents += price;
+  }
+  if (payMethod === 'gjn') {
+    if (balanceOf(draft).gjnCents < costCents) return { ok: false, reason: 'NOT_ENOUGH_GJN', costCents };
+    payGjnCents(draft, costCents);
+  }
+  profile.params = draft.params;
+  profile.blocks = draft.blocks;
+  return { ok: true, costCents: payMethod === 'gjn' ? costCents : 0 };
+}
+
 function grantProductRewards(profile: BlkBlock, product: StoreProduct, nowFiletime: bigint): void {
   const before = balanceOf(profile);
   const newVehicles: string[] = [];
