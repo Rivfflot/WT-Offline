@@ -4,21 +4,29 @@ import { PVE_BATTLES } from './pve-battles.ts';
 import { RANDOM_BATTLES } from './random-battles.ts';
 import { SIMULATOR_BATTLES } from './simulator-battles.ts';
 import { SPECIAL_EVENTS } from './special-events.ts';
+import { SUB_GAME_MODES } from './sub-game-modes.ts';
 
 export const GAME_MODE_CATALOGUE: readonly GameModeDeclaration[] = checked([
   ...RANDOM_BATTLES,
+  ...SUB_GAME_MODES,
   ...SIMULATOR_BATTLES,
   ...PVE_BATTLES,
   ...SPECIAL_EVENTS,
 ]);
 
 function checked(modes: readonly GameModeDeclaration[]): readonly GameModeDeclaration[] {
-  for (const key of ['gameModeId', 'name'] as const) {
-    const seen = new Set<unknown>();
-    for (const mode of modes) {
-      if (seen.has(mode[key])) throw new Error(`game-mode catalogue: ${key} ${String(mode[key])} is used twice`);
-      seen.add(mode[key]);
+  const seenIds = new Set<number>();
+  const seenNameTags = new Set<string>();
+  for (const mode of modes) {
+    if (seenIds.has(mode.gameModeId)) {
+      throw new Error(`game-mode catalogue: gameModeId ${mode.gameModeId} is used twice`);
     }
+    seenIds.add(mode.gameModeId);
+    const nameTag = `${mode.name}\0${mode.tag ?? ''}`;
+    if (seenNameTags.has(nameTag)) {
+      throw new Error(`game-mode catalogue: (${mode.name}, tag="${mode.tag ?? ''}") is used twice`);
+    }
+    seenNameTags.add(nameTag);
   }
   return modes;
 }

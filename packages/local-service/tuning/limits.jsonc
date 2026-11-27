@@ -3,5 +3,7 @@
   // Maximum classic item quantity per cln_buy_item purchase.
   "itemPiecesPerPurchase": 1000,
   // Number of recent user logs to retain. Older unread purchase receipts are kept until acknowledged.
-  "userLogsKept": 80
+  "userLogsKept": 80,
+  // Number of recent in-memory battle sessions retained for idempotent settlement checks.
+  "battleSessionsKept": 256
 }

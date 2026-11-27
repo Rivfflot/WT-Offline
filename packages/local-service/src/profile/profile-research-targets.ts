@@ -1,6 +1,6 @@
 /**
- * The current research target and the just-finished research of each country and vehicle
- * type.
+ * Current research target, just-finished research vehicle, and banked excess RP per country
+ * and vehicle branch (`aces.exe` `0x930150`):
  *
  *   researchUnits{
  *     country_usa{
@@ -24,6 +24,7 @@ import { ensureBlock, findBlock, findParam, setParam, type BlkBlock } from '@wto
 const RESEARCH_UNITS = 'researchUnits';
 const CURRENT = 'currUnit';
 const FINISHED = 'prevUnit';
+const EXCESS_EXP = 'exp';
 
 export function researchTarget(profile: BlkBlock, country: string, vehicleType: string): string {
   return field(profile, country, `${CURRENT}${vehicleType}`);
@@ -39,6 +40,22 @@ export function finishedResearch(profile: BlkBlock, country: string, vehicleType
 
 export function setFinishedResearch(profile: BlkBlock, country: string, vehicleType: string, vehicle: string): void {
   setField(profile, country, `${FINISHED}${vehicleType}`, vehicle);
+}
+
+export function branchExcessRp(profile: BlkBlock, country: string, vehicleType: string): number {
+  const units = findBlock(profile, RESEARCH_UNITS);
+  const block = units && findBlock(units, country);
+  const value = block && findParam(block, `${EXCESS_EXP}${vehicleType}`)?.value;
+  if (value?.type === 'int64') return Math.max(0, Number(value.value));
+  return value?.type === 'int' ? Math.max(0, value.value) : 0;
+}
+
+export function setBranchExcessRp(profile: BlkBlock, country: string, vehicleType: string, amount: number): void {
+  const clamped = Math.max(0, Math.trunc(amount));
+  setParam(ensureBlock(ensureBlock(profile, RESEARCH_UNITS), country), `${EXCESS_EXP}${vehicleType}`, {
+    type: 'int64',
+    value: BigInt(clamped),
+  });
 }
 
 function field(profile: BlkBlock, country: string, name: string): string {

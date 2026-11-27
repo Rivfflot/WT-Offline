@@ -27,3 +27,18 @@ export const NAVAL_BATTLE_MISSIONS: MissionSelection = {
   requireAllowed: ['ship'],
   exclude: NEWBIE_MISSIONS,
 };
+
+export const BULLET_HELL_MISSIONS: MissionSelection = {
+  categories: ['bullet_hell'],
+  requireAllowed: ['aircraft'],
+};
+
+export const NUCLEAR_ESCALATION_MISSIONS: MissionSelection = {
+  categories: ['nuclear_escalation'],
+  requireAllowed: ['aircraft'],
+};
+
+export const NAVAL_EC_MISSIONS: MissionSelection = {
+  categories: ['naval_n2m'],
+  requireAllowed: ['ship'],
+};

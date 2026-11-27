@@ -49,6 +49,16 @@ export class MatchingService {
     const message = notifyMessage(name, data);
     for (const session of this.#sessions) session.pushNotify(message, name);
   }
+
+  /** Push a matching notification only to active sessions authenticated as `userId`. */
+  notifyUser(userId: string, name: string, data: Record<string, unknown>): boolean {
+    const message = notifyMessage(name, data);
+    let sent = false;
+    for (const session of this.#sessions) {
+      if (session.userId() === userId && session.pushNotify(message, name)) sent = true;
+    }
+    return sent;
+  }
 }
 
 class MatchingSession {
@@ -59,12 +69,17 @@ class MatchingSession {
   readonly #packets = new PacketReader();
   #sessionKey: Buffer | undefined;
   #envelopes: EnvelopeReader | undefined;
+  #userId: string | undefined;
 
   constructor(socket: Socket, connectionId: number, requests: MatchingRequestTable, log: TrafficLog) {
     this.#socket = socket;
     this.#connectionId = connectionId;
     this.#requests = requests;
     this.#log = log;
+  }
+
+  userId(): string | undefined {
+    return this.#userId;
   }
 
   receive(chunk: Buffer): void {
@@ -109,6 +124,10 @@ class MatchingSession {
         this.#sessionKey = key;
         this.#envelopes = new EnvelopeReader(key);
       },
+      authenticateUser: (userId) => {
+        this.#userId = userId;
+      },
+      authenticatedUserId: () => this.#userId,
       note: (text) => notes.push(text),
     };
     const data = handler ? handler(request, control) : {};
@@ -123,10 +142,11 @@ class MatchingSession {
     this.#socket.write(this.#sessionKey ? sealEnvelope(this.#sessionKey, packet) : packet);
   }
 
-  pushNotify(message: MatchingMessage, summaryName: string): void {
-    if (!this.#sessionKey || this.#socket.destroyed) return;
+  pushNotify(message: MatchingMessage, summaryName: string): boolean {
+    if (!this.#sessionKey || this.#socket.destroyed) return false;
     this.#record('out', message, `notify ${summaryName} (encrypted)`, false);
     this.#send(message);
+    return true;
   }
 
   #record(direction: 'in' | 'out', message: MatchingMessage, summary: string, unhandled: boolean): void {

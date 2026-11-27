@@ -37,7 +37,10 @@ static int install(void)
     g_ws2 = GetModuleHandleW(L"ws2_32.dll");
     if (g_ws2 == NULL || MH_Initialize() != MH_OK)
         return 0;
-    return install_resolver_hooks() && install_connection_hooks();
+    if (!install_resolver_hooks() || !install_connection_hooks())
+        return 0;
+    install_local_mp_hooks();
+    return 1;
 }
 
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)

@@ -33,6 +33,38 @@ export function crewCountOf(profile: BlkBlock, country: string): number {
   return (profile.blocks.find((block) => block.name === CREWS)?.blocks ?? []).filter((crew) => crewCountry(crew) === country).length;
 }
 
+/** Non-empty vehicles currently slotted in the country's crews, in profile order. */
+export function crewVehiclesOfCountry(profile: BlkBlock, country: string): string[] {
+  return allCrews(profile)
+    .filter((crew) => crewCountry(crew) === country)
+    .flatMap((crew) => {
+      const current = crew.blocks.find((block) => block.name === VEHICLES)?.params.find((param) => param.name === CURRENT)?.value;
+      return current?.type === 'string' && current.value.length > 0 ? [current.value] : [];
+    });
+}
+
+/** Vehicle slotted in the country's `slotIndex`-th crew (`idInCountry`), if non-empty. */
+export function crewSlotVehicleOfCountry(profile: BlkBlock, country: string, slotIndex: number): string | undefined {
+  if (!Number.isInteger(slotIndex) || slotIndex < 0) return undefined;
+  const crew = allCrews(profile).filter((entry) => crewCountry(entry) === country)[slotIndex];
+  const current = crew?.blocks.find((block) => block.name === VEHICLES)?.params.find((param) => param.name === CURRENT)?.value;
+  return current?.type === 'string' && current.value.length > 0 ? current.value : undefined;
+}
+
+/** Crew block in `country` currently equipping `vehicle` (or trained for it as fallback). */
+export function crewForVehicleInCountry(profile: BlkBlock, country: string, vehicle: string): BlkBlock | undefined {
+  const crews = allCrews(profile).filter((entry) => crewCountry(entry) === country);
+  const slotted = crews.find((entry) => {
+    const current = entry.blocks.find((block) => block.name === VEHICLES)?.params.find((param) => param.name === CURRENT)?.value;
+    return current?.type === 'string' && current.value === vehicle;
+  });
+  if (slotted) return slotted;
+  return crews.find((entry) =>
+    (entry.blocks.find((block) => block.name === VEHICLES)?.params ?? []).some(
+      (param) => param.name === TRAINED && param.value.type === 'string' && param.value.value === vehicle,
+    ));
+}
+
 /** Add an empty crew for the country, numbered after every existing crew; returns its id. */
 export function addCrew(profile: BlkBlock, country: string): number {
   const crews = ensureBlock(profile, CREWS);

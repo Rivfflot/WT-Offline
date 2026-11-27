@@ -1,0 +1,41 @@
+// Offline battle session capacity, AI bot pool rules, nation coalitions, and post-battle multipliers.
+{
+  // Global post-battle Silver Lions and Research Points multipliers (1.0 matches stock rates).
+  "rewardMultiplierSilverLions": 1.0,
+  "rewardMultiplierResearchPoints": 1.0,
+
+  // LocalMP session capacity (16v16 = 32 total slots: 1 local player + up to 31 AI bots).
+  "maxPlayers": 32,
+  "maxBots": 31,
+
+  // Reduced LocalMP session capacity when Tactical Skies (`small_teams_`) is selected (8v8 = 16).
+  "smallTeamsMaxPlayers": 16,
+
+  // Chance (0..1) of rolling an enabled sub-mode (Night Battles, Tactical Skies, Bullet Hell,
+  // Nuclear Escalation, Naval EC) when queued alongside the classic mode; 1.0 when classic is off.
+  "subModeChance": 0.5,
+
+  // Matchmaking economic-rank spread around the player's lineup mrank (3 steps = +/- 1.0 BR).
+  "brSpreadMrank": 3,
+
+  // Maximum vehicles per unit category (tanks, aircraft, ships) emitted into customBots.
+  "botPoolLimitPerType": 80,
+
+  // Realistic Battles multi-nation coalition size bounds and mixed-battle probabilities.
+  "rbCoalitionMinCountries": 2,
+  "rbCoalitionMaxCountries": 5,
+  "rbGroundMixedChance": 0.08,
+  "rbAirMixedChance": 0.25,
+  "rbNavalMixedChance": 0.70,
+
+  // Simulator Battles Cold War / modern bloc cutoff mrank (18 = BR 7.0).
+  "simColdWarMinMrank": 18,
+
+  // AI bot respawn limits per battle in multi-slot versus modes.
+  "tankBotRespawns": 3,
+  "airBotRespawns": 2,
+
+  // Team win-inference weights when the player leaves while the battle is still running.
+  "earlyLeaveTicketWeight": 0.7,
+  "earlyLeaveKillWeight": 0.3
+}

@@ -9,3 +9,4 @@ int hook_export(const char *name, void *replacement, void **original);
 
 int install_resolver_hooks(void);
 int install_connection_hooks(void);
+void install_local_mp_hooks(void);

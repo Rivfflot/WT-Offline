@@ -12,7 +12,8 @@ const TROPHIES = 'trophies';
 const USERLOGS = 'userlogs';
 const PURCHASE_RECEIPT = 'purchaseReceipt';
 
-// Registered by the client at 0x1a5569e (2.61.0.37).
+// Registered by the client at 0x1a554dc / 0x1a5569e / 0x1a5599b (2.61.0.37).
+export const EULT_SESSION_RESULT = 2;
 const EULT_BUYENTITLEMENT = 13;
 export const EULT_OPEN_TROPHY = 30;
 export const EULT_BUY_TROPHY = 20;
@@ -32,6 +33,7 @@ export function incrementTrophyOpenCount(profile: BlkBlock, trophyId: string, de
 export interface NewUserLogEntry {
   readonly type: number;
   readonly timeSec: number;
+  readonly roomId?: bigint;
   readonly bodyParams: readonly BlkParam[];
   readonly bodyBlocks?: readonly BlkBlock[];
 }
@@ -53,7 +55,7 @@ export function appendUserLog(profile: BlkBlock, entry: NewUserLogEntry): string
     params: [
       { name: 'type', value: { type: 'int', value: entry.type } },
       { name: 'time', value: { type: 'int', value: entry.timeSec } },
-      { name: 'roomId', value: { type: 'int64', value: 0n } },
+      { name: 'roomId', value: { type: 'int64', value: entry.roomId ?? 0n } },
     ],
     blocks: [{
       name: 'body',

@@ -32,6 +32,8 @@ export interface MissionHeader {
   readonly type?: string;
   readonly environment?: string;
   readonly weather?: string;
+  readonly locName?: string;
+  readonly postfix?: string;
   readonly countryAxis?: string;
   readonly countryAllies?: string;
   readonly timeLimit?: number;
@@ -50,7 +52,7 @@ export interface MultiplayerMissions {
 
 export const multiplayerMissions: Dataset<MultiplayerMissions> = {
   id: 'multiplayer-missions',
-  version: 1,
+  version: 2,
   extract(source: DatasetSource): MultiplayerMissions {
     const section = blockAt(source.readBlk('char.vromfs.bin', MISSION_LIST), MULTIPLAYER_SECTION);
     if (!section) throw new Error(`${MISSION_LIST} has no "${MULTIPLAYER_SECTION}" block`);
@@ -93,6 +95,8 @@ function readHeader(name: string, path: string, document: BlkBlock): MissionHead
     type: stringField(mission, 'type'),
     environment: stringField(mission, 'environment'),
     weather: stringField(mission, 'weather'),
+    locName: stringField(mission, 'locName'),
+    postfix: stringField(mission, 'postfix'),
     countryAxis: stringField(mission, 'country_axis'),
     countryAllies: stringField(mission, 'country_allies'),
     timeLimit: numberField(mission, 'timeLimit'),

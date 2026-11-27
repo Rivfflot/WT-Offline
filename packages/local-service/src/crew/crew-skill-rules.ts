@@ -1,5 +1,5 @@
 /**
- * Crew skill upgrades, skill point packs and specializations.
+ * Crew skill upgrades, skill point packs and specializations:
  *
  *   cln_upgrade_crew            raise skills: <page>{ <skill>:i=levels to add } id:i
  *                               cost = sum of the per-level costs of the new levels
@@ -7,12 +7,21 @@
  *   cln_purchase_skill_points   id:i pack:t: warpoints.blk crewSkillPointsCost, golden eagles
  *   cln_specialize_crew         id:i aircraft:t: one step up for a trained vehicle,
  *                               expert (wpcost.blk train2Cost, silver lions) then
- *                               ace (train3Cost_gold, golden eagles)
+ *                               ace (train3Cost_gold discounted by expert_to_ace_cost_reduce)
  */
 import type { BlkBlock } from '@wto/blk';
-import type { CrewSkillData, CrewTrainingPrices, SkillFacts, SkillPointPack } from '../game-data/datasets/crew-skills.ts';
+import type { AceDiscountStage, CrewSkillData, CrewTrainingPrices, SkillFacts, SkillPointPack } from '../game-data/datasets/crew-skills.ts';
 import { canAfford, pay, type Price } from '../profile/profile-currency.ts';
-import { addSkillPoints, isTrainedFor, setSkillLevel, setSpecialization, skillLevel, skillPoints, specializationOf } from '../profile/profile-crew-skills.ts';
+import {
+  addSkillPoints,
+  expertToAceRp,
+  isTrainedFor,
+  setSkillLevel,
+  setSpecialization,
+  skillLevel,
+  skillPoints,
+  specializationOf,
+} from '../profile/profile-crew-skills.ts';
 import { crewOf } from '../profile/profile-crews.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 
@@ -22,11 +31,13 @@ export class CrewSkillCatalogue {
   readonly #skills = new Map<string, SkillFacts>();
   readonly #packs: ReadonlyMap<string, SkillPointPack>;
   readonly #training: ReadonlyMap<string, CrewTrainingPrices>;
+  readonly #aceDiscountStages: readonly AceDiscountStage[];
 
   constructor(data: CrewSkillData) {
     for (const page of data.pages) for (const skill of page.skills) this.#skills.set(`${page.name}/${skill.name}`, skill);
     this.#packs = new Map(data.packs.map((pack) => [pack.name, pack]));
     this.#training = new Map(data.training.map((prices) => [prices.vehicle, prices]));
+    this.#aceDiscountStages = data.aceDiscountStages;
   }
 
   skill(page: string, skill: string): SkillFacts | undefined {
@@ -43,6 +54,21 @@ export class CrewSkillCatalogue {
 
   training(vehicle: string): CrewTrainingPrices | undefined {
     return this.#training.get(vehicle);
+  }
+
+  aceGoldenEaglesPrice(vehicle: string, earnedAceRp: number): number {
+    const prices = this.#training.get(vehicle);
+    if (!prices) return 0;
+    const baseGold = Math.max(0, prices.aceGoldenEagles);
+    const targetRp = prices.aceResearchPoints;
+    if (baseGold === 0 || targetRp <= 0 || earnedAceRp <= 0) return baseGold;
+    if (earnedAceRp >= targetRp) return 0;
+    const progressPercent = Math.floor((earnedAceRp * 100) / targetRp);
+    let discount = 0;
+    for (const stage of this.#aceDiscountStages) {
+      if (progressPercent >= stage.percent && stage.discount > discount) discount = stage.discount;
+    }
+    return Math.max(0, baseGold - Math.floor((baseGold * discount) / 100));
   }
 }
 
@@ -89,7 +115,9 @@ export function specializeCrew(profile: BlkBlock, catalogue: CrewSkillCatalogue,
   if (!crew || !prices || !isTrainedFor(crew, vehicle)) return refused('BAD_PARAMS');
   const spec = specializationOf(crew, vehicle);
   if (spec >= ACE) return refused('NOT_AVAILABLE');
-  const price: Price = spec === 0 ? { silverLions: prices.expert, goldenEagles: 0 } : { silverLions: 0, goldenEagles: prices.aceGoldenEagles };
+  const price: Price = spec === 0
+    ? { silverLions: prices.expert, goldenEagles: 0 }
+    : { silverLions: 0, goldenEagles: catalogue.aceGoldenEaglesPrice(vehicle, expertToAceRp(crew, vehicle)) };
   if (!canAfford(profile, price)) return refused('NOT_ENOUGH_MONEY');
   pay(profile, price);
   setSpecialization(crew, vehicle, spec + 1);

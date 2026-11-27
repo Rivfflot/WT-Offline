@@ -31,6 +31,12 @@ export interface GameModeDeclaration {
   readonly gameModeId: number;
   /** The stock name where the game has one (docs/implementation notes). */
   readonly name: string;
+  /**
+   * Sub-mode tag prefix recognized by `scripts/matching/matchinggamemodes.nut:28-42`
+   * (`regular_with_night_`, `small_teams_`, `bullet_hell_`, `nuclear_escalation_`,
+   * `naval_ec_ab_`, `naval_ec_rb_`). Empty or omitted for primary modes.
+   */
+  readonly tag?: string;
   readonly economicName: string;
   /** A single key of the game's localization (a composite key makes the stock UI log an error). */
   readonly locName: string;
@@ -38,6 +44,27 @@ export interface GameModeDeclaration {
   readonly displayType: DisplayType;
   /** Events-window chapter; only for modes shown there. */
   readonly chapter?: string;
+  /**
+   * Whether multiple crew slots participate (`scripts/events/eventsstate.nut:76`). Defaults to
+   * `true`; `false` for single-slot modes (`air_realistic` and its `small_teams_` sub-mode).
+   */
+  readonly multiSlot?: boolean;
+  /** Minimum `mrank` exposed on the parent mode for Night Battles (`scripts/events/eventinfo.nut:134-136`). */
+  readonly minMRankForNightBattles?: number;
+  /** Minimum `mrank` exposed on the parent mode for Tactical Skies (`scripts/events/eventinfo.nut:137`). */
+  readonly minMRankForSmallTeamsBattles?: number;
+  /** Minimum suitable vehicles required in the crew bar (`scripts/events/secondgamemodesutils.nut:70-71`). */
+  readonly minCraftsToPlay?: number;
+  /** Minimum `mrank` per vehicle class emitted into `teamA`/`teamB.allowedCrafts` (`mranks.min`). */
+  readonly allowedCraftMinMrank?: Partial<Readonly<Record<UnitClass, number>>>;
+  /** Explicit `minTeamSize` / `maxTeamSize` override (`scripts/events/secondgamemodesutils.nut:40-54`). */
+  readonly teamSizeOverride?: { readonly min: number; readonly max: number };
+  /** Minimum `mrank` enforced by local matchmaking before selecting this sub-mode. */
+  readonly minQueueMrank?: number;
+  /** Mission time-of-day override applied when launching this mode (e.g. `"Night"`). */
+  readonly environmentOverride?: string;
+  /** Uses `BattleTuning.smallTeamsMaxPlayers` instead of `BattleTuning.maxPlayers` when true. */
+  readonly isSmallTeams?: boolean;
   /** The vehicle class a player must bring; the mode is greyed out without one. */
   readonly requiredClass: UnitClass;
   readonly allowedClasses: readonly UnitClass[];

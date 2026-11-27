@@ -12,10 +12,10 @@
  *   createEventGameMode).
  * - mission_decl.missions_list: mission name -> {} (a value may carry "enableIf" rank
  *   limits, scripts/missions/mapPreferencesParams.nut; none are set).
- * - tag: required, the script reads it unguarded (scripts/matching/matchingGameModes.nut,
+  * - tag: required, the script reads it unguarded (scripts/matching/matchingGameModes.nut,
  *   onGameModesUpdated; local verification stopped there without it). Tag prefixes mark sub-modes
- *   (night battles, small teams, …, SUB_GAME_MODE_TAG_PREFIXES); our modes have none, so
- *   the tag is empty.
+ *   (night battles, small teams, bullet hell, nuclear escalation, naval EC;
+ *   SUB_GAME_MODE_TAG_PREFIXES in matchingGameModes.nut:28-42).
  * - rankCalcMode: required, read unguarded when the slotbar computes the lineup's battle
  *   rating (scripts/slotbar/slotbarPresets/calcRanks.nut calculateBR; local verification).
  *   "average" or "maximum" (lang: multiplayer/battleRatingCalcHint/*); random battles
@@ -34,7 +34,7 @@ const MATCHING_DIFFICULTY: Readonly<Record<ModeDifficulty, string>> = {
   simulator: 'simulation',
 };
 
-const MISSION_DIFFICULTY: Readonly<Record<ModeDifficulty, string>> = {
+export const MISSION_DIFFICULTY: Readonly<Record<ModeDifficulty, string>> = {
   arcade: 'arcade',
   realistic: 'realistic',
   simulator: 'hardcore',
@@ -44,23 +44,35 @@ export type ModeDefinition = Readonly<Record<string, unknown>>;
 
 export function buildModeDefinition(mode: GameModeDeclaration, missions: readonly MissionHeader[],
                                     countries: readonly string[]): ModeDefinition {
+  const minTeamSize = mode.teamSizeOverride?.min ?? 1;
+  const maxTeamSize = mode.teamSizeOverride?.max ?? teamSize(mode, missions);
   const team = {
     countries: [...countries],
-    allowedCrafts: mode.allowedClasses.map((unitClass) => ({ class: unitClass })),
+    allowedCrafts: mode.allowedClasses.map((unitClass) => {
+      const minMrank = mode.allowedCraftMinMrank?.[unitClass];
+      return minMrank === undefined
+        ? { class: unitClass }
+        : { class: unitClass, mranks: { min: minMrank } };
+    }),
     requiredCrafts: [{ class: mode.requiredClass }],
-    minTeamSize: 1,
-    maxTeamSize: teamSize(mode, missions),
+    minTeamSize,
+    maxTeamSize,
   };
   return {
     gameModeId: mode.gameModeId,
     name: mode.name,
-    tag: '',
+    tag: mode.tag ?? '',
     economicName: mode.economicName,
     loc_name: mode.locName,
     difficulty: MATCHING_DIFFICULTY[mode.difficulty],
     rankCalcMode: 'maximum',
     displayType: mode.displayType,
+    multiSlot: mode.multiSlot ?? true,
+    minTeamSize,
     ...(mode.chapter === undefined ? {} : { chapter: mode.chapter }),
+    ...(mode.minCraftsToPlay === undefined ? {} : { minCraftsToPlay: mode.minCraftsToPlay }),
+    ...(mode.minMRankForNightBattles === undefined ? {} : { minMRankForNightBattles: mode.minMRankForNightBattles }),
+    ...(mode.minMRankForSmallTeamsBattles === undefined ? {} : { minMRankForSmallTeamsBattles: mode.minMRankForSmallTeamsBattles }),
     visible: true,
     disabled: false,
     teamA: team,

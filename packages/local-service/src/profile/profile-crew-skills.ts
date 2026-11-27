@@ -1,10 +1,11 @@
 /**
- * Crew skills, skill points and specializations inside a crew block:
+ * Crew skills, skill points, specializations, and Expert-to-Ace RP inside a crew block:
  *
  *   crews{
  *     c0{
  *       country:t="country_usa"
  *       aircrafts{ trained:t="us_m2a4" spec:i=1 trained:t="us_m22_locust" spec:i=0 current:t="us_m2a4" }
+ *       expertToAceProgress{ us_m2a4:i=12000 }
  *       commander{ crewMember_0{ eyesight:i64=5 field_repair:i64=2 } }
  *       skillPointsStat:i64=0
  *       skillPointsManualChanges:i64=150000
@@ -15,7 +16,8 @@
  * kept times 100: the client shows (skillPointsStat + skillPointsManualChanges) / 100
  * (get_crew_info, 0x179dbac); the local service books what the player buys and spends in
  * skillPointsManualChanges. Every trained vehicle is followed by its spec (0 none, 1 expert,
- * 2 ace), as the client writes them (0x939ed0..0x939f55).
+ * 2 ace), as the client writes them (0x939ed0..0x939f55), and per-vehicle Expert-to-Ace RP sits
+ * in expertToAceProgress/<vehicle>:i (0x93b0d0..0x93b4eb).
  */
 import { ensureBlock, findBlock, findParam, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
 
@@ -26,6 +28,7 @@ const POINTS_SCALE = 100;
 const VEHICLES = 'aircrafts';
 const TRAINED = 'trained';
 const SPEC = 'spec';
+const ACE_PROGRESS = 'expertToAceProgress';
 
 export function skillLevel(crew: BlkBlock, page: string, skill: string): number {
   const pageBlock = findBlock(crew, page);
@@ -76,6 +79,18 @@ export function trainedPairs(crew: BlkBlock): { vehicle: string; spec: number }[
     else if (param.name === SPEC && param.value.type === 'int' && pairs.length) pairs[pairs.length - 1]!.spec = param.value.value;
   }
   return pairs;
+}
+
+export function expertToAceRp(crew: BlkBlock, vehicle: string): number {
+  const progress = findBlock(crew, ACE_PROGRESS);
+  return progress ? intOf(progress, vehicle) : 0;
+}
+
+export function addExpertToAceRp(crew: BlkBlock, vehicle: string, deltaRp: number, maxRp: number): void {
+  if (deltaRp <= 0 || maxRp <= 0) return;
+  const current = expertToAceRp(crew, vehicle);
+  const next = Math.min(maxRp, Math.max(0, current + Math.trunc(deltaRp)));
+  if (next !== current) setParam(ensureBlock(crew, ACE_PROGRESS), vehicle, { type: 'int', value: next });
 }
 
 function intOf(block: BlkBlock, name: string): number {

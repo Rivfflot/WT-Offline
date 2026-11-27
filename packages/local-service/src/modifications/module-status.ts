@@ -1,7 +1,7 @@
 /**
- * The status of each modification of an owned vehicle. The client
- * works out "owned" and "mounted" from the modifications records and "in research" from
- * investMode itself; the server supplies the rest through modsResearch:
+ * The status of each modification of an owned vehicle. The client works out "owned" and
+ * "mounted" from the modifications records and "in research" from `investMode` itself; the
+ * server supplies the rest through `modsResearch`:
  *
  *   researchable modification (tier 1+, research points)
  *     tier not open                     LOCKED

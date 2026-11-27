@@ -23,6 +23,12 @@ export function spendFreeResearchPoints(profile: BlkBlock, amount: number): void
   setCounter(profile, SPENT, counter(profile, SPENT) + amount);
 }
 
+/** Credit convertible (free) research points earned in battle (`experience:i64`). */
+export function addFreeResearchPoints(profile: BlkBlock, amount: number): void {
+  if (!Number.isSafeInteger(amount) || amount < 0) throw new RangeError(`amount out of range: ${amount}`);
+  if (amount > 0) setCounter(profile, EARNED, counter(profile, EARNED) + amount);
+}
+
 /** Make the free research points this amount (the save editor). */
 export function setFreeResearchPoints(profile: BlkBlock, amount: number): void {
   if (!Number.isSafeInteger(amount) || amount < 0) throw new RangeError(`amount out of range: ${amount}`);

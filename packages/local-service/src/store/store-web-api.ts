@@ -1,6 +1,5 @@
 /**
- * The JSON requests of the local store page (/store, shown in the game's built-in browser;
- * implementation notes):
+ * The JSON requests of the local store page (/store, shown in the game's built-in browser):
  *   GET  /store/api/state?userId=   balances, products and redeem code help for one account
  *   POST /store/api/buy             { userId, productId }
  *   POST /store/api/cart            { userId, productId, action }

@@ -1,30 +1,32 @@
 /**
- * Bringing the research state of a profile up to date. The char
- * server keeps it current online; the local service does it whenever a profile is handed out
- * or changed (profile/player-profiles.ts), so the state always follows from the facts:
- * owned vehicles, research points, earned unlocks.
- *
- * 1. Open ranks and earn unlocks until neither changes anything (an unlock can give a vehicle,
- *    a vehicle can open a rank, a rank can earn an unlock).
- * 2. Write every vehicle's status into unitResearch: owned vehicles have no entry, locked
- *    vehicles only keep one while they hold research points.
- * 3. Keep every branch researching while it can: a target that is no
- *    longer researchable (bought, researched, ...) is replaced, and a branch without one gets
- *    one, picked by auto-research-target.ts; "" only when nothing can be researched.
+ * Keeping a player's vehicle research state consistent with owned vehicles, earned unlocks,
+ * and branch research progress:
+ * 1. Open ranks and earn unlocks until neither changes anything.
+ * 2. Write every non-owned vehicle's status into `unitResearch`.
+ * 3. Maintain `currUnit<Branch>` without overwriting an intentionally empty target while
+ *    banked `exp<Branch>` is being spent inside `ShopCheckResearch`, while seeding a default
+ *    target on brand-new branches (`currUnit === "" && prevUnit === "" && excessRp === 0`)
+ *    and autosetting a 0-RP cursor candidate when `prevUnit !== ""` so stock
+ *    `researchActions.nut` (`checkNonApprovedResearches`) opens `ShopCheckResearch`.
  */
 import type { BlkBlock } from '@wto/blk';
-import { pickResearchTarget } from './auto-research-target.ts';
-import type { TreeVehicle } from './tech-tree.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
-import { finishedResearch, researchTarget, setResearchTarget } from '../profile/profile-research-targets.ts';
+import {
+  branchExcessRp,
+  finishedResearch,
+  researchTarget,
+  setBranchExcessRp,
+  setResearchTarget,
+} from '../profile/profile-research-targets.ts';
 import { earnedUnlocks } from '../profile/profile-unlocks.ts';
 import { removeVehicleResearch, researchPointsOf, setVehicleStatus } from '../profile/profile-vehicle-research.ts';
+import { pickResearchTarget } from './auto-research-target.ts';
 import { openEarnedRanks } from './era-progress.ts';
 import type { ResearchRules } from './research-rules.ts';
-import { earnVehicleUnlocks } from './vehicle-unlock-rules.ts';
+import type { TreeVehicle } from './tech-tree.ts';
 import { VehicleStatus, vehicleStatuses } from './vehicle-status.ts';
+import { earnVehicleUnlocks } from './vehicle-unlock-rules.ts';
 
-/** More rounds than any chain in the game data needs; stops a faulty data loop. */
 const MAX_ROUNDS = 16;
 
 export function refreshResearchState(profile: BlkBlock, rules: ResearchRules): void {
@@ -39,26 +41,33 @@ export function refreshResearchState(profile: BlkBlock, rules: ResearchRules): v
   const statuses = vehicleStatuses({ profile, owned, earnedUnlocks: earned, techTree: rules.techTree });
   for (const vehicle of rules.techTree.all()) {
     const status = statuses.get(vehicle.name);
-    if (status === undefined || (status === VehicleStatus.LOCKED && researchPointsOf(profile, vehicle.name) === 0)) removeVehicleResearch(profile, vehicle.name);
-    else setVehicleStatus(profile, vehicle.name, status);
+    if (status === undefined || (status === VehicleStatus.LOCKED && researchPointsOf(profile, vehicle.name) === 0)) {
+      removeVehicleResearch(profile, vehicle.name);
+    } else {
+      setVehicleStatus(profile, vehicle.name, status);
+    }
   }
 
   const candidates = researchCandidates(rules, statuses);
+  const unresearchedBranches = branchesWithUnresearchedTreeVehicles(rules, statuses);
   for (const { country, type } of rules.techTree.branches()) {
+    const key = `${country}/${type}`;
+    if (!unresearchedBranches.has(key)) {
+      setBranchExcessRp(profile, country, type, 0);
+    }
     const target = researchTarget(profile, country, type);
     if (target && statuses.get(target) === VehicleStatus.CAN_RESEARCH) continue;
-    const previous = target || finishedResearch(profile, country, type);
-    const next = pickResearchTarget(candidates.get(`${country}/${type}`) ?? [], rules.researchTuning, previous);
-    setResearchTarget(profile, country, type, next?.name ?? '');
+    if (target) setResearchTarget(profile, country, type, '');
+
+    const prev = finishedResearch(profile, country, type);
+    const excess = branchExcessRp(profile, country, type);
+    if (prev !== '' || excess === 0) {
+      const next = pickResearchTarget(candidates.get(key) ?? [], rules.researchTuning, target || prev);
+      setResearchTarget(profile, country, type, next?.name ?? '');
+    }
   }
 }
 
-/**
- * The vehicles a branch target can be chosen from, by "country/type": what the stock scripts
- * offer as a research target (scripts/unit/unitStatus.nut canResearchUnit; squadron vehicles
- * have their own target, implementation notes, and are left out as scripts/shop/shopCheckResearch.nut
- * getMaxRankResearchingUnitByCountry does).
- */
 function researchCandidates(rules: ResearchRules, statuses: ReadonlyMap<string, VehicleStatus>): Map<string, TreeVehicle[]> {
   const byBranch = new Map<string, TreeVehicle[]>();
   for (const vehicle of rules.techTree.all()) {
@@ -71,7 +80,26 @@ function researchCandidates(rules: ResearchRules, statuses: ReadonlyMap<string, 
   return byBranch;
 }
 
-/** The current status of one vehicle the player does not own; undefined when it is owned or unknown. */
+function branchesWithUnresearchedTreeVehicles(
+  rules: ResearchRules,
+  statuses: ReadonlyMap<string, VehicleStatus>,
+): Set<string> {
+  const branches = new Set<string>();
+  for (const vehicle of rules.techTree.all()) {
+    if (vehicle.kind !== 'research') continue;
+    const status = statuses.get(vehicle.name);
+    if (status === VehicleStatus.CAN_RESEARCH || status === VehicleStatus.LOCKED) {
+      branches.add(`${vehicle.country}/${vehicle.type}`);
+    }
+  }
+  return branches;
+}
+
 export function currentStatus(profile: BlkBlock, rules: ResearchRules, vehicle: string): VehicleStatus | undefined {
-  return vehicleStatuses({ profile, owned: ownedVehicles(profile), earnedUnlocks: earnedUnlocks(profile), techTree: rules.techTree }).get(vehicle);
+  return vehicleStatuses({
+    profile,
+    owned: ownedVehicles(profile),
+    earnedUnlocks: earnedUnlocks(profile),
+    techTree: rules.techTree,
+  }).get(vehicle);
 }

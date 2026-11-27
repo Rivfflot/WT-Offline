@@ -1,0 +1,30 @@
+{
+  "id": "battle/scoreboard-team-country-flags",
+  "title": "开局倒计时载具尚未生成前从房间国家配置回退渲染计分板双方参战国旗",
+  "file": "scripts/statistics/mpstatistics.nut",
+
+  "program_behaviour": {
+    "stock": "MPStatistics.getCountriesByTeam(team) 只遍历本队已生成载具（ownedUnitName / aircraftName 非空）的成员来汇总参战国旗；开局首秒全体成员尚处于待出击伞兵状态时返回空数组，导致顶栏国旗区空白直至首批载具落地且 3 秒刷新周期到达。",
+    "patched": "当已出击成员汇总列表为空时，回退读取当前房间会话配置的 country_allies / country_axis 列表并经 getCountryFlagSubstitute 转换，使重生界面与计分板从第 0 帧起即稳定显示双方参战国家国旗；载具出击后仍按原版实时载具所属国汇总。"
+  },
+
+  "derivation": {
+    "requirement": "Display participating nation flags on the scoreboard and respawn header immediately upon entering a battle, before AI bots or the player spawn their first vehicles.",
+    "cause": "mpstatistics.nut 第 972-988 行 getCountriesByTeam(team) 仅从 getMplayersList(team) 成员的已生成载具反查国籍；在 isTeamsWithCountryFlags 为真时 teamIco 已被置为 null，若此时无人完成首次出击则国旗区完全为空。",
+    "lighter_options_ruled_out": [
+      "仅靠本地服务：getCountriesByTeam 为纯客户端统计面板方法，在无人出击时不读取房间 country_allies / country_axis 字段。"
+    ],
+    "conclusion": "在 getCountriesByTeam 末尾当 countries 为空时回退读取 getSessionLobbyPublicParam 内的队伍国家数组。",
+    "if_not_applied": "开局选车阶段打开计分板或查看顶栏时，在首批载具生成前的数秒内阵营国旗位显示空白。"
+  },
+
+  "features": ["K-战局任务加载"],
+  "evidence": [
+    "2.61.0.37 gui.vromfs.bin：scripts/statistics/mpstatistics.nut 第 288-291、930-989 行，scripts/matchingRooms/sessionLobbyState.nut 第 222-226 行（getSessionLobbyPublicParam）。"
+  ],
+
+  "edit": {
+    "find": "      let country = useOperatorFlagsInBattle ? unit.getOperatorCountry() : getCountryOverride(getUnitCountry(unit))\r\n      u.appendOnce(getCountryFlagSubstitute(country), countries, true)\r\n    }\r\n    return countries\r\n  }",
+    "replace": "      let country = useOperatorFlagsInBattle ? unit.getOperatorCountry() : getCountryOverride(getUnitCountry(unit))\r\n      u.appendOnce(getCountryFlagSubstitute(country), countries, true)\r\n    }\r\n    if (countries.len() == 0) {\r\n      let roomKey = team == Team.B ? \"country_axis\" : \"country_allies\"\r\n      foreach (country in getSessionLobbyPublicParam(roomKey, []))\r\n        u.appendOnce(getCountryFlagSubstitute(getCountryOverride(country)), countries, true)\r\n    }\r\n    return countries\r\n  }"
+  }
+}

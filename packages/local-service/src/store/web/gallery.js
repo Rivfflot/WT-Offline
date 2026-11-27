@@ -2,6 +2,7 @@
 'use strict';
 
 const galleryPlayers = new WeakMap();
+const CLIP_TIMEOUT_MS = 23_000;
 
 function stopStoreGallery(root) {
   const stage = root.querySelector('.media-stage');
@@ -29,8 +30,7 @@ function galleryItems(product) {
   return entries;
 }
 
-function playStoreClip(stage, sources, poster, autoplay, onReady, onUnavailable) {
-  galleryPlayers.get(stage)?.();
+function createClipVideoElement(poster, autoplay) {
   const video = document.createElement('video');
   video.controls = true;
   video.playsInline = true;
@@ -41,6 +41,12 @@ function playStoreClip(stage, sources, poster, autoplay, onReady, onUnavailable)
     video.loop = true;
   }
   if (poster) video.poster = poster;
+  return video;
+}
+
+function playStoreClip(stage, sources, poster, autoplay, onReady, onUnavailable) {
+  galleryPlayers.get(stage)?.();
+  const video = createClipVideoElement(poster, autoplay);
   const playable = sources.filter((url) => video.canPlayType(/\.webm(?:$|\?)/i.test(url) ? 'video/webm' : 'video/mp4'));
   let nextSource = 0;
   let timer;
@@ -64,32 +70,123 @@ function playStoreClip(stage, sources, poster, autoplay, onReady, onUnavailable)
       return;
     }
     video.src = url;
-    timer = setTimeout(attempt, 23_000);
+    timer = setTimeout(attempt, CLIP_TIMEOUT_MS);
     void video.play().catch(() => {});
   }
 
   video.onerror = attempt;
-  video.oncanplay = () => {
-    clearTimeout(timer);
-    onReady();
-  };
+  video.oncanplay = () => { clearTimeout(timer); onReady(); };
   stage.replaceChildren(video);
   galleryPlayers.set(stage, dispose);
   attempt();
 }
 
 function appendScreenshot(container, item, loaded, eager = false) {
+  const candidates = storeImageCandidates(item.screenshot);
   const image = makeElement('img', 'gallery-screenshot');
   image.alt = eager ? item.label : '';
   image.loading = eager ? 'eager' : 'lazy';
+  image.crossOrigin = 'anonymous';
+  image.referrerPolicy = 'no-referrer';
+  let index = 0;
+
+  function tryNext() {
+    const nextUrl = candidates[index++];
+    if (!nextUrl) {
+      image.onload = image.onerror = null;
+      image.remove();
+      loaded(false);
+      return;
+    }
+    image.src = nextUrl;
+  }
+
   image.onload = () => {
+    image.onload = image.onerror = null;
     image.classList.add('ready');
     loaded(true);
   };
-  image.onerror = () => loaded(false);
-  image.src = item.screenshot;
+  image.onerror = tryNext;
   container.append(image);
+  tryNext();
   return image;
+}
+
+function renderStageScreenshot(stage, status, product, item) {
+  const gameArt = WtoUi.tieredImg([], productArtwork(product), '');
+  gameArt.loading = 'eager';
+  stage.append(gameArt);
+  status.textContent = t('screenshotLoading');
+  status.hidden = false;
+  const image = appendScreenshot(stage, item, (ok) => {
+    if (image.parentNode !== stage) return;
+    if (ok) {
+      gameArt.remove();
+      status.hidden = true;
+    } else {
+      status.textContent = t('screenshotUnavailable');
+    }
+  }, true);
+}
+
+function renderStageMedia(stage, status, product, item, showPlay, onPlay) {
+  stage.replaceChildren();
+  if (item.screenshot) {
+    renderStageScreenshot(stage, status, product, item);
+    return;
+  }
+  const image = item.image();
+  image.loading = 'eager';
+  image.alt = item.label;
+  stage.append(image);
+  if (!showPlay) return;
+  const play = storeButton('media-play', '▶ ' + t('playVideo'));
+  play.onclick = () => onPlay(item, false);
+  stage.append(play);
+}
+
+function startStageVideo(stage, status, product, item, autoplay) {
+  const image = stage.querySelector('img');
+  const poster = image?.currentSrc || image?.getAttribute('src');
+  status.textContent = t('videoLoading');
+  status.hidden = false;
+  playStoreClip(stage, item.sources, poster, autoplay, () => { status.hidden = true; }, () => {
+    renderStageMedia(stage, status, product, item, true, (target, auto) => startStageVideo(stage, status, product, target, auto));
+    status.textContent = t('videoUnavailable');
+    status.hidden = false;
+  });
+}
+
+function createGalleryThumb(item, index, onSelect) {
+  const button = storeButton('media-thumb');
+  button.setAttribute('aria-label', item.label);
+  button.setAttribute('aria-pressed', 'false');
+  button.title = item.label;
+  if (item.screenshot) {
+    const label = makeElement('span', 'media-placeholder', item.label);
+    button.append(label);
+    appendScreenshot(button, item, (ok) => { if (ok) label.remove(); });
+  } else {
+    button.append(item.image());
+  }
+  if (item.sources) button.append(makeElement('span', 'thumb-play', '▶'));
+  button.onclick = () => onSelect(index, true);
+  return button;
+}
+
+function bindGalleryControls(nav, rail, prev, next, buttons, itemsLength, getActive, onSelect) {
+  prev.setAttribute('aria-label', t('previousMedia'));
+  next.setAttribute('aria-label', t('nextMedia'));
+  prev.onclick = () => onSelect(getActive() - 1);
+  next.onclick = () => onSelect(getActive() + 1);
+  rail.append(...buttons);
+  rail.onkeydown = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    onSelect(getActive() + (event.key === 'ArrowRight' ? 1 : -1));
+    buttons[getActive()].focus({ preventScroll: true });
+  };
+  nav.hidden = itemsLength === 1;
 }
 
 function mountStoreGallery(root, product, autoplay) {
@@ -106,51 +203,7 @@ function mountStoreGallery(root, product, autoplay) {
   const caption = root.querySelector('.media-caption');
   const status = root.querySelector('.media-status');
   let active = 0;
-
-  function showImage(item, showPlay) {
-    stage.replaceChildren();
-    if (item.screenshot) {
-      showScreenshot(item);
-      return;
-    }
-    const image = item.image();
-    image.loading = 'eager';
-    image.alt = item.label;
-    stage.append(image);
-    if (!showPlay) return;
-    const play = storeButton('media-play', '▶ ' + t('playVideo'));
-    play.onclick = () => playItem(item);
-    stage.append(play);
-  }
-
-  function showScreenshot(item) {
-    const gameArt = WtoUi.tieredImg([], productArtwork(product), '');
-    gameArt.loading = 'eager';
-    stage.append(gameArt);
-    status.textContent = t('screenshotLoading');
-    status.hidden = false;
-    const image = appendScreenshot(stage, item, (ok) => {
-      if (image.parentNode !== stage) return;
-      if (ok) {
-        gameArt.remove();
-        status.hidden = true;
-      } else {
-        status.textContent = t('screenshotUnavailable');
-      }
-    }, true);
-  }
-
-  function playItem(item, autoplay = false) {
-    const image = stage.querySelector('img');
-    const poster = image?.currentSrc || image?.getAttribute('src');
-    status.textContent = t('videoLoading');
-    status.hidden = false;
-    playStoreClip(stage, item.sources, poster, autoplay, () => { status.hidden = true; }, () => {
-      showImage(item, true);
-      status.textContent = t('videoUnavailable');
-      status.hidden = false;
-    });
-  }
+  const playItem = (item, auto = false) => startStageVideo(stage, status, product, item, auto);
 
   function select(index, play = false, scroll = true) {
     if (index < 0 || index >= items.length) return;
@@ -158,47 +211,20 @@ function mountStoreGallery(root, product, autoplay) {
     buttons[active].setAttribute('aria-pressed', 'false');
     active = index;
     const item = items[index];
-    const button = buttons[index];
-    button.setAttribute('aria-pressed', 'true');
-    if (scroll) button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    buttons[index].setAttribute('aria-pressed', 'true');
+    if (scroll) buttons[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     prev.disabled = index === 0;
     next.disabled = index === items.length - 1;
     caption.querySelector('.media-label').textContent = item.label;
     caption.querySelector('.media-position').textContent = (index + 1) + ' / ' + items.length;
     status.hidden = true;
-    showImage(item, !!item.sources);
-    if (play && item.sources) playItem(item);
+    renderStageMedia(stage, status, product, item, !!item.sources, playItem);
+    if (play && item.sources) playItem(item, false);
   }
 
-  const buttons = items.map((item, index) => {
-    const button = storeButton('media-thumb');
-    button.setAttribute('aria-label', item.label);
-    button.setAttribute('aria-pressed', 'false');
-    button.title = item.label;
-    if (item.screenshot) {
-      const label = makeElement('span', 'media-placeholder', item.label);
-      button.append(label);
-      appendScreenshot(button, item, (ok) => { if (ok) label.remove(); });
-    } else {
-      button.append(item.image());
-    }
-    if (item.sources) button.append(makeElement('span', 'thumb-play', '▶'));
-    button.onclick = () => select(index, true);
-    return button;
-  });
-  prev.setAttribute('aria-label', t('previousMedia'));
-  next.setAttribute('aria-label', t('nextMedia'));
-  prev.onclick = () => select(active - 1);
-  next.onclick = () => select(active + 1);
-  rail.append(...buttons);
-  rail.onkeydown = (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    select(active + (event.key === 'ArrowRight' ? 1 : -1));
-    buttons[active].focus({ preventScroll: true });
-  };
-  nav.hidden = caption.hidden = items.length === 1;
+  const buttons = items.map((item, index) => createGalleryThumb(item, index, select));
+  bindGalleryControls(nav, rail, prev, next, buttons, items.length, () => active, select);
+  caption.hidden = items.length === 1;
   select(0, false, false);
-  const initial = items[0];
-  if (autoplay && initial.sources) playItem(initial, true);
+  if (autoplay && items[0].sources) playItem(items[0], true);
 }

@@ -10,8 +10,9 @@
  *   checks size and SHA-1 against the hash (content-hash.ts).
  */
 import { emptyBlock, encodeBlk, formatBlkText, setParam } from '@wto/blk';
+import { scanLocalDecalDxp, type DecalConfigEntry } from '../game-data/datasets/decal-textures.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../server/exchange.ts';
-import { emptyContentIndexes, type ContentIndex } from './content-indexes.ts';
+import { buildContentIndexes, type ContentIndex, type IndexKind } from './content-indexes.ts';
 
 const INFO_HOST = /^public-configs[a-z0-9-]*\.(warthunder\.com|cdn\.gaijin\.net)$/;
 const INFO_PATH = /^\/[a-z0-9_-]+\/dldata_s\.info$/;
@@ -22,8 +23,15 @@ const BINARY = { 'content-type': 'application/octet-stream' };
 
 export class DownloadableContentService implements Service {
   readonly name = 'dldata';
-  readonly #indexes = emptyContentIndexes();
-  readonly #info = this.#infoBlk();
+  readonly #indexes: ReadonlyMap<IndexKind, ContentIndex>;
+  readonly #decalCount: number;
+  readonly #info: { readonly bytes: Uint8Array; readonly text: string };
+
+  constructor(decals: readonly DecalConfigEntry[] = [], gameFolder?: string) {
+    this.#indexes = buildContentIndexes(decals, scanLocalDecalDxp(gameFolder));
+    this.#decalCount = decals.length;
+    this.#info = this.#infoBlk();
+  }
 
   accepts(request: ServiceRequest): boolean {
     const host = request.originalHost;
@@ -40,7 +48,8 @@ export class DownloadableContentService implements Service {
     if (!index || index.hash !== match?.[2]) {
       return { status: 404, body: 'unknown index', logNotes: { summary: `index ${request.path}: not one this service listed` } };
     }
-    return { status: 200, headers: BINARY, body: index.bytes, logNotes: { summary: `downloadable_${index.kind} (empty)` } };
+    const detail = index.kind === 'decals' && this.#decalCount > 0 ? `${this.#decalCount} decals` : 'empty';
+    return { status: 200, headers: BINARY, body: index.bytes, logNotes: { summary: `downloadable_${index.kind} (${detail})` } };
   }
 
   #infoBlk(): { readonly bytes: Uint8Array; readonly text: string } {

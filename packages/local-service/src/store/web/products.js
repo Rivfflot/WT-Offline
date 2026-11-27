@@ -24,19 +24,31 @@ function rankLabel(rank) {
   return t('rank', { rank: ROMAN[rank] || rank });
 }
 
+const LOCAL_STORE_MEDIA_PREFIX = '/_wto/ui/store-media/';
+const PUBLIC_STORE_CDN = 'https://static-store.gaijin.net/';
+
+function storeImageCandidates(localUrl) {
+  if (!localUrl) return [];
+  if (!localUrl.startsWith(LOCAL_STORE_MEDIA_PREFIX)) return [localUrl];
+  return [localUrl, PUBLIC_STORE_CDN + localUrl.slice(LOCAL_STORE_MEDIA_PREFIX.length)];
+}
+
 function productArtwork(product) {
   const image = product.unitName ? WtoUi.artworkUrl('vehicle', product.unitName) : WtoUi.artworkUrl('product', product.kind);
-  return product.artworkGroup ? [WtoUi.artworkUrl('group', product.artworkGroup), image] : [image];
+  const fallbacks = product.artworkGroup ? [WtoUi.artworkUrl('group', product.artworkGroup), image] : [image];
+  if (product.unitName) fallbacks.push('/_wto/ui/vehicle/' + encodeURIComponent(product.unitName) + '.svg');
+  return fallbacks;
 }
 
 function productImage(product, className = '') {
   const { cover } = WtoUi.storeMedia(product.id);
-  const urls = product.unitName ? [cover, ...WtoUi.vehicleUrls(product.unitName)] : [cover];
+  const candidates = storeImageCandidates(cover);
+  const urls = product.unitName ? [...candidates, ...WtoUi.vehicleUrls(product.unitName)] : candidates;
   return WtoUi.tieredImg(urls, productArtwork(product), className);
 }
 
 function productScreenshot(product, url, className = '') {
-  return WtoUi.tieredImg([url], productArtwork(product), className);
+  return WtoUi.tieredImg(storeImageCandidates(url), productArtwork(product), className);
 }
 
 function vehicleMeta(vehicle) {

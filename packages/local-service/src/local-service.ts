@@ -1,9 +1,11 @@
 /**
- * Assemble the local service: data layer, save layer, rules, the
- * protocol-layer services, and the listening port.
+ * Assemble the local service: data layer, save layer, rules, protocol-layer services,
+ * and the single loopback listening port.
  */
 import type { Server } from 'node:net';
 import { AccountStore } from './accounts/account-store.ts';
+import { BattleMatchmaker } from './battle/battle-matchmaker.ts';
+import { BattleSessionStore } from './battle/battle-session-store.ts';
 import { actionTable } from './char/actions/action-table.ts';
 import { CharService } from './char/char-service.ts';
 import { ClanStore } from './clans/clan-store.ts';
@@ -11,9 +13,11 @@ import { CloudSettingsStore } from './cloud-settings/cloud-settings-store.ts';
 import { CrewSkillCatalogue } from './crew/crew-skill-rules.ts';
 import { DecorShop } from './decor/decor-purchase.ts';
 import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
+import { battleSpawnRules } from './game-data/datasets/battle-spawn-rules.ts';
 import { clanEconomy } from './game-data/datasets/clan-economy.ts';
 import { crewSkillData } from './game-data/datasets/crew-skills.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
+import { decalTextures } from './game-data/datasets/decal-textures.ts';
 import { decorCatalogue } from './game-data/datasets/decor-catalogue.ts';
 import { externalItemSources } from './game-data/datasets/external-item-sources.ts';
 import { itemCatalogue } from './game-data/datasets/item-catalogue.ts';
@@ -75,6 +79,8 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const clans = new ClanStore(options.dataFolder, tuning.clans);
   const cloudSettings = new CloudSettingsStore(options.dataFolder);
   const vehicles = datasets.load(vehicleCatalogue);
+  const spawnRules = datasets.load(battleSpawnRules);
+  const decals = datasets.load(decalTextures);
   const labels = datasets.load(uiLabels);
   const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
   const { clanEconomy: squadronEconomy, ...catalogues } = loadDomainCatalogues(datasets, tuning, vehicles, labels);
@@ -89,6 +95,8 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
 
   let matching: MatchingService | undefined;
   const notifyInventoryChanged = () => matching?.broadcastNotify('mrpc.generic_notify', { from: 'inventory', func: 'changed' });
+  const battleSessions = new BattleSessionStore(tuning.limits.battleSessionsKept);
+  const battleMatchmaker = new BattleMatchmaker(gameModes, vehicles, battleSessions, tuning.battle, spawnRules);
 
   const router = new Router([
     webUi,
@@ -104,12 +112,28 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
       ...catalogues,
       clans: { store: clans, economy: squadronEconomy },
       cloudSettings,
+      battle: { sessions: battleSessions, tuning: tuning.battle },
       notifyInventoryChanged,
     })),
-    new DownloadableContentService(),
+    new DownloadableContentService(decals, options.gameFolder),
   ]);
   const log = new TrafficLog(options.dataFolder);
-  const listener = createPortListener(router, matchingRequests({ gameModes }), log, loadOrCreateCredentials(options.dataFolder));
+  const listener = createPortListener(
+    router,
+    matchingRequests({
+      gameModes,
+      accounts,
+      battle: {
+        gameModes,
+        profiles,
+        matchmaker: battleMatchmaker,
+        sessions: battleSessions,
+        notifyLaunch: (userId, payload) => matching?.notifyUser(userId, 'mrpc.generic_notify', payload),
+      },
+    }),
+    log,
+    loadOrCreateCredentials(options.dataFolder),
+  );
   matching = listener.matching;
   await listen(listener.server, options.port);
   return {

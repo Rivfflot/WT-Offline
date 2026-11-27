@@ -60,11 +60,18 @@ export interface CatalogueVehicle {
   readonly openCostGold: number;
   /** wpcost.blk minOpenCostGold (minimum GE buyout floor for squadron vehicles, implementation notes). */
   readonly minOpenCostGold: number;
+  /** wpcost.blk economicRank and per-difficulty matchmaking ranks. */
+  readonly economicRank: number;
+  readonly economicRankArcade: number;
+  readonly economicRankHistorical: number;
+  readonly economicRankSimulation: number;
+  readonly economicRankTankHistorical?: number;
+  readonly economicRankTankSimulation?: number;
 }
 
 export const vehicleCatalogue: Dataset<readonly CatalogueVehicle[]> = {
   id: 'vehicle-catalogue',
-  version: 5,
+  version: 6,
   extract: (source) => {
     const shopEntries = shopEntriesByName(source);
     const treeOrder = new Map([...shopEntries.keys()].map((name, index) => [name, index]));
@@ -77,6 +84,9 @@ function catalogueVehicle(vehicle: BlkBlock, shopEntry: BlkBlock | undefined, tr
   const researchType = stringField(vehicle, 'researchType');
   const requiredUnlock = stringField(shopEntry, 'reqUnlock');
   const marketplaceItemdefId = numberField(shopEntry, 'marketplaceItemdefId') ?? numberField(vehicle, 'marketplaceItemdefId');
+  const economicRank = numberField(vehicle, 'economicRank') ?? 0;
+  const economicRankTankHistorical = numberField(vehicle, 'economicRankTankHistorical');
+  const economicRankTankSimulation = numberField(vehicle, 'economicRankTankSimulation');
   return {
     name: vehicle.name,
     country: stringField(vehicle, 'country') ?? '',
@@ -98,5 +108,11 @@ function catalogueVehicle(vehicle: BlkBlock, shopEntry: BlkBlock | undefined, tr
     ...(marketplaceItemdefId !== undefined ? { marketplaceItemdefId } : {}),
     openCostGold: numberField(vehicle, 'openCostGold') ?? 0,
     minOpenCostGold: numberField(vehicle, 'minOpenCostGold') ?? 0,
+    economicRank,
+    economicRankArcade: numberField(vehicle, 'economicRankArcade') ?? economicRank,
+    economicRankHistorical: numberField(vehicle, 'economicRankHistorical') ?? economicRank,
+    economicRankSimulation: numberField(vehicle, 'economicRankSimulation') ?? economicRank,
+    ...(economicRankTankHistorical !== undefined ? { economicRankTankHistorical } : {}),
+    ...(economicRankTankSimulation !== undefined ? { economicRankTankSimulation } : {}),
   };
 }

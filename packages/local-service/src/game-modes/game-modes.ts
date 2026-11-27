@@ -6,37 +6,72 @@
  * The same object will serve the battle flow later (docs/implementation notes): which missions
  * and team rules a chosen mode has.
  */
-import type { MultiplayerMissions } from '../game-data/datasets/multiplayer-missions.ts';
+import type { MissionHeader, MultiplayerMissions } from '../game-data/datasets/multiplayer-missions.ts';
 import { GAME_MODE_CATALOGUE } from './catalogue/catalogue.ts';
 import type { GameModeDeclaration } from './catalogue/game-mode-declaration.ts';
 import { selectMissions } from './mission-pool.ts';
 import { buildModeDefinition, type ModeDefinition } from './mode-definition.ts';
 
+export interface OfferedGameMode {
+  readonly declaration: GameModeDeclaration;
+  readonly missions: readonly MissionHeader[];
+  readonly definition: ModeDefinition;
+}
+
 export class GameModes {
-  readonly #definitions = new Map<number, ModeDefinition>();
+  readonly #byId = new Map<number, OfferedGameMode>();
+  readonly #byName = new Map<string, OfferedGameMode>();
+  readonly #byEconomicName = new Map<string, OfferedGameMode[]>();
+  readonly #countries: readonly string[];
 
   constructor(missions: MultiplayerMissions, countries: readonly string[], report: (line: string) => void,
               catalogue: readonly GameModeDeclaration[] = GAME_MODE_CATALOGUE) {
+    this.#countries = [...countries];
     for (const mode of catalogue) {
       const selected = selectMissions(mode.missions, missions);
       if (selected.length === 0) {
-        report(`game mode ${mode.name}: no missions in the game files, left out`);
+        report(`game mode ${mode.name}${mode.tag ? `.${mode.tag}` : ''}: no missions in the game files, left out`);
         continue;
       }
-      this.#definitions.set(mode.gameModeId, buildModeDefinition(mode, selected, countries));
+      const offered: OfferedGameMode = {
+        declaration: mode,
+        missions: selected,
+        definition: buildModeDefinition(mode, selected, countries),
+      };
+      this.#byId.set(mode.gameModeId, offered);
+      if (!mode.tag) this.#byName.set(mode.name, offered);
+      const group = this.#byEconomicName.get(mode.economicName) ?? [];
+      group.push(offered);
+      this.#byEconomicName.set(mode.economicName, group);
     }
-    report(`game modes: ${this.#definitions.size} of ${catalogue.length} offered`);
+    report(`game modes: ${this.#byId.size} of ${catalogue.length} offered`);
   }
 
   ids(): number[] {
-    return [...this.#definitions.keys()];
+    return [...this.#byId.keys()];
+  }
+
+  countries(): readonly string[] {
+    return this.#countries;
+  }
+
+  byId(id: number): OfferedGameMode | undefined {
+    return this.#byId.get(id);
+  }
+
+  byName(name: string): OfferedGameMode | undefined {
+    return this.#byName.get(name);
+  }
+
+  byEconomicName(economicName: string): readonly OfferedGameMode[] {
+    return this.#byEconomicName.get(economicName) ?? [];
   }
 
   /** Definitions of the known ids among those asked for, in the order asked. */
   definitions(ids: readonly number[]): ModeDefinition[] {
     return ids.flatMap((id): ModeDefinition[] => {
-      const definition = this.#definitions.get(id);
-      return definition ? [definition] : [];
+      const offered = this.#byId.get(id);
+      return offered ? [offered.definition] : [];
     });
   }
 }

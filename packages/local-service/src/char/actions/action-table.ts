@@ -1,4 +1,4 @@
-/** Char action names mapped to their handlers (full list of names: research-data/char_actions_37.json). */
+/** Char action names mapped to their protocol handlers. */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';
 import type { CloudSettingsStore } from '../../cloud-settings/cloud-settings-store.ts';
@@ -66,11 +66,13 @@ import { entitlementsFull, initialMeta, legacyUserData } from './online-init-act
 import { savePilotAppearanceAction, saveShowcaseAction, selectTitleAction, showcasesAction, usersTerseInfoAction } from './player-card-actions.ts';
 import { priceEx } from './price-actions.ts';
 import { buyAircraft, buySlot } from './purchase-actions.ts';
-import { convertExp, resetResearchable, setResearchable } from './research-actions.ts';
+import { convertExp, moveExpToModuleAction, moveExpToUnitAction, resetResearchable, setResearchable } from './research-actions.ts';
 import { buyNotResearchedClanUnitAction, flushClanExpToUnitAction, setResearchClanUnitAction } from './squadron-research-actions.ts';
 import { setStartingInfo } from './starting-info-actions.ts';
 import { buyEntitlementAction, entitlementsPriceEx } from './store-actions.ts';
 import { buyUnlockAction } from './unlock-actions.ts';
+import { finishBattleAction, type BattleActionDependencies } from './battle-actions.ts';
+import { hangarMiscActionEntries } from './hangar-misc-actions.ts';
 
 export interface ClanActionDependencies {
   readonly store: ClanStore;
@@ -91,14 +93,17 @@ export interface ActionDependencies {
   readonly trophies: TrophyCatalogue;
   readonly clans?: ClanActionDependencies;
   readonly cloudSettings?: CloudSettingsStore;
+  readonly battle?: BattleActionDependencies;
   readonly notifyInventoryChanged?: () => void;
 }
 
 export function actionTable(deps: ActionDependencies): ReadonlyMap<string, CharActionHandler> {
   const entries: Array<[string, CharActionHandler]> = [
     ...coreActionEntries(deps),
+    ...hangarMiscActionEntries(deps),
     ...(deps.clans ? clanActionEntries(deps, deps.clans) : []),
     ...(deps.cloudSettings ? cloudActionEntries(deps.accounts, deps.cloudSettings) : []),
+    ...(deps.battle ? [['cln_wto_finish_battle', finishBattleAction(deps, deps.battle)] as [string, CharActionHandler]] : []),
   ];
   return new Map<string, CharActionHandler>(entries);
 }
@@ -118,6 +123,8 @@ function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionH
     ['cln_set_researchable', setResearchable(deps.profiles, deps.accounts, deps.research, deps.equipment)],
     ['cln_reset_researchable', resetResearchable(deps.profiles, deps.accounts, deps.research)],
     ['cln_convert_exp', convertExp(deps.profiles, deps.accounts, deps.research)],
+    ['cln_move_exp_to_unit', moveExpToUnitAction(deps.profiles, deps.accounts, deps.research)],
+    ['cln_move_exp_to_module', moveExpToModuleAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_buy_aircraft', buyAircraft(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_slot', buySlot(deps.profiles, deps.accounts, deps.research)],
     ['cln_get_price_ex', priceEx({ techTree, equipment: deps.equipment, decor: deps.decor, crew: deps.crew, unlocks: deps.unlocks, items: deps.items, trophies: deps.trophies })],

@@ -1,6 +1,6 @@
 /**
- * The static facts vehicle research and purchase rules use, loaded once at start-up from
- * the player's game files (implementation notes; implementation notes).
+ * Static facts used by vehicle research and purchase rules, loaded once at startup from game
+ * files.
  */
 import type { DatasetCache } from '../game-data/datasets/dataset-cache.ts';
 import { crewSlotPrices, eraRequirements, type CrewSlotPrices, type EraRequirements } from '../game-data/datasets/rank-settings.ts';
@@ -16,7 +16,6 @@ export interface ResearchRules {
   readonly vehicleUnlocks: readonly UnlockDefinition[];
   readonly crewSlotPrices: CrewSlotPrices;
   readonly researchPointsPerGoldenEagle: number;
-  /** How a branch without a research target gets one (tuning/research.jsonc; implementation notes). */
   readonly researchTuning: ResearchTuning;
 }
 

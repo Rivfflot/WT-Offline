@@ -12,6 +12,14 @@ export function intParam(payload: BlkBlock, name: string): number | undefined {
   return param?.type === 'int' ? param.value : undefined;
 }
 
+export function realParam(payload: BlkBlock, name: string): number | undefined {
+  const param = findParam(payload, name)?.value;
+  if (param?.type === 'real' || param?.type === 'int') {
+    return Number.isFinite(param.value) ? param.value : undefined;
+  }
+  return undefined;
+}
+
 export function boolParam(payload: BlkBlock, name: string): boolean | undefined {
   const param = findParam(payload, name)?.value;
   return param?.type === 'bool' ? param.value : undefined;

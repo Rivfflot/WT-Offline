@@ -1,6 +1,5 @@
 /**
- * The price table the char server sends for cln_get_price_ex (implementation notes,
- * implementation notes).
+ * The price table the char server sends for cln_get_price_ex.
  *
  * The client keeps the answer whole as its price table (aces.exe 2.61.0.37 0xeb7a88, job type
  * 0x21; stored in the save-data object at +0x3f5c0, which warpoints::init makes the price
@@ -16,6 +15,7 @@
  *         mods{ <modification>{ cost:i costGold:i openCostGold:i } }
  *         weapons{ <preset>{ cost:i costGold:i } }
  *         spare{ cost:i costGold:i }
+ *         specialization{ spec_expert{ cost:i } spec_ace{ costGold:i } }
  *       }
  *     }
  *     skins{ "<vehicle>/<skin>"{ cost:i costGold:i } }   decorations (get_skin_cost_*, 0x17a8910...)
@@ -24,7 +24,7 @@
  *     skills{ <pack>{ costGold:i } }                     skill point packs (0x916380)
  *     unlocks{ <unlock>{ cost:i costGold:i } }           unlocks for sale (0x9170c0)
  *     items{ <item>{ cost:i costGold:i } }               classic items for sale, price per piece
- *                                                        (wp_get_item_cost, 0x10531e0; implementation notes)
+ *                                                        (wp_get_item_cost, 0x10531e0)
  *     trophy{ <id>{ cost:i costGold:i } }                classic trophy prices
  *   }
  *   trophy{ <id>{ ... } }                                classic trophy definitions & drop weights
@@ -32,8 +32,8 @@
  * Every entry is read as cost:i (silver lions), costGold:i (golden eagles), discount:i (percent
  * off, not sent: no discounts), each 0 when missing (so zero prices are left out); openCostGold
  * is the outright price of a modification before research progress (0xec0910). Anything the
- * lookup does not find costs 0 for the client, which then offers it at 0 (lab round 20). The
- * prices are config/wpcost.blk value and costGold (decorations: config/skins.blk, decals.blk,
+ * lookup does not find costs 0 for the client, which then offers it at 0. The prices are
+ * config/wpcost.blk value and costGold (decorations: config/skins.blk, decals.blk,
  * attachable.blk; unlocks: config/unlocks.blk), the same the purchase rules charge.
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
@@ -67,7 +67,7 @@ export function priceTable(sources: PriceTableSources): BlkBlock {
         name: COMMON_SECTION,
         params: [],
         blocks: [
-          vehicleSection(sources.techTree, sources.equipment),
+          vehicleSection(sources.techTree, sources.equipment, sources.crew),
           ...decorSections(sources.decor),
           skillPackSection(sources.crew),
           unlockSection(sources.unlocks),
@@ -80,7 +80,7 @@ export function priceTable(sources: PriceTableSources): BlkBlock {
   };
 }
 
-function vehicleSection(techTree: TechTree, equipment: EquipmentCatalogue): BlkBlock {
+function vehicleSection(techTree: TechTree, equipment: EquipmentCatalogue, crew: CrewSkillCatalogue): BlkBlock {
   const vehicles: BlkBlock[] = [];
   for (const vehicle of techTree.all()) {
     const entry: BlkBlock = { name: vehicle.name, params: priceParams(vehicle.silverLions, vehicle.goldenEagles), blocks: [] };
@@ -96,6 +96,13 @@ function vehicleSection(techTree: TechTree, equipment: EquipmentCatalogue): BlkB
       if (mods.length) entry.blocks.push({ name: 'mods', params: [], blocks: mods });
       if (weapons.length) entry.blocks.push({ name: 'weapons', params: [], blocks: weapons });
       if (fitted.spare) entry.blocks.push({ name: 'spare', params: priceParams(fitted.spare.silverLions, fitted.spare.goldenEagles), blocks: [] });
+    }
+    const training = crew.training(vehicle.name);
+    if (training && (training.expert > 0 || training.aceGoldenEagles > 0)) {
+      const specBlocks: BlkBlock[] = [];
+      if (training.expert > 0) specBlocks.push({ name: 'spec_expert', params: priceParams(training.expert, 0), blocks: [] });
+      if (training.aceGoldenEagles > 0) specBlocks.push({ name: 'spec_ace', params: priceParams(0, training.aceGoldenEagles), blocks: [] });
+      entry.blocks.push({ name: 'specialization', params: [], blocks: specBlocks });
     }
     if (entry.blocks.length || vehicle.silverLions > 0 || vehicle.goldenEagles > 0) vehicles.push(entry);
   }
