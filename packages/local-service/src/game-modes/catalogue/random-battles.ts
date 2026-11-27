@@ -2,9 +2,11 @@
  * Random battles: shown in the game-mode selection. Names are the stock ones the UI scripts
  * know (scripts/events/eventInfo.nut eventIdsForMainGameModeList,
  * scripts/gameModes/gameModeManagerState.nut, scripts/gameModes/psnActivities.nut); display
- * names are the game's "missions/<mode>_event_<difficulty>" texts (lang menu_events.csv);
- * economic names of ground and naval modes are the ones the leaderboard scripts use
- * (scripts/leaderboard/leaderboardCategoryType.nut).
+ * names are the game's "missions/<mode>_event_<difficulty>" texts (lang menu_events.csv).
+ * Economic names are the keys the game's per-event tables use: char.vromfs.bin config/rank.blk
+ * ExpSkillBonus{} and aces.vromfs.bin config/gameplay.blk RandomSpawnUnits{}, which the stock
+ * scripts read through getEventEconomicName (scripts/statistics/mpstatistics.nut,
+ * scripts/unit/randomunitsforceweapon.nut).
  *
  * `minMRankForSmallTeamsBattles` (27 = BR 10.0, Air RB) and `minMRankForNightBattles`
  * (27 = BR 10.0, Ground RB) come from `scripts/events/secondgamemodesutils.nut:25-26`,
@@ -31,20 +33,20 @@ export const RANDOM_BATTLES: readonly GameModeDeclaration[] = [
     minMRankForSmallTeamsBattles: AIR_REALISTIC_SMALL_TEAMS_MIN_MRANK, ...AIR,
   },
   {
-    gameModeId: 3, name: 'tank_event_in_random_battles_arcade', economicName: 'tank_arcade',
+    gameModeId: 3, name: 'tank_event_in_random_battles_arcade', economicName: 'tank_event_in_random_battles_arcade',
     locName: 'missions/tank_event_in_random_battles_arcade', difficulty: 'arcade', displayType: 'random_battle', ...GROUND,
   },
   {
-    gameModeId: 4, name: 'tank_event_in_random_battles_historical', economicName: 'tank_realistic',
+    gameModeId: 4, name: 'tank_event_in_random_battles_historical', economicName: 'tank_random_battles_historical_base',
     locName: 'missions/tank_event_in_random_battles_historical', difficulty: 'realistic', displayType: 'random_battle',
     minMRankForNightBattles: GROUND_REALISTIC_NIGHT_MIN_MRANK, ...GROUND,
   },
   {
-    gameModeId: 5, name: 'ship_event_in_random_battles_arcade', economicName: 'test_ship_arcade',
+    gameModeId: 5, name: 'ship_event_in_random_battles_arcade', economicName: 'ship_event_in_random_battles_arcade',
     locName: 'missions/ship_event_arcade', difficulty: 'arcade', displayType: 'random_battle', ...NAVAL,
   },
   {
-    gameModeId: 6, name: 'ship_event_in_random_battles_realistic', economicName: 'test_ship_realistic',
+    gameModeId: 6, name: 'ship_event_in_random_battles_realistic', economicName: 'ship_event_in_random_battles_realistic',
     locName: 'missions/ship_event_historical', difficulty: 'realistic', displayType: 'random_battle', ...NAVAL,
   },
 ];

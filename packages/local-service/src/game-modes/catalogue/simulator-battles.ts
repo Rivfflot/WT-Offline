@@ -6,7 +6,8 @@
  * Air and ground use the stock names that have short display texts in the game
  * ("missions/short/air_simulation_timeDelay_battles", "missions/short/tank_random_battles_simulation");
  * the game has no stock name for naval simulator battles, so that one is named after its
- * display text "missions/ship_event_simulator".
+ * display text "missions/ship_event_simulator". The ground economic name is the rank.blk
+ * ExpSkillBonus{} key (see random-battles.ts).
  */
 import type { GameModeDeclaration } from './game-mode-declaration.ts';
 import { AIR_BATTLE_MISSIONS, GROUND_BATTLE_MISSIONS, NAVAL_BATTLE_MISSIONS } from './mission-pools.ts';
@@ -20,7 +21,7 @@ export const SIMULATOR_BATTLES: readonly GameModeDeclaration[] = [
     requiredClass: 'aircraft', allowedClasses: ['aircraft'], missions: AIR_BATTLE_MISSIONS,
   },
   {
-    gameModeId: 12, name: 'tank_random_battles_simulation', economicName: 'tank_simulation',
+    gameModeId: 12, name: 'tank_random_battles_simulation', economicName: 'tank_event_in_random_battles_simulation',
     locName: 'missions/tank_event_in_random_battles_simulator', ...SIMULATOR,
     requiredClass: 'tank', allowedClasses: ['tank', 'aircraft', 'helicopter'], missions: GROUND_BATTLE_MISSIONS,
   },
