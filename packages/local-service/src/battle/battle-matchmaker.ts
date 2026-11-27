@@ -41,6 +41,8 @@ export interface BattleLaunchPlan {
   readonly modeName: string;
   readonly economicName: string;
   readonly missionName: string;
+  /** The mission as the game describes it, including the parameters copied into the mission settings. */
+  readonly mission: MissionHeader;
   readonly missionFile: string;
   readonly missionType: string;
   readonly level?: string;
@@ -205,6 +207,7 @@ export class BattleMatchmaker {
       modeName: declaration.name,
       economicName: declaration.economicName,
       missionName: mission.name,
+      mission,
       missionFile: mission.path,
       missionType: mission.type ?? 'domination',
       ...(mission.level !== undefined ? { level: mission.level } : {}),

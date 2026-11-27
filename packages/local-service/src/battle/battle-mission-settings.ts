@@ -1,0 +1,128 @@
+/**
+ * Mission settings for a local battle: the block the client hands to the native
+ * `select_training_mission` (guiMission) to host the battle as an in-process LocalMP session.
+ *
+ * The client loads the mission file itself, but does not copy the localization keys or the
+ * ticket and capture rules of `mission_settings.mission` into its MissionSettings; they are
+ * copied here from the mission file, base values first and then the sub-block for the battle's
+ * difficulty. `_gameMode` is left to the client, which takes it from its own native constants.
+ */
+import { emptyBlock, ensureBlock, setParam, appendParam, type BlkBlock, type BlkParam, type BlkValue } from '@wto/blk';
+import type { ExtraBattleSlot } from './battle-extra-slots.ts';
+import type { BattleLaunchPlan } from './battle-matchmaker.ts';
+import type { CustomBotsPool } from './battle-ranks.ts';
+
+/** Mission localization keys the client reads from MissionSettings (missionsText.nut). */
+const LOCALIZATION_KEYS: readonly string[] = [
+  'locName', 'locDesc', 'locNameTeamA', 'locNameTeamB', 'locDescTeamA', 'locDescTeamB', 'loc_name', 'postfix', 'restoreType',
+];
+
+/** Ticket, capture and time rules of the mission. */
+const RULE_KEYS: readonly string[] = [
+  'scoreLimit', 'timeLimit', 'killLimit', 'deathPenaltyMul',
+  'ctaCaptureZoneEqualPenaltyMul', 'ctaCaptureZonePenaltyMul', 'captureZonePenaltyMul', 'scorePerSec',
+  'ctaInstantDecreaseTicketsWhenNoRespawn', 'randomSpawnTeams', 'remapAiTankModels', 'useAlternativeMapCoord',
+];
+
+/** Game type switches of a versus battle with tickets, capture zones and session rewards. */
+const VERSUS_SWITCHES: readonly string[] = [
+  'gt_versus', 'gt_mp_tickets', 'gt_mp_capture', 'gt_use_wp', 'gt_use_xp', 'gt_use_stats', 'gt_use_unlocks',
+  'allowSpare', 'isLimitedAmmo', 'allowUseArtillerySupport', 'isBotsAllowed', 'autoBalance',
+];
+
+export function battleMissionSettings(plan: BattleLaunchPlan): BlkBlock {
+  const settings = emptyBlock();
+  copyMissionParams(settings, plan);
+  if (plan.level !== undefined) setParam(settings, 'level', text(plan.level));
+  if (plan.environment !== undefined) setParam(settings, 'environment', text(plan.environment));
+  if (plan.weather !== undefined) setParam(settings, 'weather', text(plan.weather));
+
+  setParam(settings, 'localMP', flag(true));
+  setParam(settings, 'name', text(plan.missionName));
+  setParam(settings, 'economicName', text(plan.economicName));
+  setParam(settings, 'mis_file', text(plan.missionFile));
+  setParam(settings, 'chapter', text('skirmish'));
+  setParam(settings, 'type', text(plan.missionType));
+  setParam(settings, 'difficulty', text(plan.difficulty));
+  setParam(settings, 'country_allies', text(plan.countryAllies));
+  setParam(settings, 'country_axis', text(plan.countryAxis));
+  setParam(settings, 'arcadeCountry', flag(true));
+  setParam(settings, 'symmetricTeams', flag(plan.symmetricTeams));
+  setParam(settings, 'gt_mp_solo', flag(false));
+  for (const name of VERSUS_SWITCHES) setParam(settings, name, flag(true));
+  setParam(settings, 'useSpawnScore', flag(plan.useSpawnScore));
+  setParam(settings, 'useTankBots', flag(plan.useTankBots));
+  setParam(settings, 'useShipBots', flag(plan.useShipBots));
+  setParam(settings, 'maxPlayers', integer(plan.maxPlayers));
+  setParam(settings, 'maxBots', integer(plan.maxBots));
+
+  addPersistentSpawnCosts(settings, plan.extraBattleSlots);
+  for (const name of ['ranks', 'forcedRanks']) {
+    const ranks = ensureBlock(settings, name);
+    setParam(ranks, 'min', integer(plan.minMrank));
+    setParam(ranks, 'max', integer(plan.maxMrank));
+  }
+  settings.blocks.push(customBotsBlock(plan));
+  return settings;
+}
+
+function copyMissionParams(settings: BlkBlock, plan: BattleLaunchPlan): void {
+  const wanted = new Set([...LOCALIZATION_KEYS, ...RULE_KEYS]);
+  const copy = (params: readonly BlkParam[] | undefined, keys: ReadonlySet<string>): void => {
+    for (const param of params ?? []) {
+      if (keys.has(param.name)) setParam(settings, param.name, param.value);
+    }
+  };
+  copy(plan.mission.missionParams, wanted);
+  copy(plan.mission.difficultyParams[plan.difficulty], new Set(RULE_KEYS));
+}
+
+/** Fixed spawn costs of extra slots, read back by the spawn score respondents (customSpawnScore). */
+function addPersistentSpawnCosts(settings: BlkBlock, slots: readonly ExtraBattleSlot[]): void {
+  const costed = slots.filter((slot) => slot.persistentCost > 0 && slot.unitName !== '');
+  if (costed.length === 0) return;
+  const costs = ensureBlock(ensureBlock(settings, 'customSpawnScore'), 'persistent_costs');
+  for (const slot of costed) setParam(costs, slot.unitName, integer(slot.persistentCost));
+}
+
+/** AI vehicle pool in the layout of config/bots.blk; repeated entries are separate blocks. */
+function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
+  const bots = emptyBlock('customBots');
+  setParam(bots, 'wtoPlayerTeam', text(String(plan.playerTeam)));
+  setParam(bots, 'wtoTeamACountries', text(plan.countriesAllies.join(';')));
+  setParam(bots, 'wtoTeamBCountries', text(plan.countriesAxis.join(';')));
+  setParam(bots, 'numBotRespawnsInMultiSlot', integer(plan.airBotRespawns));
+  setParam(bots, 'numTankBotRespawnsInMultiSlot', integer(plan.tankBotRespawns));
+  setParam(bots, 'numBotRespawnsInVersus', integer(plan.airBotRespawns));
+  setParam(bots, 'numTankBotRespawnsInVersus', integer(plan.tankBotRespawns));
+  bots.blocks.push(
+    poolBlock('allowedTanks', 'tank', plan.customBots.tanks),
+    poolBlock('allowedAircrafts', 'aircraft', plan.customBots.aircrafts),
+    poolBlock('allowedShips', 'ship', plan.customBots.ships),
+  );
+  return bots;
+}
+
+function poolBlock(name: string, entryName: string, entries: CustomBotsPool['tanks']): BlkBlock {
+  const pool = emptyBlock(name);
+  for (const entry of entries) {
+    const block = emptyBlock(entryName);
+    appendParam(block, 'name', text(entry.name));
+    appendParam(block, 'weight', { type: 'real', value: entry.weight });
+    appendParam(block, 'country', text(entry.country));
+    pool.blocks.push(block);
+  }
+  return pool;
+}
+
+function text(value: string): BlkValue {
+  return { type: 'string', value };
+}
+
+function integer(value: number): BlkValue {
+  return { type: 'int', value: Math.trunc(value) };
+}
+
+function flag(value: boolean): BlkValue {
+  return { type: 'bool', value };
+}

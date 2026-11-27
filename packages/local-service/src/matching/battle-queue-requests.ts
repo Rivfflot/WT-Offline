@@ -6,25 +6,21 @@
  * - `match.leave_queue` (scripts/queue/queuestate.nut:28)
  * - `match.check_reconnect`
  */
-import type { BattleLaunchPlan, BattleMatchmaker } from '../battle/battle-matchmaker.ts';
+import type { BattleMatchmaker } from '../battle/battle-matchmaker.ts';
 import { maxModeMrank, unitClassOfExpClass, unitClassOfTypeCode, type CraftRankEntry } from '../battle/battle-ranks.ts';
 import type { BattleSessionStore } from '../battle/battle-session-store.ts';
 import type { GameModes, OfferedGameMode } from '../game-modes/game-modes.ts';
 import { crewSlotVehicleOfCountry, crewVehiclesOfCountry } from '../profile/profile-crews.ts';
 import type { PlayerProfiles } from '../profile/player-profiles.ts';
+import { battleLaunchNotify, type BattleLaunchNotify } from './battle-launch-notify.ts';
 import type { MatchingRequestHandler } from './matching-requests.ts';
-
-export interface BattleLaunchNotifyPayload extends BattleLaunchPlan, Record<string, unknown> {
-  readonly from: 'wto_battle';
-  readonly func: 'launch';
-}
 
 export interface BattleQueueDependencies {
   readonly gameModes: GameModes;
   readonly profiles: PlayerProfiles;
   readonly matchmaker: BattleMatchmaker;
   readonly sessions: BattleSessionStore;
-  readonly notifyLaunch: (userId: string, payload: BattleLaunchNotifyPayload) => void;
+  readonly notifyLaunch: (userId: string, payload: BattleLaunchNotify) => void;
 }
 
 export function battleQueueRequests(deps: BattleQueueDependencies): Array<[string, MatchingRequestHandler]> {
@@ -106,7 +102,7 @@ function handleEnqueue(
   setImmediate(() => {
     if (!deps.sessions.isPending(userId, launch.sessionId)) return;
     deps.sessions.clearPending(userId, launch.sessionId);
-    deps.notifyLaunch(userId, { from: 'wto_battle', func: 'launch', ...launch });
+    deps.notifyLaunch(userId, battleLaunchNotify(launch));
   });
   return {};
 }
