@@ -3,7 +3,8 @@
  *
  * Hooks BOTH `IGroundModel::onBecameDead` (tanks, IFVs, SPAA, boats, ships, infantry)
  * and `onUnitDeadOnce` (aircraft & helicopters). All 31 bound MPlayer bots receive 1:1
- * PvP kill/death counters and battle score alongside the local player.
+ * PvP kill/death counters and battle score alongside the local player. Kills made by the
+ * local player are also reported as facts through local_mp_report_award_event().
  */
 #include "hooks.h"
 #include "hook_config.h"
@@ -18,7 +19,6 @@
 #define SCORE_SEVERE_FINISH   40.0f
 #define SCORE_AI_UNIT_KILL    60.0f
 #define SCORE_DEATH           30.0f
-#define HUD_MSG_CENTER_BANNER  4u
 
 typedef void (__fastcall *MPlayerAddScoreFn)(uint8_t *mp, float delta, uint32_t event_id, uint8_t add_team);
 typedef void (__fastcall *NetMarkDirtyFn)(void *dirty_field, void *owner_obj, void *payload_ptr);
@@ -80,8 +80,6 @@ static void record_enemy_kill(uint8_t *killer_mp, uint8_t *victim, int is_pvp)
     int is_human = (utype == 0xeu);
     int own_sev = is_pvp && (is_air || is_ship) && is_same_severe_offender(victim, killer_mp);
     uint32_t ev = is_air ? LMP_EXP_EVENT_KILL : (is_human ? LMP_EXP_EVENT_KILL_HUMAN : LMP_EXP_EVENT_KILL_GROUND);
-    size_t bkt = is_air ? LMP_STAT_BKT_AIR_KILLS : (is_ship ? LMP_STAT_BKT_NAVAL_KILLS :
-        (is_human ? LMP_STAT_BKT_HUMAN_KILLS : LMP_STAT_BKT_GROUND_KILLS));
     float pts = is_pvp ? (own_sev ? SCORE_SEVERE_FINISH : SCORE_PVP_KILL) : SCORE_AI_UNIT_KILL;
 
     if (is_pvp) {
@@ -97,13 +95,24 @@ static void record_enemy_kill(uint8_t *killer_mp, uint8_t *victim, int is_pvp)
     local_mp_mark_mplayer_dirty(killer_mp);
 
     if (local_mp_is_local_mplayer(killer_mp)) {
-        const char *uname = local_mp_active_player_unit_name();
-        const LocalMpUnitRates *rates = local_mp_ledger_rates_for_unit(uname);
-        float mul = is_pvp ? (own_sev ? 0.2f : 1.0f) : rates->ai_kill_k;
-        int32_t wp = (int32_t)(rates->wp_per_kill * mul + 0.5f);
-        int32_t rp = (int32_t)(180.0f * rates->exp_mul * mul + 0.5f);
-        local_mp_ledger_record_event(uname, bkt, 1, wp, rp, pts);
-        local_mp_ledger_banner(ev, HUD_MSG_CENTER_BANNER, rp, wp, victim);
+        LocalMpAwardEvent award = { ev, victim, is_pvp, 0, own_sev ? "from_severe_damage" : NULL, 0 };
+        local_mp_report_award_event(&award);
+    }
+}
+
+static void record_team_kill(uint8_t *killer_mp, uint8_t *victim, int is_pvp)
+{
+    uint16_t utype = *(uint16_t *)(victim + LMP_UNIT_OFF_TYPE);
+    int is_air = (utype == 0u || utype == 0xdu);
+
+    local_mp_inc_mplayer_stat(killer_mp, LMP_MP_OFF_TEAM_KILLS);
+    local_mp_mark_mplayer_dirty(killer_mp);
+    if (local_mp_is_local_mplayer(killer_mp)) {
+        LocalMpAwardEvent award = {
+            is_air ? LMP_EXP_EVENT_KILL : (utype == 0xeu ? LMP_EXP_EVENT_KILL_HUMAN : LMP_EXP_EVENT_KILL_GROUND),
+            victim, is_pvp, 1, NULL, 0
+        };
+        local_mp_report_award_event(&award);
     }
 }
 
@@ -122,8 +131,7 @@ static void process_unit_death(uint8_t *victim, uint8_t *killer_mp, int32_t kill
     if (killer_army <= 0)
         killer_army = (int32_t)killer_mp[LMP_MP_OFF_TEAM];
     if (victim_army != 0 && killer_army == (int32_t)victim_army) {
-        local_mp_inc_mplayer_stat(killer_mp, LMP_MP_OFF_TEAM_KILLS);
-        local_mp_mark_mplayer_dirty(killer_mp);
+        record_team_kill(killer_mp, victim, victim_mp != NULL);
     } else {
         record_enemy_kill(killer_mp, victim, victim_mp != NULL);
     }

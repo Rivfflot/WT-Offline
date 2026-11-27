@@ -1,11 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Report a finished LocalMP battle to the local service (cln_wto_finish_battle) and open the
+// debriefing with the statistics it settled.
+// Why the client: online the battle server reports the battle to the char server by itself; on a
+// LocalMP host only the client knows the battle has ended, and there is no stock char action for it.
+// Without it: battles pay nothing and the debriefing stays empty.
 {
   "id": "battle/report-local-battle-settlement",
-  "title": "Report LocalMP debriefing statistics to local-service before opening DebriefingModal",
+  "title": "Report LocalMP battle facts to local-service and show the settled debriefing",
   "file": "scripts/debriefing/debriefingmodal.nut",
   "features": [
-    "battle-rewards",
-    "post-battle-settlement"
+    "L-结算页"
   ],
   "verified_on": [
     "2.61.0.37"

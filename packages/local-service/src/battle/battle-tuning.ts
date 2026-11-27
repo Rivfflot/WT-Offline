@@ -1,7 +1,6 @@
 /**
  * Typed reader for `tuning/battle.jsonc`: offline Silver Lions and Research Points
- * multipliers, LocalMP slot and bot counts, matchmaking BR window, coalition pairing
- * rules, and early-leave win-inference weights.
+ * multipliers, LocalMP slot and bot counts, matchmaking BR window and coalition pairing rules.
  */
 import { TuningError, type TuningReader } from '../tuning/tuning-reader.ts';
 
@@ -22,8 +21,6 @@ export interface BattleTuning {
   readonly simColdWarMinMrank: number;
   readonly tankBotRespawns: number;
   readonly airBotRespawns: number;
-  readonly earlyLeaveTicketWeight: number;
-  readonly earlyLeaveKillWeight: number;
 }
 
 export function readBattleTuning(reader: TuningReader): BattleTuning {
@@ -45,11 +42,6 @@ export function readBattleTuning(reader: TuningReader): BattleTuning {
       `tuning file battle.jsonc: rbCoalitionMaxCountries (${rbCoalitionMaxCountries}) must be at least rbCoalitionMinCountries (${rbCoalitionMinCountries})`,
     );
   }
-  const earlyLeaveTicketWeight = reader.number('earlyLeaveTicketWeight', { min: 0, max: 1 });
-  const earlyLeaveKillWeight = reader.number('earlyLeaveKillWeight', { min: 0, max: 1 });
-  if (earlyLeaveTicketWeight + earlyLeaveKillWeight <= 0) {
-    throw new TuningError('tuning file battle.jsonc: earlyLeaveTicketWeight + earlyLeaveKillWeight must be positive');
-  }
   return {
     rewardMultiplierSilverLions: reader.number('rewardMultiplierSilverLions', { min: 0, max: 100 }),
     rewardMultiplierResearchPoints: reader.number('rewardMultiplierResearchPoints', { min: 0, max: 100 }),
@@ -67,7 +59,5 @@ export function readBattleTuning(reader: TuningReader): BattleTuning {
     simColdWarMinMrank: reader.int('simColdWarMinMrank', { min: 0, max: 40 }),
     tankBotRespawns: reader.int('tankBotRespawns', { min: 1, max: 10 }),
     airBotRespawns: reader.int('airBotRespawns', { min: 1, max: 10 }),
-    earlyLeaveTicketWeight,
-    earlyLeaveKillWeight,
   };
 }

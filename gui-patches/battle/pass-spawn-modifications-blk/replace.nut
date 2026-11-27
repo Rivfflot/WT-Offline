@@ -6,7 +6,6 @@
     let wtoBattle = wtoNdb.ndbTryRead(["wto", "activeBattle"])
     let wtoGuiRespawn = require("guiRespawn")
     let wtoChardRes = require("chardResearch")
-    let wtoBlkGetters = require("blkGetters")
     let wtoUnitName = requestData?.name ?? ""
     local wtoExtraSlot = null
     foreach (slot in (wtoBattle?.extraBattleSlots ?? [])) {
@@ -30,24 +29,10 @@
       else if (wtoChardRes.shopIsModificationPurchased(wtoUnitName, wtoModName))
         wtoDisabledMods.append(wtoModName)
     }
-    let wtoEdiff = this.getCurrentEdiff()
-    let wtoDiffRem = wtoEdiff >= 0 ? (wtoEdiff % 3) : 1
-    let wtoDiffSuffix = wtoDiffRem == 0 ? "Arcade" : wtoDiffRem == 1 ? "Historical" : "Simulation"
-    let wtoUnitCost = get_wpcost_blk()?[wtoUnitName]
-    let wtoWarBlk = wtoBlkGetters.get_warpoints_blk()
     let wtoBlk = DataBlock()
     wtoBlk.enabledMods = ";".join(wtoEnabledMods)
     wtoBlk.disabledMods = ";".join(wtoDisabledMods)
     wtoBlk.isSilentPreview = isSilent ? "1" : "0"
-    if (wtoUnitCost != null && wtoWarBlk != null) {
-      let wtoClassKillMul = wtoWarBlk.units[wtoUnitCost.unitClass].tofloat()
-      let wtoRewardMul = wtoUnitCost[$"rewardMul{wtoDiffSuffix}"].tofloat()
-      wtoBlk.wpPerKill = (wtoWarBlk.aKill.tofloat() * wtoClassKillMul * wtoWarBlk.wpMultiplier.tofloat() * wtoRewardMul).tofloat()
-      wtoBlk.expMul = wtoUnitCost.expMul.tofloat()
-      wtoBlk.battleTimeAward = wtoUnitCost[$"battleTimeAward{wtoDiffSuffix}"].tofloat()
-      wtoBlk.aiKillK = wtoWarBlk.aiKillK.tofloat()
-      wtoBlk.winK = wtoWarBlk.winK.tofloat()
-    }
     if (!isSilent && (requestData?.spareUid ?? "") != "" && wtoUnitName != "") {
       let prevSpares = wtoBattle?.usedSpares ?? {}
       prevSpares[wtoUnitName] <- (prevSpares?[wtoUnitName] ?? 0) + 1

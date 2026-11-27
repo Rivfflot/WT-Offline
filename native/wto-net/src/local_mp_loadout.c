@@ -26,7 +26,6 @@ typedef void (__fastcall *ReflDtorFn)(void *refl);
 typedef uint8_t (__fastcall *UnitChangeAircraftFn)(void *unit, void *refl, uint8_t async);
 typedef void *(__fastcall *DataBlockSetFromFn)(void *dst_blk, const void *src_blk, const char *src_fname);
 typedef void (__fastcall *DataBlockDtorFn)(void *blk);
-typedef float (__fastcall *DataBlockGetRealFn)(const void *blk, const char *name, float def);
 typedef void (__fastcall *BulletSetVecAssignFn)(void *dst_vec, const void *first, const void *last);
 typedef void *(__fastcall *GetDecalsBlkFn)(
     void *econ, void *out_blk, const char *unit, const char *skin, const char *def_key, const char *cskin
@@ -44,7 +43,6 @@ static ReflDtorFn fn_refl_dtor;
 static UnitChangeAircraftFn fn_unit_change_aircraft;
 static DataBlockSetFromFn fn_datablock_set_from;
 static DataBlockDtorFn fn_datablock_dtor;
-static DataBlockGetRealFn fn_datablock_get_real;
 static BulletSetVecAssignFn fn_bullet_vec_assign;
 static GetDecalsBlkFn fn_get_decals_blk;
 static GetAttachablesBlkFn fn_get_attachables_blk;
@@ -73,34 +71,22 @@ static void populate_namemap_csv(void *map, const char *csv)
     }
 }
 
-static int parse_spawn_metadata_blk(const char *unit_name, const void *mods_blk, uint8_t *refl)
+static int parse_spawn_metadata_blk(const void *mods_blk, uint8_t *refl)
 {
-    LocalMpUnitRates rates;
     const char *enabled_csv = "";
     const char *disabled_csv = "";
     const char *silent_str = "0";
-
-    memset(&rates, 0, sizeof(rates));
-    if (unit_name != NULL)
-        strncpy(rates.unit_name, unit_name, sizeof(rates.unit_name) - 1);
 
     if (mods_blk != NULL && g_lmp_datablock_get_str != NULL) {
         enabled_csv = g_lmp_datablock_get_str(mods_blk, "enabledMods", "");
         disabled_csv = g_lmp_datablock_get_str(mods_blk, "disabledMods", "");
         silent_str = g_lmp_datablock_get_str(mods_blk, "isSilentPreview", "0");
-        rates.wp_per_kill = fn_datablock_get_real(mods_blk, "wpPerKill", 0.0f);
-        rates.exp_mul = fn_datablock_get_real(mods_blk, "expMul", 0.0f);
-        rates.battle_time_award = fn_datablock_get_real(mods_blk, "battleTimeAward", 0.0f);
-        rates.ai_kill_k = fn_datablock_get_real(mods_blk, "aiKillK", 0.0f);
-        rates.win_k = fn_datablock_get_real(mods_blk, "winK", 0.0f);
     }
 
     if (refl != NULL) {
         populate_namemap_csv(refl + LMP_REFL_OFF_ENABLED_MODS, enabled_csv);
         populate_namemap_csv(refl + LMP_REFL_OFF_DISABLED_MODS, disabled_csv);
     }
-    if (rates.unit_name[0] != '\0' && rates.wp_per_kill > 0.0f)
-        local_mp_ledger_store_rates(&rates);
     return silent_str != NULL && strcmp(silent_str, "1") == 0;
 }
 
@@ -165,7 +151,7 @@ static void __fastcall hook_sem_change_aircraft_send(
         return;
 
     if (mplayer[LMP_MP_OFF_GUI_STATE] == LMP_GUI_STATE_PILOT_CONTROL &&
-        parse_spawn_metadata_blk(unit_name, modifications_blk, NULL)) {
+        parse_spawn_metadata_blk(modifications_blk, NULL)) {
         g_lmp_aircraft_change_result(econ_state, 0);
         return;
     }
@@ -185,7 +171,7 @@ static void __fastcall hook_sem_change_aircraft_send(
     *(char **)(refl + LMP_REFL_OFF_SKIN_NAME) = local_mp_strdup(skin_name);
     *(char **)(refl + LMP_REFL_OFF_CUSTOM_SKIN) = local_mp_strdup(custom_skin);
     populate_cosmetics(refl, econ_state, unit_name, skin_name, custom_skin);
-    is_silent = parse_spawn_metadata_blk(unit_name, modifications_blk, refl);
+    is_silent = parse_spawn_metadata_blk(modifications_blk, refl);
     if (custom_preset_blk != NULL)
         fn_datablock_set_from(refl + LMP_REFL_OFF_CUSTOM_PRESET_BLK, custom_preset_blk, NULL);
     if (bullets_begin != NULL && bullets_end != NULL && bullets_end > bullets_begin)
@@ -220,7 +206,6 @@ int install_local_mp_loadout_hooks(const uint8_t *text, size_t text_size)
     uint8_t *p_change_air = local_mp_scan_unique(text, text_size, "Unit::changeAircraft", LMP_SIG_UNIT_CHANGE_AIRCRAFT);
     uint8_t *p_blk_set = local_mp_scan_unique(text, text_size, "DataBlock::setFrom", LMP_SIG_DATABLOCK_SET_FROM);
     uint8_t *p_blk_dtor = local_mp_scan_unique(text, text_size, "DataBlock::~DataBlock", LMP_SIG_DATABLOCK_DTOR);
-    uint8_t *p_blk_real = local_mp_scan_unique(text, text_size, "DataBlock::getReal", LMP_SIG_DATABLOCK_GET_REAL);
     uint8_t *p_bullets = local_mp_scan_unique(text, text_size, "BulletSetVec::assign", LMP_SIG_BULLET_VEC_ASSIGN);
     uint8_t *p_decals = local_mp_scan_unique(text, text_size, "GameSaveData::getDecalsBlk", LMP_SIG_GET_DECALS_BLK);
     uint8_t *p_attach = local_mp_scan_unique(text, text_size, "GameSaveData::getAttachablesBlk", LMP_SIG_GET_ATTACHABLES_BLK);
@@ -229,7 +214,7 @@ int install_local_mp_loadout_hooks(const uint8_t *text, size_t text_size)
     uint8_t *p_crew = local_mp_scan_unique(text, text_size, "UnitCrewSkills::initFromSave", LMP_SIG_CREW_SKILLS_INIT);
 
     if (!p_sem_send || !p_refl_ctor || !p_refl_dtor || !p_change_air || !p_blk_set || !p_blk_dtor ||
-        !p_blk_real || !p_bullets || !p_decals || !p_attach || !p_hash || !p_nm_add || !p_crew)
+        !p_bullets || !p_decals || !p_attach || !p_hash || !p_nm_add || !p_crew)
         return 0;
 
     fn_refl_ctor = (ReflCtorFn)p_refl_ctor;
@@ -237,7 +222,6 @@ int install_local_mp_loadout_hooks(const uint8_t *text, size_t text_size)
     fn_unit_change_aircraft = (UnitChangeAircraftFn)p_change_air;
     fn_datablock_set_from = (DataBlockSetFromFn)p_blk_set;
     fn_datablock_dtor = (DataBlockDtorFn)p_blk_dtor;
-    fn_datablock_get_real = (DataBlockGetRealFn)p_blk_real;
     fn_bullet_vec_assign = (BulletSetVecAssignFn)p_bullets;
     fn_get_decals_blk = (GetDecalsBlkFn)p_decals;
     fn_get_attachables_blk = (GetAttachablesBlkFn)p_attach;

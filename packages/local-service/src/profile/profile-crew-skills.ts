@@ -49,6 +49,11 @@ export function addSkillPoints(crew: BlkBlock, points: number): void {
   setParam(crew, BOOKED_POINTS, { type: 'int64', value: BigInt(intOf(crew, BOOKED_POINTS) + points * POINTS_SCALE) });
 }
 
+/** Skill points the crew earned in battle (kept apart from bought or spent points, as the client does). */
+export function addEarnedSkillPoints(crew: BlkBlock, points: number): void {
+  setParam(crew, EARNED_POINTS, { type: 'int64', value: BigInt(intOf(crew, EARNED_POINTS) + Math.round(points * POINTS_SCALE)) });
+}
+
 export function isTrainedFor(crew: BlkBlock, vehicle: string): boolean {
   return (findBlock(crew, VEHICLES)?.params ?? []).some((param) => param.name === TRAINED && param.value.type === 'string' && param.value.value === vehicle);
 }

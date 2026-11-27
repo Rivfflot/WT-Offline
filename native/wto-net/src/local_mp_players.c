@@ -1,6 +1,6 @@
 /*
  * LocalMP player team alignment, AI MPlayer <-> Unit ownership binding,
- * asynchronous aircraftChangeResultFromHost handshake, and spawn-only ledger activation.
+ * asynchronous aircraftChangeResultFromHost handshake, and spawn-slot bookkeeping.
  */
 #include "hooks.h"
 #include "hook_config.h"
@@ -106,7 +106,7 @@ static void __fastcall hook_mplayer_init_from_matching(uint8_t *mplayer, uint8_t
         int32_t desired_team = resolve_configured_player_team();
         if (desired_team == 1 || desired_team == 2)
             *(int32_t *)(info + LMP_MATCH_INFO_OFF_TEAM) = desired_team;
-        local_mp_ledger_reset();
+        local_mp_events_reset();
         log_line("local_mp: initialized local player team=%d",
             (int)(*(int32_t *)(info + LMP_MATCH_INFO_OFF_TEAM)));
     }
@@ -128,8 +128,6 @@ static void consume_pending_slot_if_spawned(uint8_t *mplayer)
 
     g_respawn_dispatched = 0;
     hero_name = g_local_mp_hero ? local_mp_unit_name(*g_local_mp_hero) : NULL;
-    if (hero_name != NULL)
-        local_mp_ledger_activate_unit(hero_name);
 
     if (g_pending_slot_id >= 0 && g_pending_slot_id < 32) {
         uint32_t bit = 1u << (uint32_t)g_pending_slot_id;

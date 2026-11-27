@@ -4,6 +4,7 @@
  * limits, preset content). Values the game data already has are read from the game files
  * instead, and protocol constants stay in the code next to their source.
  */
+import { readBattleEconomyTuning, type BattleEconomyTuning } from '../battle/battle-economy-tuning.ts';
 import { readBattleTuning, type BattleTuning } from '../battle/battle-tuning.ts';
 import { readClanTuning, type ClanTuning } from '../clans/clan-tuning.ts';
 import { readMarketplaceTuning, type MarketplaceTuning } from '../inventory/marketplace-tuning.ts';
@@ -28,6 +29,7 @@ export interface Tuning {
   readonly trophies: TrophyTuning;
   readonly clans: ClanTuning;
   readonly battle: BattleTuning;
+  readonly battleEconomy: BattleEconomyTuning;
   readonly limits: LimitsTuning;
 }
 
@@ -44,6 +46,7 @@ export function loadTuning(dataFolder: string, report: (line: string) => void): 
     trophies: readTrophyTuning(files.read('trophies')),
     clans: readClanTuning(files.read('clans')),
     battle: readBattleTuning(files.read('battle')),
+    battleEconomy: readBattleEconomyTuning(files.read('battle-economy')),
     limits: readLimitsTuning(files.read('limits')),
   };
 }

@@ -9,9 +9,11 @@
  *   with typed getters, so the type travels with every value. Repeated blocks stay separate.
  * - `lobby`: the session lobby settings the client's own room scripts read during the battle
  *   (game mode and both sides' countries).
- * - `battle`: what the client keeps for this battle (session id for the settlement, extra slots).
+ * - `battle`: what the client keeps for this battle (session id for the settlement, extra slots,
+ *   and `awards`, the parameters of the in-battle reward banner, battle-economy.ts BannerParams).
  */
 import type { BlkBlock, BlkValue } from '@wto/blk';
+import type { BannerParams } from '../battle/battle-economy.ts';
 import type { BattleLaunchPlan } from '../battle/battle-matchmaker.ts';
 import { battleMissionSettings } from '../battle/battle-mission-settings.ts';
 
@@ -30,7 +32,7 @@ export interface BattleLaunchNotify extends Record<string, unknown> {
   readonly battle: Readonly<Record<string, unknown>>;
 }
 
-export function battleLaunchNotify(plan: BattleLaunchPlan): BattleLaunchNotify {
+export function battleLaunchNotify(plan: BattleLaunchPlan, awards: BannerParams): BattleLaunchNotify {
   return {
     from: 'wto_battle',
     func: 'launch',
@@ -53,6 +55,7 @@ export function battleLaunchNotify(plan: BattleLaunchPlan): BattleLaunchNotify {
       extraBattleSlots: plan.extraBattleSlots,
       randomUnits: plan.randomUnits,
       randomUnitsEventName: plan.randomUnitsEventName ?? '',
+      awards,
     },
   };
 }

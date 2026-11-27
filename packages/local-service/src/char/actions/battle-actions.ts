@@ -1,13 +1,13 @@
 /**
- * Char action `cln_wto_finish_battle`: receives the client's local-battle debriefing stats
- * (`stat_get_exp()`), settles Silver Lions, Research Points, equipment refills, and
- * `EULT_SESSION_RESULT` into the player's save, and answers the updated profile.
+ * Char action `cln_wto_finish_battle`: receives the facts of a local battle (battle-report.ts),
+ * settles them into the player's save (battle-settlement.ts) and answers the updated profile,
+ * whose new `EULT_SESSION_RESULT` log carries the debriefing table.
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { parseBattleReport } from '../../battle/battle-report.ts';
 import type { BattleSessionStore } from '../../battle/battle-session-store.ts';
 import { settleBattle, type BattleSettlementDeps } from '../../battle/battle-settlement.ts';
-import type { BattleTuning } from '../../battle/battle-tuning.ts';
+import type { BattleEconomy } from '../../battle/battle-economy.ts';
 import type { CrewSkillCatalogue } from '../../crew/crew-skill-rules.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
@@ -18,7 +18,7 @@ import { withAccount } from './account-context.ts';
 
 export interface BattleActionDependencies {
   readonly sessions: BattleSessionStore;
-  readonly tuning: BattleTuning;
+  readonly economy: BattleEconomy;
 }
 
 export interface FinishBattleContext {
@@ -34,7 +34,7 @@ export function finishBattleAction(ctx: FinishBattleContext, battle: BattleActio
     research: ctx.research,
     equipment: ctx.equipment,
     crew: ctx.crew,
-    tuning: battle.tuning,
+    economy: battle.economy,
   };
   return (context) => withAccount(context, ctx.accounts, (account) => {
     const report = context.payload && parseBattleReport(context.payload);

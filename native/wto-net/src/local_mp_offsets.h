@@ -59,11 +59,8 @@
 
 /*
  * @anchor "set_aircraft_accepted_cb"
- * @anchor "warpoints::stat_get_exp current exp %d"
- * @anchor "GameSaveData::startActualizeClient"
  */
 #define LMP_ECON_OFF_CHANGE_REQ         0xf578u
-#define LMP_ECON_OFF_SESSION_STATS      0xf678u
 #define LMP_REQ_OFF_BULLETS_BEGIN       0x0090u
 #define LMP_REQ_OFF_BULLETS_END         0x0098u
 #define LMP_REQ_OFF_RESP_BASE_ID        0x00b8u
@@ -141,6 +138,8 @@
 #define LMP_UNIT_OFF_PID                0x1018u
 #define LMP_UNIT_OFF_INFO               0x1020u
 #define LMP_UNIT_INFO_OFF_NAME          0x0010u
+/* Unit info expClass string; addScoreMessage reads it for the "expClass" field (2.61.0.37 0x189bb20). */
+#define LMP_UNIT_INFO_OFF_EXP_CLASS     0x0038u
 #define LMP_UNIT_OFF_CREW_SKILLS        0x10a8u
 #define LMP_UNIT_VTF_CHOOSE_OFFENDER    0x0498u
 #define LMP_UNIT_OFF_SKIP_KILL          0x3058u
@@ -181,61 +180,31 @@
 #define LMP_REFL_OFF_BULLETS_VEC        0x0190u
 
 /*
+ * GameSaveData::addScoreMessage (2.61.0.37 0x189a8e0, LMP_SIG_HUD_ADD_SCORE_MSG) builds the
+ * "InBattleReward" HUD script event. local_mp_awards.c resolves the DataBlock helpers and the
+ * HUD event queue from these call sites in it instead of scanning each helper separately
+ * (DataBlock::setStr and the queue function have byte-identical twins elsewhere in .text).
+ *   +0x10bc call DataBlock::DataBlock          (0x3093000)
+ *   +0x1154 call DataBlock set string          (0x3094950, name, const char *)
+ *   +0x116f call DataBlock make-owned          (0x30998c0), called while +0x14 != -1
+ *   +0x1188 call DataBlock set int             (0x3095130, name, const int *)
+ *   +0x155b add rcx, imm32                     (GameSaveData HUD event queue offset, 0xae8)
+ *   +0x1571 call HUD script event queue        (0x1804900, queue, event name, const DataBlock *)
+ *   +0x15b0 call DataBlock::~DataBlock         (0x3093a60)
+ * The DataBlock object is 0x20 bytes (constructor 0x3093000 writes +0x00..+0x1f).
+ *
  * @anchor "GameSaveData::addScoreMessage - bad messageType received %d"
- * @anchor "numAirKills"
- * @anchor "numGroundKills"
- * @anchor "numHumanKills"
- * @anchor "numNavalKills"
- * @anchor "numCaptures"
- * @anchor "numDamage"
- * @anchor "numCritical"
- * @anchor "numHit"
- * @anchor "numAssist"
- * @anchor "numBattleTime"
- * @anchor "numMission"
- * @anchor "numTotal"
- * @anchor "numAwardDamage"
- * @anchor "numAirSevereDamage"
- * @anchor "numShipSevereDamage"
- * @anchor "noBonusWp"
- * @anchor "expInvestModuleTotal"
- * @anchor "expInvestUnitTotal"
- * @anchor "ucavLaunch"
- * @anchor "prepareSupportPlane"
+ * @anchor "InBattleReward"
  */
-#define LMP_STAT_OFF_SESSION_TIME       0x0000u
-#define LMP_STAT_OFF_BATTLE_TIME        0x0008u
-#define LMP_STAT_BKT_AIR_KILLS          0x0110u
-#define LMP_STAT_BKT_GROUND_KILLS       0x0150u
-#define LMP_STAT_BKT_HUMAN_KILLS        0x01d0u
-#define LMP_STAT_BKT_NAVAL_KILLS        0x0250u
-#define LMP_STAT_BKT_CAPTURES           0x0350u
-#define LMP_STAT_BKT_DAMAGE             0x03d0u
-#define LMP_STAT_BKT_CRITICAL           0x0410u
-#define LMP_STAT_BKT_HIT                0x0450u
-#define LMP_STAT_BKT_ASSIST             0x0490u
-#define LMP_STAT_BKT_BATTLE_TIME        0x04d0u
-#define LMP_STAT_BKT_MISSION            0x0550u
-#define LMP_STAT_BKT_TOTAL              0x0650u
-#define LMP_STAT_BKT_AWARD_DAMAGE       0x0790u
-#define LMP_STAT_BKT_AIR_SEVERE         0x0810u
-#define LMP_STAT_BKT_SHIP_SEVERE        0x0850u
-#define LMP_USTAT_OFF_SCORE             0x0a5cu
-#define LMP_USTAT_OFF_EXP_MOD           0x0a78u
-#define LMP_USTAT_OFF_EXP_MOD_TOTAL     0x0a7cu
-#define LMP_USTAT_OFF_EXP_UNIT          0x0a80u
-#define LMP_USTAT_OFF_EXP_UNIT_TOTAL    0x0a84u
-#define LMP_SSTAT_OFF_ACTIVITY          0x0aa4u
-#define LMP_SSTAT_OFF_EXP_FREE          0x0ae0u
-#define LMP_SSTAT_OFF_RESULT            0x0ae4u
-
-#define LMP_BKT_OFF_COUNT               0x00u
-#define LMP_BKT_OFF_EXP                 0x04u
-#define LMP_BKT_OFF_WP                  0x08u
-#define LMP_BKT_OFF_RAW_EXP             0x0cu
-#define LMP_BKT_OFF_RAW_WP              0x10u
-#define LMP_BKT_OFF_NO_BONUS_EXP        0x14u
-#define LMP_BKT_OFF_NO_BONUS_WP         0x18u
+#define LMP_SCORE_MSG_CALL_BLK_CTOR     0x10bcu
+#define LMP_SCORE_MSG_CALL_BLK_SET_STR  0x1154u
+#define LMP_SCORE_MSG_CALL_BLK_TO_OWNED 0x116fu
+#define LMP_SCORE_MSG_CALL_BLK_SET_INT  0x1188u
+#define LMP_SCORE_MSG_ADD_HUD_QUEUE     0x155bu
+#define LMP_SCORE_MSG_CALL_HUD_NOTIFY   0x1571u
+#define LMP_SCORE_MSG_CALL_BLK_DTOR     0x15b0u
+#define LMP_BLK_SIZE                    0x0020u
+#define LMP_BLK_OFF_OWNED_STATE         0x0014u
 
 /* @rip_check LMP_SIG_DISABLED_SLOTS_MASK + 0x02 : 48 83 3d */
 /* @rip_check LMP_SIG_DISABLED_SLOTS_MASK + 0x0c : 48 8b 0d */
@@ -251,6 +220,13 @@
 /* @rip_check LMP_SIG_CALLER_HIT_CRIT + 0x59 : e8 */
 /* @rip_check LMP_SIG_CALLER_SEVERE_DMG + 0x2f : e8 */
 /* @rip_check LMP_SIG_CALLER_NAVAL_DMG + 0x67 : e8 */
+/* @rip_check LMP_SIG_HUD_ADD_SCORE_MSG + 0x10bc : e8 */
+/* @rip_check LMP_SIG_HUD_ADD_SCORE_MSG + 0x1154 : e8 */
+/* @rip_check LMP_SIG_HUD_ADD_SCORE_MSG + 0x116f : e8 */
+/* @rip_check LMP_SIG_HUD_ADD_SCORE_MSG + 0x1188 : e8 */
+/* @rip_check LMP_SIG_HUD_ADD_SCORE_MSG + 0x155b : 48 81 c1 */
+/* @rip_check LMP_SIG_HUD_ADD_SCORE_MSG + 0x1571 : e8 */
+/* @rip_check LMP_SIG_HUD_ADD_SCORE_MSG + 0x15b0 : e8 */
 
 #define LMP_SIG_DISABLED_SLOTS_MASK "31 c0 48 83 3d ?? ?? ?? ?? 00 74 ?? 48 8b 0d ?? ?? ?? ?? 0f b6 89 f3 00 00 00 f6 c1 01 74 ?? 48 8b 0d ?? ?? ?? ?? 48 85 c9 74 ?? 8b 81 a0 04 00 00 0b 81 d0 04 00 00 c3"
 #define LMP_SIG_DO_RESPAWN_PLAYER "56 57 53 48 81 ec 40 01 00 00 44 0f 29 84 24 30 01 00 00 0f 29 bc 24 20 01 00 00 0f 29 b4 24 10 01 00 00 48 8b 91 e0 03 00 00 48 c7 c0 ff ff ff ff 48 85 d2 0f 84 ?? ?? ?? ?? 8b 92 f0 00 00 00 83 fa 01 0f 85 ?? ?? ?? ?? f3 0f 10 81 e4 06 00 00 0f 57 c9 0f 2e c1 0f 83 ?? ?? ?? ?? 4c 8b 05 ?? ?? ?? ?? 40 b6 01 4d 85 c0 0f 84 ?? ?? ?? ?? f6 05 ?? ?? ?? ?? 04 0f 84 ?? ?? ?? ?? 48 8b 15 ?? ?? ?? ?? 48 85 d2 0f 84 ?? ?? ?? ??"
@@ -266,7 +242,6 @@
 #define LMP_SIG_DATABLOCK_SET_FROM "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48 48 89 d7 48 89 ce 66 2e 0f 1f 84 00 00 00 00 00 b9 90 00 00 00 e8 ?? ?? ?? ?? 48 85 c0 75 ?? 48 8b 05 ?? ?? ?? ??"
 #define LMP_SIG_DATABLOCK_DTOR "41 57 41 56 41 54 56 57 53 48 83 ec 38 0f 29 74 24 20 48 8b 41 18"
 #define LMP_SIG_DATABLOCK_GET_STR "48 83 ec 28 4c 89 44 24 20 4c 8d 44 24 20 e8 ?? ?? ?? ?? 90 48 83 c4 28 c3 cc cc cc cc cc cc cc 41 57"
-#define LMP_SIG_DATABLOCK_GET_REAL "48 83 ec 28 f3 0f 11 54 24 24 4c 8d 44 24 24 e8 ?? ?? ?? ?? 90 48 83 c4 28 c3 cc cc cc cc cc cc 56 57 53 48 83 ec 30 48 89 d7 48 89 ce 48 8d 15"
 #define LMP_SIG_MP_CONSTRUCT_LOCAL "56 57 53 48 83 ec 60 48 89 ce 48 81 c1 f8 00 00 00 e8 ?? ?? ?? ?? 66 c7 46 60 01 01"
 #define LMP_SIG_MP_INIT_CHAT "41 57 41 56 41 54 56 57 53 48 83 ec 48 48 89 d7 48 89 ce 48 8b 05 ?? ?? ?? ?? 48 85 c0 74 ?? c6 00 01 48 8b 9e 00 02 00 00"
 #define LMP_SIG_IGROUND_AWARD_ASSISTS "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 01 00 00 44 0f 29 94 24 90 01 00 00 44 0f 29 8c 24 80 01 00 00 44 0f 29 84 24 70 01 00 00 0f 29 bc 24 60 01 00 00 0f 29 b4 24 50 01 00 00 48 89 ce 48 8b 01 48 8d 54 24 28 41 b0 01 ff 90 98 04 00 00"
@@ -285,9 +260,6 @@
 #define LMP_SIG_MPLAYER_ADD_SCORE "41 57 41 56 56 57 55 53 48 81 ec 88 00 00 00 0f 29 7c 24 70 0f 29 74 24 60 48 89 ce 44 89 c0 f3 0f 2a 84 81 fc 08 00 00 0f 28 f9 f3 0f 58 c1 f3 0f 2c c8 89 8c 86 fc 08 00 00"
 #define LMP_SIG_NET_MARK_DIRTY "56 57 53 48 83 ec 40 81 7a 20 44 4e 45 54 0f 85 ?? ?? ?? ?? 48 89 ce 0f b7 41 02 a8 02 75 ?? f6 42 48 02 75 ?? a8 01 75 ?? 4c 89 c7 83 c8 01 66 89 46 02"
 #define LMP_SIG_HUD_ADD_SCORE_MSG "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 38 01 00 00 45 89 c5 41 8d 45 fd"
-#define LMP_SIG_SESSION_STATS_RESET "41 56 56 57 53 48 83 ec 48 0f 29 74 24 30 48 89 ce 48 8d 05 ?? ?? ?? ?? 48 89 44 24 28"
-#define LMP_SIG_SESSION_STATS_GET_UNIT "56 57 53 48 83 ec 40 48 89 d6 48 89 cf 48 89 54 24 30"
-#define LMP_SIG_START_ACTUALIZE_CLIENT "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 38 01 00 00 0f 29 b4 24 20 01 00 00 83 b9 80 02 01 00 ff"
 #define LMP_SIG_DISPATCH_ASSIST "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 78 0f 29 7c 24 60 0f 29 74 24 50 0f 28 f3 4c 89 c6 48 89 d7 48 89 cb 48 8b 05 ?? ?? ?? ?? 48 85 c9 7e ?? 48 85 c0"
 #define LMP_SIG_CALLER_CAPTURE_ZONE "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 38 44 0f b7 72 02 44 8b 7a 04 4c 8b 62 08 4c 8b 6a 18 49 8d 85 88 06 00 00 48 89 44 24 30 49 8d 85 50 06 00 00 48 89 44 24 28 eb ?? 48 8b 90 08 0e 00 00 89 d1 83 e1 01 0b 0d ?? ?? ?? ?? 3b 88 14 0e 00 00 0f 85 ?? ?? ?? ?? 48 83 e2 fe 48 8b 82 98 0f 00 00 48 8b 88 b8 00 00 00 e8 ?? ?? ?? ??"
 #define LMP_SIG_CALLER_HIT_CRIT "8b 0d ?? ?? ?? ?? f7 c1 00 00 08 00 75 ?? f7 c1 00 00 00 01 75 ?? 0f b6 8f 10 10 00 00 39 4e 1c 74 ?? 41 20 c0 0f b6 86 49 01 00 00 0f 57 db f3 0f 5f 9e 30 01 00 00 48 8b 4e 58 85 ed f3 0f 5d 1d ?? ?? ?? ?? 88 44 24 30 0f 9f 44 24 28 44 88 44 24 20 48 89 fa 49 89 f0 e8 ?? ?? ?? ??"

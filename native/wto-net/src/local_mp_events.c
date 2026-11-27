@@ -25,8 +25,6 @@
 #define MAX_OFFENDER_SNAP        64u
 #define MAX_ASSIST_DEDUP         64u
 
-#define HUD_MSG_HIT_FEED          3u
-#define HUD_MSG_CENTER_BANNER     4u
 
 typedef struct AssistDedupRecord {
     const uint8_t *victim;
@@ -94,13 +92,8 @@ static void credit_assist_to_mplayer(uint8_t *mp, uint8_t *victim)
     local_mp_add_mplayer_score(mp, pts, LMP_EXP_EVENT_ASSIST);
     local_mp_mark_mplayer_dirty(mp);
     if (local_mp_is_local_mplayer(mp)) {
-        const char *uname = local_mp_active_player_unit_name();
-        const LocalMpUnitRates *rates = local_mp_ledger_rates_for_unit(uname);
-        float mul = victim_mp ? 0.45f : (0.45f * rates->ai_kill_k);
-        int32_t wp = (int32_t)(rates->wp_per_kill * mul + 0.5f);
-        int32_t rp = (int32_t)(180.0f * rates->exp_mul * mul + 0.5f);
-        local_mp_ledger_record_event(uname, LMP_STAT_BKT_ASSIST, 1, wp, rp, pts);
-        local_mp_ledger_banner(LMP_EXP_EVENT_ASSIST, HUD_MSG_CENTER_BANNER, rp, wp, victim);
+        LocalMpAwardEvent award = { LMP_EXP_EVENT_ASSIST, victim, victim_mp != NULL, 0, NULL, 0 };
+        local_mp_report_award_event(&award);
     }
 }
 
@@ -155,12 +148,8 @@ static void __fastcall hook_dispatch_capture_zone(int64_t uid, uint8_t *capturer
             local_mp_add_mplayer_score(mp, SCORE_CAPTURE_ZONE, LMP_EXP_EVENT_CAPTURE_ZONE);
             local_mp_mark_mplayer_dirty(mp);
             if (local_mp_is_local_mplayer(mp)) {
-                const char *uname = capturer_unit ? local_mp_unit_name(capturer_unit) : NULL;
-                const LocalMpUnitRates *rates = local_mp_ledger_rates_for_unit(uname);
-                int32_t wp = (int32_t)(rates->wp_per_kill + 0.5f);
-                int32_t rp = (int32_t)(200.0f * rates->exp_mul + 0.5f);
-                local_mp_ledger_record_event(uname, LMP_STAT_BKT_CAPTURES, 1, wp, rp, SCORE_CAPTURE_ZONE);
-                local_mp_ledger_banner(LMP_EXP_EVENT_CAPTURE_ZONE, HUD_MSG_CENTER_BANNER, rp, wp, capturer_unit);
+                LocalMpAwardEvent award = { LMP_EXP_EVENT_CAPTURE_ZONE, NULL, 0, 0, NULL, 0 };
+                local_mp_report_award_event(&award);
             }
         }
     }
@@ -179,13 +168,10 @@ static void __fastcall hook_dispatch_hit_crit(
             local_mp_add_mplayer_score(mp, pts, ev);
             local_mp_mark_mplayer_dirty(mp);
             if (local_mp_is_local_mplayer(mp)) {
-                const char *uname = local_mp_active_player_unit_name();
-                const LocalMpUnitRates *rates = local_mp_ledger_rates_for_unit(uname);
-                float mul = is_crit ? 0.20f : 0.06f;
-                int32_t wp = (int32_t)(rates->wp_per_kill * mul + 0.5f);
-                int32_t rp = (int32_t)(180.0f * rates->exp_mul * mul + 0.5f);
-                local_mp_ledger_record_event(uname, is_crit ? LMP_STAT_BKT_CRITICAL : LMP_STAT_BKT_HIT, 1, wp, rp, pts);
-                local_mp_ledger_banner(ev, HUD_MSG_HIT_FEED, rp, wp, victim);
+                LocalMpAwardEvent award = {
+                    ev, victim, *(uint8_t **)(victim + LMP_UNIT_OFF_MPLAYER) != NULL, 0, NULL, 0
+                };
+                local_mp_report_award_event(&award);
             }
         }
     }
@@ -207,12 +193,8 @@ static void __fastcall hook_dispatch_severe_damage(int64_t uid, uint8_t *victim,
                 local_mp_add_mplayer_score(mp, SCORE_SEVERE_DAMAGE, LMP_EXP_EVENT_SEVERE_DAMAGE);
                 local_mp_mark_mplayer_dirty(mp);
                 if (local_mp_is_local_mplayer(mp)) {
-                    const char *uname = local_mp_active_player_unit_name();
-                    const LocalMpUnitRates *rates = local_mp_ledger_rates_for_unit(uname);
-                    int32_t wp = (int32_t)(rates->wp_per_kill * 0.8f + 0.5f);
-                    int32_t rp = (int32_t)(144.0f * rates->exp_mul + 0.5f);
-                    local_mp_ledger_record_event(uname, is_air ? LMP_STAT_BKT_AIR_SEVERE : LMP_STAT_BKT_SHIP_SEVERE, 1, wp, rp, SCORE_SEVERE_DAMAGE);
-                    local_mp_ledger_banner(LMP_EXP_EVENT_SEVERE_DAMAGE, HUD_MSG_CENTER_BANNER, rp, wp, victim);
+                    LocalMpAwardEvent award = { LMP_EXP_EVENT_SEVERE_DAMAGE, victim, 1, 0, NULL, 0 };
+                    local_mp_report_award_event(&award);
                 }
             }
         }
@@ -233,11 +215,11 @@ static void __fastcall hook_dispatch_naval_damage(int64_t uid, uint8_t *victim, 
                 if (pts >= 1.0f) local_mp_add_mplayer_score(mp, pts, LMP_EXP_EVENT_UNIT_DAMAGE);
                 local_mp_mark_mplayer_dirty(mp);
                 if (local_mp_is_local_mplayer(mp) && add_dmg > 0) {
-                    const char *uname = local_mp_active_player_unit_name();
-                    const LocalMpUnitRates *rates = local_mp_ledger_rates_for_unit(uname);
-                    int32_t wp = (int32_t)(rates->wp_per_kill * (award_dmg / 1500.0f) + 0.5f);
-                    int32_t rp = (int32_t)(rates->exp_mul * (award_dmg * 0.10f) + 0.5f);
-                    local_mp_ledger_record_event(uname, LMP_STAT_BKT_AWARD_DAMAGE, add_dmg, wp, rp, pts >= 1.0f ? pts : 0.0f);
+                    LocalMpAwardEvent award = {
+                        LMP_EXP_EVENT_UNIT_DAMAGE, victim, *(uint8_t **)(victim + LMP_UNIT_OFF_MPLAYER) != NULL,
+                        0, NULL, add_dmg
+                    };
+                    local_mp_report_award_event(&award);
                 }
             }
         }

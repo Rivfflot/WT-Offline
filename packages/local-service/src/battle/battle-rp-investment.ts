@@ -39,7 +39,6 @@ import { addResearchPoints } from '../research/research-progress.ts';
 import type { ResearchRules } from '../research/research-rules.ts';
 import { currentStatus, refreshResearchState } from '../research/research-state.ts';
 import { VehicleStatus } from '../research/vehicle-status.ts';
-import type { BattleReport } from './battle-report.ts';
 import type { EarnedRpItem } from './battle-result-log.ts';
 import type { BattleSession } from './battle-session-store.ts';
 
@@ -49,34 +48,31 @@ export interface BattleRpDeps {
   readonly crew: CrewSkillCatalogue;
 }
 
+export interface VehicleRp {
+  readonly vehicle: string;
+  readonly rp: number;
+}
+
+/** Each vehicle's Research Points go both to its own modification research and to its branch's vehicle research. */
 export function collectEarnedBattleRp(
   profile: BlkBlock,
-  report: BattleReport,
+  earned: readonly VehicleRp[],
   session: BattleSession,
   deps: BattleRpDeps,
-  rpMul: number,
-  earnedTotalRp: number,
 ): EarnedRpItem[] {
   const rpItems: EarnedRpItem[] = [];
   const owned = ownedVehicles(profile);
   const branchTotals = new Map<string, { readonly country: string; readonly branchType: string; amount: number }>();
 
   refreshResearchState(profile, deps.research);
-  for (const stat of report.vehicles) {
-    const modRp = scaleRp(stat.expModsTotal > 0 ? stat.expModsTotal : stat.expTotal, rpMul);
-    const unitRp = scaleRp(stat.expUnitTotal > 0 ? stat.expUnitTotal : stat.expTotal, rpMul);
-    if (modRp > 0 && owned.has(stat.vehicle)) {
-      const modItem = investModificationRp(profile, deps.equipment, stat.vehicle, modRp);
+  for (const { vehicle, rp } of earned) {
+    if (rp <= 0) continue;
+    if (owned.has(vehicle)) {
+      const modItem = investModificationRp(profile, deps.equipment, vehicle, rp);
       if (modItem) rpItems.push(modItem);
+      investAceCrewRp(profile, deps.crew, session.country, vehicle, rp);
     }
-    if (unitRp > 0) {
-      if (owned.has(stat.vehicle)) investAceCrewRp(profile, deps.crew, session.country, stat.vehicle, unitRp);
-      accumulateBranchRp(branchTotals, profile, deps.research, stat.vehicle, session, unitRp);
-    }
-  }
-  if (report.vehicles.length === 0 && earnedTotalRp > 0) {
-    const fallbackBranch = resolveFallbackBranch(profile, session.country, session.requiredClass);
-    if (fallbackBranch) addToBranchMap(branchTotals, session.country, fallbackBranch, earnedTotalRp);
+    accumulateBranchRp(branchTotals, profile, deps.research, vehicle, session, rp);
   }
   for (const entry of branchTotals.values()) {
     const item = investIntoBranch(profile, deps.research, entry.country, entry.branchType, entry.amount);
@@ -258,9 +254,4 @@ function investAceCrewRp(
   if (crew && specializationOf(crew, vehicleName) === 1) {
     addExpertToAceRp(crew, vehicleName, amount, targetRp);
   }
-}
-
-function scaleRp(base: number, multiplier: number): number {
-  if (!Number.isFinite(base) || base <= 0) return 0;
-  return Math.min(0x7fffffff, Math.max(0, Math.round(base * multiplier)));
 }

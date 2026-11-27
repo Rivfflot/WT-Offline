@@ -6,6 +6,7 @@
  * - `match.leave_queue` (scripts/queue/queuestate.nut:28)
  * - `match.check_reconnect`
  */
+import { economyDifficulty, type BattleEconomy } from '../battle/battle-economy.ts';
 import type { BattleMatchmaker } from '../battle/battle-matchmaker.ts';
 import { maxModeMrank, unitClassOfExpClass, unitClassOfTypeCode, type CraftRankEntry } from '../battle/battle-ranks.ts';
 import type { BattleSessionStore } from '../battle/battle-session-store.ts';
@@ -20,6 +21,7 @@ export interface BattleQueueDependencies {
   readonly profiles: PlayerProfiles;
   readonly matchmaker: BattleMatchmaker;
   readonly sessions: BattleSessionStore;
+  readonly economy: BattleEconomy;
   readonly notifyLaunch: (userId: string, payload: BattleLaunchNotify) => void;
 }
 
@@ -99,10 +101,16 @@ function handleEnqueue(
   }
   const { launch } = outcome;
   session.note(`mode=${launch.modeName}, mission=${launch.missionName}, mrank=${launch.minMrank}..${launch.maxMrank}`);
+  const playerVehicles = new Set([
+    ...slotVehicles,
+    ...launch.extraBattleSlots.map((slot) => slot.unitName),
+    ...Object.values(launch.randomUnits).flat(),
+  ]);
+  const awards = deps.economy.bannerParams(playerVehicles, economyDifficulty(modes[0]!.declaration.difficulty));
   setImmediate(() => {
     if (!deps.sessions.isPending(userId, launch.sessionId)) return;
     deps.sessions.clearPending(userId, launch.sessionId);
-    deps.notifyLaunch(userId, battleLaunchNotify(launch));
+    deps.notifyLaunch(userId, battleLaunchNotify(launch, awards));
   });
   return {};
 }

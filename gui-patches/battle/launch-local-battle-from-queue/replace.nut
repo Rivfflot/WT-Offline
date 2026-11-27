@@ -22,7 +22,7 @@ function onWtoBattleNotify(ev) {
   if (ev?.func != "launch" || isInFlight())
     return
   let DataBlock = require("DataBlock")
-  let { ndbWrite } = require("nestdb")
+  let { ndbWrite, ndbExists, ndbDelete } = require("nestdb")
   let guiMis = require("guiMission")
   let { set_game_mode } = require("mission")
   let { GM_DOMINATION } = require("%globalScripts/gameModeNativeConsts.nut")
@@ -38,6 +38,8 @@ function onWtoBattleNotify(ev) {
   notifyQueueLeave({})
   destroySessionScripted("on start wto local battle")
   ndbWrite(["wto", "activeBattle"], ev.battle)
+  if (ndbExists(["wto", "battleLog"]))
+    ndbDelete(["wto", "battleLog"])
   invalidateCrewsList(true)
 
   let misBlk = wtoBlkFromWire(DataBlock(), ev.mission)

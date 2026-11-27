@@ -1,75 +1,88 @@
 /**
- * Post-battle settlement rules (`cln_wto_finish_battle`):
- * - Resolves battle win/loss (direct outcome when finished, weighted ticket + kill ratio on
- *   early leave).
- * - Applies offline multipliers (`tuning/battle.jsonc`) to Silver Lions, Free RP, Modification
- *   RP, and Vehicle RP, runs `autoRefillWeapons` equipment top-ups, and appends the full
- *   `EULT_SESSION_RESULT` battle mail log.
+ * Post-battle settlement (`cln_wto_finish_battle`): prices the reported battle (battle-rewards.ts),
+ * pays Silver Lions and free Research Points, invests the vehicles' Research Points, credits crew
+ * skill points, refills equipment when the player has it enabled, and appends the
+ * `EULT_SESSION_RESULT` log that carries the debriefing table back to the client.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
 import { stockAndRefillEquipment } from '../modifications/ammo-refill.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { isAutoRefillWeaponsEnabled } from '../profile/profile-client-settings.ts';
+import { addEarnedSkillPoints } from '../profile/profile-crew-skills.ts';
+import { crewForVehicleInCountry } from '../profile/profile-crews.ts';
 import { addSilverLions, balanceOf, pay } from '../profile/profile-currency.ts';
+import { remainingPremiumDays } from '../profile/profile-entitlements.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
+import { ownsModification } from '../profile/profile-modifications.ts';
 import { addFreeResearchPoints } from '../profile/profile-research-points.ts';
+import { serverTimeNow } from '../profile/server-time.ts';
 import type { ResearchRules } from '../research/research-rules.ts';
+import { debriefingTable, type BranchInvestment, type ModuleInvestment } from './battle-debriefing.ts';
+import { economyDifficulty, type BattleEconomy } from './battle-economy.ts';
 import type { BattleReport } from './battle-report.ts';
-import { appendBattleResultLog, mergeEarnedRpItems } from './battle-result-log.ts';
+import { appendBattleResultLog, mergeEarnedRpItems, type EarnedRpItem } from './battle-result-log.ts';
+import { computeBattleRewards } from './battle-rewards.ts';
 import { collectEarnedBattleRp } from './battle-rp-investment.ts';
 import type { BattleSession } from './battle-session-store.ts';
-import type { BattleTuning } from './battle-tuning.ts';
 
-export type { BattleOutcomeKind, BattleReport, VehicleBattleStats } from './battle-report.ts';
+/** Talisman modification name (scripts/airinfo.nut shopIsModificationEnabled(unit, "premExpMul")). */
+const TALISMAN = 'premExpMul';
 
 export interface BattleSettlementDeps {
   readonly research: ResearchRules;
   readonly equipment: EquipmentCatalogue;
   readonly crew: CrewSkillCatalogue;
-  readonly tuning: BattleTuning;
+  readonly economy: BattleEconomy;
 }
 
-export function settleBattle(
-  profile: BlkBlock,
-  report: BattleReport,
-  session: BattleSession,
-  deps: BattleSettlementDeps,
-): void {
-  const win = resolveWin(report, deps.tuning);
-  const slMul = deps.tuning.rewardMultiplierSilverLions;
-  const rpMul = deps.tuning.rewardMultiplierResearchPoints;
-
-  const earnedSilverLions = scaleNonNegative(report.wpTotal, slMul);
-  const friendlyFirePenalty = report.wpTeamKills !== 0
-    ? -scaleNonNegative(Math.abs(report.wpTeamKills), slMul)
-    : 0;
-  const baseTotalRp = Math.max(
-    report.expTotal,
-    report.vehicles.reduce((sum, vehicle) => sum + Math.max(0, vehicle.expTotal), 0),
-  );
-  const earnedTotalRp = scaleNonNegative(baseTotalRp, rpMul);
-  const earnedFreeRp = scaleNonNegative(report.expFree > 0 ? report.expFree : baseTotalRp, rpMul);
-
-  applyNetSilverLions(profile, earnedSilverLions + friendlyFirePenalty);
-  if (earnedFreeRp > 0) addFreeResearchPoints(profile, earnedFreeRp);
-
-  const weaponRefillSl = refillOwnedEquipment(profile, deps.equipment);
-  const rpItems = collectEarnedBattleRp(profile, report, session, deps, rpMul, earnedTotalRp);
-  const country = report.country.startsWith('country_') ? report.country : session.country;
-  appendBattleResultLog(profile, session, {
-    win,
-    country,
-    wpEarned: earnedSilverLions,
-    xpEarned: earnedTotalRp,
-    activity: clampActivity(report.activity),
-    slMul,
-    rpMul,
-    weaponRefillSl,
-    friendlyFirePenalty,
-    report,
-    rpItems: mergeEarnedRpItems(rpItems),
+export function settleBattle(profile: BlkBlock, report: BattleReport, session: BattleSession, deps: BattleSettlementDeps): void {
+  const difficulty = economyDifficulty(session.difficulty);
+  const rewards = computeBattleRewards(report, deps.economy, {
+    difficulty,
+    economicName: session.economicName,
+    premiumAccount: remainingPremiumDays(profile, serverTimeNow()) > 0,
+    hasTalisman: (vehicle) => deps.economy.isPremiumVehicle(vehicle) || ownsModification(profile, vehicle, TALISMAN),
   });
+
+  applyNetSilverLions(profile, rewards.wpTotal);
+  if (rewards.expFree > 0) addFreeResearchPoints(profile, rewards.expFree);
+  const crewExpMul = deps.economy.data.crewExpMul[difficulty];
+  for (const vehicle of rewards.vehicles) {
+    const crew = crewForVehicleInCountry(profile, session.country, vehicle.vehicle);
+    if (crew && vehicle.expTotal > 0) addEarnedSkillPoints(crew, vehicle.expTotal * crewExpMul);
+  }
+  const weaponRefillSl = refillOwnedEquipment(profile, deps.equipment);
+  const rpItems = collectEarnedBattleRp(
+    profile,
+    rewards.vehicles.map((vehicle) => ({ vehicle: vehicle.vehicle, rp: vehicle.expTotal })),
+    session,
+    deps,
+  );
+  const debriefing = debriefingTable('wtoDebriefing', rewards, investmentsOf(rpItems, deps.research));
+  appendBattleResultLog(profile, session, {
+    country: session.country.startsWith('country_') ? session.country : `country_${session.country}`,
+    rewards,
+    weaponRefillSl,
+    usedSpares: report.usedSpares,
+    rpItems: mergeEarnedRpItems(rpItems),
+    debriefing,
+  });
+}
+
+function investmentsOf(items: readonly EarnedRpItem[], research: ResearchRules): { modules: ModuleInvestment[]; branches: BranchInvestment[] } {
+  const modules: ModuleInvestment[] = [];
+  const branches: BranchInvestment[] = [];
+  for (const item of items) {
+    if (item.rp <= 0) continue;
+    if (item.modification) {
+      modules.push({ vehicle: item.unit, module: item.modification, rp: item.rp });
+      continue;
+    }
+    const type = research.techTree.vehicle(item.unit)?.type;
+    if (type) branches.push({ type, unit: item.unit, rp: item.rp });
+  }
+  return { modules, branches };
 }
 
 function applyNetSilverLions(profile: BlkBlock, netDelta: number): void {
@@ -90,28 +103,4 @@ function refillOwnedEquipment(profile: BlkBlock, catalogue: EquipmentCatalogue):
     if (eq) totalSpent += stockAndRefillEquipment(profile, eq, true).silverLionsSpent;
   }
   return totalSpent;
-}
-
-function resolveWin(report: BattleReport, tuning: BattleTuning): boolean {
-  if (report.outcome === 'win') return true;
-  if (report.outcome === 'lose') return false;
-  const isTeamB = report.localTeam === 2;
-  const myTickets = Math.max(0, isTeamB ? report.teamBScore : report.teamAScore);
-  const enemyTickets = Math.max(0, isTeamB ? report.teamAScore : report.teamBScore);
-  const myKills = Math.max(0, isTeamB ? report.teamBKills : report.teamAKills);
-  const enemyKills = Math.max(0, isTeamB ? report.teamAKills : report.teamBKills);
-  const ticketShare = myTickets + enemyTickets > 0 ? myTickets / (myTickets + enemyTickets) : 0.5;
-  const killShare = myKills + enemyKills > 0 ? myKills / (myKills + enemyKills) : 0.5;
-  const totalWeight = tuning.earlyLeaveTicketWeight + tuning.earlyLeaveKillWeight;
-  return (ticketShare * tuning.earlyLeaveTicketWeight + killShare * tuning.earlyLeaveKillWeight) / totalWeight >= 0.5;
-}
-
-function scaleNonNegative(base: number, multiplier: number): number {
-  if (!Number.isFinite(base) || base <= 0) return 0;
-  return Math.min(0x7fffffff, Math.max(0, Math.round(base * multiplier)));
-}
-
-function clampActivity(activity: number): number {
-  if (!Number.isFinite(activity)) return 0;
-  return Math.min(1, Math.max(0, activity));
 }

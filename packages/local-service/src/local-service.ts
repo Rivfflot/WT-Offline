@@ -4,6 +4,7 @@
  */
 import type { Server } from 'node:net';
 import { AccountStore } from './accounts/account-store.ts';
+import { BattleEconomy } from './battle/battle-economy.ts';
 import { BattleMatchmaker } from './battle/battle-matchmaker.ts';
 import { BattleSessionStore } from './battle/battle-session-store.ts';
 import { actionTable } from './char/actions/action-table.ts';
@@ -13,6 +14,7 @@ import { CloudSettingsStore } from './cloud-settings/cloud-settings-store.ts';
 import { CrewSkillCatalogue } from './crew/crew-skill-rules.ts';
 import { DecorShop } from './decor/decor-purchase.ts';
 import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
+import { battleEconomy } from './game-data/datasets/battle-economy.ts';
 import { battleSpawnRules } from './game-data/datasets/battle-spawn-rules.ts';
 import { clanEconomy } from './game-data/datasets/clan-economy.ts';
 import { crewSkillData } from './game-data/datasets/crew-skills.ts';
@@ -80,6 +82,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const cloudSettings = new CloudSettingsStore(options.dataFolder);
   const vehicles = datasets.load(vehicleCatalogue);
   const spawnRules = datasets.load(battleSpawnRules);
+  const economyData = datasets.load(battleEconomy);
   const decals = datasets.load(decalTextures);
   const labels = datasets.load(uiLabels);
   const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
@@ -97,6 +100,12 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const notifyInventoryChanged = () => matching?.broadcastNotify('mrpc.generic_notify', { from: 'inventory', func: 'changed' });
   const battleSessions = new BattleSessionStore(tuning.limits.battleSessionsKept);
   const battleMatchmaker = new BattleMatchmaker(gameModes, vehicles, battleSessions, tuning.battle, spawnRules);
+  const economy = new BattleEconomy(
+    economyData,
+    tuning.battleEconomy,
+    { silverLions: tuning.battle.rewardMultiplierSilverLions, researchPoints: tuning.battle.rewardMultiplierResearchPoints },
+    new Set(vehicles.filter((vehicle) => vehicle.goldenEagles > 0 || vehicle.premiumPack).map((vehicle) => vehicle.name)),
+  );
 
   const router = new Router([
     webUi,
@@ -112,7 +121,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
       ...catalogues,
       clans: { store: clans, economy: squadronEconomy },
       cloudSettings,
-      battle: { sessions: battleSessions, tuning: tuning.battle },
+      battle: { sessions: battleSessions, economy },
       notifyInventoryChanged,
     })),
     new DownloadableContentService(decals, options.gameFolder),
@@ -128,6 +137,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
         profiles,
         matchmaker: battleMatchmaker,
         sessions: battleSessions,
+        economy,
         notifyLaunch: (userId, payload) => matching?.notifyUser(userId, 'mrpc.generic_notify', payload),
       },
     }),

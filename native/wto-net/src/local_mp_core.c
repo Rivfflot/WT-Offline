@@ -280,7 +280,7 @@ void install_local_mp_hooks(void)
     if (!install_local_mp_player_hooks(text, text_size, p_do_respawn) ||
         !install_local_mp_loadout_hooks(text, text_size) ||
         !install_local_mp_action_hooks(text, text_size) ||
-        !install_local_mp_ledger_hooks(text, text_size, p_ground_dead) ||
+        !install_local_mp_award_hooks(text, text_size, p_ground_dead) ||
         !install_local_mp_kill_hooks(text, text_size, p_ground_dead) ||
         !install_local_mp_event_hooks(text, text_size)) {
         log_line("local_mp: one or more LocalMP subsystem hooks failed to initialize");

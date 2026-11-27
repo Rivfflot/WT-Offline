@@ -1,6 +1,7 @@
 // Offline battle session capacity, AI bot pool rules, nation coalitions, and post-battle multipliers.
 {
-  // Global post-battle Silver Lions and Research Points multipliers (1.0 matches stock rates).
+  // Offline multipliers on every battle reward, Silver Lions and Research Points (1.0 = the rates of
+  // tuning/battle-economy.jsonc and the game files).
   "rewardMultiplierSilverLions": 1.0,
   "rewardMultiplierResearchPoints": 1.0,
 
@@ -33,9 +34,5 @@
 
   // AI bot respawn limits per battle in multi-slot versus modes.
   "tankBotRespawns": 3,
-  "airBotRespawns": 2,
-
-  // Team win-inference weights when the player leaves while the battle is still running.
-  "earlyLeaveTicketWeight": 0.7,
-  "earlyLeaveKillWeight": 0.3
+  "airBotRespawns": 2
 }
