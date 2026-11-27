@@ -1,0 +1,23 @@
+// Always behave as if -crashpad-disable-upload was given: crash dumps stay on the machine.
+// Why the executable: the upload switch is read from the command line only.
+// Without it: a crash of a directly launched game uploads its dump to Gaijin.
+{
+  "id": "isolation/never-upload-crash-reports",
+  "title": "崩溃报告永远不上传，和带上原版启动参数 -crashpad-disable-upload 的效果相同",
+  "features": [
+    "A-不连 Gaijin"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 26,
+    "asm": [
+      "xor dl, dl",
+      "nop"
+    ],
+    "bytes": "30d290",
+    "expect_original": "0f94c2"
+  }
+}

@@ -1,0 +1,7 @@
+// The import name "WS2_32.dll" with its terminating zero, 11 bytes.
+// 2.61.0.37: unique hit at 0x7a4b090 (referenced by the import descriptor Name field).
+{
+  "method": "signature",
+  "section": ".rdata",
+  "pattern": "57 53 32 5f 33 32 2e 64 6c 6c 00"
+}

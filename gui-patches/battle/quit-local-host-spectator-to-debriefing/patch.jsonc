@@ -1,0 +1,19 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/quit-local-host-spectator-to-debriefing",
+  "title": "重生与观战界面在本地多人主机模式下退出任务时直接进入战后结算",
+  "file": "scripts/hud/starthud.nut",
+  "features": [
+    "K-战局任务加载",
+    "M-战后结算"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

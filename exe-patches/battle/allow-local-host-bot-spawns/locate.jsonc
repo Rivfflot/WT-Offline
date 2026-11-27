@@ -1,0 +1,8 @@
+// Masked signature of BotSystem::changeUnit from the spawn point check (call 0x111a010)
+// to the g_multiplayer null guard, 0x3c bytes; rip-relative and branch targets are wildcards.
+// 2.61.0.37: unique hit at 0x11b2c14, edited instruction at +38 (0x11b2c3a).
+{
+  "method": "signature",
+  "section": ".text",
+  "pattern": "48 8b 05 ?? ?? ?? ?? 48 8b 88 e0 03 00 00 48 8b 5c 24 20 48 89 da 4d 89 f0 e8 ?? ?? ?? ?? 84 c0 0f 84 ?? ?? ?? ?? 48 83 3d ?? ?? ?? ?? 00 0f 84 ?? ?? ?? ?? 48 8b 54 24 20"
+}

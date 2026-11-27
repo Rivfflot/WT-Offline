@@ -1,0 +1,28 @@
+// Clear libcurl's verifypeer and verifyhost bits when a connection copies its SSL settings.
+// Why the executable: dagor.http and yuplay2 requests ignore network.blk enableSslCertCheck.
+// Without it: redirected HTTPS requests (GJN purchases, item_info, redeem codes) fail the TLS handshake.
+{
+  "id": "online/accept-local-tls-certificate",
+  "title": "让客户端的 HTTPS 连接接受本地服务的自签证书",
+  "features": [
+    "A-不连 Gaijin",
+    "G-礼包商店",
+    "G-兑换码"
+  ],
+  "requires": [
+    "online/network-hook-library"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 82,
+    "asm": [
+      "and eax, -4",
+      "nop",
+      "nop"
+    ],
+    "bytes": "83e0fc9090",
+    "expect_original": "83e0fd09c8"
+  }
+}

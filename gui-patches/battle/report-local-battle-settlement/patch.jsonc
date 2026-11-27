@@ -1,0 +1,19 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/report-local-battle-settlement",
+  "title": "Report LocalMP debriefing statistics to local-service before opening DebriefingModal",
+  "file": "scripts/debriefing/debriefingmodal.nut",
+  "features": [
+    "battle-rewards",
+    "post-battle-settlement"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

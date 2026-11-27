@@ -1,0 +1,22 @@
+// Add a text-only payment option that purchases with YU2_PAY_NONE (no GJN charge).
+// Why the client: payMethodsCfg only lists four icon-only methods; a login bitmask cannot add a named option.
+// Without it: the in-game payment window offers no free offline purchase.
+{
+  "id": "online-shop/free-offline-payment-method",
+  "title": "游戏内支付方式窗口增加「老福爷付过了」免 GJN 直接购买选项",
+  "file": "scripts/onlineshop/onlinepurchase.nut",
+  "features": [
+    "G-货币",
+    "G-高级账户",
+    "G-礼包商店"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

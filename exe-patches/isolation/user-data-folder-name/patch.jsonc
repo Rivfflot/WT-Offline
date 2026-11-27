@@ -1,0 +1,23 @@
+// Rename the game from WarThunder to WTOffline, which moves every per-user data folder.
+// Why the executable: the engine derives Documents/AppData folders from this constant name.
+// Without it: the offline client reads and rewrites the retail client's settings.
+{
+  "id": "isolation/user-data-folder-name",
+  "title": "把游戏名从 WarThunder 改成 WTOffline，让离线版的用户数据目录和正版分开",
+  "features": [
+    "A-与正版隔离"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 1,
+    "data": {
+      "encoding": "ascii",
+      "text": "WTOffline"
+    },
+    "bytes": "57544f66666c696e6500",
+    "expect_original": "5761725468756e646572"
+  }
+}

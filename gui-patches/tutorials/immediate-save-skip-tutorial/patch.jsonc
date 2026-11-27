@@ -1,0 +1,20 @@
+// Save the tutorial opt-out immediately via save_profile(false).
+// Why the client: the stock callback waits 60 s before writing or sending anything to the service.
+// Without it: a crash within 60 s of ticking "do not ask again" brings the tutorial prompt back.
+{
+  "id": "tutorials/immediate-save-skip-tutorial",
+  "title": "新手教程询问窗勾选「不再询问」后立即落盘保存",
+  "file": "scripts/tutorials/nexttutorialhandler.nut",
+  "features": [
+    "A-新手流程"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/allow-local-host-bot-spawns",
+  "title": "允许本地多人主机模式下 BotSystem 为双方 AI 槽位刷出载具",
+  "features": [
+    "L-AI出车"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 38,
+    "asm": [
+      "jmp 0x514",
+      "nop",
+      "nop",
+      "nop",
+      "nop",
+      "nop",
+      "nop",
+      "nop",
+      "nop",
+      "nop"
+    ],
+    "bytes": "e90f050000909090909090909090",
+    "expect_original": "48833d6e109d06000f8406050000"
+  }
+}

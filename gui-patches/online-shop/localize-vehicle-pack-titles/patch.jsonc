@@ -1,0 +1,20 @@
+// Use the catalogue title for offline vehicle packs in the current game language.
+// Why the client: the localization tables have no entries for locally generated pack ids.
+// Without it: vehicle pack receipts show raw localization keys.
+{
+  "id": "online-shop/localize-vehicle-pack-titles",
+  "title": "Display localized titles for offline vehicle packs",
+  "file": "scripts/onlineshop/entitlements.nut",
+  "features": [
+    "G-Store"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

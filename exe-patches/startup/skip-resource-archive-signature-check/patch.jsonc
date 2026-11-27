@@ -1,0 +1,23 @@
+// Make the resource archive signature check return success.
+// Why the executable: rebuilt archives cannot carry a Gaijin signature and are refused at mount time.
+// Without it: the rebuilt char.vromfs.bin is not mounted and the client never learns the local addresses.
+{
+  "id": "startup/skip-resource-archive-signature-check",
+  "title": "让资源包签名校验直接返回通过",
+  "features": [
+    "A-离线启动"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 0,
+    "asm": [
+      "mov al, 1",
+      "ret"
+    ],
+    "bytes": "b001c3",
+    "expect_original": "415741"
+  }
+}

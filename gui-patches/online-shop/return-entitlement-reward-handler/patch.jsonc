@@ -1,0 +1,21 @@
+// Accept a grant override for saved purchases and return the opened handler.
+// Why the client: the stock function neither takes the saved grant nor reports whether the window opened.
+// Without it: callers cannot tell a shown receipt from an unavailable one.
+{
+  "id": "online-shop/return-entitlement-reward-handler",
+  "title": "Open a receipt using the persisted grant",
+  "file": "scripts/onlineshop/entitlementrewardwnd.nut",
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

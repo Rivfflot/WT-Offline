@@ -10,6 +10,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { singleVehiclePackId, stableGuid, type BlkBlock } from '@wto/blk';
+import { parseJsonc } from '@wto/jsonc';
 import { readPackBlk } from '../pack-edit.ts';
 
 export const WPCOST_PATH = 'config/wpcost.blk';
@@ -25,11 +26,17 @@ function giftVehicles(wpcost: BlkBlock): string[] {
   return wpcost.blocks.filter((unit) => unit.params.some((param) => param.name === 'gift')).map((unit) => unit.name);
 }
 
-/** Pack ids of `multiVehiclePacks` in tuning/store.jsonc (a plain scan; the file is JSON with comments). */
+/** Pack ids of `vehiclePacks.multiVehiclePacks` in tuning/store.jsonc. */
 function multiVehiclePackIds(storeTuningPath: string): string[] {
   if (!existsSync(storeTuningPath)) return [];
-  const text = readFileSync(storeTuningPath, 'utf8');
-  const start = text.indexOf('"multiVehiclePacks"');
-  if (start < 0) return [];
-  return [...text.slice(start).matchAll(/"id"\s*:\s*"([^"]+)"/g)].map((match) => match[1]!);
+  const tuning = parseJsonc(readFileSync(storeTuningPath, 'utf8')) as {
+    readonly vehiclePacks?: { readonly multiVehiclePacks?: ReadonlyArray<{ readonly id?: unknown }> };
+  };
+  const packs = tuning.vehiclePacks?.multiVehiclePacks ?? [];
+  return packs.map((pack, index) => {
+    if (typeof pack.id !== 'string' || pack.id === '') {
+      throw new Error(`${storeTuningPath}: vehiclePacks.multiVehiclePacks[${index}].id must be a non-empty string`);
+    }
+    return pack.id;
+  });
 }

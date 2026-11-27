@@ -1,0 +1,19 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/quit-local-host-to-debriefing",
+  "title": "局内菜单在本地多人主机模式下显示常规随机战退局提示并直接进入战后结算",
+  "file": "scripts/flightmenu/flightmenu.nut",
+  "features": [
+    "K-战局任务加载",
+    "M-战后结算"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+// Import wto_ws.dll instead of WS2_32.dll; it forwards every export and redirects lookups and connections.
+// Why the executable: many Gaijin addresses, ports and schemes are constants with no configuration entry.
+// Without it: hard-coded https endpoints try the real internet and purchases/redeem codes never reach the local service.
+{
+  "id": "online/network-hook-library",
+  "title": "让游戏加载离线版的网络钩子库 wto_ws.dll（代替直接加载 WS2_32.dll），把所有联网都接到本地服务",
+  "features": [
+    "A-不连 Gaijin",
+    "A-与正版隔离",
+    "G-礼包商店",
+    "G-兑换码"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 0,
+    "data": {
+      "encoding": "ascii",
+      "text": "wto_ws.dll"
+    },
+    "bytes": "77746f5f77732e646c6c00",
+    "expect_original": "5753325f33322e646c6c00"
+  }
+}

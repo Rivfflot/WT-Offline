@@ -1,0 +1,7 @@
+// The wide string L"Software\Gaijin\WarThunder" with its terminating zero, 54 bytes.
+// 2.61.0.37: unique hit at 0x7a39c4e.
+{
+  "method": "signature",
+  "section": ".rdata",
+  "pattern": "53 00 6f 00 66 00 74 00 77 00 61 00 72 00 65 00 5c 00 47 00 61 00 69 00 6a 00 69 00 6e 00 5c 00 57 00 61 00 72 00 54 00 68 00 75 00 6e 00 64 00 65 00 72 00 00 00"
+}

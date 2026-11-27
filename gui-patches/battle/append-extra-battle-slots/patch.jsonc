@@ -1,0 +1,19 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/append-extra-battle-slots",
+  "title": "Append session killstreak aircraft and random-spawn vehicles to in-battle crew list",
+  "file": "scripts/slotbar/crewslist.nut",
+  "features": [
+    "J-本地对局",
+    "K-战局任务加载"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

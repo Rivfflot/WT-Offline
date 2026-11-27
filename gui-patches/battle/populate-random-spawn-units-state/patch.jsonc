@@ -1,0 +1,19 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/populate-random-spawn-units-state",
+  "title": "Populate local player's random_units state block in LocalMP sessions",
+  "file": "scripts/miscustomrules/rulebase.nut",
+  "features": [
+    "J-本地对局",
+    "K-战局任务加载"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

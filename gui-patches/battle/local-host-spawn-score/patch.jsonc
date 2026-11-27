@@ -1,0 +1,18 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/local-host-spawn-score",
+  "title": "Register missing LocalMP host spawn-point callbacks and preserve persistent costs",
+  "file": "scripts/respawn/respawnstate.nut",
+  "features": [
+    "K-战局任务加载"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

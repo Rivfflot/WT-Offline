@@ -1,0 +1,18 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/ready-local-host-respawn",
+  "title": "本地多人主机模式下自动置位战局经济与出生点就绪状态以打开乘员组重生面板",
+  "file": "scripts/respawn/misloadingstate.nut",
+  "features": [
+    "K-战局任务加载"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

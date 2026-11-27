@@ -1,0 +1,20 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/launch-local-battle-from-queue",
+  "title": "Launch local authoritative multiplayer battle on queue notification",
+  "file": "scripts/matching/servicenotifications/match.nut",
+  "features": [
+    "battle-matchmaking",
+    "mission-launch",
+    "ai-bots"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

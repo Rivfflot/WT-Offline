@@ -1,0 +1,18 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/lineup-br-for-submodes",
+  "title": "多槽位预设模式下按整套可用出击阵容最高权重判定夜间战斗等附加子模式可用性",
+  "file": "scripts/events/secondgamemodesutils.nut",
+  "features": [
+    "J-对局模式目录与队列"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

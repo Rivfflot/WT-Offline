@@ -1,0 +1,24 @@
+// Always take the "-nobeac on the command line" branch, so BattlEye is never loaded.
+// Why the executable: the anti-cheat loader runs before any network request; no service can answer it.
+// Without it: launching aces.exe directly loads BattlEye and it tries to report to its servers.
+{
+  "id": "isolation/never-load-battleye",
+  "title": "反作弊 BattlEye 永远不加载，和带上原版启动参数 -nobeac 的效果相同",
+  "features": [
+    "A-与正版隔离",
+    "A-不连 Gaijin"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 74,
+    "asm": [
+      "nop",
+      "nop"
+    ],
+    "bytes": "9090",
+    "expect_original": "7421"
+  }
+}

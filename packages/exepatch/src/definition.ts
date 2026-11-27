@@ -2,18 +2,24 @@
  * Patch definitions as stored on disk, one directory per change to the program's behaviour,
  * under exe-patches/<domain>/<name>/:
  *
- *   patch.json    what the program does, what it does after the patch, why the executable
- *                 has to change, which features depend on it, and the bytes to write
- *   locate.json   how to find the site
+ *   patch.jsonc    id, title, features, required patches, the game versions it was verified
+ *                  on, and the bytes to write; comments explain the change and why the local
+ *                  service cannot provide it
+ *   locate.jsonc   how to find the site
  *
- * This code reads only what applying needs; the explanatory fields are for people.
+ * Unknown keys are rejected so that explanations stay in comments and in the patch notes
+ * instead of growing into data fields.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseJsonc } from '@wto/jsonc';
 import { DefinitionError } from './errors.ts';
 
-const PATCH_FILE = 'patch.json';
-const LOCATE_FILE = 'locate.json';
+const PATCH_FILE = 'patch.jsonc';
+const LOCATE_FILE = 'locate.jsonc';
+const PATCH_KEYS = new Set(['id', 'title', 'features', 'requires', 'verified_on', 'edit']);
+const EDIT_KEYS = new Set(['offset', 'asm', 'data', 'bytes', 'expect_original']);
+const LOCATE_KEYS = new Set(['method', 'section', 'pattern']);
 
 export interface PatchEdit {
   /** Distance from the located site to the first byte written. */
@@ -32,6 +38,7 @@ export interface PatchDefinition {
   readonly title: string;
   readonly features: readonly string[];
   readonly requires: readonly string[];
+  readonly verifiedOn: readonly string[];
   readonly edit: PatchEdit;
   readonly locate: LocateSpec;
   readonly directory: string;
@@ -57,16 +64,22 @@ function findDefinitionDirectories(root: string): string[] {
 }
 
 function readDefinition(directory: string): PatchDefinition {
-  const patch = readJson(join(directory, PATCH_FILE));
-  const locate = readJson(join(directory, LOCATE_FILE));
   const where = join(directory, PATCH_FILE);
+  const locateWhere = join(directory, LOCATE_FILE);
+  const patch = readJson(where);
+  const locate = readJson(locateWhere);
+  rejectUnknownKeys(patch, PATCH_KEYS, where);
+  rejectUnknownKeys(locate, LOCATE_KEYS, locateWhere);
   if (typeof patch.id !== 'string' || typeof patch.title !== 'string') throw new DefinitionError(`${where}: needs string "id" and "title"`);
-  if (typeof locate.method !== 'string') throw new DefinitionError(`${join(directory, LOCATE_FILE)}: needs a string "method"`);
+  if (typeof locate.method !== 'string') throw new DefinitionError(`${locateWhere}: needs a string "method"`);
+  const verifiedOn = stringList(patch.verified_on, where, 'verified_on');
+  if (verifiedOn.length === 0) throw new DefinitionError(`${where}: "verified_on" must name at least one game version`);
   return {
     id: patch.id,
     title: patch.title,
     features: stringList(patch.features, where, 'features'),
     requires: stringList(patch.requires, where, 'requires'),
+    verifiedOn,
     edit: readEdit(patch.edit, where),
     locate: locate as LocateSpec,
     directory,
@@ -76,6 +89,7 @@ function readDefinition(directory: string): PatchDefinition {
 function readEdit(raw: unknown, where: string): PatchEdit {
   if (!raw || typeof raw !== 'object') throw new DefinitionError(`${where}: "edit" must be an object`);
   const edit = raw as Record<string, unknown>;
+  rejectUnknownKeys(edit, EDIT_KEYS, `${where} edit`);
   const payload = hexBytes(edit.bytes, where, 'bytes');
   const expectOriginal = hexBytes(edit.expect_original, where, 'expect_original');
   if (payload.length !== expectOriginal.length) {
@@ -100,12 +114,19 @@ function stringList(value: unknown, where: string, key: string): string[] {
 function readJson(path: string): Record<string, unknown> {
   let data: unknown;
   try {
-    data = JSON.parse(readFileSync(path, 'utf-8'));
+    data = parseJsonc(readFileSync(path, 'utf-8'));
   } catch (error) {
     throw new DefinitionError(`${path}: ${(error as Error).message}`);
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new DefinitionError(`${path}: expected a JSON object`);
   return data as Record<string, unknown>;
+}
+
+function rejectUnknownKeys(object: Record<string, unknown>, allowed: ReadonlySet<string>, where: string): void {
+  const unknown = Object.keys(object).filter((key) => !allowed.has(key));
+  if (unknown.length) {
+    throw new DefinitionError(`${where}: unknown key(s) ${unknown.join(', ')}; explanations belong in comments or the patch notes`);
+  }
 }
 
 function isFile(path: string): boolean {

@@ -1,0 +1,3 @@
+  let entitlementRewards = {}
+  let purchaseReceipts = []
+

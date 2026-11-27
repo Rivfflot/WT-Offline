@@ -1,0 +1,20 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/allow-local-host-player-respawn",
+  "title": "允许本地多人主机模式下人类玩家在对战模式（GM_DOMINATION 等）中正常刷出载具参战",
+  "features": [
+    "K-战局任务加载"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 49,
+    "asm": [
+      "jmp 0x37"
+    ],
+    "bytes": "eb35",
+    "expect_original": "7235"
+  }
+}

@@ -1,0 +1,19 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/pass-spawn-modifications-blk",
+  "title": "Pass enabled modifications, spaded extra-slot loadout, and unit reward rates on LocalMP spawn",
+  "file": "scripts/respawn/respawn.nut",
+  "features": [
+    "modifications-loadout",
+    "local-battle"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

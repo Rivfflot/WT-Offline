@@ -1,0 +1,3 @@
+  function onDestroy() {
+    this.popCloseFunc()
+  }

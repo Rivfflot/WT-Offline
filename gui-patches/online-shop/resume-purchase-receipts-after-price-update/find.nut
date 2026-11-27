@@ -1,0 +1,2 @@
+  UpdateGamercard = @(_p) checkNewNotificationUserlogs()
+})

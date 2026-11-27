@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseJsonc } from './jsonc.ts';
+import { parseJsonc } from '@wto/jsonc';
 import { TuningError, TuningReader } from './tuning-reader.ts';
 
 const DEFAULTS_FOLDER = fileURLToPath(new URL('../../tuning/', import.meta.url));

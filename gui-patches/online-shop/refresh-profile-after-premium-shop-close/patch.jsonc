@@ -1,0 +1,21 @@
+// Schedule a full profile update when the Premium Account shop closes.
+// Why the client: the shop can close without the focus transition that starts the stock refresh.
+// Without it: closing the Premium Account shop does not always refresh the profile.
+{
+  "id": "online-shop/refresh-profile-after-premium-shop-close",
+  "title": "Refresh the current profile after the Premium Account shop closes",
+  "file": "scripts/onlineshop/buypremiumhandler.nut",
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

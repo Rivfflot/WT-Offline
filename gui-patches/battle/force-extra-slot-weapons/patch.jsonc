@@ -1,0 +1,19 @@
+// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+{
+  "id": "battle/force-extra-slot-weapons",
+  "title": "Lock nuclear, strike-UCAV, and RandomSpawnUnits forced weapon presets in LocalMP",
+  "file": "scripts/miscustomrules/rulebase.nut",
+  "features": [
+    "D-改装件与挂载",
+    "J-本地对局"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}

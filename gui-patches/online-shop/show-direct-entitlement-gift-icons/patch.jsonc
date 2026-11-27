@@ -1,0 +1,21 @@
+// Use the entitlement gift resolver for the receipt icon list as well.
+// Why the client: a recorded Premium Account duration need not match a current product id.
+// Without it: receipt art omits awarded Premium Account days.
+{
+  "id": "online-shop/show-direct-entitlement-gift-icons",
+  "title": "Include awarded Premium Account days in the receipt icon list",
+  "file": "scripts/onlineshop/entitlementview.nut",
+  "features": [
+    "G-Store",
+    "G-Premium Account"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    }
+  ]
+}
