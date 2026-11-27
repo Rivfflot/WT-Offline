@@ -1,0 +1,26 @@
+// Count AI players in countActivePlayers, the player count that domination ticket bleed and the
+// battle's player-count rules use.
+// Why the exe: the stock count walks MPlayers with a filter that skips bots (MPlayer+0x1d8 bit 7,
+// "isBot"), because online battles have human players only; in a LocalMP battle the AI players take
+// the human players' places, so the filter would count the AI team as empty. The filter is an
+// immediate in the function; nothing outside it can change it.
+// Without it: the AI team counts as having no active players.
+{
+  "id": "battle/count-bots-as-active-players",
+  "title": "Count AI players as active players in LocalMP battles",
+  "features": [
+    "K-击杀、助攻、占点计分"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 24,
+    "asm": [
+      "or eax, 0x32"
+    ],
+    "bytes": "83c832",
+    "expect_original": "83c83a"
+  }
+}

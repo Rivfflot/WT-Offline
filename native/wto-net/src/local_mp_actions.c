@@ -1,7 +1,13 @@
 /*
- * LocalMP multi-nation team country lists (`team1_countries` / `team2_countries`),
- * MPChat / MPChatHost initialization, UCAV recon drone bridge, and active-player count
- * bridge for CTA ticket bleed rules.
+ * LocalMP multi-nation team country lists (`team1_countries` / `team2_countries`) and the
+ * in-battle chat objects of the host.
+ *
+ * Chat (2.61.0.37): when the host sends a message, chat_on_send (0x154f540) hands it to the host
+ * chat handler 0x133ba10 with Multiplayer+0x1f8 as its object instead of sending it to a server.
+ * The client never creates that object (a dedicated server does); the handler reads exactly two
+ * fields of it: [0] the Multiplayer and [1] an optional chat log writer, used only when non-null
+ * (0x133c40f). The host here gets that two-field object with no log writer, and its MPChat
+ * (Multiplayer+0x1f0) from the stock Multiplayer::initMPChat (0x5bd6a0).
  */
 #include "hooks.h"
 #include "hook_config.h"
@@ -17,14 +23,10 @@
 typedef uint8_t (__fastcall *MpConstructLocalFn)(uint8_t *mp, void *mis, void *chat_settings);
 typedef void (__fastcall *MpInitChatFn)(uint8_t *mp, void *chat_settings);
 typedef void *(__fastcall *DagmemAllocFn)(size_t size);
-typedef int64_t (__fastcall *UcavLaunchFn)(void *a1, void *a2, void *a3, void *a4);
-typedef int32_t (__fastcall *CountActivePlayersFn)(int32_t team, uint8_t include_connecting);
 
 static MpConstructLocalFn orig_mp_construct_local;
 static MpInitChatFn fn_mp_init_chat;
 static DagmemAllocFn fn_dagmem_alloc;
-static UcavLaunchFn orig_ucav_launch;
-static CountActivePlayersFn orig_count_active_players;
 
 static void clear_team_country_tab(uint8_t *tab)
 {
@@ -115,69 +117,10 @@ static uint8_t __fastcall hook_mp_construct_local(uint8_t *mp, void *mis, void *
             chat_host[0] = mp;
             chat_host[1] = NULL;
             *(void **)(mp + LMP_MP_MGR_OFF_CHAT_HOST) = chat_host;
+            log_line("local_mp: created the host chat object for LocalMP");
         }
     }
-    log_line("local_mp: initialized multi-nation bot teams and MPChat for LocalMP");
     return ok;
-}
-
-static int64_t __fastcall hook_ucav_launch(void *a1, void *a2, void *a3, void *a4)
-{
-    int64_t res;
-
-    if (!local_mp_is_host())
-        return orig_ucav_launch(a1, a2, a3, a4);
-
-    (*g_local_mp_multiplayer)[LMP_MP_MGR_OFF_IS_HOST] = 0;
-    res = orig_ucav_launch(a1, a2, a3, a4);
-    if (*g_local_mp_multiplayer != NULL)
-        (*g_local_mp_multiplayer)[LMP_MP_MGR_OFF_IS_HOST] = 1;
-    return res;
-}
-
-static int is_unit_alive_for_tickets(uint32_t eid)
-{
-    uint8_t *unit;
-
-    if (eid == 0 || g_lmp_get_unit_by_eid == NULL)
-        return 0;
-    unit = (uint8_t *)g_lmp_get_unit_by_eid(eid);
-    if (unit == NULL || *(uint16_t *)(unit + LMP_UNIT_OFF_BAIL_STATE) != 0)
-        return 0;
-    if (*(uint32_t *)(unit + LMP_UNIT_OFF_ALIVE_STATE) == 0 &&
-        *(uint16_t *)(unit + LMP_UNIT_OFF_TYPE) != LMP_UNIT_TYPE_HELICOPTER)
-        return 0;
-    return (*(uint32_t *)(unit + LMP_UNIT_OFF_DEAD_FLAGS) & LMP_UNIT_DEAD_FLAGS_MASK) == 0;
-}
-
-static int32_t __fastcall hook_count_active_players(int32_t team, uint8_t include_connecting)
-{
-    uint8_t **table;
-    uint32_t count;
-    uint32_t i;
-    int32_t alive = 0;
-
-    if (!local_mp_is_host())
-        return orig_count_active_players(team, include_connecting);
-
-    table = g_local_mp_player_table ? *g_local_mp_player_table : NULL;
-    count = g_local_mp_player_count ? *g_local_mp_player_count : 0;
-    if (table == NULL || count == 0)
-        return orig_count_active_players(team, include_connecting);
-
-    for (i = 0; i < count; i++) {
-        uint8_t *mp = table[i];
-        if (mp == NULL)
-            continue;
-        if ((*(uint32_t *)(mp + LMP_MP_OFF_FLAGS) & LMP_MP_FLAG_SPECTATOR_MASK) != 0)
-            continue;
-        if (team > 0 && mp[LMP_MP_OFF_TEAM] != (uint8_t)team)
-            continue;
-        if (is_unit_alive_for_tickets(*(uint32_t *)(mp + LMP_MP_OFF_UNIT_EID)) ||
-            is_unit_alive_for_tickets(*(uint32_t *)(mp + LMP_MP_OFF_SUPPORT_UNIT_EID)))
-            alive++;
-    }
-    return alive;
 }
 
 int install_local_mp_action_hooks(const uint8_t *text, size_t text_size)
@@ -185,21 +128,15 @@ int install_local_mp_action_hooks(const uint8_t *text, size_t text_size)
     uint8_t *p_construct = local_mp_scan_unique(text, text_size, "Multiplayer::constructLocalMP", LMP_SIG_MP_CONSTRUCT_LOCAL);
     uint8_t *p_init_chat = local_mp_scan_unique(text, text_size, "Multiplayer::initMPChat", LMP_SIG_MP_INIT_CHAT);
     uint8_t *p_set_from = local_mp_scan_unique(text, text_size, "DataBlock::setFrom", LMP_SIG_DATABLOCK_SET_FROM);
-    uint8_t *p_ucav = local_mp_scan_unique(text, text_size, "ucavLaunch", LMP_SIG_UCAV_LAUNCH);
-    uint8_t *p_count_active = local_mp_scan_unique(text, text_size, "countActivePlayers", LMP_SIG_COUNT_ACTIVE_PLAYERS);
 
-    if (!p_construct || !p_init_chat || !p_set_from || !p_ucav || !p_count_active)
+    if (!p_construct || !p_init_chat || !p_set_from)
         return 0;
     fn_mp_init_chat = (MpInitChatFn)p_init_chat;
     fn_dagmem_alloc = (DagmemAllocFn)local_mp_resolve_rip(p_set_from + 0x25, 1, 5);
 
     if (MH_CreateHook(p_construct, (void *)&hook_mp_construct_local, (void **)&orig_mp_construct_local) != MH_OK ||
-        MH_EnableHook(p_construct) != MH_OK ||
-        MH_CreateHook(p_ucav, (void *)&hook_ucav_launch, (void **)&orig_ucav_launch) != MH_OK ||
-        MH_EnableHook(p_ucav) != MH_OK ||
-        MH_CreateHook(p_count_active, (void *)&hook_count_active_players, (void **)&orig_count_active_players) != MH_OK ||
-        MH_EnableHook(p_count_active) != MH_OK) {
-        log_line("local_mp: failed to install action or active-player hooks");
+        MH_EnableHook(p_construct) != MH_OK) {
+        log_line("local_mp: failed to install the LocalMP construction hook");
         return 0;
     }
     return 1;

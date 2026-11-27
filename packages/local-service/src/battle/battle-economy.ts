@@ -11,7 +11,7 @@
  */
 import type { BattleEconomyData, EconomyDifficulty, VehicleEconomy } from '../game-data/datasets/battle-economy.ts';
 import type { ModeDifficulty } from '../game-modes/catalogue/game-mode-declaration.ts';
-import type { BattleEconomyTuning, ScoredEvent, VictimGroup } from './battle-economy-tuning.ts';
+import { SCORED_EVENTS, VICTIM_GROUPS, type BattleEconomyTuning, type ScoredEvent, type VictimGroup } from './battle-economy-tuning.ts';
 
 /** EXP_EVENT_* codes the LocalMP host reports (gui.vromfs.bin globalScripts/expEventConsts.nut). */
 export const ExpEvent = {
@@ -175,6 +175,23 @@ export class BattleEconomy {
       aiKillK: this.data.aiKillK,
       friendlyKillPenaltyMul: this.#tuning.friendlyKillPenaltyMul,
     };
+  }
+
+  /**
+   * The scoreboard score of each combat event, for the mission settings block customScoreParams
+   * that the native LocalMP bridge reads (native/wto-net/src/local_mp_scores.c lists the keys):
+   * the official mission scores of tuning/battle-economy.jsonc, and aiKillK for victims that are
+   * not players, as in the rewards.
+   */
+  missionScores(): Readonly<Record<string, number>> {
+    const scores: Record<string, number> = {};
+    for (const group of VICTIM_GROUPS) {
+      for (const event of SCORED_EVENTS) scores[`wtoScore_${event}_${group}`] = this.#tuning.eventScores[group][event];
+      scores[`wtoScore_capture_${group}`] = this.#tuning.captureZoneScore[group];
+    }
+    scores.wtoScore_damagePerPoint = this.#tuning.navalDamageScorePerPoint;
+    scores.wtoScore_aiMul = this.data.aiKillK;
+    return scores;
   }
 
   #score(code: number, group: VictimGroup): number | undefined {

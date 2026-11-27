@@ -1,0 +1,7 @@
+// Masked signature of countActivePlayers (prologue through the player filter mask), 0x1b bytes.
+// 2.61.0.37: unique hit at 0x11b9b60, edited instruction (or eax, 0x3a) at +24 (0x11b9b78).
+{
+  "method": "signature",
+  "section": ".text",
+  "pattern": "41 57 41 56 41 54 56 57 53 48 83 ec 38 89 cf 80 f2 01 0f b6 c2 c1 e0 0a 83 c8 3a"
+}

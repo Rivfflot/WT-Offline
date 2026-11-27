@@ -30,7 +30,12 @@ const VERSUS_SWITCHES: readonly string[] = [
   'allowSpare', 'isLimitedAmmo', 'allowUseArtillerySupport', 'isBotsAllowed', 'autoBalance',
 ];
 
-export function battleMissionSettings(plan: BattleLaunchPlan): BlkBlock {
+/**
+ * `scores`: the scoreboard score table (BattleEconomy.missionScores) for the native LocalMP bridge,
+ * written into the stock mission block customScoreParams, which the client copies into its
+ * MissionSettings without reading it (native/wto-net/src/local_mp_scores.c).
+ */
+export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<Record<string, number>>): BlkBlock {
   const settings = emptyBlock();
   copyMissionParams(settings, plan);
   if (plan.level !== undefined) setParam(settings, 'level', text(plan.level));
@@ -57,6 +62,8 @@ export function battleMissionSettings(plan: BattleLaunchPlan): BlkBlock {
   setParam(settings, 'maxBots', integer(plan.maxBots));
 
   addPersistentSpawnCosts(settings, plan.extraBattleSlots);
+  const scoreParams = ensureBlock(settings, 'customScoreParams');
+  for (const [name, value] of Object.entries(scores)) setParam(scoreParams, name, real(value));
   for (const name of ['ranks', 'forcedRanks']) {
     const ranks = ensureBlock(settings, name);
     setParam(ranks, 'min', integer(plan.minMrank));
@@ -128,4 +135,8 @@ function integer(value: number): BlkValue {
 
 function flag(value: boolean): BlkValue {
   return { type: 'bool', value };
+}
+
+function real(value: number): BlkValue {
+  return { type: 'real', value };
 }

@@ -3,8 +3,9 @@
  *
  * Hooks BOTH `IGroundModel::onBecameDead` (tanks, IFVs, SPAA, boats, ships, infantry)
  * and `onUnitDeadOnce` (aircraft & helicopters). All 31 bound MPlayer bots receive 1:1
- * PvP kill/death counters and battle score alongside the local player. Kills made by the
- * local player are also reported as facts through local_mp_report_award_event().
+ * PvP kill/death counters and battle score alongside the local player; the scores come from
+ * the mission settings (local_mp_scores.c). Kills made by the local player are also reported
+ * as facts through local_mp_report_award_event().
  */
 #include "hooks.h"
 #include "hook_config.h"
@@ -14,11 +15,6 @@
 #include "MinHook.h"
 
 #include <string.h>
-
-#define SCORE_PVP_KILL       200.0f
-#define SCORE_SEVERE_FINISH   40.0f
-#define SCORE_AI_UNIT_KILL    60.0f
-#define SCORE_DEATH           30.0f
 
 typedef void (__fastcall *MPlayerAddScoreFn)(uint8_t *mp, float delta, uint32_t event_id, uint8_t add_team);
 typedef void (__fastcall *NetMarkDirtyFn)(void *dirty_field, void *owner_obj, void *payload_ptr);
@@ -80,7 +76,10 @@ static void record_enemy_kill(uint8_t *killer_mp, uint8_t *victim, int is_pvp)
     int is_human = (utype == 0xeu);
     int own_sev = is_pvp && (is_air || is_ship) && is_same_severe_offender(victim, killer_mp);
     uint32_t ev = is_air ? LMP_EXP_EVENT_KILL : (is_human ? LMP_EXP_EVENT_KILL_HUMAN : LMP_EXP_EVENT_KILL_GROUND);
-    float pts = is_pvp ? (own_sev ? SCORE_SEVERE_FINISH : SCORE_PVP_KILL) : SCORE_AI_UNIT_KILL;
+    /* Finishing a unit the killer had already severely damaged adds what the kill is worth over
+     * the severe damage score the killer got then. */
+    float pts = local_mp_event_score("kill", victim, is_pvp) -
+        (own_sev ? local_mp_event_score("severeDamage", victim, is_pvp) : 0.0f);
 
     if (is_pvp) {
         local_mp_inc_mplayer_stat(killer_mp, is_air ? LMP_MP_OFF_KILLS : (is_ship ? LMP_MP_OFF_NAVAL_KILLS :
@@ -123,7 +122,6 @@ static void process_unit_death(uint8_t *victim, uint8_t *killer_mp, int32_t kill
 
     if (victim_mp != NULL) {
         local_mp_inc_mplayer_stat(victim_mp, LMP_MP_OFF_DEATHS);
-        local_mp_add_mplayer_score(victim_mp, SCORE_DEATH, LMP_EXP_EVENT_DEATH);
         local_mp_mark_mplayer_dirty(victim_mp);
     }
     if (!allow_kill_credit || killer_mp == NULL || killer_mp == victim_mp)
@@ -176,13 +174,6 @@ static void __fastcall hook_iground_on_became_dead(uint8_t *victim, int32_t p2)
             *(int64_t *)(victim + LMP_IGM_OFF_KILLER_UID) = *(int64_t *)(killer_mp + LMP_MP_OFF_USER_ID);
         }
         process_unit_death(victim, killer_mp, killer_army, allow_kill);
-    }
-    if (is_host && *g_local_mp_multiplayer != NULL) {
-        (*g_local_mp_multiplayer)[LMP_MP_MGR_OFF_IS_LOCAL_MP] = 0;
-        orig_iground_on_dead(victim, p2);
-        if (*g_local_mp_multiplayer != NULL)
-            (*g_local_mp_multiplayer)[LMP_MP_MGR_OFF_IS_LOCAL_MP] = 1;
-        return;
     }
     orig_iground_on_dead(victim, p2);
 }

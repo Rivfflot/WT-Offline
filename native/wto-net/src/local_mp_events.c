@@ -5,6 +5,7 @@
  * `IGroundModel::onBecameDead` calls both `IGroundModel::awardAssists` (`0x465540`) and
  * `Unit::awardAssists` (`0xe5b200` -> `dispatchAssist` `0x35beb0`); deduplicating `(victim, mp)`
  * per unit death ensures every assist across air, ground, and naval is credited strictly once.
+ * Scores come from the mission settings (local_mp_scores.c).
  */
 #include "hooks.h"
 #include "hook_config.h"
@@ -15,13 +16,6 @@
 
 #include <string.h>
 
-#define SCORE_SEVERE_DAMAGE     160.0f
-#define SCORE_PVP_ASSIST        100.0f
-#define SCORE_AI_UNIT_ASSIST     30.0f
-#define SCORE_CAPTURE_ZONE      300.0f
-#define SCORE_CRITICAL_HIT       50.0f
-#define SCORE_HIT                10.0f
-#define SCORE_NAVAL_DMG_FACTOR    0.08f
 #define MAX_OFFENDER_SNAP        64u
 #define MAX_ASSIST_DEDUP         64u
 
@@ -87,7 +81,7 @@ static void credit_assist_to_mplayer(uint8_t *mp, uint8_t *victim)
 
     if (mp == NULL || mp == victim_mp || !mark_assist_credited_once(victim, mp))
         return;
-    pts = victim_mp ? SCORE_PVP_ASSIST : SCORE_AI_UNIT_ASSIST;
+    pts = local_mp_event_score("assist", victim, victim_mp != NULL);
     local_mp_inc_mplayer_stat(mp, LMP_MP_OFF_ASSISTS);
     local_mp_add_mplayer_score(mp, pts, LMP_EXP_EVENT_ASSIST);
     local_mp_mark_mplayer_dirty(mp);
@@ -144,8 +138,10 @@ static void __fastcall hook_dispatch_capture_zone(int64_t uid, uint8_t *capturer
         if (mp == NULL && capturer_unit != NULL)
             mp = *(uint8_t **)(capturer_unit + LMP_UNIT_OFF_MPLAYER);
         if (mp != NULL) {
+            const uint8_t *own_unit = capturer_unit != NULL ? capturer_unit
+                : (g_lmp_get_unit_by_eid ? (const uint8_t *)g_lmp_get_unit_by_eid(*(uint32_t *)(mp + LMP_MP_OFF_UNIT_EID)) : NULL);
             local_mp_inc_mplayer_stat(mp, LMP_MP_OFF_CAPTURE_ZONE);
-            local_mp_add_mplayer_score(mp, SCORE_CAPTURE_ZONE, LMP_EXP_EVENT_CAPTURE_ZONE);
+            local_mp_add_mplayer_score(mp, local_mp_event_score("capture", own_unit, 1), LMP_EXP_EVENT_CAPTURE_ZONE);
             local_mp_mark_mplayer_dirty(mp);
             if (local_mp_is_local_mplayer(mp)) {
                 LocalMpAwardEvent award = { LMP_EXP_EVENT_CAPTURE_ZONE, NULL, 0, 0, NULL, 0 };
@@ -163,7 +159,8 @@ static void __fastcall hook_dispatch_hit_crit(
     if (local_mp_is_host() && !is_kill && victim != NULL) {
         uint8_t *mp = local_mp_find_mplayer(uid, offender ? offender[LMP_OFFENDER_OFF_PID] : 0xffu);
         if (mp != NULL && mp != *(uint8_t **)(victim + LMP_UNIT_OFF_MPLAYER)) {
-            float pts = is_crit ? SCORE_CRITICAL_HIT : SCORE_HIT;
+            float pts = local_mp_event_score(is_crit ? "criticalHit" : "hit", victim,
+                *(uint8_t **)(victim + LMP_UNIT_OFF_MPLAYER) != NULL);
             uint32_t ev = is_crit ? LMP_EXP_EVENT_CRITICAL_HIT : LMP_EXP_EVENT_HIT;
             local_mp_add_mplayer_score(mp, pts, ev);
             local_mp_mark_mplayer_dirty(mp);
@@ -190,7 +187,7 @@ static void __fastcall hook_dispatch_severe_damage(int64_t uid, uint8_t *victim,
                 int is_air = (utype == 0u || utype == 0xdu);
                 if (is_air) local_mp_inc_mplayer_stat(mp, LMP_MP_OFF_AIR_SEVERE_DMG);
                 else if (utype == 5u) local_mp_inc_mplayer_stat(mp, LMP_MP_OFF_SHIP_SEVERE_DMG);
-                local_mp_add_mplayer_score(mp, SCORE_SEVERE_DAMAGE, LMP_EXP_EVENT_SEVERE_DAMAGE);
+                local_mp_add_mplayer_score(mp, local_mp_event_score("severeDamage", victim, 1), LMP_EXP_EVENT_SEVERE_DAMAGE);
                 local_mp_mark_mplayer_dirty(mp);
                 if (local_mp_is_local_mplayer(mp)) {
                     LocalMpAwardEvent award = { LMP_EXP_EVENT_SEVERE_DAMAGE, victim, 1, 0, NULL, 0 };
@@ -210,7 +207,7 @@ static void __fastcall hook_dispatch_naval_damage(int64_t uid, uint8_t *victim, 
             uint8_t *mp = local_mp_find_mplayer(uid, offender[LMP_OFFENDER_OFF_PID]);
             if (mp != NULL) {
                 int32_t add_dmg = (int32_t)(award_dmg + 0.5f);
-                float pts = award_dmg * SCORE_NAVAL_DMG_FACTOR;
+                float pts = award_dmg * local_mp_score_param("wtoScore_damagePerPoint");
                 if (add_dmg > 0) *(int32_t *)(mp + LMP_MP_OFF_AWARD_DAMAGE) += add_dmg;
                 if (pts >= 1.0f) local_mp_add_mplayer_score(mp, pts, LMP_EXP_EVENT_UNIT_DAMAGE);
                 local_mp_mark_mplayer_dirty(mp);

@@ -32,11 +32,15 @@ export interface BattleLaunchNotify extends Record<string, unknown> {
   readonly battle: Readonly<Record<string, unknown>>;
 }
 
-export function battleLaunchNotify(plan: BattleLaunchPlan, awards: BannerParams): BattleLaunchNotify {
+export function battleLaunchNotify(
+  plan: BattleLaunchPlan,
+  awards: BannerParams,
+  scores: Readonly<Record<string, number>>,
+): BattleLaunchNotify {
   return {
     from: 'wto_battle',
     func: 'launch',
-    mission: toWire(battleMissionSettings(plan)),
+    mission: toWire(battleMissionSettings(plan, scores)),
     lobby: {
       game_mode_id: plan.modeId,
       game_mode_name: plan.modeName,

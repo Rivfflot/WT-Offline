@@ -110,7 +110,7 @@ function handleEnqueue(
   setImmediate(() => {
     if (!deps.sessions.isPending(userId, launch.sessionId)) return;
     deps.sessions.clearPending(userId, launch.sessionId);
-    deps.notifyLaunch(userId, battleLaunchNotify(launch, awards));
+    deps.notifyLaunch(userId, battleLaunchNotify(launch, awards, deps.economy.missionScores()));
   });
   return {};
 }

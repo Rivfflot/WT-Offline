@@ -1,0 +1,25 @@
+// Let the LocalMP host launch a UCAV (the light tank recon drone and the strike UCAV) from its vehicle.
+// Why the exe: ucavLaunch returns at once when g_multiplayer->isHost is set, because on a dedicated
+// server the launch is handled by server code that the client build does not contain; a LocalMP host
+// is that server. Nothing outside the function decides it.
+// Without it: pressing the drone key on a LocalMP host does nothing.
+{
+  "id": "battle/allow-local-host-ucav-launch",
+  "title": "Let a LocalMP host launch UCAVs",
+  "features": [
+    "K-侦察"
+  ],
+  "requires": [],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edit": {
+    "offset": 51,
+    "asm": [
+      "nop",
+      "nop"
+    ],
+    "bytes": "9090",
+    "expect_original": "753a"
+  }
+}

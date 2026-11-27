@@ -9,6 +9,9 @@
 //                     x eventScore / referenceScore(victim group)
 //   Research Points = eventScore x expMul(own vehicle) x RP class factor(victim)
 //   both x aiKillK when the victim is not a player.
+// The same mission scores (x aiKillK for non-player victims) are the scoreboard score: they go to
+// the client in the mission settings block customScoreParams (BattleEconomy.missionScores) and the
+// native LocalMP bridge adds them on the scoreboard.
 {
   // Destroyed-unit classes (warpoints.blk / rank.blk units{} keys) by victim group; any class not
   // listed counts as "ground".

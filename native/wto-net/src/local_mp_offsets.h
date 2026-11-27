@@ -22,7 +22,6 @@
 #define LMP_EXP_EVENT_CRITICAL_HIT      10u
 #define LMP_EXP_EVENT_HIT               13u
 #define LMP_EXP_EVENT_UNIT_DAMAGE       24u
-#define LMP_EXP_EVENT_DEATH             30u
 #define LMP_EXP_EVENT_SEVERE_DAMAGE     35u
 #define LMP_EXP_EVENT_KILL_HUMAN        39u
 #define LMP_EXP_EVENT_COUNT             45u
@@ -55,6 +54,9 @@
 #define LMP_MIS_OFF_ALLIES_COUNTRY      0x00d0u
 #define LMP_MIS_OFF_ARCADE_COUNTRY      0x01d0u
 #define LMP_MIS_OFF_CUSTOM_BOTS         0x0718u
+/* MissionSettings copy of the mission block customScoreParams (2.61.0.37 loader 0x12657a0 copies it at
+ * 0x126d762); the client never reads it, local_mp_scores.c reads the local service's score table there. */
+#define LMP_MIS_OFF_CUSTOM_SCORE_PARAMS 0x06d8u
 #define LMP_MATCH_INFO_OFF_TEAM         0x0004u
 
 /*
@@ -93,8 +95,6 @@
 #define LMP_MP_OFF_USED_SPARES_MASK     0x0520u
 #define LMP_MP_OFF_GUI_STATE            0x0640u
 #define LMP_MP_OFF_UNIT_EID             0x0850u
-#define LMP_MP_OFF_SUPPORT_UNIT_EID     0x0880u
-#define LMP_MP_FLAG_SPECTATOR_MASK      0x00020020u
 #define LMP_MP_OFF_SCORE                0x08f8u
 #define LMP_MP_OFF_KILLS                0x09d8u
 #define LMP_MP_OFF_TEAM_KILLS           0x09dau
@@ -124,16 +124,16 @@
  * @anchor "setMyPlayer uid:%i eid:%08x ptr:%p pid:%d (saved pid:%d)"
  * @anchor "IGroundModel__onBecameDead"
  */
-#define LMP_UNIT_OFF_ALIVE_STATE        0x0088u
 #define LMP_UNIT_OFF_TYPE               0x008cu
-#define LMP_UNIT_OFF_DEAD_FLAGS         0x0090u
 #define LMP_UNIT_OFF_SEVERE_IDX         0x06b0u
 #define LMP_UNIT_OFF_SEVERE_PID         0x06d0u
 #define LMP_UNIT_OFF_SEVERE_UID         0x0708u
-#define LMP_UNIT_OFF_BAIL_STATE         0x0f90u
 #define LMP_UNIT_OFF_MPLAYER            0x0f98u
-#define LMP_UNIT_DEAD_FLAGS_MASK        0x01000014u
+/* Unit type at +0x8c (the stock scoreboard counters split kills by it, see local_mp_kills.c). */
+#define LMP_UNIT_TYPE_AIRCRAFT          0x0000u
+#define LMP_UNIT_TYPE_SHIP              0x0005u
 #define LMP_UNIT_TYPE_HELICOPTER        0x000du
+#define LMP_UNIT_TYPE_HUMAN             0x000eu
 #define LMP_UNIT_OFF_ARMY               0x1010u
 #define LMP_UNIT_OFF_PID                0x1018u
 #define LMP_UNIT_OFF_INFO               0x1020u
@@ -242,6 +242,9 @@
 #define LMP_SIG_DATABLOCK_SET_FROM "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48 48 89 d7 48 89 ce 66 2e 0f 1f 84 00 00 00 00 00 b9 90 00 00 00 e8 ?? ?? ?? ?? 48 85 c0 75 ?? 48 8b 05 ?? ?? ?? ??"
 #define LMP_SIG_DATABLOCK_DTOR "41 57 41 56 41 54 56 57 53 48 83 ec 38 0f 29 74 24 20 48 8b 41 18"
 #define LMP_SIG_DATABLOCK_GET_STR "48 83 ec 28 4c 89 44 24 20 4c 8d 44 24 20 e8 ?? ?? ?? ?? 90 48 83 c4 28 c3 cc cc cc cc cc cc cc 41 57"
+/* float getReal(const DataBlock *, const char *name, float def): 2.61.0.37 wrapper 0x5445270 around
+ * DataBlock::getReal 0x30961a0 (the call MPlayer::addScore 0x59f2d0 uses for spawnScoreMultiplier). */
+#define LMP_SIG_DATABLOCK_GET_REAL "48 83 ec 28 f3 0f 11 54 24 24 4c 8d 44 24 24 e8 ?? ?? ?? ?? 90 48 83 c4 28 c3 cc cc cc cc cc cc 56 57 53 48 83 ec 30 48 89 d7 48 89 ce 48 8d 15"
 #define LMP_SIG_MP_CONSTRUCT_LOCAL "56 57 53 48 83 ec 60 48 89 ce 48 81 c1 f8 00 00 00 e8 ?? ?? ?? ?? 66 c7 46 60 01 01"
 #define LMP_SIG_MP_INIT_CHAT "41 57 41 56 41 54 56 57 53 48 83 ec 48 48 89 d7 48 89 ce 48 8b 05 ?? ?? ?? ?? 48 85 c0 74 ?? c6 00 01 48 8b 9e 00 02 00 00"
 #define LMP_SIG_IGROUND_AWARD_ASSISTS "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 01 00 00 44 0f 29 94 24 90 01 00 00 44 0f 29 8c 24 80 01 00 00 44 0f 29 84 24 70 01 00 00 0f 29 bc 24 60 01 00 00 0f 29 b4 24 50 01 00 00 48 89 ce 48 8b 01 48 8d 54 24 28 41 b0 01 ff 90 98 04 00 00"
@@ -254,7 +257,6 @@
 #define LMP_SIG_STR_HASH_FNV1 "41 56 56 57 53 49 89 d0 49 ba db 28 b4 a0 d1 7e 03 e7 48 83 fa 10 77 76"
 #define LMP_SIG_NAMEMAP_ADD_NAME_ID "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 38 44 89 cf 48 89 ce 80 79 4b 00"
 #define LMP_SIG_CREW_SKILLS_INIT "41 56 56 57 55 53 48 81 ec 90 00 00 00 0f 29 b4 24 80 00 00 00 0f 28 f3"
-#define LMP_SIG_UCAV_LAUNCH "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 18 02 00 00 0f 29 bc 24 00 02 00 00 0f 29 b4 24 f0 01 00 00 48 8b 05 ?? ?? ?? ??"
 #define LMP_SIG_IGROUND_ON_DEAD "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 01 00 00 44 0f 29 8c 24 90 01 00 00 44 0f 29 84 24 80 01 00 00 0f 29 bc 24 70 01 00 00 0f 29 b4 24 60 01 00 00 89 d3"
 #define LMP_SIG_ON_UNIT_DEAD_ONCE "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 98 01 00 00 44 0f 29 84 24 80 01 00 00 0f 29 bc 24 70 01 00 00 0f 29 b4 24 60 01 00 00 80 b9 58 30 00 00 00 0f 85 ?? ?? ?? ?? 48 89 ce 48 8d 54 24 38 e8 ?? ?? ?? ?? 66 83 7c 24 38 ff"
 #define LMP_SIG_MPLAYER_ADD_SCORE "41 57 41 56 56 57 55 53 48 81 ec 88 00 00 00 0f 29 7c 24 70 0f 29 74 24 60 48 89 ce 44 89 c0 f3 0f 2a 84 81 fc 08 00 00 0f 28 f9 f3 0f 58 c1 f3 0f 2c c8 89 8c 86 fc 08 00 00"
@@ -265,5 +267,4 @@
 #define LMP_SIG_CALLER_HIT_CRIT "8b 0d ?? ?? ?? ?? f7 c1 00 00 08 00 75 ?? f7 c1 00 00 00 01 75 ?? 0f b6 8f 10 10 00 00 39 4e 1c 74 ?? 41 20 c0 0f b6 86 49 01 00 00 0f 57 db f3 0f 5f 9e 30 01 00 00 48 8b 4e 58 85 ed f3 0f 5d 1d ?? ?? ?? ?? 88 44 24 30 0f 9f 44 24 28 44 88 44 24 20 48 89 fa 49 89 f0 e8 ?? ?? ?? ??"
 #define LMP_SIG_CALLER_SEVERE_DMG "66 83 be b0 06 00 00 ff 0f 85 ?? ?? ?? ?? 48 89 f1 e8 ?? ?? ?? ?? 84 c0 0f 84 ?? ?? ?? ?? 48 8d 9e b0 06 00 00 48 8b 4f 58 48 89 f2 49 89 f8 e8 ?? ?? ?? ?? 48 89 f1 48 89 fa e8 ?? ?? ?? ?? 0f b6 ae d4 06 00 00"
 #define LMP_SIG_CALLER_NAVAL_DMG "66 83 b9 90 0f 00 00 01 77 ?? 66 83 ff ff 74 ?? 0f b7 c7 0f 57 d2 f3 0f 2a d0 f3 0f 59 15 ?? ?? ?? ?? eb ?? f3 0f 10 15 ?? ?? ?? ?? 48 8b 94 24 c0 03 00 00 0f b6 7c 24 5b 41 89 f9 e8 ?? ?? ?? ?? 0f 57 c0 0f 2e f0 0f 96 c0 40 08 f8 a8 01 75 ?? 48 8b 96 e8 0a 00 00 4c 8b 84 24 c0 03 00 00 49 8b 48 58 0f 28 de e8 ?? ?? ?? ??"
-#define LMP_SIG_COUNT_ACTIVE_PLAYERS "41 57 41 56 41 54 56 57 53 48 83 ec 38 89 cf 80 f2 01 0f b6 c2 c1 e0 0a 83 c8 3a"
 #define LMP_SIG_IS_SLOT_READY_AT_HOST "41 56 56 57 55 53 48 81 ec a0 00 00 00 0f 29 b4 24 90 00 00 00 44 89 c3 48 89 d6 48 83 3d"

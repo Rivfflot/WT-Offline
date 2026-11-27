@@ -64,6 +64,10 @@ void local_mp_players_queue_spawn(int32_t slot_id, int32_t spare_type, int is_si
 void local_mp_report_award_event(const LocalMpAwardEvent *ev);
 const char *local_mp_unit_exp_class(const uint8_t *unit);
 
+/* Mission scores of combat events from the mission settings (local_mp_scores.c). */
+float local_mp_score_param(const char *key);
+float local_mp_event_score(const char *event, const uint8_t *unit, int victim_is_player);
+
 /* Assist deduplication lifecycle shared between kill and event hooks. */
 void local_mp_events_reset(void);
 void local_mp_events_begin_death(const uint8_t *victim);
@@ -80,3 +84,4 @@ int install_local_mp_action_hooks(const uint8_t *text, size_t text_size);
 int install_local_mp_award_hooks(const uint8_t *text, size_t text_size, uint8_t *p_ground_dead);
 int install_local_mp_kill_hooks(const uint8_t *text, size_t text_size, uint8_t *p_ground_dead);
 int install_local_mp_event_hooks(const uint8_t *text, size_t text_size);
+int install_local_mp_score_reader(const uint8_t *text, size_t text_size);
