@@ -16,7 +16,7 @@
     }
     if ((wtoExtraSlot?.forceWeapon ?? "") != "")
       requestData.weapon = wtoExtraSlot.forceWeapon
-    let wtoIsSpaded = wtoExtraSlot?.spaded == true
+    let wtoSlotMods = wtoExtraSlot?.modifications ?? []
     let wtoUnit = getAircraftByName(wtoUnitName) ?? this.getCurSlotUnit()
     let wtoEnabledMods = []
     let wtoDisabledMods = []
@@ -24,9 +24,12 @@
       let wtoModName = wtoMod?.name ?? ""
       if (wtoModName == "")
         continue
-      if (wtoIsSpaded || wtoChardRes.shopIsModificationEnabled(wtoUnitName, wtoModName))
+      let wtoIsEnabled = wtoExtraSlot == null
+        ? wtoChardRes.shopIsModificationEnabled(wtoUnitName, wtoModName)
+        : (wtoExtraSlot?.allModifications == true || wtoSlotMods.contains(wtoModName))
+      if (wtoIsEnabled)
         wtoEnabledMods.append(wtoModName)
-      else if (wtoChardRes.shopIsModificationPurchased(wtoUnitName, wtoModName))
+      else if (wtoExtraSlot == null && wtoChardRes.shopIsModificationPurchased(wtoUnitName, wtoModName))
         wtoDisabledMods.append(wtoModName)
     }
     let wtoBlk = DataBlock()

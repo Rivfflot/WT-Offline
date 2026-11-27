@@ -1,11 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Lock the weapon preset the local service set for an extra LocalMP vehicle (the nuclear carrier's
+// bomb, the RandomSpawnUnits forceWeapon).
+// Why the client: online getForcedUnitWeapon finds the random vehicle's weapon through the room
+// event, which a LocalMP host does not have, and the nuclear carrier comes from the server.
+// Without it: the extra vehicles spawn with whatever preset the respawn screen picks.
 {
   "id": "battle/force-extra-slot-weapons",
-  "title": "Lock nuclear, strike-UCAV, and RandomSpawnUnits forced weapon presets in LocalMP",
+  "title": "Lock the weapon presets of LocalMP extra vehicles",
   "file": "scripts/miscustomrules/rulebase.nut",
   "features": [
-    "D-改装件与挂载",
-    "J-本地对局"
+    "K-补充载具"
   ],
   "verified_on": [
     "2.61.0.37"

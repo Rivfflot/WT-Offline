@@ -1,6 +1,7 @@
 /**
  * Typed reader for `tuning/battle.jsonc`: offline Silver Lions and Research Points
- * multipliers, LocalMP slot and bot counts, matchmaking BR window and coalition pairing rules.
+ * multipliers, LocalMP slot and bot counts, matchmaking BR window, coalition pairing rules and
+ * the strike UCAV extra slot.
  */
 import { TuningError, type TuningReader } from '../tuning/tuning-reader.ts';
 
@@ -19,6 +20,8 @@ export interface BattleTuning {
   readonly rbAirMixedChance: number;
   readonly rbNavalMixedChance: number;
   readonly simColdWarMinMrank: number;
+  readonly strikeUcavModes: readonly string[];
+  readonly strikeUcavSessionMrankAllowance: number;
   readonly tankBotRespawns: number;
   readonly airBotRespawns: number;
 }
@@ -57,6 +60,8 @@ export function readBattleTuning(reader: TuningReader): BattleTuning {
     rbAirMixedChance: reader.number('rbAirMixedChance', { min: 0, max: 1 }),
     rbNavalMixedChance: reader.number('rbNavalMixedChance', { min: 0, max: 1 }),
     simColdWarMinMrank: reader.int('simColdWarMinMrank', { min: 0, max: 40 }),
+    strikeUcavModes: reader.stringList('strikeUcavModes'),
+    strikeUcavSessionMrankAllowance: reader.int('strikeUcavSessionMrankAllowance', { min: 0, max: 12 }),
     tankBotRespawns: reader.int('tankBotRespawns', { min: 1, max: 10 }),
     airBotRespawns: reader.int('airBotRespawns', { min: 1, max: 10 }),
   };

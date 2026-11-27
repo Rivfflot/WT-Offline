@@ -1,32 +1,46 @@
 /**
- * Session-level extra crew slot selection for Ground RB killstreak aircraft
- * (nuclear bombers from `gameplay.blk/missionSupportPlane`, strike UCAVs from `wpcost.blk`)
- * and `gameplay.blk/RandomSpawnUnits` auto-supplemented lineup slots.
+ * The extra vehicles a battle adds to the player's lineup (online the battle server adds them):
+ *
+ * - Support plane (the nuclear carrier): gameplay.blk missionSupportPlane, keyed by the game mode
+ *   name; the preset whose rankRange holds the session's top rank, the unit of the player's
+ *   country, with its fixed weapon and its spawnScoreToUse as a fixed spawn cost.
+ * - Strike UCAV: wpcost.blk ucav_*_killstreak of the player's country. The game files have no rule
+ *   for when it is offered; that is offline design in tuning/battle.jsonc. Its spawn cost comes
+ *   from the stock spawn score formula.
+ * - Random vehicles (dice slots): gameplay.blk RandomSpawnUnits, keyed by the event economic name,
+ *   one slot per group of the player's country. Rules from the official changelog ("Line of
+ *   Contact", 2025-12-16): offered to lineups of BR 9.3 and higher (the groups' minPlayerMRank),
+ *   with no condition on what the lineup holds; the options depend on the player's BR and the
+ *   session's BR and never include the session's top BR; when no vehicle fits, lower BR vehicles
+ *   are used. Worked examples there: in a 9.7-10.7 session a player at 10.7 gets 9.7-10.3 and a
+ *   player at 9.7 gets 9.3-10.0. The window formula is not published; `randomWindow` is fitted to
+ *   those examples with the group's own parameters (inferred, see there).
  */
 import { randomInt } from 'node:crypto';
 import type {
   BattleSpawnRulesData,
-  NuclearAircraftEntry,
-  NuclearPresetBracket,
-  RandomSpawnCandidate,
-  RandomSpawnGroupRule,
+  RandomSpawnGroup,
+  RandomSpawnUnit,
+  SupportPlanePreset,
 } from '../game-data/datasets/battle-spawn-rules.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { GameModeDeclaration } from '../game-modes/catalogue/game-mode-declaration.ts';
-import { unitClassOfExpClass, vehicleMrank } from './battle-ranks.ts';
+import type { BattleTuning } from './battle-tuning.ts';
+import { vehicleMrank } from './battle-ranks.ts';
 
-/** Ground RB persistent spawn-point cost for strike UCAVs (`ucav_*_killstreak`). */
-const STRIKE_UCAV_SPAWN_SCORE = 750;
-/** Standard maximum rank spread below `economicRankHistorical` where strike UCAVs appear. */
-const STRIKE_UCAV_MAX_RANK_DIFF = 2;
-/** Engine bitmask limit on crew slots (`LMP_MP_OFF_BROKEN_SLOTS_MASK` is `uint32_t`). */
+/** The LocalMP host tracks crew slots in a 32-bit mask (native LMP_MP_OFF_BROKEN_SLOTS_MASK). */
 const MAX_BATTLE_CREW_SLOTS = 32;
 
 export interface ExtraBattleSlot {
   readonly unitName: string;
-  readonly persistentCost: number;
-  readonly spaded: boolean;
+  /** Fixed spawn cost (mission customSpawnScore.persistent_costs); absent = the stock formula. */
+  readonly persistentCost?: number;
+  /** Every modification of the unit is enabled. */
+  readonly allModifications: boolean;
+  /** The modifications enabled when not `allModifications`; the unit is otherwise stock. */
+  readonly modifications: readonly string[];
   readonly forceWeapon?: string;
+  /** The RandomSpawnUnits group the slot was drawn from (a dice slot). */
   readonly groupName?: string;
 }
 
@@ -34,224 +48,108 @@ export interface ExtraBattleSlotsInput {
   readonly country: string;
   readonly slotVehicles: readonly string[];
   readonly declaration: GameModeDeclaration;
+  /** The lineup's mrank the session was matched on. */
+  readonly playerMrank: number;
   readonly sessionMaxMrank: number;
   readonly vehiclesByName: ReadonlyMap<string, CatalogueVehicle>;
-  readonly rules?: BattleSpawnRulesData;
+  readonly rules: BattleSpawnRulesData;
+  readonly tuning: Pick<BattleTuning, 'strikeUcavModes' | 'strikeUcavSessionMrankAllowance'>;
 }
 
 export interface ExtraBattleSlotsPlan {
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
+  /** The `random_units` state of the player: every option of each drawn group, by group name. */
   readonly randomUnits: Readonly<Record<string, readonly string[]>>;
-  readonly randomUnitsEventName?: string;
 }
 
 export function selectExtraBattleSlots(input: ExtraBattleSlotsInput): ExtraBattleSlotsPlan {
-  const { rules, declaration, slotVehicles } = input;
-  const maxExtra = Math.max(0, MAX_BATTLE_CREW_SLOTS - slotVehicles.length);
-  if (!rules || declaration.multiSlot === false || maxExtra === 0) {
-    return { extraBattleSlots: [], randomUnits: {} };
-  }
+  const room = MAX_BATTLE_CREW_SLOTS - input.slotVehicles.length;
+  if (input.declaration.multiSlot === false || room <= 0) return { extraBattleSlots: [], randomUnits: {} };
 
   const slots: ExtraBattleSlot[] = [];
-  if (declaration.requiredClass === 'tank' && declaration.difficulty === 'realistic') {
-    const nuclear = pickNuclearSlot(input.country, input.sessionMaxMrank, rules.nuclearBrackets);
-    if (nuclear) slots.push(nuclear);
-    const ucav = pickStrikeUcavSlot(input.country, input.sessionMaxMrank, rules);
-    if (ucav) slots.push(ucav);
-  }
+  const supportPlane = supportPlaneSlot(input);
+  if (supportPlane) slots.push(supportPlane);
+  const ucav = strikeUcavSlot(input);
+  if (ucav) slots.push(ucav);
 
-  const randomPlan = pickRandomSpawnSlots(input, rules);
-  slots.push(...randomPlan.slots);
-
-  return {
-    extraBattleSlots: slots.slice(0, maxExtra),
-    randomUnits: randomPlan.randomUnits,
-    ...(randomPlan.eventName ? { randomUnitsEventName: randomPlan.eventName } : {}),
-  };
-}
-
-function pickNuclearSlot(
-  country: string,
-  sessionMaxMrank: number,
-  brackets: readonly NuclearPresetBracket[],
-): ExtraBattleSlot | undefined {
-  if (brackets.length === 0) return undefined;
-  const minNuclearRank = brackets[0]!.minMrank;
-  if (sessionMaxMrank < minNuclearRank) return undefined;
-
-  const matchingBracket = brackets.find((b) => sessionMaxMrank >= b.minMrank && sessionMaxMrank <= b.maxMrank)
-    ?? (sessionMaxMrank > brackets[brackets.length - 1]!.maxMrank ? brackets[brackets.length - 1] : undefined);
-  if (!matchingBracket) return undefined;
-
-  const countryEntries = matchingBracket.entries.filter((entry) => entry.country === country);
-  if (countryEntries.length === 0) return undefined;
-
-  const chosen = chooseBestNuclearEntry(countryEntries, sessionMaxMrank);
-  return {
-    unitName: chosen.unitName,
-    persistentCost: matchingBracket.spawnScore,
-    spaded: true,
-    forceWeapon: chosen.weapon,
-  };
-}
-
-function chooseBestNuclearEntry(
-  entries: readonly NuclearAircraftEntry[],
-  sessionMaxMrank: number,
-): NuclearAircraftEntry {
-  const withinRank = entries.filter((entry) => entry.tankRealisticMrank <= sessionMaxMrank);
-  if (withinRank.length > 0) {
-    const highestRank = withinRank.reduce((max, entry) => Math.max(max, entry.tankRealisticMrank), 0);
-    const tied = withinRank.filter((entry) => entry.tankRealisticMrank === highestRank);
-    return tied[randomInt(tied.length)]!;
-  }
-  const lowestRank = entries.reduce((min, entry) => Math.min(min, entry.tankRealisticMrank), Infinity);
-  const fallback = entries.filter((entry) => entry.tankRealisticMrank === lowestRank);
-  return fallback[randomInt(fallback.length)]!;
-}
-
-function pickStrikeUcavSlot(
-  country: string,
-  sessionMaxMrank: number,
-  rules: BattleSpawnRulesData,
-): ExtraBattleSlot | undefined {
-  const ucav = rules.strikeUcavs.find((entry) => entry.country === country);
-  if (!ucav) return undefined;
-  const minSessionRank = Math.max(0, ucav.historicalMrank - STRIKE_UCAV_MAX_RANK_DIFF);
-  if (sessionMaxMrank < minSessionRank) return undefined;
-  return {
-    unitName: ucav.unitName,
-    persistentCost: STRIKE_UCAV_SPAWN_SCORE,
-    spaded: true,
-    ...(ucav.weapon ? { forceWeapon: ucav.weapon } : {}),
-  };
-}
-
-function pickRandomSpawnSlots(
-  input: ExtraBattleSlotsInput,
-  rules: BattleSpawnRulesData,
-): {
-  readonly eventName?: string;
-  readonly slots: readonly ExtraBattleSlot[];
-  readonly randomUnits: Readonly<Record<string, readonly string[]>>;
-} {
-  const eventName = resolveRandomSpawnEventName(input.declaration);
-  if (!eventName) return { slots: [], randomUnits: {} };
-  const eventRule = rules.randomSpawnEvents.find((entry) => entry.eventName === eventName);
-  const groups = eventRule?.countries[input.country];
-  if (!groups || groups.length === 0) return { slots: [], randomUnits: {} };
-
-  const playerTopMrank = topAllowedLineupMrank(input.slotVehicles, input.declaration, input.vehiclesByName);
-  const equipped = new Set(input.slotVehicles);
-  const slots: ExtraBattleSlot[] = [];
   const randomUnits: Record<string, readonly string[]> = {};
-
-  for (const group of groups) {
-    if (playerTopMrank < group.minPlayerMRank) continue;
-    if (input.sessionMaxMrank - playerTopMrank > group.maxDiffBetweenTopUnitAndSessionRank) continue;
-    const minWindowRank = Math.max(0, playerTopMrank - group.mRanksCount);
-    if (!lineupNeedsRandomGroup(group.groupName, input.slotVehicles, minWindowRank, input.declaration, input.vehiclesByName)) {
-      continue;
-    }
-    const candidates = filterGroupCandidates(group, minWindowRank, playerTopMrank, equipped, input.declaration, input.vehiclesByName);
-    if (candidates.length === 0) continue;
-
-    const chosen = candidates[randomInt(candidates.length)]!;
-    randomUnits[group.groupName] = candidates.map((candidate) => candidate.unitName);
+  for (const group of input.rules.randomSpawnUnits[input.declaration.economicName]?.[input.country] ?? []) {
+    const options = randomGroupOptions(group, input);
+    if (options.length === 0) continue;
+    const chosen = options[randomInt(options.length)]!;
+    randomUnits[group.name] = options.map((unit) => unit.unitName);
     slots.push({
       unitName: chosen.unitName,
-      persistentCost: 0,
-      spaded: true,
-      groupName: group.groupName,
+      allModifications: false,
+      modifications: chosen.addModifications,
       ...(chosen.forceWeapon ? { forceWeapon: chosen.forceWeapon } : {}),
+      groupName: group.name,
     });
   }
 
-  if (slots.length === 0) return { slots: [], randomUnits: {} };
-  return { eventName, slots, randomUnits };
+  const kept = slots.slice(0, room);
+  const keptGroups = new Set(kept.flatMap((slot) => slot.groupName ?? []));
+  return {
+    extraBattleSlots: kept,
+    randomUnits: Object.fromEntries(Object.entries(randomUnits).filter(([name]) => keptGroups.has(name))),
+  };
 }
 
-function resolveRandomSpawnEventName(declaration: GameModeDeclaration): string | undefined {
-  if (declaration.requiredClass === 'tank') {
-    if (declaration.difficulty === 'realistic') return 'tank_random_battles_historical_base';
-    if (declaration.difficulty === 'arcade') return 'tank_event_in_random_battles_arcade';
-  }
-  if (declaration.requiredClass === 'ship') {
-    if (declaration.difficulty === 'realistic') return 'ship_event_in_random_battles_realistic';
-    if (declaration.difficulty === 'arcade') return 'ship_event_in_random_battles_arcade';
-  }
-  return undefined;
+function supportPlaneSlot(input: ExtraBattleSlotsInput): ExtraBattleSlot | undefined {
+  const presets: readonly SupportPlanePreset[] = input.rules.supportPlanes[input.declaration.name] ?? [];
+  const preset = presets.find((p) => input.sessionMaxMrank >= p.minMrank && input.sessionMaxMrank <= p.maxMrank);
+  const unit = preset?.units[input.country];
+  if (!preset || !unit) return undefined;
+  return {
+    unitName: unit.unitName,
+    persistentCost: preset.spawnScoreToUse,
+    allModifications: true,
+    modifications: [],
+    forceWeapon: unit.weapon,
+  };
 }
 
-function topAllowedLineupMrank(
-  slotVehicles: readonly string[],
-  declaration: GameModeDeclaration,
-  byName: ReadonlyMap<string, CatalogueVehicle>,
-): number {
-  const allowed = new Set(declaration.allowedClasses);
-  let top = 0;
-  for (const name of slotVehicles) {
-    const vehicle = byName.get(name);
-    const cls = vehicle && unitClassOfExpClass(vehicle.unitClass);
-    if (!vehicle || !cls || !allowed.has(cls)) continue;
-    top = Math.max(top, vehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass));
-  }
-  return top;
+function strikeUcavSlot(input: ExtraBattleSlotsInput): ExtraBattleSlot | undefined {
+  if (!input.tuning.strikeUcavModes.includes(input.declaration.name)) return undefined;
+  const ucav = input.rules.strikeUcavs.find((entry) => entry.country === input.country);
+  const vehicle = ucav && input.vehiclesByName.get(ucav.unitName);
+  if (!ucav || !vehicle) return undefined;
+  const ucavMrank = vehicleMrank(vehicle, input.declaration.difficulty, input.declaration.requiredClass);
+  if (input.sessionMaxMrank < ucavMrank - input.tuning.strikeUcavSessionMrankAllowance) return undefined;
+  // Offline design: the UCAV comes fully upgraded and keeps its weapon choice (the game files force no preset).
+  return { unitName: ucav.unitName, allModifications: true, modifications: [] };
 }
 
-function lineupNeedsRandomGroup(
-  groupName: string,
-  slotVehicles: readonly string[],
-  minWindowRank: number,
-  declaration: GameModeDeclaration,
-  byName: ReadonlyMap<string, CatalogueVehicle>,
-): boolean {
-  let matching = 0;
-  for (const name of slotVehicles) {
-    const vehicle = byName.get(name);
-    if (!vehicle) continue;
-    const rank = vehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass);
-    if (groupName === 'spaa') {
-      if (vehicle.unitClass === 'exp_SPAA' && rank >= minWindowRank) matching++;
-    } else if (groupName === 'tank') {
-      if (unitClassOfExpClass(vehicle.unitClass) === 'tank' && vehicle.unitClass !== 'exp_SPAA' && rank >= minWindowRank) {
-        matching++;
-      }
-    } else if (groupName === 'bomber') {
-      if (vehicle.unitClass === 'exp_bomber' || vehicle.unitClass === 'exp_assault') matching++;
-    } else if (groupName === 'fighter') {
-      if (vehicle.unitClass === 'exp_fighter') matching++;
-    }
-  }
-  return groupName === 'tank' ? matching < 2 : matching < 1;
-}
-
-function filterGroupCandidates(
-  group: RandomSpawnGroupRule,
-  minWindowRank: number,
-  maxWindowRank: number,
-  equipped: ReadonlySet<string>,
-  declaration: GameModeDeclaration,
-  byName: ReadonlyMap<string, CatalogueVehicle>,
-): RandomSpawnCandidate[] {
-  const inWindow = group.units.filter((candidate) => {
-    if (equipped.has(candidate.unitName)) return false;
-    const vehicle = byName.get(candidate.unitName);
-    if (!vehicle) return false;
-    const rank = vehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass);
-    return rank >= minWindowRank && rank <= maxWindowRank;
+/**
+ * The options of one random group: the group's vehicles inside `randomWindow`, or, when none fits,
+ * those of the highest rank below it. Vehicles already in the lineup are left out (the stock
+ * slotbar hides a lineup vehicle that a random group lists as disabled, rulebase.nut
+ * isUnitEnabledByRandomGroups, so listing them would be ambiguous).
+ */
+function randomGroupOptions(group: RandomSpawnGroup, input: ExtraBattleSlotsInput): RandomSpawnUnit[] {
+  if (input.playerMrank < group.minPlayerMrank) return [];
+  const { low, high } = randomWindow(group, input.playerMrank, input.sessionMaxMrank);
+  const lineup = new Set(input.slotVehicles);
+  const ranked = group.units.flatMap((unit) => {
+    const vehicle = input.vehiclesByName.get(unit.unitName);
+    if (!vehicle || lineup.has(unit.unitName)) return [];
+    const mrank = vehicleMrank(vehicle, input.declaration.difficulty, input.declaration.requiredClass);
+    return mrank <= high ? [{ unit, mrank }] : [];
   });
-  if (inWindow.length > 0) return inWindow;
+  const inWindow = ranked.filter((entry) => entry.mrank >= low);
+  if (inWindow.length > 0) return inWindow.map((entry) => entry.unit);
+  const best = Math.max(...ranked.map((entry) => entry.mrank));
+  return ranked.filter((entry) => entry.mrank === best).map((entry) => entry.unit);
+}
 
-  const lowerCandidates = group.units
-    .flatMap((candidate) => {
-      if (equipped.has(candidate.unitName)) return [];
-      const vehicle = byName.get(candidate.unitName);
-      if (!vehicle) return [];
-      const rank = vehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass);
-      return rank <= maxWindowRank ? [{ candidate, rank }] : [];
-    });
-  if (lowerCandidates.length === 0) return [];
-  const bestRank = lowerCandidates.reduce((max, item) => Math.max(max, item.rank), 0);
-  return lowerCandidates.filter((item) => item.rank === bestRank).map((item) => item.candidate);
+/**
+ * Inferred window (the formula is not published): the top option is the player's rank, raised to
+ * at least `maxDiffBetweenTopUnitAndSessionRank` below the session's top rank and capped one rank
+ * below it; the window spans `mRanksCount` ranks under the top option. With the stock values
+ * (2 and 2) this gives both official examples: session 10.7 (mrank 29), player 10.7 (29) ->
+ * mranks 26-28 = BR 9.7-10.3; player 9.7 (26) -> mranks 25-27 = BR 9.3-10.0.
+ */
+function randomWindow(group: RandomSpawnGroup, playerMrank: number, sessionMaxMrank: number) {
+  const high = Math.min(Math.max(playerMrank, sessionMaxMrank - group.maxDiffBetweenTopUnitAndSessionRank), sessionMaxMrank - 1);
+  return { low: Math.max(0, high - group.mranksCount), high };
 }

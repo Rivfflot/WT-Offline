@@ -68,7 +68,6 @@ export interface BattleLaunchPlan {
   readonly customBots: CustomBotsPool;
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
   readonly randomUnits: Readonly<Record<string, readonly string[]>>;
-  readonly randomUnitsEventName?: string;
 }
 
 export type MatchmakeOutcome =
@@ -81,14 +80,14 @@ export class BattleMatchmaker {
   readonly #vehiclesByName: ReadonlyMap<string, CatalogueVehicle>;
   readonly #sessions: BattleSessionStore;
   readonly #tuning: BattleTuning;
-  readonly #spawnRules: BattleSpawnRulesData | undefined;
+  readonly #spawnRules: BattleSpawnRulesData;
 
   constructor(
     gameModes: GameModes,
     vehicles: readonly CatalogueVehicle[],
     sessions: BattleSessionStore,
     tuning: BattleTuning,
-    spawnRules?: BattleSpawnRulesData,
+    spawnRules: BattleSpawnRulesData,
   ) {
     this.#gameModes = gameModes;
     this.#vehicles = vehicles;
@@ -137,7 +136,7 @@ export class BattleMatchmaker {
     });
     return {
       ok: true,
-      launch: this.#buildLaunchPlan(input, chosenMode, mission, coalitions, minMrank, maxMrank, customBots),
+      launch: this.#buildLaunchPlan(input, chosenMode, mission, coalitions, playerMrank, minMrank, maxMrank, customBots),
     };
   }
 
@@ -169,6 +168,7 @@ export class BattleMatchmaker {
     chosenMode: OfferedGameMode,
     mission: MissionHeader,
     coalitions: CoalitionPairing,
+    playerMrank: number,
     minMrank: number,
     maxMrank: number,
     customBots: CustomBotsPool,
@@ -197,9 +197,11 @@ export class BattleMatchmaker {
       country: input.country,
       slotVehicles: input.slotVehicles,
       declaration,
+      playerMrank,
       sessionMaxMrank: maxMrank,
       vehiclesByName: this.#vehiclesByName,
-      ...(this.#spawnRules ? { rules: this.#spawnRules } : {}),
+      rules: this.#spawnRules,
+      tuning: this.#tuning,
     });
     return {
       sessionId: session.sessionId,
@@ -233,7 +235,6 @@ export class BattleMatchmaker {
       customBots,
       extraBattleSlots: extraPlan.extraBattleSlots,
       randomUnits: extraPlan.randomUnits,
-      ...(extraPlan.randomUnitsEventName ? { randomUnitsEventName: extraPlan.randomUnitsEventName } : {}),
     };
   }
 }

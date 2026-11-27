@@ -1,184 +1,151 @@
 /**
- * Dataset: Ground RB special spawn aircraft (`missionSupportPlane` nuclear bombers and
- * `ucav_*_killstreak` strike UCAVs) and `RandomSpawnUnits` auto-supplemented vehicle pools.
+ * Dataset: the extra vehicles a battle adds to a player's lineup, as the game files list them.
  *
  * aces.vromfs.bin config/gameplay.blk
- *   missionSupportPlane{ tank_event_in_random_battles_historical{ UnitPreset{ ... } } }
- *   RandomSpawnUnits{ <eventName>{ <country>{ <group>{ minPlayerMRank:i ... <unit>{ ... } } } } }
+ *   missionSupportPlane{ <event name>{ UnitPreset{ killStreakTagName:t rankRange:ip2 spawnScoreToShow:i
+ *     spawnScoreToUse:i <country>{ unitName:t weapon:t } } } }
+ *     Killstreak aircraft (the nuclear carrier) per session rank bracket, one per country.
+ *   RandomSpawnUnits{ <event economic name>{ <country>{ <group>{ minPlayerMRank:i
+ *     maxDiffBetweenTopUnitAndSessionRank:i mRanksCount:i <unit>{ addModification:t addWeapon:t
+ *     forceWeapon:t } } } } }
+ *     The random vehicle groups (dice slots: random tank and SPAA in ground battles, random fighter
+ *     and bomber in naval battles). The stock client reads the same block for forced weapons
+ *     (scripts/unit/randomunitsforceweapon.nut).
  * char.vromfs.bin config/wpcost.blk
- *   <unit>_killstreak{ country:t economicRankHistorical:i economicRankTankHistorical:i weapons{ ... } }
+ *   ucav_*_killstreak{ country:t ... }
+ *     The strike UCAVs, one per country.
  */
-import { findBlock, findParam, type BlkBlock } from '@wto/blk';
-import { numberField, stringField } from './blk-fields.ts';
+import type { BlkBlock } from '@wto/blk';
+import { findParam } from '@wto/blk';
+import { blockAt, numberField, stringField, stringList } from './blk-fields.ts';
 import type { Dataset } from './dataset.ts';
 
-export interface NuclearAircraftEntry {
-  readonly country: string;
+export interface SupportPlaneUnit {
   readonly unitName: string;
   readonly weapon: string;
-  readonly tankRealisticMrank: number;
 }
 
-export interface NuclearPresetBracket {
+export interface SupportPlanePreset {
+  readonly killStreakTag: string;
+  /** Session rank bracket (`rankRange`, inclusive). */
   readonly minMrank: number;
   readonly maxMrank: number;
-  readonly spawnScore: number;
-  readonly entries: readonly NuclearAircraftEntry[];
+  readonly spawnScoreToShow: number;
+  readonly spawnScoreToUse: number;
+  /** By country. */
+  readonly units: Readonly<Record<string, SupportPlaneUnit>>;
 }
 
-export interface StrikeUcavEntry {
+export interface StrikeUcav {
   readonly country: string;
   readonly unitName: string;
-  readonly weapon: string;
-  readonly historicalMrank: number;
 }
 
-export interface RandomSpawnCandidate {
+export interface RandomSpawnUnit {
   readonly unitName: string;
+  readonly addModifications: readonly string[];
   readonly forceWeapon?: string;
 }
 
-export interface RandomSpawnGroupRule {
-  readonly groupName: string;
-  readonly minPlayerMRank: number;
+export interface RandomSpawnGroup {
+  /** `tank`, `spaa`, `fighter`, `bomber`: the key of `random_units` and of gui.blk `randomSpawnUnitPresets`. */
+  readonly name: string;
+  readonly minPlayerMrank: number;
   readonly maxDiffBetweenTopUnitAndSessionRank: number;
-  readonly mRanksCount: number;
-  readonly units: readonly RandomSpawnCandidate[];
-}
-
-export interface RandomSpawnEventRule {
-  readonly eventName: string;
-  readonly countries: Readonly<Record<string, readonly RandomSpawnGroupRule[]>>;
+  readonly mranksCount: number;
+  readonly units: readonly RandomSpawnUnit[];
 }
 
 export interface BattleSpawnRulesData {
-  readonly nuclearBrackets: readonly NuclearPresetBracket[];
-  readonly strikeUcavs: readonly StrikeUcavEntry[];
-  readonly randomSpawnEvents: readonly RandomSpawnEventRule[];
+  /** By event name (`missionSupportPlane` keys are game mode names). */
+  readonly supportPlanes: Readonly<Record<string, readonly SupportPlanePreset[]>>;
+  readonly strikeUcavs: readonly StrikeUcav[];
+  /** By event economic name, then country. */
+  readonly randomSpawnUnits: Readonly<Record<string, Readonly<Record<string, readonly RandomSpawnGroup[]>>>>;
 }
 
 const STRIKE_UCAV_PATTERN = /^ucav_.*_killstreak$/;
 
 export const battleSpawnRules: Dataset<BattleSpawnRulesData> = {
   id: 'battle-spawn-rules',
-  version: 1,
+  version: 2,
   extract: (source) => {
     const gameplay = source.readBlk('aces.vromfs.bin', 'config/gameplay.blk');
     const wpcost = source.readBlk('char.vromfs.bin', 'config/wpcost.blk');
-    const wpcostByUnit = new Map(wpcost.blocks.map((block) => [block.name, block]));
     return {
-      nuclearBrackets: extractNuclearBrackets(gameplay, wpcostByUnit),
+      supportPlanes: extractSupportPlanes(blockAt(gameplay, 'missionSupportPlane')),
       strikeUcavs: extractStrikeUcavs(wpcost.blocks),
-      randomSpawnEvents: extractRandomSpawnEvents(gameplay),
+      randomSpawnUnits: extractRandomSpawnUnits(blockAt(gameplay, 'RandomSpawnUnits')),
     };
   },
 };
 
-function extractNuclearBrackets(
-  gameplay: BlkBlock,
-  wpcostByUnit: ReadonlyMap<string, BlkBlock>,
-): NuclearPresetBracket[] {
-  const msp = findBlock(gameplay, 'missionSupportPlane');
-  const tankRb = msp && findBlock(msp, 'tank_event_in_random_battles_historical');
-  if (!tankRb) return [];
-
-  const brackets: NuclearPresetBracket[] = [];
-  for (const preset of tankRb.blocks) {
-    if (preset.name !== 'UnitPreset') continue;
-    if (stringField(preset, 'killStreakTagName') !== 'bomber_nuclear') continue;
-    const range = ipoint2Field(preset, 'rankRange');
-    const spawnScore = numberField(preset, 'spawnScoreToUse');
-    if (!range || spawnScore === undefined || spawnScore <= 0) continue;
-
-    const entries: NuclearAircraftEntry[] = [];
-    for (const countryBlk of preset.blocks) {
-      if (!countryBlk.name.startsWith('country_')) continue;
-      const unitName = stringField(countryBlk, 'unitName') ?? '';
-      const weapon = stringField(countryBlk, 'weapon') ?? '';
-      if (!unitName || !weapon) continue;
-      const costBlk = wpcostByUnit.get(unitName);
-      const tankRealisticMrank = (costBlk && (
-        numberField(costBlk, 'economicRankTankHistorical')
-        ?? numberField(costBlk, 'economicRankHistorical')
-        ?? numberField(costBlk, 'economicRank')
-      )) ?? range[0];
-      entries.push({ country: countryBlk.name, unitName, weapon, tankRealisticMrank });
+function extractSupportPlanes(root: BlkBlock | undefined): Record<string, SupportPlanePreset[]> {
+  const byEvent: Record<string, SupportPlanePreset[]> = {};
+  for (const eventBlk of root?.blocks ?? []) {
+    const presets: SupportPlanePreset[] = [];
+    for (const preset of eventBlk.blocks) {
+      if (preset.name !== 'UnitPreset') continue;
+      const range = findParam(preset, 'rankRange')?.value;
+      const spawnScoreToUse = numberField(preset, 'spawnScoreToUse');
+      if (range?.type !== 'ipoint2' || spawnScoreToUse === undefined) continue;
+      const units: Record<string, SupportPlaneUnit> = {};
+      for (const countryBlk of preset.blocks) {
+        const unitName = stringField(countryBlk, 'unitName');
+        const weapon = stringField(countryBlk, 'weapon');
+        if (countryBlk.name.startsWith('country_') && unitName && weapon) units[countryBlk.name] = { unitName, weapon };
+      }
+      presets.push({
+        killStreakTag: stringField(preset, 'killStreakTagName') ?? '',
+        minMrank: range.value[0],
+        maxMrank: range.value[1],
+        spawnScoreToShow: numberField(preset, 'spawnScoreToShow') ?? spawnScoreToUse,
+        spawnScoreToUse,
+        units,
+      });
     }
-    if (entries.length > 0) {
-      brackets.push({ minMrank: range[0], maxMrank: range[1], spawnScore, entries });
-    }
+    if (presets.length > 0) byEvent[eventBlk.name] = presets;
   }
-  return brackets.sort((a, b) => a.minMrank - b.minMrank);
+  return byEvent;
 }
 
-function extractStrikeUcavs(wpcostBlocks: readonly BlkBlock[]): StrikeUcavEntry[] {
-  const entries: StrikeUcavEntry[] = [];
-  for (const unitBlk of wpcostBlocks) {
-    if (!STRIKE_UCAV_PATTERN.test(unitBlk.name)) continue;
+function extractStrikeUcavs(wpcostBlocks: readonly BlkBlock[]): StrikeUcav[] {
+  return wpcostBlocks.flatMap((unitBlk) => {
     const country = stringField(unitBlk, 'country') ?? '';
-    if (!country.startsWith('country_')) continue;
-    const historicalMrank = numberField(unitBlk, 'economicRankTankHistorical')
-      ?? numberField(unitBlk, 'economicRankHistorical')
-      ?? numberField(unitBlk, 'economicRank')
-      ?? 0;
-    const weapon = pickArmedUcavWeapon(unitBlk);
-    entries.push({ country, unitName: unitBlk.name, weapon, historicalMrank });
-  }
-  return entries;
+    return STRIKE_UCAV_PATTERN.test(unitBlk.name) && country.startsWith('country_')
+      ? [{ country, unitName: unitBlk.name }]
+      : [];
+  });
 }
 
-function pickArmedUcavWeapon(unitBlk: BlkBlock): string {
-  const weaponsBlk = findBlock(unitBlk, 'weapons');
-  const presets = (weaponsBlk?.blocks ?? []).filter((b) =>
-    b.name !== 'custom_presets'
-    && !b.name.startsWith('bombguns_')
-    && !b.name.startsWith('containers_')
-    && !b.name.startsWith('rocketguns_'));
-  const armed = presets.find((preset) =>
-    (numberField(preset, 'atgmMaxDistance') ?? 0) > 0
-    || (numberField(preset, 'totalBombRocketMass') ?? 0) > 0
-    || (numberField(preset, 'totalGuidedBombMass') ?? 0) > 0);
-  return armed?.name ?? presets[0]?.name ?? '';
-}
-
-function extractRandomSpawnEvents(gameplay: BlkBlock): RandomSpawnEventRule[] {
-  const root = findBlock(gameplay, 'RandomSpawnUnits');
-  if (!root) return [];
-  const events: RandomSpawnEventRule[] = [];
-  for (const eventBlk of root.blocks) {
-    const countries: Record<string, RandomSpawnGroupRule[]> = {};
+function extractRandomSpawnUnits(
+  root: BlkBlock | undefined,
+): Record<string, Record<string, RandomSpawnGroup[]>> {
+  const byEvent: Record<string, Record<string, RandomSpawnGroup[]>> = {};
+  for (const eventBlk of root?.blocks ?? []) {
+    const byCountry: Record<string, RandomSpawnGroup[]> = {};
     for (const countryBlk of eventBlk.blocks) {
       if (!countryBlk.name.startsWith('country_')) continue;
-      const groups: RandomSpawnGroupRule[] = [];
-      for (const groupBlk of countryBlk.blocks) {
-        const minPlayerMRank = numberField(groupBlk, 'minPlayerMRank') ?? 0;
-        const maxDiff = numberField(groupBlk, 'maxDiffBetweenTopUnitAndSessionRank') ?? 0;
-        const mRanksCount = numberField(groupBlk, 'mRanksCount') ?? 0;
-        const units: RandomSpawnCandidate[] = groupBlk.blocks
-          .filter((u) => u.name.length > 0)
-          .map((u) => {
-            const forceWeapon = stringField(u, 'forceWeapon');
-            return forceWeapon ? { unitName: u.name, forceWeapon } : { unitName: u.name };
-          });
-        if (units.length > 0) {
-          groups.push({
-            groupName: groupBlk.name,
-            minPlayerMRank,
-            maxDiffBetweenTopUnitAndSessionRank: maxDiff,
-            mRanksCount,
-            units,
-          });
-        }
-      }
-      if (groups.length > 0) countries[countryBlk.name] = groups;
+      const groups = countryBlk.blocks.flatMap((groupBlk): RandomSpawnGroup[] => {
+        const units = groupBlk.blocks.map((unitBlk): RandomSpawnUnit => {
+          const forceWeapon = stringField(unitBlk, 'forceWeapon');
+          return {
+            unitName: unitBlk.name,
+            addModifications: stringList(unitBlk, 'addModification'),
+            ...(forceWeapon ? { forceWeapon } : {}),
+          };
+        });
+        return units.length === 0 ? [] : [{
+          name: groupBlk.name,
+          minPlayerMrank: numberField(groupBlk, 'minPlayerMRank') ?? 0,
+          maxDiffBetweenTopUnitAndSessionRank: numberField(groupBlk, 'maxDiffBetweenTopUnitAndSessionRank') ?? 0,
+          mranksCount: numberField(groupBlk, 'mRanksCount') ?? 0,
+          units,
+        }];
+      });
+      if (groups.length > 0) byCountry[countryBlk.name] = groups;
     }
-    events.push({ eventName: eventBlk.name, countries });
+    byEvent[eventBlk.name] = byCountry;
   }
-  return events;
-}
-
-function ipoint2Field(block: BlkBlock, name: string): readonly [number, number] | undefined {
-  const value = findParam(block, name)?.value;
-  if (value?.type === 'ipoint2') return value.value;
-  return undefined;
+  return byEvent;
 }

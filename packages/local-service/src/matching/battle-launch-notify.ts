@@ -54,7 +54,6 @@ export function battleLaunchNotify(plan: BattleLaunchPlan, awards: BannerParams)
       missionName: plan.missionName,
       extraBattleSlots: plan.extraBattleSlots,
       randomUnits: plan.randomUnits,
-      randomUnitsEventName: plan.randomUnitsEventName ?? '',
       awards,
     },
   };

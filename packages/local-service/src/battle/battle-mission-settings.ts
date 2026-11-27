@@ -79,10 +79,13 @@ function copyMissionParams(settings: BlkBlock, plan: BattleLaunchPlan): void {
 
 /** Fixed spawn costs of extra slots, read back by the spawn score respondents (customSpawnScore). */
 function addPersistentSpawnCosts(settings: BlkBlock, slots: readonly ExtraBattleSlot[]): void {
-  const costed = slots.filter((slot) => slot.persistentCost > 0 && slot.unitName !== '');
+  const costed = slots.flatMap((slot) =>
+    slot.persistentCost !== undefined && slot.persistentCost > 0 && slot.unitName !== ''
+      ? [{ unitName: slot.unitName, cost: slot.persistentCost }]
+      : []);
   if (costed.length === 0) return;
   const costs = ensureBlock(ensureBlock(settings, 'customSpawnScore'), 'persistent_costs');
-  for (const slot of costed) setParam(costs, slot.unitName, integer(slot.persistentCost));
+  for (const slot of costed) setParam(costs, slot.unitName, integer(slot.cost));
 }
 
 /** AI vehicle pool in the layout of config/bots.blk; repeated entries are separate blocks. */

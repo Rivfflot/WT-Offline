@@ -1,15 +1,12 @@
   function getForcedUnitWeapon(unit) {
-    let { ndbTryRead } = require("nestdb")
-    let wtoBattle = ndbTryRead(["wto", "activeBattle"])
-    foreach (wtoSlot in (wtoBattle?.extraBattleSlots ?? [])) {
+    // WTOffline: the extra slots the local service added to a LocalMP lineup carry their forced
+    // weapon (nuclear carrier, RandomSpawnUnits forceWeapon); online the room event resolves it.
+    foreach (wtoSlot in (require("nestdb").ndbTryRead(["wto", "activeBattle"])?.extraBattleSlots ?? []))
       if (wtoSlot?.unitName == unit.name && (wtoSlot?.forceWeapon ?? "") != "")
         return wtoSlot.forceWeapon
-    }
     let groupName = this.getRandomUnitsGroupName(unit.name)
     if (groupName == null)
       return this.missionParams?.editSlotbar[unit.shopCountry][unit.name]["forceWeapon"]
 
-    let wtoRoomEcon = getEventEconomicName(getRoomEvent())
-    let wtoEconName = wtoRoomEcon != "" ? wtoRoomEcon : (wtoBattle?.randomUnitsEventName ?? "")
-    return getRandomUnitsForceWeapon(wtoEconName, unit.name)
+    return getRandomUnitsForceWeapon(getEventEconomicName(getRoomEvent()), unit.name)
   }
