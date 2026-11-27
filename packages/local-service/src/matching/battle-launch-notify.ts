@@ -57,7 +57,6 @@ export function battleLaunchNotify(
       country: plan.country,
       missionName: plan.missionName,
       extraBattleSlots: plan.extraBattleSlots,
-      randomUnits: plan.randomUnits,
       awards,
     },
   };

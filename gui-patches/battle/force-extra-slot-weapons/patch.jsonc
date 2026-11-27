@@ -1,7 +1,7 @@
 // Lock the weapon preset the local service set for an extra LocalMP vehicle (the nuclear carrier's
-// bomb, the RandomSpawnUnits forceWeapon).
-// Why the client: online getForcedUnitWeapon finds the random vehicle's weapon through the room
-// event, which a LocalMP host does not have, and the nuclear carrier comes from the server.
+// bomb, the RandomSpawnUnits forceWeapon of a naval extra aircraft).
+// Why the client: online the battle server sends the extra vehicles with their weapon; on a LocalMP
+// host the local service chooses them, and getForcedUnitWeapon only knows mission and room data.
 // Without it: the extra vehicles spawn with whatever preset the respawn screen picks.
 {
   "id": "battle/force-extra-slot-weapons",

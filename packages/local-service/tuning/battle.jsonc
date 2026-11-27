@@ -33,12 +33,13 @@
   "simColdWarMinMrank": 18,
 
   // Strike UCAV extra slot (char.vromfs.bin config/wpcost.blk ucav_*_killstreak, one per country).
-  // The game files have no rule for when it is offered (online the battle server decides), so this
-  // is offline design: offered in these game modes when the session's top rank is at least the
-  // UCAV's own rank minus the allowance (0 = the UCAV's BR fits the session). Its spawn cost comes
-  // from the stock spawn score formula (warpoints.blk respawn_points).
+  // The game files have no rule for when it is offered or what it costs (online the battle server
+  // decides). Offer rule, offline design: in these game modes, when the session's top rank is at
+  // least the UCAV's own rank minus the allowance (0 = the UCAV's BR fits the session). Spawn cost:
+  // 750, as the live game shows for the MQ-1 in a Ground RB 12.7 lineup (screenshot of the live game).
   "strikeUcavModes": ["tank_event_in_random_battles_historical"],
   "strikeUcavSessionMrankAllowance": 0,
+  "strikeUcavSpawnScore": 750,
 
   // AI bot respawn limits per battle in multi-slot versus modes.
   "tankBotRespawns": 3,

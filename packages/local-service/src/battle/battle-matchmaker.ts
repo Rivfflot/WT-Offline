@@ -67,7 +67,6 @@ export interface BattleLaunchPlan {
   readonly useSpawnScore: boolean;
   readonly customBots: CustomBotsPool;
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
-  readonly randomUnits: Readonly<Record<string, readonly string[]>>;
 }
 
 export type MatchmakeOutcome =
@@ -193,7 +192,7 @@ export class BattleMatchmaker {
       startedAtSec: serverTimeToUnixSeconds(serverTimeNow()),
     });
     const allowedSet = new Set(declaration.allowedClasses);
-    const extraPlan = selectExtraBattleSlots({
+    const extraBattleSlots = selectExtraBattleSlots({
       country: input.country,
       slotVehicles: input.slotVehicles,
       declaration,
@@ -233,8 +232,7 @@ export class BattleMatchmaker {
       useShipBots: allowedSet.has('ship'),
       useSpawnScore: declaration.requiredClass === 'tank' && declaration.difficulty === 'realistic',
       customBots,
-      extraBattleSlots: extraPlan.extraBattleSlots,
-      randomUnits: extraPlan.randomUnits,
+      extraBattleSlots,
     };
   }
 }

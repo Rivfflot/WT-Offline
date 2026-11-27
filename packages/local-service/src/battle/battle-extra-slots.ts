@@ -5,16 +5,19 @@
  *   name; the preset whose rankRange holds the session's top rank, the unit of the player's
  *   country, with its fixed weapon and its spawnScoreToUse as a fixed spawn cost.
  * - Strike UCAV: wpcost.blk ucav_*_killstreak of the player's country. The game files have no rule
- *   for when it is offered; that is offline design in tuning/battle.jsonc. Its spawn cost comes
- *   from the stock spawn score formula.
- * - Random vehicles (dice slots): gameplay.blk RandomSpawnUnits, keyed by the event economic name,
- *   one slot per group of the player's country. Rules from the official changelog ("Line of
- *   Contact", 2025-12-16): offered to lineups of BR 9.3 and higher (the groups' minPlayerMRank),
- *   with no condition on what the lineup holds; the options depend on the player's BR and the
- *   session's BR and never include the session's top BR; when no vehicle fits, lower BR vehicles
- *   are used. Worked examples there: in a 9.7-10.7 session a player at 10.7 gets 9.7-10.3 and a
- *   player at 9.7 gets 9.3-10.0. The window formula is not published; `randomWindow` is fitted to
- *   those examples with the group's own parameters (inferred, see there).
+ *   for when it is offered or what it costs; both are in tuning/battle.jsonc (the cost as seen in
+ *   the live game, the offer rule offline design).
+ * - Extra vehicles from gameplay.blk RandomSpawnUnits, keyed by the event economic name: one
+ *   vehicle per group of the player's country (ground RB: a tank and an SPAA), drawn at launch and
+ *   shown in the lineup as a plain vehicle, as the live game does (a 12.7 US lineup received an
+ *   M1A1 12.0 and an ADATS 12.0, no dice; screenshot of the live game). Rules from the official
+ *   changelog ("Line of Contact", 2025-12-16): offered to lineups of BR 9.3 and higher (the
+ *   groups' minPlayerMRank), with no condition on what the lineup holds; the vehicle depends on the
+ *   player's BR and the session's BR and is never of the session's top BR; when no vehicle fits,
+ *   lower BR vehicles are used. Worked examples there: in a 9.7-10.7 session a player at 10.7 gets
+ *   9.7-10.3 and a player at 9.7 gets 9.3-10.0. The window formula is not published;
+ *   `randomWindow` is fitted to those examples with the group's own parameters (inferred). Their
+ *   spawn cost comes from the stock spawn score formula (the live screenshot's 110 and 80 match it).
  */
 import { randomInt } from 'node:crypto';
 import type {
@@ -40,7 +43,7 @@ export interface ExtraBattleSlot {
   /** The modifications enabled when not `allModifications`; the unit is otherwise stock. */
   readonly modifications: readonly string[];
   readonly forceWeapon?: string;
-  /** The RandomSpawnUnits group the slot was drawn from (a dice slot). */
+  /** The RandomSpawnUnits group the vehicle was drawn from. */
   readonly groupName?: string;
 }
 
@@ -53,18 +56,12 @@ export interface ExtraBattleSlotsInput {
   readonly sessionMaxMrank: number;
   readonly vehiclesByName: ReadonlyMap<string, CatalogueVehicle>;
   readonly rules: BattleSpawnRulesData;
-  readonly tuning: Pick<BattleTuning, 'strikeUcavModes' | 'strikeUcavSessionMrankAllowance'>;
+  readonly tuning: Pick<BattleTuning, 'strikeUcavModes' | 'strikeUcavSessionMrankAllowance' | 'strikeUcavSpawnScore'>;
 }
 
-export interface ExtraBattleSlotsPlan {
-  readonly extraBattleSlots: readonly ExtraBattleSlot[];
-  /** The `random_units` state of the player: every option of each drawn group, by group name. */
-  readonly randomUnits: Readonly<Record<string, readonly string[]>>;
-}
-
-export function selectExtraBattleSlots(input: ExtraBattleSlotsInput): ExtraBattleSlotsPlan {
+export function selectExtraBattleSlots(input: ExtraBattleSlotsInput): readonly ExtraBattleSlot[] {
   const room = MAX_BATTLE_CREW_SLOTS - input.slotVehicles.length;
-  if (input.declaration.multiSlot === false || room <= 0) return { extraBattleSlots: [], randomUnits: {} };
+  if (input.declaration.multiSlot === false || room <= 0) return [];
 
   const slots: ExtraBattleSlot[] = [];
   const supportPlane = supportPlaneSlot(input);
@@ -72,12 +69,10 @@ export function selectExtraBattleSlots(input: ExtraBattleSlotsInput): ExtraBattl
   const ucav = strikeUcavSlot(input);
   if (ucav) slots.push(ucav);
 
-  const randomUnits: Record<string, readonly string[]> = {};
   for (const group of input.rules.randomSpawnUnits[input.declaration.economicName]?.[input.country] ?? []) {
     const options = randomGroupOptions(group, input);
     if (options.length === 0) continue;
     const chosen = options[randomInt(options.length)]!;
-    randomUnits[group.name] = options.map((unit) => unit.unitName);
     slots.push({
       unitName: chosen.unitName,
       allModifications: false,
@@ -87,12 +82,7 @@ export function selectExtraBattleSlots(input: ExtraBattleSlotsInput): ExtraBattl
     });
   }
 
-  const kept = slots.slice(0, room);
-  const keptGroups = new Set(kept.flatMap((slot) => slot.groupName ?? []));
-  return {
-    extraBattleSlots: kept,
-    randomUnits: Object.fromEntries(Object.entries(randomUnits).filter(([name]) => keptGroups.has(name))),
-  };
+  return slots.slice(0, room);
 }
 
 function supportPlaneSlot(input: ExtraBattleSlotsInput): ExtraBattleSlot | undefined {
@@ -117,14 +107,18 @@ function strikeUcavSlot(input: ExtraBattleSlotsInput): ExtraBattleSlot | undefin
   const ucavMrank = vehicleMrank(vehicle, input.declaration.difficulty, input.declaration.requiredClass);
   if (input.sessionMaxMrank < ucavMrank - input.tuning.strikeUcavSessionMrankAllowance) return undefined;
   // Offline design: the UCAV comes fully upgraded and keeps its weapon choice (the game files force no preset).
-  return { unitName: ucav.unitName, allModifications: true, modifications: [] };
+  return {
+    unitName: ucav.unitName,
+    persistentCost: input.tuning.strikeUcavSpawnScore,
+    allModifications: true,
+    modifications: [],
+  };
 }
 
 /**
  * The options of one random group: the group's vehicles inside `randomWindow`, or, when none fits,
- * those of the highest rank below it. Vehicles already in the lineup are left out (the stock
- * slotbar hides a lineup vehicle that a random group lists as disabled, rulebase.nut
- * isUnitEnabledByRandomGroups, so listing them would be ambiguous).
+ * those of the highest rank below it. Vehicles already in the lineup are left out (offline
+ * design: the lineup does not hold the same vehicle twice).
  */
 function randomGroupOptions(group: RandomSpawnGroup, input: ExtraBattleSlotsInput): RandomSpawnUnit[] {
   if (input.playerMrank < group.minPlayerMrank) return [];

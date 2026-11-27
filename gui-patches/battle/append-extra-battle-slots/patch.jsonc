@@ -1,5 +1,5 @@
 // Add the extra vehicles the local service chose for a LocalMP battle (nuclear carrier, strike UCAV,
-// random tank / SPAA / naval aircraft) to the in-battle crew list.
+// the RandomSpawnUnits tank / SPAA / naval aircraft) to the in-battle crew list.
 // Why the client: online the battle server adds them to the player's crews; a LocalMP host has no
 // battle server, and the in-battle crew list comes from the native get_crew_info.
 // Without it: the lineup holds only the player's own vehicles.

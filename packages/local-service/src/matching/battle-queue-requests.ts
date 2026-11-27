@@ -104,7 +104,6 @@ function handleEnqueue(
   const playerVehicles = new Set([
     ...slotVehicles,
     ...launch.extraBattleSlots.map((slot) => slot.unitName),
-    ...Object.values(launch.randomUnits).flat(),
   ]);
   const awards = deps.economy.bannerParams(playerVehicles, economyDifficulty(modes[0]!.declaration.difficulty));
   setImmediate(() => {

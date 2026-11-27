@@ -22,6 +22,7 @@ export interface BattleTuning {
   readonly simColdWarMinMrank: number;
   readonly strikeUcavModes: readonly string[];
   readonly strikeUcavSessionMrankAllowance: number;
+  readonly strikeUcavSpawnScore: number;
   readonly tankBotRespawns: number;
   readonly airBotRespawns: number;
 }
@@ -62,6 +63,7 @@ export function readBattleTuning(reader: TuningReader): BattleTuning {
     simColdWarMinMrank: reader.int('simColdWarMinMrank', { min: 0, max: 40 }),
     strikeUcavModes: reader.stringList('strikeUcavModes'),
     strikeUcavSessionMrankAllowance: reader.int('strikeUcavSessionMrankAllowance', { min: 0, max: 12 }),
+    strikeUcavSpawnScore: reader.int('strikeUcavSpawnScore', { min: 1, max: 10000 }),
     tankBotRespawns: reader.int('tankBotRespawns', { min: 1, max: 10 }),
     airBotRespawns: reader.int('airBotRespawns', { min: 1, max: 10 }),
   };
