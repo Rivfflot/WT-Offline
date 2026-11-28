@@ -1,6 +1,6 @@
 /**
- * Assemble the local service: data layer, save layer, rules, protocol-layer services,
- * and the single loopback listening port.
+ * Assemble the local service: data layer, save layer, rules,
+ * protocol-layer services, and the single loopback listening port.
  */
 import type { Server } from 'node:net';
 import { AccountStore } from './accounts/account-store.ts';

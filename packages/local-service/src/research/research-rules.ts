@@ -1,6 +1,6 @@
 /**
  * Static facts used by vehicle research and purchase rules, loaded once at startup from game
- * files.
+ * files (implementation notes; implementation notes).
  */
 import type { DatasetCache } from '../game-data/datasets/dataset-cache.ts';
 import { crewSlotPrices, eraRequirements, type CrewSlotPrices, type EraRequirements } from '../game-data/datasets/rank-settings.ts';

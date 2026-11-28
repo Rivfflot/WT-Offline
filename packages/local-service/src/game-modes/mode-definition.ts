@@ -12,7 +12,7 @@
  *   createEventGameMode).
  * - mission_decl.missions_list: mission name -> {} (a value may carry "enableIf" rank
  *   limits, scripts/missions/mapPreferencesParams.nut; none are set).
-  * - tag: required, the script reads it unguarded (scripts/matching/matchingGameModes.nut,
+ * - tag: required, the script reads it unguarded (scripts/matching/matchingGameModes.nut,
  *   onGameModesUpdated; local verification stopped there without it). Tag prefixes mark sub-modes
  *   (night battles, small teams, bullet hell, nuclear escalation, naval EC;
  *   SUB_GAME_MODE_TAG_PREFIXES in matchingGameModes.nut:28-42).

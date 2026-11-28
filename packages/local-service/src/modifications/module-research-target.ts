@@ -1,7 +1,9 @@
 /**
- * Choosing the modification an owned vehicle researches (`cln_set_researchable` with
- * `unit:t` and `mod:t`) and pouring banked `excessExp` into a modification
- * (`cln_move_exp_to_module`).
+ * Choosing the modification a vehicle researches: cln_set_researchable
+ * with unit:t and mod:t (script shop_set_researchable_unit_module). The modification has to be
+ * researchable now; it goes into hangar/<vehicle>/investMode, and the client shows it as "in
+ * research" from there. cln_move_exp_to_module (scripts/unit/unitActions.nut
+ * flushExcessExpToModule, unit:t mod:t) puts the vehicle's banked excessExp into a modification.
  */
 import type { BlkBlock } from '@wto/blk';
 import { ownedVehicles } from '../profile/profile-hangar.ts';

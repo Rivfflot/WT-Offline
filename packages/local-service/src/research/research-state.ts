@@ -1,13 +1,21 @@
 /**
- * Keeping a player's vehicle research state consistent with owned vehicles, earned unlocks,
- * and branch research progress:
- * 1. Open ranks and earn unlocks until neither changes anything.
- * 2. Write every non-owned vehicle's status into `unitResearch`.
- * 3. Maintain `currUnit<Branch>` without overwriting an intentionally empty target while
- *    banked `exp<Branch>` is being spent inside `ShopCheckResearch`, while seeding a default
- *    target on brand-new branches (`currUnit === "" && prevUnit === "" && excessRp === 0`)
- *    and autosetting a 0-RP cursor candidate when `prevUnit !== ""` so stock
- *    `researchActions.nut` (`checkNonApprovedResearches`) opens `ShopCheckResearch`.
+ * Bringing the research state of a profile up to date. The char
+ * server keeps it current online; the local service does it whenever a profile is handed out
+ * or changed (profile/player-profiles.ts), so the state always follows from the facts:
+ * owned vehicles, research points, earned unlocks, banked excess research points.
+ *
+ * 1. Open ranks and earn unlocks until neither changes anything (an unlock can give a vehicle,
+ *    a vehicle can open a rank, a rank can earn an unlock).
+ * 2. Write every vehicle's status into unitResearch: owned vehicles have no entry, locked
+ *    vehicles only keep one while they hold research points.
+ * 3. Keep every branch researching while it can: a target that is no
+ *    longer researchable (bought, researched, ...) is cleared, and a new one is picked by
+ *    auto-research-target.ts when the branch has just finished a vehicle (prevUnit set: the
+ *    stock scripts then open the "choose the next research" window, ShopCheckResearch, from
+ *    scripts/researches/researchActions.nut checkNonApprovedResearches) or has no banked
+ *    exp<Branch>. With banked RP and nothing just finished it stays empty, so the player chooses
+ *    where the RP goes (cln_move_exp_to_unit). A branch with nothing left to research has its
+ *    banked RP cleared.
  */
 import type { BlkBlock } from '@wto/blk';
 import { ownedVehicles } from '../profile/profile-hangar.ts';

@@ -1,10 +1,28 @@
 /**
  * Initial full stocking and `autoRefillWeapons` Silver-Lion top-up for an owned vehicle's
- * modifications, ammunition belts/shells, expendables, and secondary weapon presets.
+ * modifications, ammunition belts/shells, expendables (`tank_medical_kit_expendable`), and
+ * secondary weapon presets.
  *
- * Returns the total Silver Lions spent on refilling consumed ammunition, expendables, and
- * paid weapon presets during this call (`0` on initial free stocking or when `autoRefill`
- * is disabled).
+ * Rules:
+ * 1. Zero-cost modifications (`isFree`) whose `requires` are all owned cannot be bought by the
+ *    client (`weaponsPurchase.nut` `canBuyItem` rejects zero cost) and receive `count = 1` in
+ *    name + topological order, honoring `defaultEnabled` and non-bullet `exclusiveGroup` mutual
+ *    exclusion.
+ * 2. Free secondary weapon presets (`isFreeWeapon`, excluding `isWeaponForCustomSlot` containers)
+ *    whose `requires` (direct + `sum_weapons` container inheritance) are all owned receive
+ *    `count = 1` so `shop_is_weapon_purchased` allows selecting them.
+ * 3. Silver-Lion counted modifications (`isCounted` with `goldenEagles === 0`, covering all
+ *    12,800 shells, gun belts, and `tank_medical_kit_expendable`) and paid weapon presets
+ *    (`isPaidWeapon` with `goldenEagles === 0`) whose `requires` are all owned:
+ *    - When no profile record exists yet (`record === undefined`, i.e. newly acquired vehicle or
+ *      newly unlocked prerequisite modification), receive their initial full load (`maxCount`)
+ *      at no extra Silver-Lion charge (`itemInfo.nut` `getAllModsCost` skips `maxAmount > 1`).
+ *    - When a record already exists with `count < maxCount` (consumed in battle) and hangar
+ *      `autoRefillWeapons` is enabled, buy as many missing pieces with Silver Lions in
+ *      deterministic name order as the player's balance affords.
+ *
+ * Returns the Silver Lions spent on refilling (0 for the initial free stock and when
+ * autoRefill is off); battle settlement lists it as the automatic refill cost.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { ModificationFacts, VehicleEquipment, WeaponFacts } from '../game-data/datasets/vehicle-equipment.ts';

@@ -1,8 +1,9 @@
 /**
  * The local service's single listening port. Every address in the game's network.blk points
- * here, and the network hook library routes all other outbound game connections here as well.
- * The first bytes of a connection decide which protocol handler accepts it:
- * - Matching binary packet (first byte 1) -> MatchingService;
+ * here, and the network hook library routes all other outbound game
+ * connections here as well (5.1). The first bytes of a connection decide which protocol handler
+ * accepts it:
+ * - Matching binary packet (first byte 1, matching/matching-frame.ts) -> MatchingService;
  * - Plaintext IRC handshake (`PASS` / `NICK` / `USER` / `CAP` / `PING`) -> IrcServer;
  * - TLS ClientHello (record type 0x16) -> decrypted with the local certificate, then routed
  *   to IrcServer or the HTTP server based on the first decrypted bytes;

@@ -1,13 +1,20 @@
 /**
- * Keeping every owned vehicle's modification state synchronized with its owned equipment
- * and modification research points:
- * - grants newly unlocked free items, stocks newly unlocked counted items, and runs SL
- *   top-ups when `autoRefillWeapons` is enabled;
- * - writes `hangar/<vehicle>/tierNumber` and `modsResearch` statuses;
- * - maintains `investMode` so finished-modification prompts (`investModePrev != ""`) open
- *   `WeaponsModalHandler` in `researchMode` when researchable modifications remain (or signal
- *   `isResearchLast` with `investMode = ""` when the vehicle is spaded), without overwriting
- *   an intentionally empty `investMode` while `excessExp > 0` inside the modal.
+ * Bringing the modification state of a profile up to date, like research/research-state.ts does
+ * for vehicles: whenever a profile is handed out or changed (profiles-setup.ts), for every owned
+ * vehicle (sorted by name for deterministic auto-refill deduction):
+ *   modifications & weapons       unlocked free items, initial full stock of newly unlocked
+ *                                 ammunition / expendables / paid presets, and Silver-Lion
+ *                                 top-ups when `autoRefillWeapons` is enabled (ammo-refill.ts)
+ *   hangar/<vehicle>/tierNumber   the highest open tier
+ *   modsResearch                  the status of every modification not owned yet; locked ones
+ *                                 only keep an entry while they hold research points
+ *   hangar/<vehicle>/investMode   cleared when that modification is no longer researchable
+ *. After a modification finished
+ *                                 (investModePrev set) a new one is picked while some remain, so
+ *                                 the stock prompt opens WeaponsModalHandler in researchMode
+ *                                 (or reports isResearchLast with investMode "" when the vehicle
+ *                                 has nothing left); with banked hangar/<vehicle>/excessExp and
+ *                                 nothing just finished it stays empty for the player to choose.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { VehicleEquipment } from '../game-data/datasets/vehicle-equipment.ts';

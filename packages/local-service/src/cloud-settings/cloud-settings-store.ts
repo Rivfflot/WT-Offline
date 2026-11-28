@@ -1,6 +1,6 @@
 /**
- * Per-player cloud settings persistence inside `<data>/saves/<userId>/cloud-settings/`.
- * Keeping cloud settings inside each player's save directory means copying `saves/<userId>/`
+ * Per-player cloud settings persistence inside `<data>/saves/<userId>/cloud-settings/`
+ *. Keeping cloud settings inside each player's save directory means copying `saves/<userId>/`
  * to another machine or fresh client folder carries all game options, keybinds, HUD settings,
  * presets, and map preferences along automatically.
  *

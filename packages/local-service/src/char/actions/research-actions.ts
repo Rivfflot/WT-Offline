@@ -1,12 +1,25 @@
 /**
- * Vehicle and modification research char actions. Sent via `char_send_blk` (job type 13),
- * each updates the profile and answers the updated client profile:
+ * Research actions. All are sent with char_send_blk (job type 13),
+ * so the client applies each answer as a profile update and each answers the whole profile.
  *
- * - `cln_set_researchable` (`shop_set_researchable_unit` `0x17a3e80` /
- *   `shop_set_researchable_unit_module` `0x17a3e00`): `unit:t, type:i` or `unit:t, mod:t`.
- * - `cln_reset_researchable` (`shop_reset_researchable_unit` `0x17a3f00`): `country:t, type:i`.
- * - `cln_convert_exp` (`shop_convert_free_exp_for_unit` `0x17a4ec0`): `unit:t, amount:i`.
- * - `cln_move_exp_to_unit` / `cln_move_exp_to_module`: spend banked excess RP.
+ * cln_set_researchable (shop_set_researchable_unit, aces.exe 2.61.0.37 0x17a3e80):
+ *   unit:t   the vehicle to research
+ *   type:i   its vehicle type number
+ * or, for a modification (shop_set_researchable_unit_module, 0x17a3e00; implementation notes):
+ *   unit:t   the owned vehicle
+ *   mod:t    the modification to research
+ * cln_reset_researchable (shop_reset_researchable_unit, 0x17a3f00): the player closed the
+ * "research finished" prompt without choosing.
+ *   country:t, type:i
+ * cln_convert_exp (shop_convert_free_exp_for_unit, 0x17a4ec0): free research points into a
+ * vehicle, paid with golden eagles.
+ *   unit:t, amount:i   research points
+ * cln_move_exp_to_unit (scripts/unit/unitActions.nut flushExcessExpToUnit): put the branch's
+ * banked excess research points (researchUnits/<country>/exp<Type>) into a vehicle.
+ *   unit:t
+ * cln_move_exp_to_module (flushExcessExpToModule): put a vehicle's banked excess research
+ * points (hangar/<vehicle>/excessExp) into one of its modifications.
+ *   unit:t, mod:t
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';

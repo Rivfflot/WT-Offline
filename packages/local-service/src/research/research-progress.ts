@@ -1,7 +1,19 @@
 /**
- * Choosing a vehicle research target (`cln_set_researchable`), dismissing a finished-research
- * prompt (`cln_reset_researchable`), converting free RP (`cln_convert_exp`), and investing
- * banked branch excess RP (`cln_move_exp_to_unit`).
+ * Choosing what to research and putting research points into a vehicle (implementation notes
+ * sections 1.2, 4.3 and 5).
+ *
+ * - Choosing a research target (cln_set_researchable) makes a researchable vehicle the
+ *   target of its country and type and closes the "research finished" prompt.
+ * - Dismissing that prompt (cln_reset_researchable) only closes it.
+ * - Converting free research points (cln_convert_exp) costs the points and golden eagles:
+ *   one golden eagle per researchPointsPerGoldenEagle points, rounded up. The stock window
+ *   (scripts/convertExp/convertExpHandler.nut) never asks for more than the vehicle still
+ *   needs; more is cut down to that.
+ * - Spending banked excess research points (cln_move_exp_to_unit) puts the branch's
+ *   researchUnits/<country>/exp<Type> into the chosen vehicle, up to what it still needs.
+ * - When a vehicle's research points reach what it needs and it is the target, the target is
+ *   cleared and the vehicle recorded as just finished, which makes the client offer the next
+ *   research (research-state.ts).
  */
 import type { BlkBlock } from '@wto/blk';
 import { balanceOf, pay } from '../profile/profile-currency.ts';

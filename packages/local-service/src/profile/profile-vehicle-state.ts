@@ -1,11 +1,12 @@
 /**
- * Per-vehicle fields of owned vehicles under `hangar{ <vehicle>{ ... } }`, read by name in
- * `AircraftInfo::serialize` (`aces.exe` `0x940510`):
- *   investMode:t           the modification currently selected for research (`+0x100`)
- *   investModePrev:t       the modification whose research just finished (`+0x108`)
- *   tierNumber:i           the highest open modification tier
- *   spareAircraftsCount:i  vehicle-specific backups owned
- *   excessExp:i64          banked modification overflow RP (`+0x70`)
+ * Per-vehicle fields of owned vehicles: hangar{ <vehicle>{ ... } },
+ * read by name by AircraftInfo::serialize (aces.exe 2.61.0.37 0x940510). Only the fields the
+ * local service maintains are handled here:
+ *   investMode:t           the modification being researched, empty = none (AircraftInfo+0x100)
+ *   investModePrev:t       the modification whose research just finished (+0x108)
+ *   tierNumber:i           the highest open modification tier (script is_tier_available)
+ *   spareAircraftsCount:i  spares the player has for this vehicle
+ *   excessExp:i64          banked modification research points (+0x70)
  */
 import { findBlock, findParam, setParam, type BlkBlock } from '@wto/blk';
 
