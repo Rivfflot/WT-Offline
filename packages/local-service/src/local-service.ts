@@ -24,7 +24,6 @@ import { BattleLiveLogs } from './battle/battle-live-log.ts';
 import { clanEconomy } from './game-data/datasets/clan-economy.ts';
 import { crewSkillData } from './game-data/datasets/crew-skills.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
-import { decalTextures } from './game-data/datasets/decal-textures.ts';
 import { decorCatalogue } from './game-data/datasets/decor-catalogue.ts';
 import { externalItemSources } from './game-data/datasets/external-item-sources.ts';
 import { itemCatalogue } from './game-data/datasets/item-catalogue.ts';
@@ -92,7 +91,6 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const economyData = datasets.load(battleEconomy);
   const efficiencyData = datasets.load(researchEfficiency);
   const streakDefinitions = datasets.load(battleStreaks);
-  const decals = datasets.load(decalTextures);
   const labels = datasets.load(uiLabels);
   const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
   const { clanEconomy: squadronEconomy, ...catalogues } = loadDomainCatalogues(datasets, tuning, vehicles, labels);
@@ -135,7 +133,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
       battle: { sessions: battleSessions, economy, efficiency: new ResearchEfficiency(efficiencyData, research.techTree), streaks },
       notifyInventoryChanged,
     })),
-    new DownloadableContentService(decals, options.gameFolder),
+    new DownloadableContentService(),
   ]);
   const log = new TrafficLog(options.dataFolder);
   const listener = createPortListener(
