@@ -1,5 +1,5 @@
 // Build the debriefing of a settled LocalMP battle from the statistics table the local service
-// settled (its logs are matched by match-settled-battle-room-logs).
+// settled, using the multiplayer state captured while leaving the battle.
 // Why the client: the debriefing reads stat_get_exp() (aces.exe 0x1053b70, the battle's
 // SessionStatsNet), which online the battle server fills; a LocalMP host has no battle server.
 // Without it: the debriefing shows no rewards or activity.
@@ -21,6 +21,10 @@
     {
       "find": "find.nut",
       "replace": "replace.nut"
+    },
+    {
+      "find": "find-after-exp.nut",
+      "replace": "replace-after-exp.nut"
     }
   ]
 }

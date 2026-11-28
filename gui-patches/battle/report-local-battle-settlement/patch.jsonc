@@ -18,6 +18,10 @@
     {
       "find": "find.nut",
       "replace": "replace.nut"
+    },
+    {
+      "find": "find-summary-layout.nut",
+      "replace": "replace-summary-layout.nut"
     }
   ]
 }

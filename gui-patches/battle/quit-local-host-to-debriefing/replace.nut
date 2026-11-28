@@ -12,7 +12,9 @@
     disableOrders()
     quit_to_debriefing()
     interrupt_multiplayer(true)
-    HudBattleLog.reset()
+    // The LocalMP debriefing can still show this log after the host has stopped.
+    if (require("nestdb").ndbTryRead(["wto", "activeBattle"]) == null)
+      HudBattleLog.reset()
     this.onResumeRaw()
   }
 

@@ -71,20 +71,22 @@ function applyWtoSettledDebriefing(wtoBattle) {
     .findvalue(@(l) l?.wtoSessionId == wtoBattle.sessionId)
   if (sessionLog?.wtoDebriefing == null)
     return
-  ndbWrite(["wto", "settled"], { exp = sessionLog.wtoDebriefing, roomId = sessionLog.roomId })
+  let evObj = events.getEvent(wtoBattle?.modeName ?? "")
+  let roomEvent = evObj == null ? null : {
+    name = evObj?.name
+    economicName = evObj?.economicName
+    difficulty = evObj?.difficulty
+    chapter = evObj?.chapter
+    gameModeId = evObj?.gameModeId
+  }
+  ndbWrite(["wto", "settled"], {
+    exp = sessionLog.wtoDebriefing
+    roomId = sessionLog.roomId
+    win = sessionLog?.win ?? false
+    roomEvent
+  })
   gatherDebriefingResult()
   ndbDelete(["wto", "settled"])
-  let cur = getDebriefingResult()
-  cur.isSucceed = sessionLog?.win ?? false
-  let evObj = events.getEvent(wtoBattle?.modeName ?? "")
-  if (evObj != null && cur.roomEvent == null)
-    cur.roomEvent = {
-      name = evObj?.name
-      economicName = evObj?.economicName
-      difficulty = evObj?.difficulty
-      chapter = evObj?.chapter
-      gameModeId = evObj?.gameModeId
-    }
 }
 
 function settleWtoBattleAndOpen(wtoBattle, params) {
