@@ -1,0 +1,29 @@
+// Let the debriefing of a settled LocalMP battle find that battle's logs: session result, awards,
+// research breakdown, boosters and wager.
+// Why the client: every "this battle's logs" query goes through is_user_log_for_current_room
+// (aces.exe 2.61.0.37 0x1799d30), which compares with the matching room id or GameSaveData+0x3f370;
+// a LocalMP host is in no matching room, so nothing matches.
+// Without it: the debriefing shows no research breakdown, awards, used boosters or wager stage.
+{
+  "id": "battle/match-settled-battle-room-logs",
+  "title": "Match the logs of a settled LocalMP battle by its room id",
+  "file": "scripts/userlog/userlogutils.nut",
+  "features": [
+    "L-结算页",
+    "G-加成道具",
+    "H-合同 / 赌注"
+  ],
+  "verified_on": [
+    "2.61.0.37"
+  ],
+  "edits": [
+    {
+      "find": "find.nut",
+      "replace": "replace.nut"
+    },
+    {
+      "find": "find-room-check.nut",
+      "replace": "replace-room-check.nut"
+    }
+  ]
+}

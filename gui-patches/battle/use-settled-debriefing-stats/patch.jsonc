@@ -1,9 +1,8 @@
-// Build the debriefing of a settled LocalMP battle from what the local service settled: its
-// statistics table, its room's logs and their Research Points breakdown.
+// Build the debriefing of a settled LocalMP battle from the statistics table the local service
+// settled (its logs are matched by match-settled-battle-room-logs).
 // Why the client: the debriefing reads stat_get_exp() (aces.exe 0x1053b70, the battle's
-// SessionStatsNet), which online the battle server fills, and picks the battle's logs with
-// is_user_log_for_current_room (0x1799d30), which needs a matching room; a LocalMP host has neither.
-// Without it: the debriefing shows no rewards, awards, activity or research.
+// SessionStatsNet), which online the battle server fills; a LocalMP host has no battle server.
+// Without it: the debriefing shows no rewards or activity.
 {
   "id": "battle/use-settled-debriefing-stats",
   "title": "Use the local service's settled battle in the LocalMP debriefing",
@@ -20,16 +19,8 @@
       "replace": "replace-gather.nut"
     },
     {
-      "find": "find-room-logs.nut",
-      "replace": "replace-room-logs.nut"
-    },
-    {
       "find": "find.nut",
       "replace": "replace.nut"
-    },
-    {
-      "find": "find-research-points.nut",
-      "replace": "replace-research-points.nut"
     }
   ]
 }

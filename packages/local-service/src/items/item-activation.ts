@@ -3,7 +3,7 @@
  *
  * cln_set_current_booster   name:t      (scripts items/itemsClasses/itemBooster.nut)
  *   Any number of boosters can be active (the scripts only warn that stacking lowers their
- *   effect). What they do in battle belongs to the battle phase.
+ *   effect). What they do in battle: battle/battle-boosters.ts.
  * cln_set_current_personal_discount   name:t   (itemDiscount.nut)
  *   The item's lifetime after activation (expiredTimeHAfterActivation) starts now. The
  *   discount itself applies to purchases (items/personal-discounts.ts).
@@ -12,7 +12,7 @@
  *   otherwise; it must be minWager, or (when maxWager is set) a minWager + k x wagerStep
  *   up to maxWager, as the scripts' stake slider offers. Only one contract runs: starting
  *   another replaces it, and the replaced one is gone (the scripts ask the player first,
- *   msgbox/conflictingWager). Counting wins and paying out belongs to the battle phase.
+ *   msgbox/conflictingWager). Counting stages and paying out: battle/battle-wager.ts.
  */
 import { setParam, type BlkBlock } from '@wto/blk';
 import { canAfford, pay, type Price } from '../profile/profile-currency.ts';

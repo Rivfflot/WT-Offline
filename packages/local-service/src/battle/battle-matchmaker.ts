@@ -185,6 +185,7 @@ export class BattleMatchmaker {
       economicName: declaration.economicName,
       difficulty: declaration.difficulty,
       requiredClass: declaration.requiredClass,
+      randomBattle: declaration.displayType === 'random_battle',
       missionName: mission.name,
       missionPath: mission.path,
       ...(missionLocName !== undefined ? { missionLocName } : {}),

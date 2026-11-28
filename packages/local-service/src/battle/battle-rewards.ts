@@ -15,12 +15,16 @@
  * - Premium account: + (wpMultiplier - 1) Silver Lions and + (xpMultiplier - 1) Research Points on
  *   every row; premium vehicle or talisman: + (goldPlaneExpMul - 1) Research Points (the same terms
  *   as the client's vehicle card, scripts/airinfo.nut).
+ * - Boosters: + the stacked booster percent of each row's base reward (battle-boosters.ts): per
+ *   event for combat events, averaged over the vehicle's lives for time rows, and for the mission
+ *   reward the share its other rows were boosted with.
  * - Skill bonus: rank.blk ExpSkillBonus of the mode's economic name, by kills of players (or naval
  *   damage), as a percentage of the Research Points without bonuses.
  * - Free Research Points: total Research Points / denominateFreeExp (rank.blk; how the server uses
  *   it is inferred from the name, not verified).
  */
 import type { EconomyDifficulty } from '../game-data/datasets/battle-economy.ts';
+import { NO_BOOSTER, type BoosterPercent, type BoosterRates } from './battle-boosters.ts';
 import { BattleEconomy, ExpEvent, type DebriefingRow, type PricedEvent } from './battle-economy.ts';
 import type { BattleReport, ReportedCombatEvent } from './battle-report.ts';
 
@@ -33,6 +37,12 @@ export interface RowRewards {
   premAccWp: number;
   premAccExp: number;
   premModExp: number;
+  boosterWp: number;
+  boosterExp: number;
+}
+
+export function emptyRowRewards(): RowRewards {
+  return { count: 0, noBonusWp: 0, noBonusExp: 0, premAccWp: 0, premAccExp: 0, premModExp: 0, boosterWp: 0, boosterExp: 0 };
 }
 
 export interface VehicleRewards {
@@ -49,6 +59,8 @@ export interface Bonuses {
   readonly premAccWp: number;
   readonly premAccExp: number;
   readonly premModExp: number;
+  readonly boosterWp: number;
+  readonly boosterExp: number;
 }
 
 export interface SettledEvent {
@@ -77,6 +89,8 @@ export interface RewardContext {
   readonly premiumAccount: boolean;
   /** Premium vehicle (costGold or premPackAir) or talisman installed. */
   readonly hasTalisman: (vehicle: string) => boolean;
+  /** The player's active boosters in this battle. */
+  readonly boosters: BoosterRates;
 }
 
 export function computeBattleRewards(report: BattleReport, economy: BattleEconomy, ctx: RewardContext): BattleRewards {
@@ -91,24 +105,28 @@ export function computeBattleRewards(report: BattleReport, economy: BattleEconom
   const activity = sessionTime > 0 ? Math.min(1, battleTime / sessionTime) : 0;
 
   const { data, multipliers } = economy;
-  const bonusesOf = (vehicle: string, wp: number, exp: number): Bonuses => ({
+  const bonusesOf = (vehicle: string, wp: number, exp: number, booster: BoosterPercent): Bonuses => ({
     premAccWp: ctx.premiumAccount ? Math.max(0, Math.round(wp * (data.premiumSilverLionsMul - 1))) : 0,
     premAccExp: ctx.premiumAccount ? Math.round(exp * (data.premiumResearchMul - 1)) : 0,
     premModExp: ctx.hasTalisman(vehicle) ? Math.round(exp * (data.talismanResearchMul - 1)) : 0,
+    boosterWp: Math.max(0, Math.round(wp * booster.wp / 100)),
+    boosterExp: Math.max(0, Math.round(exp * booster.rp / 100)),
   });
   const rowsByVehicle = new Map<string, Map<RewardRow, RowRewards>>();
-  const add = (vehicle: string, row: RewardRow, count: number, wp: number, exp: number): Bonuses => {
+  const add = (vehicle: string, row: RewardRow, count: number, wp: number, exp: number, booster: BoosterPercent): Bonuses => {
     let rows = rowsByVehicle.get(vehicle);
     if (!rows) rowsByVehicle.set(vehicle, rows = new Map());
     let amounts = rows.get(row);
-    if (!amounts) rows.set(row, amounts = { count: 0, noBonusWp: 0, noBonusExp: 0, premAccWp: 0, premAccExp: 0, premModExp: 0 });
-    const bonuses = bonusesOf(vehicle, wp, exp);
+    if (!amounts) rows.set(row, amounts = emptyRowRewards());
+    const bonuses = bonusesOf(vehicle, wp, exp, booster);
     amounts.count += count;
     amounts.noBonusWp += wp;
     amounts.noBonusExp += exp;
     amounts.premAccWp += bonuses.premAccWp;
     amounts.premAccExp += bonuses.premAccExp;
     amounts.premModExp += bonuses.premModExp;
+    amounts.boosterWp += bonuses.boosterWp;
+    amounts.boosterExp += bonuses.boosterExp;
     return bonuses;
   };
   for (const vehicle of timeByVehicle.keys()) rowsByVehicle.set(vehicle, new Map());
@@ -117,23 +135,26 @@ export function computeBattleRewards(report: BattleReport, economy: BattleEconom
   for (const event of report.events) {
     const priced = economy.price(event.unit, ctx.difficulty, event);
     if (!priced) continue;
-    events.push({ event, priced, bonuses: add(event.unit, priced.row, priced.count, priced.wp, priced.exp) });
+    events.push({ event, priced, bonuses: add(event.unit, priced.row, priced.count, priced.wp, priced.exp, ctx.boosters.forEvent(event)) });
   }
 
   for (const [vehicle, seconds] of timeByVehicle) {
     const veh = economy.vehicle(vehicle)!;
     const minutes = seconds / 60;
+    const booster = ctx.boosters.overSpans(report.lives.filter((life) => life.unit === vehicle));
     const timeWp = Math.round(veh.battleTimeAward[ctx.difficulty] * minutes * activity * multipliers.silverLions);
     const timeRp = Math.round(seconds * (win ? data.researchPerSecondWin : data.researchPerSecondPlaying)
       * veh.expMul * activity * multipliers.researchPoints);
-    if (timeWp > 0 || timeRp > 0) add(vehicle, 'BattleTime', Math.round(seconds), timeWp, timeRp);
+    if (timeWp > 0 || timeRp > 0) add(vehicle, 'BattleTime', Math.round(seconds), timeWp, timeRp, booster);
     const timedWp = Math.round(veh.timedAward[ctx.difficulty] * minutes * multipliers.silverLions);
-    if (timedWp > 0) add(vehicle, 'TimedAward', 1, timedWp, 0);
+    if (timedWp > 0) add(vehicle, 'TimedAward', 1, timedWp, 0, booster);
   }
   for (const [vehicle, rows] of rowsByVehicle) {
     const earned = [...rows.values()].reduce((sum, amounts) => sum + Math.max(0, amounts.noBonusWp), 0);
+    const boosted = [...rows.values()].reduce((sum, amounts) => sum + amounts.boosterWp, 0);
     const missionWp = Math.round(earned * (win ? data.winK : data.defeatK));
-    if (missionWp > 0) add(vehicle, 'Mission', 1, missionWp, 0);
+    const missionBooster = earned > 0 ? { wp: boosted / earned * 100, rp: 0 } : NO_BOOSTER;
+    if (missionWp > 0) add(vehicle, 'Mission', 1, missionWp, 0, missionBooster);
   }
 
   const { level: skillBonusLevel, percent: skillBonusPercent } = skillBonus(report.events, economy, ctx.economicName);
@@ -143,9 +164,9 @@ export function computeBattleRewards(report: BattleReport, economy: BattleEconom
     let baseExp = 0;
     let expTotal = 0;
     for (const amounts of rows.values()) {
-      wpTotal += amounts.noBonusWp + amounts.premAccWp;
+      wpTotal += amounts.noBonusWp + amounts.premAccWp + amounts.boosterWp;
       baseExp += amounts.noBonusExp;
-      expTotal += amounts.noBonusExp + amounts.premAccExp + amounts.premModExp;
+      expTotal += amounts.noBonusExp + amounts.premAccExp + amounts.premModExp + amounts.boosterExp;
     }
     const skillBonusExp = Math.round(baseExp * skillBonusPercent / 100);
     expTotal += skillBonusExp;

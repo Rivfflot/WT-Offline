@@ -4,7 +4,7 @@
  * settlement patch puts it in `debriefingResult.exp` in place of the empty local statistics.
  *
  * Root and every `aircrafts.<vehicle>`:
- *   num<Row>:i  wp<Row>:i  exp<Row>:i  tbl<Row>{ noBonusWp noBonusExp premAccWp premAccExp premModExp }
+ *   num<Row>:i  wp<Row>:i  exp<Row>:i  tbl<Row>{ noBonusWp noBonusExp premAccWp premAccExp premModExp boosterWp boosterExp }
  *   tblTotal{ ... }  wpTotal:i  expTotal:i  sessionTime:r  battleTime:r
  * Root only: result:i  activity:r  expFree:i  expSkillBonusTotal:i  expSkillBonusLevel:i
  *   investUnitName<Type>:t  expInvestUnit<Type>:i  expInvestUnitTotal<Type>:i
@@ -15,7 +15,7 @@
  * (key names from the strings of 0x1053b70, 0xf86c10 and 0xf89f90).
  */
 import { emptyBlock, setParam, type BlkBlock } from '@wto/blk';
-import type { BattleRewards, RewardRow, RowRewards } from './battle-rewards.ts';
+import { emptyRowRewards, type BattleRewards, type RewardRow, type RowRewards } from './battle-rewards.ts';
 import type { BattleRpResult } from './battle-rp-investment.ts';
 
 /** STATS_RESULT_* script constants, registered by aces.exe 0x17db810 (SUCCESS 1, FAIL 2). */
@@ -34,7 +34,7 @@ export function debriefingTable(name: string, rewards: BattleRewards, research: 
   const rootRows = new Map<RewardRow, RowRewards>();
   for (const vehicle of rewards.vehicles) {
     for (const [row, amounts] of vehicle.rows) {
-      const sum = rootRows.get(row) ?? { count: 0, noBonusWp: 0, noBonusExp: 0, premAccWp: 0, premAccExp: 0, premModExp: 0 };
+      const sum = rootRows.get(row) ?? emptyRowRewards();
       for (const key of Object.keys(sum) as (keyof RowRewards)[]) sum[key] += amounts[key];
       rootRows.set(row, sum);
     }
@@ -44,7 +44,7 @@ export function debriefingTable(name: string, rewards: BattleRewards, research: 
   setParam(root, 'sessionTime', { type: 'real', value: rewards.sessionTime });
   setParam(root, 'battleTime', { type: 'real', value: rewards.battleTime });
   if (unlocks.count > 0) {
-    rootRows.set('Unlocks', { count: unlocks.count, noBonusWp: unlocks.wp, noBonusExp: unlocks.exp, premAccWp: 0, premAccExp: 0, premModExp: 0 });
+    rootRows.set('Unlocks', { ...emptyRowRewards(), count: unlocks.count, noBonusWp: unlocks.wp, noBonusExp: unlocks.exp });
   }
   writeRows(root, rootRows, rewards.wpTotal + unlocks.wp, rewards.expTotal + unlocks.exp);
   setParam(root, 'expFree', { type: 'int', value: rewards.expFree });
@@ -78,11 +78,11 @@ export function debriefingTable(name: string, rewards: BattleRewards, research: 
 }
 
 function writeRows(block: BlkBlock, rows: ReadonlyMap<RewardRow, RowRewards>, wpTotal: number, expTotal: number): void {
-  const total: RowRewards = { count: 0, noBonusWp: 0, noBonusExp: 0, premAccWp: 0, premAccExp: 0, premModExp: 0 };
+  const total: RowRewards = emptyRowRewards();
   for (const [row, amounts] of rows) {
     setParam(block, `num${row}`, { type: 'int', value: amounts.count });
-    setParam(block, `wp${row}`, { type: 'int', value: amounts.noBonusWp + amounts.premAccWp });
-    setParam(block, `exp${row}`, { type: 'int', value: amounts.noBonusExp + amounts.premAccExp + amounts.premModExp });
+    setParam(block, `wp${row}`, { type: 'int', value: amounts.noBonusWp + amounts.premAccWp + amounts.boosterWp });
+    setParam(block, `exp${row}`, { type: 'int', value: amounts.noBonusExp + amounts.premAccExp + amounts.premModExp + amounts.boosterExp });
     block.blocks.push(rowTable(`tbl${row}`, amounts));
     for (const key of Object.keys(total) as (keyof RowRewards)[]) total[key] += amounts[key];
   }
@@ -98,5 +98,7 @@ function rowTable(name: string, amounts: RowRewards): BlkBlock {
   setParam(table, 'premAccWp', { type: 'int', value: amounts.premAccWp });
   setParam(table, 'premAccExp', { type: 'int', value: amounts.premAccExp });
   setParam(table, 'premModExp', { type: 'int', value: amounts.premModExp });
+  setParam(table, 'boosterWp', { type: 'int', value: amounts.boosterWp });
+  setParam(table, 'boosterExp', { type: 'int', value: amounts.boosterExp });
   return table;
 }

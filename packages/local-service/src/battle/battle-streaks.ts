@@ -15,12 +15,14 @@
  *   killedPlayers                           kills of players, `mul` per kill, `inRow` = no death between
  *   assistUnits, assistAir, assistPlayers   assists, `inRow` as above
  *   captures                                zone captures
+ *   missionsWon                             after the battle: the battle is won
  *   firstKill                               the battle's first kill of an enemy (HUD kill log)
  *   killLastOffender, killLastTeamOffender  killing the enemy who last killed you / a teammate
  *   killedAirBest, killedGroundBest,
  *   killedPlayersBest, assistAirBest        after the battle: the most of it on the scoreboard
  *                                           (not those limited by battle rating, e.g. heroic_punisher)
- *   unlocks                                 all listed awards earned in the battle
+ *   unlocks                                 `num` of the listed awards earned in the battle (all when
+ *                                           num is missing, as scripts unlocksConditions.nut counts)
  * Not supported (the facts are not reported): finalBlow, lastManStanding, killWithoutHit,
  * hitWithoutDeath, killWithoutMiss, landings, scout / repair / extinguish help, squad awards,
  * kill-streak support vehicles, shell interception, specified naval damage, event missions; and
@@ -37,7 +39,7 @@ import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.t
 import type { UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
 import { economyDifficulty, ExpEvent, type BattleEconomy } from './battle-economy.ts';
 import { vehicleMrank } from './battle-ranks.ts';
-import type { BattleLife, FeedKill, ReportedCombatEvent, ScoreboardPlayer } from './battle-report.ts';
+import type { BattleLife, BattleOutcomeKind, FeedKill, ReportedCombatEvent, ScoreboardPlayer } from './battle-report.ts';
 import type { BattleSession } from './battle-session-store.ts';
 
 export interface StreakFacts {
@@ -48,6 +50,8 @@ export interface StreakFacts {
   readonly localTeam: number;
   /** The final scoreboard; absent while the battle runs (after-battle awards are then skipped). */
   readonly players?: readonly ScoreboardPlayer[];
+  /** How the battle ended; absent while it runs. */
+  readonly outcome?: BattleOutcomeKind;
   readonly sessionEnd: number;
 }
 
@@ -64,6 +68,8 @@ export interface StreakContext {
 
 export interface AwardedStreak {
   readonly id: string;
+  /** A hidden award: not shown or logged, only judged for wagers that name it. */
+  readonly hidden: boolean;
   /** Stage of a multi-stage award (0 = the first), undefined for a single-stage one. */
   readonly stage?: number;
   /** The number the award text shows (%d): the stage's count. */
@@ -122,7 +128,7 @@ export function evaluateStreaks(definitions: readonly StreakDefinition[], facts:
     const n = occurrences.get(def.id) ?? 0;
     occurrences.set(def.id, n + 1);
     const reward = rewardOf(def, stage, diff);
-    awarded.push({ id: def.id, ...(stage !== undefined ? { stage } : {}), stageParam, time, ...reward, key: `${def.id}#${n}` });
+    awarded.push({ id: def.id, hidden: def.hidden, ...(stage !== undefined ? { stage } : {}), stageParam, time, ...reward, key: `${def.id}#${n}` });
   };
 
   const deaths = facts.lives.filter((life) => life.died).map((life) => life.end);
@@ -158,6 +164,9 @@ export function evaluateStreaks(definitions: readonly StreakDefinition[], facts:
       case 'captures':
         countAwards(def, captures, 1, flag(p, 'inRow'), deaths, award);
         break;
+      case 'missionsWon':
+        if (facts.outcome === 'win') award(def, facts.sessionEnd, 1);
+        break;
       case 'firstKill': {
         const first = facts.feed.find((k) => k.killerTeam !== k.victimTeam);
         if (first && first.killer === facts.localPlayerId) award(def, first.time, 1);
@@ -181,8 +190,9 @@ export function evaluateStreaks(definitions: readonly StreakDefinition[], facts:
     }
   }
   for (const def of deferred) {
-    const needed = (def.mode?.params.unlock ?? []).map(String);
-    if (needed.length > 0 && needed.every((id) => occurrences.has(id))) award(def, facts.sessionEnd, 1);
+    const listed = (def.mode?.params.unlock ?? []).map(String);
+    const earned = listed.filter((id) => occurrences.has(id)).length;
+    if (listed.length > 0 && earned >= (numberParam(def.mode?.params ?? {}, 'num') ?? listed.length)) award(def, facts.sessionEnd, 1);
   }
   return awarded.sort((a, b) => a.time - b.time);
 }

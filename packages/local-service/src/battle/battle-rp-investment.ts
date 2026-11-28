@@ -69,8 +69,9 @@ export interface VehicleRp {
   readonly noBonusExp: number;
   readonly premAccExp: number;
   readonly premModExp: number;
+  readonly boosterExp: number;
   readonly skillBonusExp: number;
-  /** The sum of the four. */
+  /** The sum of the five. */
   readonly total: number;
 }
 
@@ -87,6 +88,7 @@ export interface ResearchPointsUnit {
   readonly noBonusExpTotal: number;
   readonly premAccExpTotal: number;
   readonly premModExpTotal: number;
+  readonly boosterExpTotal: number;
   readonly expSkillBonus: number;
   readonly invModuleName?: string;
   /** RP that reached the modification. */
@@ -188,6 +190,7 @@ function vehicleResearchShare(
     noBonusExpTotal: rp.noBonusExp,
     premAccExpTotal: rp.premAccExp,
     premModExpTotal: rp.premModExp,
+    boosterExpTotal: rp.boosterExp,
     expSkillBonus: rp.skillBonusExp,
     invUnitExp: 0,
   };

@@ -12,11 +12,23 @@
  *     expiredAt:t                  absolute end, "YYYY-MM-DD hh:mm:ss" UTC
  *     canPacked:b                  the pieces stack under one uid
  *     universalSpareParams{ numSpares:i country:t... unitType:t... minRank:i maxRank:i }
- *     wagerParams{ minWager:i maxWager:i wagerStep:i goldWager:b ... }
+ *     rateBoosterParams{ wpRate:i xpRate:i       percent added to the battle's Silver Lions / Research Points
+ *       personal:b                               no: "(all allies)" booster; missing = personal
+ *       spentInSessionTimeMin:i                  each such span of one battle counts as one more battle
+ *       event{ type:t condition{...} }           only rewards of this event (kill, kill_ground, assist)
+ *       stop{ type:t num:i }                     ends after num sessionsStarted / killedPlayers / killedGround
+ *     }
+ *     wagerParams{ minWager:i maxWager:i wagerStep:i goldWager:b maxWins:i maxFails:i
+ *       win{ <unlock mode> }                     what one battle must achieve to complete a stage
+ *       active{ <unlock mode> condition{...} }   which battles count at all
+ *       winParams{ reward{ param:i <type>RewardParams:p3 } ... }   wpRewardParams, goldRewardParams,
+ *                                                rpRewardParams, freeRpRewardParams: (a, b, c)
+ *     }
  *     personalDiscountsParams{ purchasesMaxCount:i discountsDesc{ <category>{ <key>:i aircrafts{ <vehicle>:i } } } }
  *   }
  */
-import type { BlkBlock } from '@wto/blk';
+import { findParam, type BlkBlock } from '@wto/blk';
+import { unlockModeOf, type StreakMode } from './battle-streaks.ts';
 import { blockAt, boolField, numberField, stringField, stringList } from './blk-fields.ts';
 import type { Dataset } from './dataset.ts';
 
@@ -32,11 +44,38 @@ export interface SpareConditions {
   readonly maxRank?: number;
 }
 
-export interface WagerLimits {
+export interface BoosterDefinition {
+  readonly wpPercent: number;
+  readonly rpPercent: number;
+  /** False for the "(all allies)" boosters. */
+  readonly personal: boolean;
+  /** spentInSessionTimeMin; 0 when a battle counts once however long it lasts. */
+  readonly minutesPerBattle: number;
+  /** rateBoosterParams/event: the booster only adds to the rewards of this event. */
+  readonly event?: StreakMode;
+  readonly stop: { readonly type: string; readonly count: number };
+}
+
+export type WagerRewardKind = 'rp' | 'freeRp' | 'wp' | 'gold';
+export type WagerRewardTerms = readonly [a: number, b: number, c: number];
+
+export interface WagerReward {
+  /** The stage (number of won battles) from which this reward applies. */
+  readonly stage: number;
+  readonly terms: Readonly<Partial<Record<WagerRewardKind, WagerRewardTerms>>>;
+}
+
+export interface WagerDefinition {
   readonly minStake: number;
   readonly maxStake: number;
   readonly stakeStep: number;
   readonly goldenEagles: boolean;
+  readonly maxWins: number;
+  readonly maxFails: number;
+  readonly win?: StreakMode;
+  readonly active?: StreakMode;
+  /** Sorted by stage. */
+  readonly rewards: readonly WagerReward[];
 }
 
 /** One category of a discount description: percentages by key, and by vehicle under "aircrafts". */
@@ -64,7 +103,8 @@ export interface ItemDefinition {
   readonly expiresAt?: number;
   readonly stacks: boolean;
   readonly spare?: SpareConditions;
-  readonly wager?: WagerLimits;
+  readonly booster?: BoosterDefinition;
+  readonly wager?: WagerDefinition;
   readonly discount?: DiscountDefinition;
   /** External inventory craft-part itemdef id granted on recycling (299000..299004; implementation notes). */
   readonly recycleItemResult?: number;
@@ -72,7 +112,7 @@ export interface ItemDefinition {
 
 export const itemCatalogue: Dataset<readonly ItemDefinition[]> = {
   id: 'item-catalogue',
-  version: 2,
+  version: 3,
   extract: (source) => source.readBlk('char.vromfs.bin', ITEMS).blocks.flatMap(itemOf),
 };
 
@@ -85,6 +125,7 @@ function itemOf(entry: BlkBlock): ItemDefinition[] {
   const purchaseFeature = stringField(entry, 'purchase_feature');
   const recycleItemResult = positive(numberField(entry, 'recycleItemResult'));
   const spare = spareOf(blockAt(entry, 'universalSpareParams'));
+  const booster = boosterOf(blockAt(entry, 'rateBoosterParams'));
   const wager = wagerOf(blockAt(entry, 'wagerParams'));
   const discount = discountOf(blockAt(entry, 'personalDiscountsParams'));
   return [{
@@ -100,6 +141,7 @@ function itemOf(entry: BlkBlock): ItemDefinition[] {
     ...(expiresAt !== undefined ? { expiresAt } : {}),
     ...(recycleItemResult !== undefined ? { recycleItemResult } : {}),
     ...(spare ? { spare } : {}),
+    ...(booster ? { booster } : {}),
     ...(wager ? { wager } : {}),
     ...(discount ? { discount } : {}),
   }];
@@ -118,13 +160,47 @@ function spareOf(params: BlkBlock | undefined): SpareConditions | undefined {
   };
 }
 
-function wagerOf(params: BlkBlock | undefined): WagerLimits | undefined {
+function boosterOf(params: BlkBlock | undefined): BoosterDefinition | undefined {
   if (!params) return undefined;
+  const event = blockAt(params, 'event');
+  const stop = blockAt(params, 'stop');
+  return {
+    wpPercent: Math.max(0, numberField(params, 'wpRate') ?? 0),
+    rpPercent: Math.max(0, numberField(params, 'xpRate') ?? 0),
+    personal: boolField(params, 'personal') ?? true,
+    minutesPerBattle: Math.max(0, numberField(params, 'spentInSessionTimeMin') ?? 0),
+    ...(event ? { event: unlockModeOf(event) } : {}),
+    stop: { type: stringField(stop, 'type') ?? 'sessionsStarted', count: Math.max(1, numberField(stop, 'num') ?? 1) },
+  };
+}
+
+const REWARD_KINDS: Readonly<Record<string, WagerRewardKind>> = {
+  rpRewardParams: 'rp', freeRpRewardParams: 'freeRp', wpRewardParams: 'wp', goldRewardParams: 'gold',
+};
+
+function wagerOf(params: BlkBlock | undefined): WagerDefinition | undefined {
+  if (!params) return undefined;
+  const win = blockAt(params, 'win');
+  const active = blockAt(params, 'active');
+  const rewards = (blockAt(params, 'winParams')?.blocks ?? []).filter((block) => block.name === 'reward').flatMap((reward): WagerReward[] => {
+    const stage = numberField(reward, 'param') ?? 0;
+    const terms: Partial<Record<WagerRewardKind, WagerRewardTerms>> = {};
+    for (const [name, kind] of Object.entries(REWARD_KINDS)) {
+      const value = findParam(reward, name)?.value;
+      if (value?.type === 'point3' && value.value.some((part) => part !== 0)) terms[kind] = [value.value[0], value.value[1], value.value[2]];
+    }
+    return stage > 0 && Object.keys(terms).length > 0 ? [{ stage, terms }] : [];
+  }).sort((a, b) => a.stage - b.stage);
   return {
     minStake: Math.max(0, numberField(params, 'minWager') ?? 0),
     maxStake: Math.max(0, numberField(params, 'maxWager') ?? 0),
     stakeStep: Math.max(1, numberField(params, 'wagerStep') ?? 1),
     goldenEagles: boolField(params, 'goldWager') ?? false,
+    maxWins: Math.max(0, numberField(params, 'maxWins') ?? 0),
+    maxFails: Math.max(0, numberField(params, 'maxFails') ?? 0),
+    ...(win ? { win: unlockModeOf(win) } : {}),
+    ...(active ? { active: unlockModeOf(active) } : {}),
+    rewards,
   };
 }
 

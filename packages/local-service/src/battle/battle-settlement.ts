@@ -1,16 +1,18 @@
 /**
- * Post-battle settlement (`cln_wto_finish_battle`): prices the reported battle (battle-rewards.ts),
- * pays Silver Lions and free Research Points, invests the vehicles' Research Points, credits crew
- * skill points, refills equipment when the player has it enabled, and appends the
- * `EULT_SESSION_RESULT` log that carries the debriefing table back to the client.
+ * Post-battle settlement (`cln_wto_finish_battle`): prices the reported battle with the player's
+ * active boosters (battle-rewards.ts, battle-boosters.ts), pays Silver Lions and free Research
+ * Points, invests the vehicles' Research Points, credits crew skill points, refills equipment when
+ * the player has it enabled, uses up boosters, moves the wager (battle-wager.ts, battle-items.ts),
+ * and appends the `EULT_SESSION_RESULT` log that carries the debriefing table back to the client.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
+import type { ItemCatalogue } from '../items/item-catalogue.ts';
 import { stockAndRefillEquipment } from '../modifications/ammo-refill.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { isAutoRefillWeaponsEnabled } from '../profile/profile-client-settings.ts';
 import { addEarnedSkillPoints } from '../profile/profile-crew-skills.ts';
-import { crewForVehicleInCountry } from '../profile/profile-crews.ts';
+import { crewForVehicleInCountry, crewVehiclesOfCountry } from '../profile/profile-crews.ts';
 import { addSilverLions, balanceOf, pay } from '../profile/profile-currency.ts';
 import { remainingPremiumDays } from '../profile/profile-entitlements.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
@@ -19,15 +21,18 @@ import { addFreeResearchPoints } from '../profile/profile-research-points.ts';
 import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
 import type { ResearchEfficiency } from '../research/research-efficiency.ts';
 import type { ResearchRules } from '../research/research-rules.ts';
+import { BattleBoosters } from './battle-boosters.ts';
 import { debriefingTable } from './battle-debriefing.ts';
 import { economyDifficulty, type BattleEconomy } from './battle-economy.ts';
 import type { BattleReport } from './battle-report.ts';
+import { activeBattleBoosters, activeWager, recordBoosterUses, recordWagerBattle } from './battle-items.ts';
 import { appendBattleResultLog, mergeEarnedRpItems } from './battle-result-log.ts';
 import { computeBattleRewards, type VehicleRewards } from './battle-rewards.ts';
 import { investBattleRp, type VehicleRp } from './battle-rp-investment.ts';
 import { appendStreakLogs } from './battle-streak-log.ts';
 import type { BattleStreaks } from './battle-streaks.ts';
 import type { BattleSession } from './battle-session-store.ts';
+import { wagerBattle } from './battle-wager.ts';
 
 /** Talisman modification name (scripts/airinfo.nut shopIsModificationEnabled(unit, "premExpMul")). */
 const TALISMAN = 'premExpMul';
@@ -39,19 +44,24 @@ export interface BattleSettlementDeps {
   readonly crew: CrewSkillCatalogue;
   readonly economy: BattleEconomy;
   readonly streaks: BattleStreaks;
+  readonly items: ItemCatalogue;
 }
 
 export function settleBattle(profile: BlkBlock, report: BattleReport, session: BattleSession, deps: BattleSettlementDeps): void {
   const difficulty = economyDifficulty(session.difficulty);
   const now = serverTimeNow();
+  const log = { timeSec: serverTimeToUnixSeconds(now), roomId: session.roomId };
+  const boosters = new BattleBoosters(activeBattleBoosters(profile, deps.items), report);
   const rewards = computeBattleRewards(report, deps.economy, {
     difficulty,
     economicName: session.economicName,
     premiumAccount: remainingPremiumDays(profile, now) > 0,
     hasTalisman: (vehicle) => deps.economy.isPremiumVehicle(vehicle) || ownsModification(profile, vehicle, TALISMAN),
+    boosters,
   });
 
-  const streaks = deps.streaks.evaluate(report, session);
+  const allStreaks = deps.streaks.evaluate(report, session);
+  const streaks = allStreaks.filter((streak) => !streak.hidden);
   const unlocks = {
     count: streaks.length,
     wp: streaks.reduce((sum, streak) => sum + streak.wp, 0),
@@ -69,8 +79,23 @@ export function settleBattle(profile: BlkBlock, report: BattleReport, session: B
     country: session.country,
     requiredClass: session.requiredClass,
     difficulty,
-    nowUnixSec: serverTimeToUnixSeconds(now),
+    nowUnixSec: log.timeSec,
   }, deps);
+  recordBoosterUses(profile, boosters.uses, log);
+  const wager = activeWager(profile, deps.items);
+  const wagerOutcome = wager && wagerBattle(wager.wager, wager.state, {
+    won: rewards.win,
+    events: report.events,
+    awards: countById(allStreaks),
+    difficulty,
+    missionName: session.missionName,
+    randomBattle: session.randomBattle,
+    lineupRanks: crewVehiclesOfCountry(profile, session.country).flatMap((vehicle) => {
+      const rank = deps.research.techTree.vehicle(vehicle)?.rank;
+      return rank === undefined ? [] : [rank];
+    }),
+  });
+  if (wager && wagerOutcome) recordWagerBattle(profile, wager, wagerOutcome, log);
   const debriefing = debriefingTable('wtoDebriefing', rewards, research, unlocks);
   appendStreakLogs(profile, session, streaks);
   appendBattleResultLog(profile, session, {
@@ -81,20 +106,30 @@ export function settleBattle(profile: BlkBlock, report: BattleReport, session: B
     usedSpares: report.usedSpares,
     rpItems: mergeEarnedRpItems(research.rpItems),
     researchUnits: research.units,
+    affectedBoosters: boosters.applied.map((booster) => booster.id),
+    affectedWagers: wager && wagerOutcome ? [wager.id] : [],
     debriefing,
   });
+}
+
+function countById(streaks: readonly { readonly id: string }[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const streak of streaks) counts.set(streak.id, (counts.get(streak.id) ?? 0) + 1);
+  return counts;
 }
 
 function vehicleRpOf(vehicle: VehicleRewards): VehicleRp {
   let noBonusExp = 0;
   let premAccExp = 0;
   let premModExp = 0;
+  let boosterExp = 0;
   for (const amounts of vehicle.rows.values()) {
     noBonusExp += amounts.noBonusExp;
     premAccExp += amounts.premAccExp;
     premModExp += amounts.premModExp;
+    boosterExp += amounts.boosterExp;
   }
-  return { vehicle: vehicle.vehicle, noBonusExp, premAccExp, premModExp, skillBonusExp: vehicle.skillBonusExp, total: vehicle.expTotal };
+  return { vehicle: vehicle.vehicle, noBonusExp, premAccExp, premModExp, boosterExp, skillBonusExp: vehicle.skillBonusExp, total: vehicle.expTotal };
 }
 
 function applyNetSilverLions(profile: BlkBlock, netDelta: number): void {

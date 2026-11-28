@@ -17,6 +17,9 @@ export const EULT_SESSION_RESULT = 2;
 const EULT_BUYENTITLEMENT = 13;
 export const EULT_OPEN_TROPHY = 30;
 export const EULT_BUY_TROPHY = 20;
+// Registered by the client at 0x1a558ba / 0x1a55ad6 (2.61.0.37).
+export const EULT_CHARD_AWARD = 25;
+export const EULT_REMOVE_ITEM = 37;
 
 export function trophyOpenCount(profile: BlkBlock, trophyId: string): number {
   const trophies = findBlock(profile, TROPHIES);

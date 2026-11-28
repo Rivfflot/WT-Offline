@@ -2,6 +2,9 @@
  * The `EULT_SESSION_RESULT` (type 2) user log of a settled battle, in the shape the client's battle
  * log reads (gui.vromfs.bin scripts/userlog/userlogviewdata.nut, getuserlogbattlerewardstable.nut),
  * plus the debriefing table (`wtoDebriefing`, battle-debriefing.ts) the settlement patch shows.
+ * The boosters and wager of the battle: body affectedBoosters{ activeBooster{ itemId:t } ... } and
+ * container.affectedWagers{ itemId:t } (debriefingFull.nut getDebriefingActiveBoosters /
+ * getDebriefingActiveWager, userlogviewdata.nut "used items"); itemId is the items.blk name.
  */
 import { emptyBlock, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
 import { appendUserLog, EULT_SESSION_RESULT } from '../profile/profile-trophies-log.ts';
@@ -27,10 +30,12 @@ export interface BattleResultSummary {
   readonly usedSpares: Readonly<Record<string, number>>;
   readonly rpItems: readonly EarnedRpItem[];
   readonly researchUnits: readonly ResearchPointsUnit[];
+  readonly affectedBoosters: readonly string[];
+  readonly affectedWagers: readonly string[];
   readonly debriefing: BlkBlock;
 }
 
-const NO_BONUSES: Bonuses = { premAccWp: 0, premAccExp: 0, premModExp: 0 };
+const NO_BONUSES: Bonuses = { premAccWp: 0, premAccExp: 0, premModExp: 0, boosterWp: 0, boosterExp: 0 };
 
 /** Container list of each debriefing row's events (getuserlogbattlerewardstable.nut ids). */
 const CONTAINER_OF_ROW: Readonly<Record<DebriefingRow, string | undefined>> = {
@@ -88,6 +93,9 @@ export function appendBattleResultLog(profile: BlkBlock, session: BattleSession,
     { name: 'wtoSessionId', value: { type: 'string', value: session.sessionId } },
   ];
   const bodyBlocks: BlkBlock[] = [buildContainerBlock(summary), summary.debriefing];
+  if (summary.affectedBoosters.length > 0) {
+    bodyBlocks.push({ name: 'affectedBoosters', params: [], blocks: summary.affectedBoosters.map((itemId) => itemIdBlock('activeBooster', itemId)) });
+  }
   const aircrafts = emptyBlock('aircrafts');
   for (const vehicle of rewards.vehicles) setParam(aircrafts, vehicle.vehicle, { type: 'real', value: 1.0 });
   if (aircrafts.params.length > 0) bodyBlocks.push(aircrafts);
@@ -153,7 +161,7 @@ function buildContainerBlock(summary: BattleResultSummary): BlkBlock {
       push('eventTimedAward', block);
     }
     const mission = vehicle.rows.get('Mission');
-    if (mission) missionWp += mission.noBonusWp + mission.premAccWp;
+    if (mission) missionWp += mission.noBonusWp + mission.premAccWp + mission.boosterWp;
   }
   for (const [id, events] of lists) container.blocks.push({ name: id, params: [], blocks: events });
   if (missionWp > 0) setParam(container, 'wpMissionEndAward', { type: 'int', value: missionWp });
@@ -169,7 +177,18 @@ function buildContainerBlock(summary: BattleResultSummary): BlkBlock {
   if (summary.researchUnits.length > 0) {
     container.blocks.push({ name: 'researchPoints', params: [], blocks: summary.researchUnits.map(researchPointsUnitBlock) });
   }
+  if (summary.affectedWagers.length > 0) {
+    const wagers = emptyBlock('affectedWagers');
+    for (const itemId of summary.affectedWagers) wagers.params.push({ name: 'itemId', value: { type: 'string', value: itemId } });
+    container.blocks.push(wagers);
+  }
   return container;
+}
+
+function itemIdBlock(name: string, itemId: string): BlkBlock {
+  const block = emptyBlock(name);
+  setParam(block, 'itemId', { type: 'string', value: itemId });
+  return block;
 }
 
 /**
@@ -183,6 +202,7 @@ function researchPointsUnitBlock(unit: ResearchPointsUnit): BlkBlock {
   int('noBonusExpTotal', unit.noBonusExpTotal);
   int('premAccExpTotal', unit.premAccExpTotal);
   int('premModExpTotal', unit.premModExpTotal);
+  int('boosterExpTotal', unit.boosterExpTotal);
   int('expSkillBonus', unit.expSkillBonus);
   if (unit.invModuleName) setParam(block, 'invModuleName', { type: 'string', value: unit.invModuleName });
   int('invModuleExp', unit.invModuleExp);
@@ -209,6 +229,8 @@ function writeAmounts(block: BlkBlock, wp: number, exp: number, bonuses: Bonuses
   if (bonuses.premAccWp) setParam(block, 'wpPremAcc', { type: 'int', value: bonuses.premAccWp });
   if (bonuses.premAccExp) setParam(block, 'expPremAcc', { type: 'int', value: bonuses.premAccExp });
   if (bonuses.premModExp) setParam(block, 'expPremMod', { type: 'int', value: bonuses.premModExp });
+  if (bonuses.boosterWp) setParam(block, 'wpBooster', { type: 'int', value: bonuses.boosterWp });
+  if (bonuses.boosterExp) setParam(block, 'expBooster', { type: 'int', value: bonuses.boosterExp });
 }
 
 function buildSpareBlock(usedSpares: Readonly<Record<string, number>>): BlkBlock | undefined {

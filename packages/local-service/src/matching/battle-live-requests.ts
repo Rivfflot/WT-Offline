@@ -38,7 +38,7 @@ export function battleLiveRequests(deps: BattleLiveDependencies): Array<[string,
       localTeam: int(p.localTeam, 0),
       sessionEnd: Math.max(0, ...log.lives.map((life) => life.end), ...log.events.map((e) => e.time)),
     }, session);
-    const fresh = awarded.filter((streak) => !log.announced.has(streak.key));
+    const fresh = awarded.filter((streak) => !streak.hidden && !log.announced.has(streak.key));
     for (const streak of fresh) log.announced.add(streak.key);
     return {
       streaks: fresh.map((streak) => ({

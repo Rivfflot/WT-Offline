@@ -9,7 +9,8 @@
  *   }
  *
  * Three-value parameters (p3 / ip3) are per difficulty: arcade, realistic, simulator. Hidden
- * awards are left out: the stock client does not show them (scripts/unlocks isUnlockVisible).
+ * awards are kept and flagged: the stock client does not show them (scripts/unlocks
+ * isUnlockVisible), but wagers name some of them as win conditions (hidden_win_streak ...).
  * Online the battle server evaluates these definitions; battle/battle-streaks.ts does it offline.
  */
 import type { BlkBlock, BlkValue } from '@wto/blk';
@@ -35,6 +36,7 @@ export type PerDifficulty = readonly [number, number, number];
 
 export interface StreakDefinition {
   readonly id: string;
+  readonly hidden: boolean;
   readonly afterFlight: boolean;
   readonly multiStage: boolean;
   readonly wp: PerDifficulty;
@@ -49,19 +51,20 @@ export interface StreakDefinition {
 
 export const battleStreaks: Dataset<readonly StreakDefinition[]> = {
   id: 'battle-streaks',
-  version: 1,
+  version: 2,
   extract: (source) => source.readBlk('char.vromfs.bin', 'config/unlocks.blk').blocks
     .filter((block) => block.name === 'unlockable')
     .flatMap((block): StreakDefinition[] => {
       const params = paramsOf(block);
       const id = params.id?.[0];
-      if (params.type?.[0] !== 'streak' || typeof id !== 'string' || params.hidden?.[0] === true) return [];
+      if (params.type?.[0] !== 'streak' || typeof id !== 'string') return [];
       const stage = block.blocks.find((child) => child.name === 'stage');
       const stageParams = stage && paramsOf(stage);
       const stageParam = stageParams?.param?.[0];
       const mode = block.blocks.find((child) => child.name === 'mode');
       return [{
         id,
+        hidden: params.hidden?.[0] === true,
         afterFlight: params.isAfterFlight?.[0] === true,
         multiStage: params.isMultiStage?.[0] === true,
         wp: perDifficulty(params.amount_warpoints),
@@ -73,12 +76,13 @@ export const battleStreaks: Dataset<readonly StreakDefinition[]> = {
         wpB: perDifficulty(params.wpB),
         expA: perDifficulty(params.expA),
         expB: perDifficulty(params.expB),
-        ...(mode ? { mode: modeOf(mode) } : {}),
+        ...(mode ? { mode: unlockModeOf(mode) } : {}),
       }];
     }),
 };
 
-function modeOf(block: BlkBlock): StreakMode {
+/** An unlock mode block: its type, parameters and condition{} children (also used by wagers). */
+export function unlockModeOf(block: BlkBlock): StreakMode {
   const params = paramsOf(block);
   return {
     type: String(params.type?.[0] ?? ''),
