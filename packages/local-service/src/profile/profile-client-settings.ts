@@ -32,6 +32,12 @@ export function isAutoRefillWeaponsEnabled(profile: BlkBlock): boolean {
   return param?.type === 'bool' ? param.value : true;
 }
 
+/** Whether vehicles are repaired automatically after a battle (`EconomicState` +0xe978); `true` when absent (0x90b6a0). */
+export function isAutoRepairEnabled(profile: BlkBlock): boolean {
+  const param = findParam(profile, 'autoRepairAircrafts')?.value;
+  return param?.type === 'bool' ? param.value : true;
+}
+
 export function applyClientProfileUpdate(profile: BlkBlock, request: BlkBlock): void {
   for (const name of BOOL_SETTINGS) {
     const param = findParam(request, name)?.value;

@@ -15,6 +15,7 @@ import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { ResearchEfficiency } from '../../research/research-efficiency.ts';
+import type { RepairRules } from '../../repair/repair-rules.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
@@ -33,6 +34,7 @@ export interface FinishBattleContext {
   readonly equipment: EquipmentCatalogue;
   readonly crew: CrewSkillCatalogue;
   readonly items: ItemCatalogue;
+  readonly repair: RepairRules;
 }
 
 export function finishBattleAction(ctx: FinishBattleContext, battle: BattleActionDependencies): CharActionHandler {
@@ -44,6 +46,7 @@ export function finishBattleAction(ctx: FinishBattleContext, battle: BattleActio
     economy: battle.economy,
     streaks: battle.streaks,
     items: ctx.items,
+    repair: ctx.repair,
   };
   return (context) => withAccount(context, ctx.accounts, (account) => {
     const report = context.payload && parseBattleReport(context.payload);

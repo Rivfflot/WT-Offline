@@ -28,6 +28,7 @@ import { decalTextures } from './game-data/datasets/decal-textures.ts';
 import { decorCatalogue } from './game-data/datasets/decor-catalogue.ts';
 import { externalItemSources } from './game-data/datasets/external-item-sources.ts';
 import { itemCatalogue } from './game-data/datasets/item-catalogue.ts';
+import { vehicleRepair } from './game-data/datasets/vehicle-repair.ts';
 import { multiplayerMissions } from './game-data/datasets/multiplayer-missions.ts';
 import { shopCountries } from './game-data/datasets/shop-countries.ts';
 import { storeBundles } from './game-data/datasets/store-bundles.ts';
@@ -43,6 +44,7 @@ import { InventoryCatalogue } from './inventory/itemdef-catalogue.ts';
 import { MarketplaceService } from './inventory/marketplace-service.ts';
 import { TrophyCatalogue } from './inventory/trophy-catalogue.ts';
 import { ItemCatalogue } from './items/item-catalogue.ts';
+import { RepairRules } from './repair/repair-rules.ts';
 import { LoginService } from './login/login-service.ts';
 import { matchingRequests } from './matching/matching-requests.ts';
 import type { MatchingService } from './matching/matching-service.ts';
@@ -173,6 +175,7 @@ function loadDomainCatalogues(datasets: DatasetCache, tuning: Tuning, vehicles: 
     decor: new DecorShop(datasets.load(decorCatalogue)),
     unlocks: new UnlockShop(datasets.load(unlockPrices)),
     items: new ItemCatalogue(classicItemDefs, tuning.limits.itemPiecesPerPurchase),
+    repair: new RepairRules(datasets.load(vehicleRepair)),
     store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames, labels, tuning.store),
     inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs, tuning),
     trophies: new TrophyCatalogue(vehicles, classicItemDefs, tuning.trophies),

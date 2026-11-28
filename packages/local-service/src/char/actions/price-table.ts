@@ -15,6 +15,8 @@
  *         mods{ <modification>{ cost:i costGold:i openCostGold:i } }
  *         weapons{ <preset>{ cost:i costGold:i } }
  *         spare{ cost:i costGold:i }
+ *         repair{ arcade{ cost:i } historical{ cost:i } simulation{ cost:i } }   full repair cost per
+ *                                                    mode before modifications (0x10517b0, 0x90e0b0)
  *         specialization{ spec_expert{ cost:i } spec_ace{ costGold:i } }
  *       }
  *     }
@@ -42,6 +44,8 @@ import type { DecorShop } from '../../decor/decor-purchase.ts';
 import type { TrophyCatalogue, TrophyDefinition, TrophyPrize } from '../../inventory/trophy-catalogue.ts';
 import type { ItemCatalogue } from '../../items/item-catalogue.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
+import { REPAIR_MODES } from '../../game-data/datasets/vehicle-repair.ts';
+import type { RepairRules } from '../../repair/repair-rules.ts';
 import type { TechTree } from '../../research/tech-tree.ts';
 import type { UnlockShop } from '../../unlocks/unlock-purchase.ts';
 
@@ -56,6 +60,7 @@ export interface PriceTableSources {
   readonly unlocks: UnlockShop;
   readonly items: ItemCatalogue;
   readonly trophies: TrophyCatalogue;
+  readonly repair: RepairRules;
 }
 
 export function priceTable(sources: PriceTableSources): BlkBlock {
@@ -67,7 +72,7 @@ export function priceTable(sources: PriceTableSources): BlkBlock {
         name: COMMON_SECTION,
         params: [],
         blocks: [
-          vehicleSection(sources.techTree, sources.equipment, sources.crew),
+          vehicleSection(sources.techTree, sources.equipment, sources.crew, sources.repair),
           ...decorSections(sources.decor),
           skillPackSection(sources.crew),
           unlockSection(sources.unlocks),
@@ -80,7 +85,7 @@ export function priceTable(sources: PriceTableSources): BlkBlock {
   };
 }
 
-function vehicleSection(techTree: TechTree, equipment: EquipmentCatalogue, crew: CrewSkillCatalogue): BlkBlock {
+function vehicleSection(techTree: TechTree, equipment: EquipmentCatalogue, crew: CrewSkillCatalogue, repair: RepairRules): BlkBlock {
   const vehicles: BlkBlock[] = [];
   for (const vehicle of techTree.all()) {
     const entry: BlkBlock = { name: vehicle.name, params: priceParams(vehicle.silverLions, vehicle.goldenEagles), blocks: [] };
@@ -96,6 +101,12 @@ function vehicleSection(techTree: TechTree, equipment: EquipmentCatalogue, crew:
       if (mods.length) entry.blocks.push({ name: 'mods', params: [], blocks: mods });
       if (weapons.length) entry.blocks.push({ name: 'weapons', params: [], blocks: weapons });
       if (fitted.spare) entry.blocks.push({ name: 'spare', params: priceParams(fitted.spare.silverLions, fitted.spare.goldenEagles), blocks: [] });
+    }
+    const repairCost = repair.vehicle(vehicle.name)?.cost;
+    if (repairCost) {
+      const modes = REPAIR_MODES.filter((mode) => repairCost[mode] > 0)
+        .map((mode) => ({ name: mode.toLowerCase(), params: priceParams(repairCost[mode], 0), blocks: [] }));
+      if (modes.length) entry.blocks.push({ name: 'repair', params: [], blocks: modes });
     }
     const training = crew.training(vehicle.name);
     if (training && (training.expert > 0 || training.aceGoldenEagles > 0)) {

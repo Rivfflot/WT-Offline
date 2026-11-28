@@ -71,6 +71,7 @@ import { buyNotResearchedClanUnitAction, flushClanExpToUnitAction, setResearchCl
 import { setStartingInfo } from './starting-info-actions.ts';
 import { buyEntitlementAction, entitlementsPriceEx } from './store-actions.ts';
 import { buyUnlockAction } from './unlock-actions.ts';
+import type { RepairRules } from '../../repair/repair-rules.ts';
 import { finishBattleAction, type BattleActionDependencies } from './battle-actions.ts';
 import { hangarMiscActionEntries } from './hangar-misc-actions.ts';
 
@@ -88,6 +89,7 @@ export interface ActionDependencies {
   readonly decor: DecorShop;
   readonly unlocks: UnlockShop;
   readonly items: ItemCatalogue;
+  readonly repair: RepairRules;
   readonly store: StoreCatalogue;
   readonly inventory: InventoryCatalogue;
   readonly trophies: TrophyCatalogue;
@@ -127,7 +129,7 @@ function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionH
     ['cln_move_exp_to_module', moveExpToModuleAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_buy_aircraft', buyAircraft(deps.profiles, deps.accounts, deps.research)],
     ['cln_buy_slot', buySlot(deps.profiles, deps.accounts, deps.research)],
-    ['cln_get_price_ex', priceEx({ techTree, equipment: deps.equipment, decor: deps.decor, crew: deps.crew, unlocks: deps.unlocks, items: deps.items, trophies: deps.trophies })],
+    ['cln_get_price_ex', priceEx({ techTree, equipment: deps.equipment, decor: deps.decor, crew: deps.crew, unlocks: deps.unlocks, items: deps.items, trophies: deps.trophies, repair: deps.repair })],
     ['cln_buy_modification', buyModificationAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_buy_all_modification', buyAllModificationsAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_buy_spare_aircrafts', buySparesAction(deps.profiles, deps.accounts, deps.equipment)],

@@ -28,7 +28,7 @@ import { NO_BOOSTER, type BoosterPercent, type BoosterRates } from './battle-boo
 import { BattleEconomy, ExpEvent, type DebriefingRow, type PricedEvent } from './battle-economy.ts';
 import type { BattleReport, ReportedCombatEvent } from './battle-report.ts';
 
-export type RewardRow = DebriefingRow | 'BattleTime' | 'TimedAward' | 'Mission' | 'Unlocks';
+export type RewardRow = DebriefingRow | 'BattleTime' | 'TimedAward' | 'Mission' | 'Unlocks' | 'ExpensesCompensation';
 
 export interface RowRewards {
   count: number;

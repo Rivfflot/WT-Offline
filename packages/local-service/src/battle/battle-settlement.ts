@@ -3,14 +3,16 @@
  * active boosters (battle-rewards.ts, battle-boosters.ts), pays Silver Lions and free Research
  * Points, invests the vehicles' Research Points, credits crew skill points, refills equipment when
  * the player has it enabled, uses up boosters, moves the wager (battle-wager.ts, battle-items.ts),
- * and appends the `EULT_SESSION_RESULT` log that carries the debriefing table back to the client.
+ * damages and repairs the battle's vehicles and pays the premium expense compensation
+ * (battle-repair.ts), and appends the `EULT_SESSION_RESULT` log that carries the debriefing table
+ * back to the client.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
 import type { ItemCatalogue } from '../items/item-catalogue.ts';
 import { stockAndRefillEquipment } from '../modifications/ammo-refill.ts';
 import type { EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
-import { isAutoRefillWeaponsEnabled } from '../profile/profile-client-settings.ts';
+import { isAutoRefillWeaponsEnabled, isAutoRepairEnabled } from '../profile/profile-client-settings.ts';
 import { addEarnedSkillPoints } from '../profile/profile-crew-skills.ts';
 import { crewForVehicleInCountry, crewVehiclesOfCountry } from '../profile/profile-crews.ts';
 import { addSilverLions, balanceOf, pay } from '../profile/profile-currency.ts';
@@ -21,11 +23,15 @@ import { addFreeResearchPoints } from '../profile/profile-research-points.ts';
 import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
 import type { ResearchEfficiency } from '../research/research-efficiency.ts';
 import type { ResearchRules } from '../research/research-rules.ts';
+import type { RepairMode } from '../game-data/datasets/vehicle-repair.ts';
+import type { ModeDifficulty } from '../game-modes/catalogue/game-mode-declaration.ts';
+import type { RepairRules } from '../repair/repair-rules.ts';
 import { BattleBoosters } from './battle-boosters.ts';
 import { debriefingTable } from './battle-debriefing.ts';
 import { economyDifficulty, type BattleEconomy } from './battle-economy.ts';
 import type { BattleReport } from './battle-report.ts';
 import { activeBattleBoosters, activeWager, recordBoosterUses, recordWagerBattle } from './battle-items.ts';
+import { autoRepairVehicles, damageBattleVehicles, expensesCompensation } from './battle-repair.ts';
 import { appendBattleResultLog, mergeEarnedRpItems } from './battle-result-log.ts';
 import { computeBattleRewards, type VehicleRewards } from './battle-rewards.ts';
 import { investBattleRp, type VehicleRp } from './battle-rp-investment.ts';
@@ -45,17 +51,21 @@ export interface BattleSettlementDeps {
   readonly economy: BattleEconomy;
   readonly streaks: BattleStreaks;
   readonly items: ItemCatalogue;
+  readonly repair: RepairRules;
 }
+
+const REPAIR_MODE: Readonly<Record<ModeDifficulty, RepairMode>> = { arcade: 'Arcade', realistic: 'Historical', simulator: 'Simulation' };
 
 export function settleBattle(profile: BlkBlock, report: BattleReport, session: BattleSession, deps: BattleSettlementDeps): void {
   const difficulty = economyDifficulty(session.difficulty);
   const now = serverTimeNow();
   const log = { timeSec: serverTimeToUnixSeconds(now), roomId: session.roomId };
   const boosters = new BattleBoosters(activeBattleBoosters(profile, deps.items), report);
+  const premiumAccount = remainingPremiumDays(profile, now) > 0;
   const rewards = computeBattleRewards(report, deps.economy, {
     difficulty,
     economicName: session.economicName,
-    premiumAccount: remainingPremiumDays(profile, now) > 0,
+    premiumAccount,
     hasTalisman: (vehicle) => deps.economy.isPremiumVehicle(vehicle) || ownsModification(profile, vehicle, TALISMAN),
     boosters,
   });
@@ -96,7 +106,20 @@ export function settleBattle(profile: BlkBlock, report: BattleReport, session: B
     }),
   });
   if (wager && wagerOutcome) recordWagerBattle(profile, wager, wagerOutcome, log);
-  const debriefing = debriefingTable('wtoDebriefing', rewards, research, unlocks);
+
+  const damages = damageBattleVehicles(profile, report, REPAIR_MODE[session.difficulty], deps.repair, now);
+  const autoRepair = isAutoRepairEnabled(profile);
+  const repairs = autoRepair ? autoRepairVehicles(profile, damages, deps.repair) : [];
+  const friendlyFirePenalty = rewards.events.reduce((sum, settled) => sum + (settled.priced.row === 'FriendlyKills' ? -settled.priced.wp : 0), 0);
+  const compensation = premiumAccount && autoRepair && isAutoRefillWeaponsEnabled(profile)
+    ? expensesCompensation(
+      rewards.wpTotal + unlocks.wp + friendlyFirePenalty,
+      repairs.reduce((sum, repair) => sum + Math.max(0, repair.cost), 0) + weaponRefillSl,
+    )
+    : 0;
+  if (compensation > 0) addSilverLions(profile, compensation);
+
+  const debriefing = debriefingTable('wtoDebriefing', rewards, research, unlocks, compensation);
   appendStreakLogs(profile, session, streaks);
   appendBattleResultLog(profile, session, {
     country: session.country.startsWith('country_') ? session.country : `country_${session.country}`,
@@ -108,6 +131,10 @@ export function settleBattle(profile: BlkBlock, report: BattleReport, session: B
     researchUnits: research.units,
     affectedBoosters: boosters.applied.map((booster) => booster.id),
     affectedWagers: wager && wagerOutcome ? [wager.id] : [],
+    damages,
+    autoRepair,
+    repairs,
+    compensation,
     debriefing,
   });
 }

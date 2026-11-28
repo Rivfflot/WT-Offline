@@ -11,6 +11,8 @@
  * - cln_prepare_aircraft         (scripts/unit/unitActions.nut:147 job 13; 0x29a610 job 7)
  * - cln_repair_all               (shop_repair_all 0x29a370, job type 7)
  * - cln_repair_all_in_slots      (shop_repair_all 0x29a370, job type 7)
+ *   The repair requests carry no price (0x29a370 sends country, 0x29a610 name and weapon): the
+ *   repair costs what the client shows for it (repair/repair-rules.ts currentCost).
  * - cln_add_to_wish_list         (scripts/wishlist/wishlistManager.nut:39, job type 13)
  * - cln_remove_from_wish_list    (scripts/wishlist/wishlistManager.nut:48, job type 13)
  */
@@ -30,6 +32,8 @@ import {
   type WishlistLimits,
 } from '../../profile/profile-wishlist.ts';
 import { serverTimeNow, serverTimeToUnixSeconds } from '../../profile/server-time.ts';
+import { clearVehicleDamage, isDamaged } from '../../profile/profile-vehicle-condition.ts';
+import type { RepairRules } from '../../repair/repair-rules.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import { ACCEPTED, refused, type RuleOutcome } from '../../research/rule-outcome.ts';
 import type { TechTree } from '../../research/tech-tree.ts';
@@ -39,7 +43,6 @@ import {
   headerOrPayloadBool,
   headerOrPayloadInt,
   headerOrPayloadString,
-  realParam,
 } from './payload-params.ts';
 
 export type ActionEntry = [string, CharActionHandler];
@@ -48,24 +51,24 @@ export interface HangarMiscActionDependencies {
   readonly profiles: PlayerProfiles;
   readonly accounts: AccountStore;
   readonly research: ResearchRules;
+  readonly repair: RepairRules;
   readonly wishlistLimits?: WishlistLimits;
 }
 
 const HANGAR_BLOCK = 'hangar';
 const ALL_COUNTRIES = 'all';
 const WISHLIST_UNIT_TYPE = 'unit';
-const FULL_VEHICLE_HP = 1.0;
 
 export function hangarMiscActionEntries(deps: HangarMiscActionDependencies): ActionEntry[] {
-  const { profiles, accounts, research } = deps;
+  const { profiles, accounts, research, repair } = deps;
   const { techTree } = research;
   const limits = deps.wishlistLimits ?? DEFAULT_WISHLIST_LIMITS;
   return [
     ['cln_set_dest_rp_unit_type', setDestRpUnitTypeAction(profiles, accounts, techTree)],
     ['cln_unlock_crew', unlockCrewAction(profiles, accounts)],
-    ['cln_prepare_aircraft', prepareAircraftAction(profiles, accounts)],
-    ['cln_repair_all', repairVehiclesAction(profiles, accounts, techTree, false)],
-    ['cln_repair_all_in_slots', repairVehiclesAction(profiles, accounts, techTree, true)],
+    ['cln_prepare_aircraft', prepareAircraftAction(profiles, accounts, repair)],
+    ['cln_repair_all', repairVehiclesAction(profiles, accounts, techTree, repair, false)],
+    ['cln_repair_all_in_slots', repairVehiclesAction(profiles, accounts, techTree, repair, true)],
     ['cln_add_to_wish_list', addToWishlistAction(profiles, accounts, techTree, limits)],
     ['cln_remove_from_wish_list', removeFromWishlistAction(profiles, accounts)],
   ];
@@ -125,23 +128,18 @@ function unlockCrewAction(profiles: PlayerProfiles, accounts: AccountStore): Cha
   };
 }
 
-function prepareAircraftAction(profiles: PlayerProfiles, accounts: AccountStore): CharActionHandler {
+function prepareAircraftAction(profiles: PlayerProfiles, accounts: AccountStore, repair: RepairRules): CharActionHandler {
   return (context) => {
     const unit = headerOrPayloadString(context, 'name') ?? headerOrPayloadString(context, 'aircraft');
-    const cost = headerOrPayloadInt(context, 'cost') ?? 0;
-    const costGold = headerOrPayloadInt(context, 'costGold') ?? 0;
-    if (!unit || cost < 0 || costGold < 0) return { kind: 'error', code: 'BAD_PARAMS' };
+    if (!unit) return { kind: 'error', code: 'BAD_PARAMS' };
 
     return runProfileRule(context, profiles, accounts, (saved) => {
       if (!ownsVehicle(saved, unit)) return refused('NOT_AVAILABLE');
-      const hangar = findBlock(saved, HANGAR_BLOCK);
-      const unitBlock = hangar && findBlock(hangar, unit);
-      if (unitBlock && isDamagedVehicleBlock(unitBlock) && (cost > 0 || costGold > 0)) {
-        const price = { silverLions: cost, goldenEagles: costGold };
-        if (!canAfford(saved, price)) return refused('NOT_ENOUGH_MONEY');
-        pay(saved, price);
-      }
-      if (unitBlock) clearVehicleDamage(unitBlock);
+      if (!isDamaged(saved, unit)) return ACCEPTED;
+      const price = { silverLions: repair.currentCost(saved, unit), goldenEagles: 0 };
+      if (!canAfford(saved, price)) return refused('NOT_ENOUGH_MONEY');
+      pay(saved, price);
+      clearVehicleDamage(saved, unit);
       return ACCEPTED;
     });
   };
@@ -151,6 +149,7 @@ function repairVehiclesAction(
   profiles: PlayerProfiles,
   accounts: AccountStore,
   techTree: TechTree,
+  repair: RepairRules,
   inSlotsOnly: boolean,
 ): CharActionHandler {
   return (context) => {
@@ -161,10 +160,11 @@ function repairVehiclesAction(
     return runProfileRule(context, profiles, accounts, (saved) => {
       const hangar = findBlock(saved, HANGAR_BLOCK);
       if (!hangar) return ACCEPTED;
-      const targets = collectRepairTargetUnits(saved, hangar, techTree, country, inSlotsOnly);
-      for (const unitBlock of hangar.blocks) {
-        if (targets.has(unitBlock.name)) clearVehicleDamage(unitBlock);
-      }
+      const targets = [...collectRepairTargetUnits(saved, hangar, techTree, country, inSlotsOnly)].filter((unit) => isDamaged(saved, unit));
+      const price = { silverLions: targets.reduce((sum, unit) => sum + repair.currentCost(saved, unit), 0), goldenEagles: 0 };
+      if (!canAfford(saved, price)) return refused('NOT_ENOUGH_MONEY');
+      pay(saved, price);
+      for (const unit of targets) clearVehicleDamage(saved, unit);
       return ACCEPTED;
     });
   };
@@ -192,17 +192,6 @@ function collectRepairTargetUnits(
       .filter((entry) => techTree.vehicle(entry.name)?.country === country)
       .map((entry) => entry.name),
   );
-}
-
-/** AircraftInfo::serialize (aces.exe 0x94061f..0x940abc): hp:r (default 1.0f) and time:i64. */
-function isDamagedVehicleBlock(unitBlock: BlkBlock): boolean {
-  const hp = realParam(unitBlock, 'hp');
-  return hp !== undefined && hp < FULL_VEHICLE_HP;
-}
-
-function clearVehicleDamage(unitBlock: BlkBlock): void {
-  removeParam(unitBlock, 'hp');
-  removeParam(unitBlock, 'time');
 }
 
 function addToWishlistAction(

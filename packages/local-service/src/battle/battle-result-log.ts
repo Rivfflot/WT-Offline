@@ -5,6 +5,9 @@
  * The boosters and wager of the battle: body affectedBoosters{ activeBooster{ itemId:t } ... } and
  * container.affectedWagers{ itemId:t } (debriefingFull.nut getDebriefingActiveBoosters /
  * getDebriefingActiveWager, userlogviewdata.nut "used items"); itemId is the items.blk name.
+ * Repair (battle-repair.ts): aircrafts{ <vehicle>:r=<hp after the battle> }, autoRepairWasOn:b,
+ * container.aircraftsRepaired{ aname<i>:t cost<i>:i } and container.wpExpensesCompensation:i
+ * (userlogviewdata.nut "damaged vehicles", "automatic repair", "expenses compensation").
  */
 import { emptyBlock, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
 import { appendUserLog, EULT_SESSION_RESULT } from '../profile/profile-trophies-log.ts';
@@ -12,6 +15,7 @@ import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.t
 import type { DebriefingRow } from './battle-economy.ts';
 import type { BattleRewards, Bonuses } from './battle-rewards.ts';
 import type { ResearchPointsUnit } from './battle-rp-investment.ts';
+import type { AutoRepair, VehicleDamage } from './battle-repair.ts';
 import type { BattleSession } from './battle-session-store.ts';
 
 export interface EarnedRpItem {
@@ -32,6 +36,10 @@ export interface BattleResultSummary {
   readonly researchUnits: readonly ResearchPointsUnit[];
   readonly affectedBoosters: readonly string[];
   readonly affectedWagers: readonly string[];
+  readonly damages: readonly VehicleDamage[];
+  readonly autoRepair: boolean;
+  readonly repairs: readonly AutoRepair[];
+  readonly compensation: number;
   readonly debriefing: BlkBlock;
 }
 
@@ -89,6 +97,7 @@ export function appendBattleResultLog(profile: BlkBlock, session: BattleSession,
     { name: 'wpEarned', value: { type: 'int', value: rewards.wpTotal + summary.unlocksWp } },
     { name: 'xpEarned', value: { type: 'int', value: rewards.expTotal } },
     { name: 'activity', value: { type: 'real', value: rewards.activity } },
+    { name: 'autoRepairWasOn', value: { type: 'bool', value: summary.autoRepair } },
     ...(friendlyFirePenalty !== 0 ? [{ name: 'friendlyFirePenalty', value: { type: 'int' as const, value: friendlyFirePenalty } }] : []),
     { name: 'wtoSessionId', value: { type: 'string', value: session.sessionId } },
   ];
@@ -97,7 +106,8 @@ export function appendBattleResultLog(profile: BlkBlock, session: BattleSession,
     bodyBlocks.push({ name: 'affectedBoosters', params: [], blocks: summary.affectedBoosters.map((itemId) => itemIdBlock('activeBooster', itemId)) });
   }
   const aircrafts = emptyBlock('aircrafts');
-  for (const vehicle of rewards.vehicles) setParam(aircrafts, vehicle.vehicle, { type: 'real', value: 1.0 });
+  const hpAfter = new Map(summary.damages.map((damage) => [damage.vehicle, damage.hp]));
+  for (const vehicle of rewards.vehicles) setParam(aircrafts, vehicle.vehicle, { type: 'real', value: hpAfter.get(vehicle.vehicle) ?? 1.0 });
   if (aircrafts.params.length > 0) bodyBlocks.push(aircrafts);
   const spare = buildSpareBlock(summary.usedSpares);
   if (spare) bodyBlocks.push(spare);
@@ -177,6 +187,15 @@ function buildContainerBlock(summary: BattleResultSummary): BlkBlock {
   if (summary.researchUnits.length > 0) {
     container.blocks.push({ name: 'researchPoints', params: [], blocks: summary.researchUnits.map(researchPointsUnitBlock) });
   }
+  if (summary.repairs.length > 0) {
+    const repaired = emptyBlock('aircraftsRepaired');
+    summary.repairs.forEach((repair, index) => {
+      setParam(repaired, `aname${index}`, { type: 'string', value: repair.vehicle });
+      setParam(repaired, `cost${index}`, { type: 'int', value: repair.cost });
+    });
+    container.blocks.push(repaired);
+  }
+  if (summary.compensation > 0) setParam(container, 'wpExpensesCompensation', { type: 'int', value: summary.compensation });
   if (summary.affectedWagers.length > 0) {
     const wagers = emptyBlock('affectedWagers');
     for (const itemId of summary.affectedWagers) wagers.params.push({ name: 'itemId', value: { type: 'string', value: itemId } });

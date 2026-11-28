@@ -29,7 +29,11 @@ export interface UnlockRewards {
   readonly exp: number;
 }
 
-export function debriefingTable(name: string, rewards: BattleRewards, research: BattleRpResult, unlocks: UnlockRewards): BlkBlock {
+/**
+ * `compensation`: the premium account's expense compensation, the root-only row
+ * "ExpensesCompensation" (debriefingFull.nut).
+ */
+export function debriefingTable(name: string, rewards: BattleRewards, research: BattleRpResult, unlocks: UnlockRewards, compensation: number): BlkBlock {
   const root = emptyBlock(name);
   const rootRows = new Map<RewardRow, RowRewards>();
   for (const vehicle of rewards.vehicles) {
@@ -46,7 +50,8 @@ export function debriefingTable(name: string, rewards: BattleRewards, research: 
   if (unlocks.count > 0) {
     rootRows.set('Unlocks', { ...emptyRowRewards(), count: unlocks.count, noBonusWp: unlocks.wp, noBonusExp: unlocks.exp });
   }
-  writeRows(root, rootRows, rewards.wpTotal + unlocks.wp, rewards.expTotal + unlocks.exp);
+  if (compensation > 0) rootRows.set('ExpensesCompensation', { ...emptyRowRewards(), count: 1, noBonusWp: compensation });
+  writeRows(root, rootRows, rewards.wpTotal + unlocks.wp + compensation, rewards.expTotal + unlocks.exp);
   setParam(root, 'expFree', { type: 'int', value: rewards.expFree });
   setParam(root, 'expSkillBonusTotal', { type: 'int', value: rewards.vehicles.reduce((sum, v) => sum + v.skillBonusExp, 0) });
   setParam(root, 'expSkillBonusLevel', { type: 'int', value: rewards.skillBonusLevel });
