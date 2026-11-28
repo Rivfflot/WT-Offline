@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import { patchFeatures, verifiedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
+import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
 import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
@@ -21,6 +22,10 @@ export function registerIpcHandlers(): void {
       userDataPath: app.getPath('userData'),
       supportedGameVersions: verifiedGameVersions(resources.exePatches, resources.guiPatches),
     };
+  });
+  handle('app:listBackgrounds', async () => {
+    const [record, settings] = await Promise.all([readInstallRecord(), getSettings()]);
+    return listBackgroundPictures(record?.copyPath ?? null, settings.officialWallpapers);
   });
   handle('app:openFolder', async ({ path }) => {
     await requireFolder(path);

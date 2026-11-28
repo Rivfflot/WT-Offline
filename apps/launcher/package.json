@@ -15,6 +15,7 @@
     "@fontsource/roboto-condensed": "^5.3.0",
     "@wto/patcher": "*",
     "@wto/server": "*",
+    "fflate": "^0.8.2",
     "i18next": "^26.3.6",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

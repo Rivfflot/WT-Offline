@@ -59,6 +59,105 @@
   color: var(--white);
 }
 
+.background-switch {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  max-width: 60%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(10, 14, 16, 0.55);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.background-switch-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+}
+
+.background-switch button {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.background-switch button:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ===== Settings: background pictures ===== */
+.section-title-spaced {
+  margin-top: 22px;
+}
+
+.check-inline {
+  margin-top: 0;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--surface);
+  background-size: cover;
+  background-position: 60% 45%;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+}
+
+.thumb:hover {
+  border-color: var(--line-strong);
+}
+
+.thumb span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 6px;
+  font-size: 11px;
+  text-align: left;
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--white);
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.thumb-random {
+  font: 500 14px var(--font-display);
+  color: var(--text);
+}
+
+.thumb-selected,
+.thumb-selected:hover {
+  border-color: var(--red);
+}
+
 /* ===== Feature status ===== */
 .feature-group {
   margin-bottom: 14px;

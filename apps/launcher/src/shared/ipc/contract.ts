@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BackgroundPictureSchema } from '../schemas/background.ts';
 import {
   FolderSizeSchema,
   GameFolderInspectionSchema,
@@ -30,6 +31,11 @@ export const ipcContract = {
       /** The game versions every patch was verified on. */
       supportedGameVersions: z.array(z.string()),
     }),
+  },
+  'app:listBackgrounds': {
+    /** The website's wallpapers (when allowed in the settings) and the installed copy's pictures. */
+    input: z.void(),
+    output: z.array(BackgroundPictureSchema),
   },
   'app:openFolder': {
     /** Opens a folder in the file manager; refused unless it exists. */

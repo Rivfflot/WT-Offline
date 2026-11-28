@@ -9,6 +9,7 @@ import { ipcOn } from './ipc.ts';
 import { AboutPage } from './pages/about/AboutPage.tsx';
 import { CopySummary } from './pages/copies/CopySummary.tsx';
 import { FeatureStatus } from './pages/copies/FeatureStatus.tsx';
+import { BackgroundSwitch } from './pages/home/BackgroundSwitch.tsx';
 import { HomeMain } from './pages/home/HomeMain.tsx';
 import { HomeSide } from './pages/home/HomeSide.tsx';
 import { homeBar } from './pages/home/home-bar.ts';
@@ -24,6 +25,7 @@ import { Footer } from './shell/Footer.tsx';
 import { COPY_SECTIONS, navigate, SETTINGS_SECTIONS, START_ROUTE, type Destination, type Route } from './shell/navigation.ts';
 import { SubNav } from './shell/SubNav.tsx';
 import { TitleBar } from './shell/TitleBar.tsx';
+import { useBackgrounds } from './shell/useBackgrounds.ts';
 import { useErrorMessage } from './useErrorMessage.ts';
 
 interface AppProps {
@@ -60,6 +62,8 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
     },
   });
 
+  const backgrounds = useBackgrounds(record?.copyPath ?? null, settings, report);
+
   useEffect(() => ipcOn('event:settings-changed', setSettings), []);
   useEffect(() => applyLanguage(resolveLanguage(settings.language, info.systemLocale)), [settings.language, info.systemLocale]);
 
@@ -73,13 +77,22 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
     const homeSide = <HomeSide record={record} supportedVersions={supported} onNavigate={go} />;
     switch (route.page) {
       case 'home':
-        return { side: homeSide, main: <HomeMain record={record} />, bar: home };
+        return {
+          side: homeSide,
+          main: (
+            <>
+              <BackgroundSwitch pictures={backgrounds.pictures} shown={backgrounds.shown} onError={report} />
+              <HomeMain record={record} />
+            </>
+          ),
+          bar: home,
+        };
       case 'about':
         return { side: homeSide, main: <AboutPage launcherVersion={info.version} supportedVersions={supported} />, bar: home };
       case 'settings':
         return {
           side: <SubNav sections={SETTINGS_SECTIONS} active={route.settings} label={(section) => t(`settings.sections.${section}`)} onSelect={(section) => go({ page: 'settings', section })} />,
-          main: <GeneralSettings settings={settings} onError={report} />,
+          main: <GeneralSettings settings={settings} pictures={backgrounds.pictures} onError={report} />,
           bar: home,
         };
       case 'copies': {
@@ -114,7 +127,7 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
   const paged = wizard.active || route.page !== 'home';
   return (
     <div className={paged ? 'shell shell-paged' : 'shell'}>
-      <Background artUrl={null} />
+      <Background artUrl={backgrounds.shown?.url ?? null} />
       <TitleBar page={route.page} navigationEnabled={!wizard.active} language={settings.language} onNavigate={(page) => go({ page })} onError={report} />
       <aside className="side">{view.side}</aside>
       <main className="main">

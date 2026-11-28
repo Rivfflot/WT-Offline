@@ -213,6 +213,32 @@
     "language": "Language",
     "languageHint": "Display language of the launcher"
   },
+  "background": {
+    "title": "Background",
+    "hint": "Website wallpapers come from the public wallpaper gallery of the War Thunder website; game pictures are read from the current copy. The launcher itself contains no game pictures.",
+    "official": "Website wallpapers",
+    "officialHint": "Requires a network connection. Only public pictures are downloaded; no sign-in and no account information is sent. Downloaded wallpapers remain available offline.",
+    "officialToggle": "Get wallpapers from the War Thunder website",
+    "officialItem": "Website · {{name}}",
+    "random": "Random",
+    "none": "No background pictures are available. Install a copy to use the game pictures, or turn on website wallpapers.",
+    "current": "Background: {{name}}",
+    "previous": "Previous",
+    "next": "Next",
+    "nations": {
+      "default": "General",
+      "usa": "USA",
+      "germany": "Germany",
+      "ussr": "USSR",
+      "uk": "Great Britain",
+      "japan": "Japan",
+      "china": "China",
+      "italy": "Italy",
+      "france": "France",
+      "sweden": "Sweden",
+      "israel": "Israel"
+    }
+  },
   "about": {
     "launcher": "Launcher {{version}}",
     "supported": "Supported game versions: {{versions}}",
