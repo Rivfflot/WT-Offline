@@ -4,6 +4,8 @@ import { getSettings, updateSettings } from '../services/config/settings-store.t
 import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
 import { inspectTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
+import { cancelInstall, checkGameFolder, installGame } from '../services/install/install-game.ts';
+import { defaultDataPath, readInstallRecord } from '../services/install/install-record.ts';
 import { broadcast, handle } from './register.ts';
 
 /** Registers the handler of every contract channel. One line per channel; the work is in services/. */
@@ -33,6 +35,11 @@ export function registerIpcHandlers(): void {
       throw new AppError('folder_unreadable', { path });
     }
   });
+
+  handle('install:checkPatches', ({ gamePath, dataPath }) => checkGameFolder(gamePath, dataPath));
+  handle('install:start', (request) => installGame(request, (progress) => broadcast('event:install-progress', progress)));
+  handle('install:cancel', () => ({ cancelled: cancelInstall() }));
+  handle('install:getRecord', async () => ({ record: await readInstallRecord(), defaultDataPath: defaultDataPath() }));
 
   handle('settings:get', () => getSettings());
   handle('settings:update', async (patch) => {

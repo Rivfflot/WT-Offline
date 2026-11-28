@@ -16,6 +16,26 @@ export const APP_ERROR_CODES = [
   'settings_write_failed',
   /** A folder the player chose does not exist or cannot be read (params: path). */
   'folder_unreadable',
+  /** The chosen folder lacks the files of a War Thunder installation (params: path). */
+  'not_a_game_folder',
+  /** The folder chosen for the copy cannot take it (params: problem, one of TARGET_PROBLEMS). */
+  'target_not_usable',
+  /** The game copy would go into a Steam library and the player has not confirmed the warning. */
+  'steam_library_not_confirmed',
+  /** The target drive has too little room (params: neededGb, freeGb). */
+  'not_enough_space',
+  /** Patches the copy cannot run safely without do not fit this game build (params: patches). */
+  'essential_patches_unavailable',
+  /** Some patches do not fit and the player has not chosen to go on without their features. */
+  'missing_features_not_accepted',
+  /** Working out which patches fit failed; the details are in the log. */
+  'patch_check_failed',
+  /** Copying the game failed; what was copied has been removed. */
+  'copy_failed',
+  /** The player stopped the installation; what was copied has been removed. */
+  'install_cancelled',
+  /** An installation is already running. */
+  'install_busy',
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];

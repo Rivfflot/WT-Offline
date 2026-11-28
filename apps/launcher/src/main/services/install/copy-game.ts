@@ -1,0 +1,126 @@
+import { createReadStream, createWriteStream } from 'node:fs';
+import { lstat, mkdir, readdir, rm } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+
+/**
+ * Copy a War Thunder installation into a new or empty folder (install method "copy"). The stock
+ * folder is only read. Nothing in the target is overwritten (the target was checked to be empty).
+ */
+
+/**
+ * Top-level folders of an installation that hold what the game produced while the player played
+ * online, not the game itself: logs, the web content cache, replays, screenshots and the player's
+ * own missions. The offline copy does not take the online game's data (working rules 18); the
+ * game creates these folders again when it needs them.
+ */
+const PLAYER_DATA_FOLDERS = new Set(['.game_logs', 'cache', 'replays', 'screenshots', 'usermissions']);
+
+interface CopyEntry {
+  readonly relativePath: string;
+  readonly bytes: number;
+}
+
+export interface CopyPlan {
+  readonly files: readonly CopyEntry[];
+  readonly folders: readonly string[];
+  readonly totalBytes: number;
+}
+
+export interface CopyProgress {
+  readonly doneBytes: number;
+  readonly doneFiles: number;
+}
+
+/** Every file and folder to copy, relative to `source`. Links and junctions are not followed. */
+export async function planCopy(source: string): Promise<CopyPlan> {
+  const files: CopyEntry[] = [];
+  const folders: string[] = [];
+  let totalBytes = 0;
+  const pending = [source];
+  while (pending.length) {
+    const folder = pending.pop()!;
+    for (const entry of await readdir(folder, { withFileTypes: true })) {
+      const path = join(folder, entry.name);
+      if (folder === source && PLAYER_DATA_FOLDERS.has(entry.name.toLowerCase())) continue;
+      if (entry.isDirectory()) {
+        folders.push(relative(source, path));
+        pending.push(path);
+      } else if (entry.isFile()) {
+        const bytes = (await lstat(path)).size;
+        files.push({ relativePath: relative(source, path), bytes });
+        totalBytes += bytes;
+      }
+    }
+  }
+  return { files, folders, totalBytes };
+}
+
+/** How many files are copied at the same time; enough to keep a disk busy without thrashing it. */
+const PARALLEL_COPIES = 4;
+
+/**
+ * Copies the planned files in chunks, so progress moves with every chunk and an abort of
+ * `signal` stops even a multi-gigabyte data pack at once (then the abort reason is thrown).
+ * Never overwrites a file in `target`.
+ */
+export async function copyPlannedFiles(
+  source: string,
+  target: string,
+  plan: CopyPlan,
+  signal: AbortSignal,
+  onProgress: (progress: CopyProgress) => void,
+): Promise<void> {
+  await mkdir(target, { recursive: true });
+  for (const folder of plan.folders) await mkdir(join(target, folder), { recursive: true });
+  let next = 0;
+  let doneBytes = 0;
+  let doneFiles = 0;
+  const countBytes = (): Transform => new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      doneBytes += chunk.length;
+      onProgress({ doneBytes, doneFiles });
+      callback(null, chunk);
+    },
+  });
+  // One failing copy stops the others, and this returns only once all of them have stopped, so a
+  // caller cleaning up after an error never races a copy still writing.
+  const stop = new AbortController();
+  const stopSignal = AbortSignal.any([signal, stop.signal]);
+  const copyNext = async (): Promise<void> => {
+    try {
+      while (next < plan.files.length) {
+        stopSignal.throwIfAborted();
+        const file = plan.files[next++]!;
+        await pipeline(
+          createReadStream(join(source, file.relativePath)),
+          countBytes(),
+          // 'wx': fail instead of overwriting a file that is already there.
+          createWriteStream(join(target, file.relativePath), { flags: 'wx' }),
+          { signal: stopSignal },
+        );
+        doneFiles += 1;
+        onProgress({ doneBytes, doneFiles });
+      }
+    } catch (error) {
+      stop.abort(error);
+      throw error;
+    }
+  };
+  const results = await Promise.allSettled(Array.from({ length: PARALLEL_COPIES }, copyNext));
+  const failed = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+  if (failed) throw failed.reason;
+}
+
+/**
+ * Removes what an interrupted copy left in `target`. Only for a target that was new or empty
+ * when the copy started, so everything in it came from the copy.
+ */
+export async function removeInterruptedCopy(target: string, targetExisted: boolean): Promise<void> {
+  if (!targetExisted) {
+    await rm(target, { recursive: true, force: true });
+    return;
+  }
+  for (const entry of await readdir(target)) await rm(join(target, entry), { recursive: true, force: true });
+}

@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { FolderSizeSchema, GameFolderInspectionSchema, TargetFolderInspectionSchema } from '../schemas/install.ts';
+import {
+  FolderSizeSchema,
+  GameFolderInspectionSchema,
+  InstallProgressSchema,
+  InstallRecordSchema,
+  InstallRequestSchema,
+  PatchCheckSchema,
+  TargetFolderInspectionSchema,
+} from '../schemas/install.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
 /**
@@ -38,6 +46,25 @@ export const ipcContract = {
     input: z.object({ path: z.string().min(1) }),
     output: FolderSizeSchema,
   },
+  'install:checkPatches': {
+    /** The game folder to install from, and the data folder whose store tuning the build uses. */
+    input: z.object({ gamePath: z.string().min(1), dataPath: z.string().min(1) }),
+    output: PatchCheckSchema,
+  },
+  'install:start': {
+    /** Runs until the installation is done; progress arrives as event:install-progress. */
+    input: InstallRequestSchema,
+    output: InstallRecordSchema,
+  },
+  'install:cancel': {
+    input: z.void(),
+    /** Whether an installation was running. */
+    output: z.object({ cancelled: z.boolean() }),
+  },
+  'install:getRecord': {
+    input: z.void(),
+    output: z.object({ record: InstallRecordSchema.nullable(), defaultDataPath: z.string() }),
+  },
   'settings:get': {
     input: z.void(),
     output: SettingsSchema,
@@ -50,6 +77,7 @@ export const ipcContract = {
 
 export const ipcEvents = {
   'event:settings-changed': SettingsSchema,
+  'event:install-progress': InstallProgressSchema,
 } as const;
 
 export type IpcChannel = keyof typeof ipcContract;

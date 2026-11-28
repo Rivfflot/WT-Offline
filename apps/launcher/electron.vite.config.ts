@@ -3,12 +3,21 @@ import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import react from '@vitejs/plugin-react';
 
 // The workspace packages (@wto/patcher, @wto/server) stay external: they ship as
-// TypeScript sources and run in utility processes on Electron's own Node, which strips
-// the types itself. Bundling them would break the files they find next to their sources.
+// TypeScript sources and run on Electron's own Node, which strips the types itself.
+// Bundling them would break the files they find next to their sources.
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
     resolve: { alias: { '@shared': resolve('src/shared') } },
+    build: {
+      rollupOptions: {
+        // Utility process entries sit next to index.js, where the main process forks them.
+        input: {
+          index: resolve('src/main/index.ts'),
+          'patch-check-worker': resolve('src/main/workers/patch-check-worker.ts'),
+        },
+      },
+    },
   },
   preload: {
     plugins: [externalizeDepsPlugin()],

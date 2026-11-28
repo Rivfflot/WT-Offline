@@ -16,6 +16,16 @@
     "internal_error": "Something went wrong inside the launcher.",
     "settings_write_failed": "Could not save the settings.",
     "folder_unreadable": "Cannot read the folder: {{path}}",
+    "not_a_game_folder": "This is not a War Thunder game folder: {{path}}",
+    "target_not_usable": "This folder cannot be used for the installation.",
+    "steam_library_not_confirmed": "The folder is in a Steam library. Confirm the warning first.",
+    "not_enough_space": "Not enough disk space: {{neededGb}} GB needed, {{freeGb}} GB free.",
+    "essential_patches_unavailable": "Your game version lacks changes the offline version cannot run without: {{patches}}",
+    "missing_features_not_accepted": "Some changes do not fit. Confirm whether to go on without those features first.",
+    "patch_check_failed": "Checking the game files failed.",
+    "copy_failed": "Copying the game failed. What was copied has been removed.",
+    "install_cancelled": "Installation cancelled. What was copied has been removed.",
+    "install_busy": "An installation is already running.",
     "unknown": "Something went wrong."
   }
 }

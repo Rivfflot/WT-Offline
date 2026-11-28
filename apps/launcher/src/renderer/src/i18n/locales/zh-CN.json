@@ -16,6 +16,16 @@
     "internal_error": "启动器内部出错了。",
     "settings_write_failed": "设置保存失败。",
     "folder_unreadable": "无法读取文件夹：{{path}}",
+    "not_a_game_folder": "这不是战争雷霆的游戏文件夹：{{path}}",
+    "target_not_usable": "这个文件夹不能用来安装。",
+    "steam_library_not_confirmed": "安装位置在 Steam 游戏库里，需要先确认风险提示。",
+    "not_enough_space": "磁盘空间不够：需要 {{neededGb}} GB，只剩 {{freeGb}} GB。",
+    "essential_patches_unavailable": "你的游戏版本缺少离线版必需的改动，无法安装：{{patches}}",
+    "missing_features_not_accepted": "有些改动用不上，需要先确认是否在缺少这些功能的情况下继续。",
+    "patch_check_failed": "检查游戏文件时出错了。",
+    "copy_failed": "复制游戏失败，已复制的部分已删除。",
+    "install_cancelled": "安装已取消，已复制的部分已删除。",
+    "install_busy": "已经有一个安装在进行。",
     "unknown": "出错了。"
   }
 }

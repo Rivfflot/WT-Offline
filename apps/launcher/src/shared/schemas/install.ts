@@ -40,3 +40,79 @@ export const FolderSizeSchema = z.object({
   files: z.number(),
 });
 export type FolderSize = z.output<typeof FolderSizeSchema>;
+
+/** A patch that does not fit the game build, with the feature inventory rows it covers. */
+export const UnavailablePatchSchema = z.object({
+  patchId: z.string(),
+  features: z.array(z.string()),
+  reason: z.string(),
+  /** Without it the copy must not be installed (it would not start, or not stay apart from the online game). */
+  essential: z.boolean(),
+});
+export type UnavailablePatch = z.output<typeof UnavailablePatchSchema>;
+
+/** Which patches fit the game build; nothing is written by the check. */
+export const PatchCheckSchema = z.object({
+  exePatchesReady: z.number(),
+  guiPatchesReady: z.number(),
+  unavailable: z.array(UnavailablePatchSchema),
+});
+export type PatchCheck = z.output<typeof PatchCheckSchema>;
+
+/**
+ * copy: the stock installation is copied to a new folder and only read.
+ * in-place: the player's own prepared folder is used as the copy; its stock files are kept in
+ * the backup folder inside it.
+ */
+export const INSTALL_METHODS = ['copy', 'in-place'] as const;
+export type InstallMethod = (typeof INSTALL_METHODS)[number];
+
+const InstallChoicesSchema = z.object({
+  /** Where the local server keeps saves, caches and logs. */
+  dataPath: z.string().min(1),
+  /** The player confirmed installing into a Steam library after the warning. */
+  steamLibraryConfirmed: z.boolean(),
+  /** The player chose to go on without the features of the unavailable patches. */
+  missingFeaturesAccepted: z.boolean(),
+});
+
+export const InstallRequestSchema = z.discriminatedUnion('method', [
+  InstallChoicesSchema.extend({
+    method: z.literal('copy'),
+    /** The War Thunder installation to copy; only read. */
+    sourcePath: z.string().min(1),
+    /** A new or empty folder for the game copy. */
+    copyPath: z.string().min(1),
+  }),
+  InstallChoicesSchema.extend({
+    method: z.literal('in-place'),
+    /** The player's prepared game folder, used as the game copy. */
+    gamePath: z.string().min(1),
+  }),
+]);
+export type InstallRequest = z.output<typeof InstallRequestSchema>;
+
+export const INSTALL_PHASES = ['checking', 'measuring', 'copying', 'backing-up', 'recording'] as const;
+
+export const InstallProgressSchema = z.object({
+  phase: z.enum(INSTALL_PHASES),
+  doneBytes: z.number(),
+  totalBytes: z.number(),
+  doneFiles: z.number(),
+  totalFiles: z.number(),
+});
+export type InstallProgress = z.output<typeof InstallProgressSchema>;
+
+/** What the launcher knows about the installed game copy. */
+export const InstallRecordSchema = z.object({
+  method: z.enum(INSTALL_METHODS),
+  copyPath: z.string(),
+  dataPath: z.string(),
+  /** The stock files every build starts from, inside the copy. */
+  stockBackupPath: z.string(),
+  gameVersion: z.string().nullable(),
+  /** Patches that did not fit when the copy was installed; their features are missing. */
+  unavailablePatches: z.array(UnavailablePatchSchema),
+  installedAt: z.string(),
+});
+export type InstallRecord = z.output<typeof InstallRecordSchema>;
