@@ -55,7 +55,7 @@ enum redirect_result redirect_destination(const struct sockaddr *name, int lengt
             if (!is_marker_v4(&v4) && is_loopback_v4(&v4))
                 return REDIRECT_KEEP;
         }
-        /* The local service listens on IPv4 only, which an IPv6 socket cannot always reach. */
+        /* The local server listens on IPv4 only, which an IPv6 socket cannot always reach. */
         return REDIRECT_REFUSE;
     }
     return REDIRECT_KEEP;

@@ -55,7 +55,7 @@
 #define LMP_MIS_OFF_ARCADE_COUNTRY      0x01d0u
 #define LMP_MIS_OFF_CUSTOM_BOTS         0x0718u
 /* MissionSettings copy of the mission block customScoreParams (2.61.0.37 loader 0x12657a0 copies it at
- * 0x126d762); the client never reads it, local_mp_scores.c reads the local service's score table there. */
+ * 0x126d762); the client never reads it, local_mp_scores.c reads the local server's score table there. */
 #define LMP_MIS_OFF_CUSTOM_SCORE_PARAMS 0x06d8u
 #define LMP_MATCH_INFO_OFF_TEAM         0x0004u
 

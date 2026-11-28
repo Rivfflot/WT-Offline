@@ -1,7 +1,7 @@
 /*
  * Settings and log next to the DLL.
  *
- * wto_ws.cfg, written by the build into the game copy: one line "port=<local service port>".
+ * wto_ws.cfg, written by the build into the game copy: one line "port=<local server port>".
  * Without a valid port the hooks still answer every host name locally but refuse every
  * connection that would leave the machine.
  *
@@ -62,7 +62,7 @@ void config_load(HMODULE self)
     read_port();
     if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%swto_ws.log", g_folder) >= 0)
         g_log = _wfsopen(path, L"w", _SH_DENYWR);
-    log_line("wto_ws: local service port %u%s", g_service_port, g_service_port ? "" : " (none: outside connections are refused)");
+    log_line("wto_ws: local server port %u%s", g_service_port, g_service_port ? "" : " (none: outside connections are refused)");
 }
 
 void log_line(const char *format, ...)

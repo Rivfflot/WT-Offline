@@ -1,6 +1,6 @@
 """Locate and apply the declared changes to aces.exe.
 
-The patches themselves live as data under exe-patches/; this package is only the engine.
+The patches themselves live as data under patches/exe/; this package is only the engine.
 Order of work, and the reason for it: find every site and verify every original byte first
 (plan), then write (apply). A site that is missing or ambiguous is reported, never guessed,
 so a game update produces a list of unavailable patches and the features they cover rather

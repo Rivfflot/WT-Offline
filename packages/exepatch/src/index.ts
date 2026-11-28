@@ -1,5 +1,5 @@
 /**
- * Apply the declarative patches under exe-patches/ to aces.exe: locate every site and verify
+ * Apply the declarative patches under patches/exe/ to aces.exe: locate every site and verify
  * every original byte first, then write. A site that is missing or ambiguous is reported,
  * never guessed. Authoring patches (building signatures, assembling) is development-side
  * work done in tools/.

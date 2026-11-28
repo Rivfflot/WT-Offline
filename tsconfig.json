@@ -15,5 +15,8 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["packages/*/src/**/*.ts"]
+  "include": ["apps/*/src/**/*.ts", "packages/*/src/**/*.ts", "scripts/**/*.ts"],
+  // The launcher is an Electron app with a window: it has its own tsconfig.node.json and
+  // tsconfig.web.json and its own typecheck script.
+  "exclude": ["apps/launcher/**"]
 }

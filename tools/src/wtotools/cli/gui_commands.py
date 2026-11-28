@@ -1,6 +1,6 @@
-"""Command to verify `gui-patches/` against `gui.vromfs.bin` with Quirrel bytecode compilation.
+"""Command to verify `patches/gui/` against `gui.vromfs.bin` with Quirrel bytecode compilation.
 
-    wtotools check-gui --gui <gui.vromfs.bin> [--patches gui-patches] [--sq build/quirrel-check/sq.exe]
+    wtotools check-gui --gui <gui.vromfs.bin> [--patches patches/gui] [--sq build/quirrel-check/sq.exe]
 """
 from __future__ import annotations
 
@@ -10,17 +10,17 @@ from pathlib import Path
 
 from ..gui_check import verify_gui_patches
 
-DEFAULT_GUI_PATCHES = Path("gui-patches")
+DEFAULT_GUI_PATCHES = Path("patches/gui")
 DEFAULT_SQ_EXE = Path("build/quirrel-check/sq.exe")
 
 
 def register(commands: argparse._SubParsersAction) -> None:
     check = commands.add_parser(
         "check-gui",
-        help="apply gui-patches in memory and bytecode-compile every modified .nut script",
+        help="apply patches/gui in memory and bytecode-compile every modified .nut script",
     )
     check.add_argument("--gui", type=Path, required=True, help="stock gui.vromfs.bin to read")
-    check.add_argument("--patches", type=Path, default=DEFAULT_GUI_PATCHES, help="gui-patches directory")
+    check.add_argument("--patches", type=Path, default=DEFAULT_GUI_PATCHES, help="patches/gui directory")
     check.add_argument("--sq", type=Path, default=DEFAULT_SQ_EXE, help="Quirrel compiler sq.exe path")
     check.set_defaults(handler=_check_gui)
 

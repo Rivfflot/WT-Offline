@@ -1,8 +1,8 @@
 """Commands that work on the game executable.
 
-    wtotools check-patches --exe <aces.exe> [--patches exe-patches]
+    wtotools check-patches --exe <aces.exe> [--patches patches/exe]
     wtotools check-offsets --exe <aces.exe> [--header native/wto-net/src/local_mp_offsets.h]
-    wtotools patch-exe     --exe <aces.exe> --out <aces.exe> [--patches exe-patches] [--force]
+    wtotools patch-exe     --exe <aces.exe> --out <aces.exe> [--patches patches/exe] [--force]
 
 The input executable is only ever read. `patch-exe` refuses to write over its input and
 refuses an existing output unless --force is given, so it cannot modify a game install by
@@ -19,7 +19,7 @@ from ..exepatch.assemble import disagreement
 from ..offset_check import parse_offset_header, verify_offsets
 from ..pe import PeImage
 
-DEFAULT_PATCHES = Path("exe-patches")
+DEFAULT_PATCHES = Path("patches/exe")
 DEFAULT_OFFSET_HEADER = Path("native/wto-net/src/local_mp_offsets.h")
 
 

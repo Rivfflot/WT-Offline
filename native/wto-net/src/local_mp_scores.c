@@ -1,7 +1,7 @@
 /*
  * Mission scores of combat events on the LocalMP scoreboard, read from the mission settings.
  *
- * Online the battle server scores every event. The local service writes the official mission
+ * Online the battle server scores every event. The local server writes the official mission
  * scores (tuning/battle-economy.jsonc, BattleEconomy.missionScores) into the mission settings
  * block `customScoreParams`, which the 2.61.0.37 client copies into MissionSettings+0x6d8
  * (0x126d762 in the mission settings loader 0x12657a0) and never reads itself. Keys:

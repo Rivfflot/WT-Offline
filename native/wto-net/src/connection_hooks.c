@@ -1,6 +1,6 @@
 /*
  * Connections and datagrams: a destination that is the marker address
- * or outside the loopback network goes to 127.0.0.1:<local service port> instead; when that
+ * or outside the loopback network goes to 127.0.0.1:<local server port> instead; when that
  * is impossible (no port configured, IPv6 destination) the call fails as unreachable.
  *
  * ConnectEx is not an export: programs fetch it with WSAIoctl(SIO_GET_EXTENSION_FUNCTION_POINTER),
@@ -28,7 +28,7 @@ static WSAIoctl_fn real_WSAIoctl;
 static LPFN_CONNECTEX real_ConnectEx;
 
 /*
- * The destination to use: the original one, or the local service. Returns 0 when the call
+ * The destination to use: the original one, or the local server. Returns 0 when the call
  * must fail (WSAENETUNREACH is set). Connections are logged; datagrams only when refused or
  * the first time a destination is seen would be too noisy to track, so only refusals.
  */

@@ -1,6 +1,6 @@
 /**
  * Patch definitions as stored on disk, one directory per change to the program's behaviour,
- * under exe-patches/<domain>/<name>/:
+ * under patches/exe/<domain>/<name>/:
  *
  *   patch.jsonc    id, title, features, required patches, the game versions it was verified
  *                  on, and the bytes to write; comments explain the change and why the local

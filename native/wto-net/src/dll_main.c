@@ -2,7 +2,7 @@
  * wto_ws.dll: the network hook library of WTOffline.
  *
  * aces.exe imports its network functions from this DLL instead of WS2_32.dll
- * (exe-patches/online/network-hook-library). Every export is forwarded to the system's
+ * (patches/exe/online/network-hook-library). Every export is forwarded to the system's
  * ws2_32.dll (wto_ws.def); on load the DLL hooks the resolution, connection and datagram
  * functions of the system's ws2_32.dll itself with MinHook, so the calls of every module in
  * the process pass through the hooks, not only the executable's.

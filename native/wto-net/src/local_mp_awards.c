@@ -6,8 +6,8 @@
  * "InBattleReward". A LocalMP host has no battle server, so the kill and event hooks call
  * local_mp_report_award_event() instead. It raises the HUD script event
  * LMP_AWARD_EVENT_NAME carrying facts only (event code, victim class and name); the
- * scripts price it with the parameters sent by the local service, show the banner and keep
- * the record that the local service settles after the battle. Nothing here computes money.
+ * scripts price it with the parameters sent by the local server, show the banner and keep
+ * the record that the local server settles after the battle. Nothing here computes money.
  *
  * The event is queued with the same call addScoreMessage uses, but without its
  * "hudShowAwardMessages" option gate, so the record does not depend on a HUD setting.

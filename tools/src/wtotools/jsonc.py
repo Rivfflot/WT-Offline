@@ -1,4 +1,4 @@
-"""JSON with comments: the format of the patch definitions and the local service's tuning files.
+"""JSON with comments: the format of the patch definitions and the local server's tuning files.
 
 Line comments (//) and block comments are blanked out, outside string literals only; the rest
 goes to json.loads, so error positions still match the file. Same rules as the TypeScript

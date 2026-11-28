@@ -1,4 +1,4 @@
-"""Offline Quirrel bytecode & lexical-scope verifier for `gui-patches/`.
+"""Offline Quirrel bytecode & lexical-scope verifier for `patches/gui/`.
 
 `sq.exe --syntax-check` only runs `sq_parsetoast` and skips `CodeGenVisitor`, missing
 `Unknown variable`, forward references, and `Named binding name conflicts with existing

@@ -1,13 +1,13 @@
-"""GUI script patch definitions, one folder per change under gui-patches/<domain>/<name>/.
+"""GUI script patch definitions, one folder per change under patches/gui/<domain>/<name>/.
 
     patch.jsonc   id, title, target script, features, game versions verified on, and the edits;
-                  comments explain the change and why the local service cannot provide it
+                  comments explain the change and why the local server cannot provide it
     <name>.nut    edit fragments named by `edits`: the stock text to find and its replacement
 
 Fragment files hold the exact script text followed by one terminating newline, which is not part
 of the fragment. Line endings are normalised to "\\n" here; `apply` matches regardless of the
 script's line endings (stock scripts mix "\\r\\n" and "\\n") and writes replacements with the
-script's dominant line ending. Same rules as packages/build/src/gui-patch-definition.ts.
+script's dominant line ending. Same rules as packages/patcher/src/gui-patch-definition.ts.
 """
 from __future__ import annotations
 

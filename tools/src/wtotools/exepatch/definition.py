@@ -1,6 +1,6 @@
 """Patch definitions as they are stored on disk.
 
-One directory per change to the program's behaviour, under exe-patches/<domain>/<name>/:
+One directory per change to the program's behaviour, under patches/exe/<domain>/<name>/:
 
     patch.jsonc    id, title, features, required patches, the game versions it was verified
                    on, and the bytes to write; comments explain the change and why the local
