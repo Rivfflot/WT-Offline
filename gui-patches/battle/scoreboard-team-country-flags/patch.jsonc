@@ -1,10 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Show the battle's configured countries as a team's flags on the scoreboard while none of its players has a vehicle.
+// Why the client: scripts/statistics/mpStatistics.nut getCountriesByTeam derives flags only from the
+// players' living vehicles, which nobody has before the first spawn (offline design: the live
+// game's look during the countdown cannot be checked).
+// Without it: no team flags during the start countdown.
 {
   "id": "battle/scoreboard-team-country-flags",
-  "title": "开局倒计时载具尚未生成前从房间国家配置回退渲染计分板双方参战国旗",
+  "title": "Fall back to the battle's countries for scoreboard flags before anyone spawns",
   "file": "scripts/statistics/mpstatistics.nut",
   "features": [
-    "K-战局任务加载"
+    "K-计分板"
   ],
   "verified_on": [
     "2.61.0.37"

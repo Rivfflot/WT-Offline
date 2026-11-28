@@ -1,10 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Keep the respawn countdown in the "Cancel" button text whenever the button text is rebuilt.
+// Why the client: on a LocalMP host updateApplyText (scripts/respawn/respawn.nut) runs again during
+// the countdown and resets the text to "Cancel", which updateCountdown turns back into "Cancel (N s)"
+// on the next frame; the trigger on the host is not yet known.
+// Without it: the button flickers between "Cancel" and "Cancel (N s)" while waiting to spawn.
 {
   "id": "battle/stabilize-respawn-countdown-button",
-  "title": "开局倒计时期间保持重生主按钮同步显示剩余秒数避免与「取消」来回闪烁",
+  "title": "Keep the respawn countdown in the rebuilt Cancel button text",
   "file": "scripts/respawn/respawn.nut",
   "features": [
-    "K-战局任务加载"
+    "K-出生点数 / 重生"
   ],
   "verified_on": [
     "2.61.0.37"
