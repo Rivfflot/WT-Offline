@@ -17,6 +17,9 @@
  * - Several lives of one vehicle add up, at most the full cost (offline design).
  * - The cost becomes damage: hp = 1 - cost / full cost, so that the client's own repair cost
  *   (1 - hp) x full cost (repair/repair-rules.ts) is that cost.
+ * - One available free repair covers the vehicle's new damage at settlement. Consuming it
+ *   once per damaged vehicle per battle, regardless of the paid auto-repair setting, is inferred.
+ *   Reserve vehicles have no repair cost, so they never need to spend an allowance.
  * - "Automatically repair all vehicles after the battle" (autoRepairAircrafts, on by default,
  *   aces.exe 0x90b6a0) repairs the vehicles damaged in the battle when the Silver Lions suffice.
  * - Premium account insurance: with automatic repair and automatic ammunition purchase on, when
@@ -27,6 +30,7 @@ import type { BlkBlock } from '@wto/blk';
 import type { RepairMode } from '../game-data/datasets/vehicle-repair.ts';
 import { canAfford, pay } from '../profile/profile-currency.ts';
 import { clearVehicleDamage, setVehicleDamage, vehicleCondition } from '../profile/profile-vehicle-condition.ts';
+import { consumeFreeRepair } from '../profile/profile-vehicle-state.ts';
 import type { ServerTime } from '../profile/server-time.ts';
 import { gameModeIndexOf, type RepairRules } from '../repair/repair-rules.ts';
 import type { BattleReport } from './battle-report.ts';
@@ -38,7 +42,7 @@ const BATTLE_END_TOLERANCE_SEC = 1;
 
 export interface VehicleDamage {
   readonly vehicle: string;
-  /** Condition after the battle, before any repair. */
+  /** Condition after the battle and any free repair, before a paid repair. */
   readonly hp: number;
 }
 
@@ -65,7 +69,14 @@ export function damageBattleVehicles(
     const full = rules.fullCost(profile, vehicle, mode);
     const before = vehicleCondition(profile, vehicle)?.hp ?? 1;
     const hp = full > 0 ? Math.max(0, before - Math.min(full, cost) / full) : before;
-    if (hp < before) setVehicleDamage(profile, vehicle, hp, gameModeIndexOf(mode), now);
+    if (hp < before) {
+      if (consumeFreeRepair(profile, vehicle, rules.vehicle(vehicle)?.freeRepairs ?? 0)) {
+        clearVehicleDamage(profile, vehicle);
+        damages.push({ vehicle, hp: 1 });
+        continue;
+      }
+      setVehicleDamage(profile, vehicle, hp, gameModeIndexOf(mode), now);
+    }
     damages.push({ vehicle, hp });
   }
   return damages;

@@ -6,6 +6,7 @@
  *   repairCostPerMin<Mode>:i      repair cost per minute of the vehicle's lifetime in a battle
  *   repairTimeHrs<Mode>:r         full repair time in hours with a crew
  *   repairTimeHrsNoCrew<Mode>:r   full repair time in hours when no crew has the vehicle
+ *   freeRepairs:i                free repair allowance (falls back to warpoints.blk, then 0)
  *   modifications{ <mod>{ repairCostCoef:r repairCostCoef<Mode>:r } }   added to the cost factor
  * char.vromfs.bin config/warpoints.blk: rTimeNoCrewMul:r (no-crew time = repairTimeHrs x it when
  *   repairTimeHrsNoCrew<Mode> is missing).
@@ -30,6 +31,8 @@ export interface VehicleRepair {
   readonly name: string;
   readonly cost: PerRepairMode;
   readonly costPerMin: PerRepairMode;
+  /** Allowance shown by scripts/unit/unit.nut and scripts/airinfo.nut. */
+  readonly freeRepairs: number;
   /** Hours; 0 when the data has none. */
   readonly timeHours: PerRepairMode;
   /** Hours; -1 when the data has none (the client's default, 0x964e30). */
@@ -61,8 +64,10 @@ const SPECIALIZATION_ADDS = 4;
 
 export const vehicleRepair: Dataset<VehicleRepairData> = {
   id: 'vehicle-repair',
-  version: 2,
+  version: 3,
   extract: (source) => {
+    const warpoints = source.readBlk('char.vromfs.bin', 'config/warpoints.blk');
+    const defaultFreeRepairs = numberField(warpoints, 'freeRepairs') ?? 0;
     const vehicles = source.readBlk('char.vromfs.bin', 'config/wpcost.blk').blocks.flatMap((vehicle): VehicleRepair[] => {
       const cost = perMode(vehicle, 'repairCost', 0);
       if (REPAIR_MODES.every((mode) => cost[mode] <= 0)) return [];
@@ -76,12 +81,12 @@ export const vehicleRepair: Dataset<VehicleRepairData> = {
         name: vehicle.name,
         cost,
         costPerMin: perMode(vehicle, 'repairCostPerMin', 0),
+        freeRepairs: Math.max(0, Math.trunc(numberField(vehicle, 'freeRepairs') ?? defaultFreeRepairs)),
         timeHours: perMode(vehicle, 'repairTimeHrs', 0),
         noCrewTimeHours: perMode(vehicle, 'repairTimeHrsNoCrew', -1),
         modCoefs,
       }];
     });
-    const warpoints = source.readBlk('char.vromfs.bin', 'config/warpoints.blk');
     return {
       vehicles,
       noCrewTimeMul: numberField(warpoints, 'rTimeNoCrewMul') ?? 1,

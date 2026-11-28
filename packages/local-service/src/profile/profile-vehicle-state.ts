@@ -7,10 +7,13 @@
  *   tierNumber:i           the highest open modification tier (script is_tier_available)
  *   spareAircraftsCount:i  spares the player has for this vehicle
  *   excessExp:i64          banked modification research points (+0x70)
+ *   freeRepairs:i64        free repairs used (0x941cef; shop_get_free_repairs_used at 0x17a4b80)
  */
 import { findBlock, findParam, setParam, type BlkBlock } from '@wto/blk';
+import { intField } from './blk-fields.ts';
 
 const HANGAR = 'hangar';
+const FREE_REPAIRS = 'freeRepairs';
 const RESEARCH_TARGET = 'investMode';
 const FINISHED_TARGET = 'investModePrev';
 const OPEN_TIER = 'tierNumber';
@@ -50,6 +53,16 @@ export function spareCount(profile: BlkBlock, vehicle: string): number {
 export function setSpareCount(profile: BlkBlock, vehicle: string, count: number): void {
   const entry = vehicleEntry(profile, vehicle);
   if (entry) setParam(entry, SPARES, { type: 'int', value: count });
+}
+
+/** Uses one free repair on an owned vehicle if it still has an allowance. */
+export function consumeFreeRepair(profile: BlkBlock, vehicle: string, allowance: number): boolean {
+  const entry = vehicleEntry(profile, vehicle);
+  if (!entry) return false;
+  const used = Math.max(0, intField(entry, FREE_REPAIRS));
+  if (used >= allowance) return false;
+  setParam(entry, FREE_REPAIRS, { type: 'int64', value: BigInt(used + 1) });
+  return true;
 }
 
 export function vehicleExcessRp(profile: BlkBlock, vehicle: string): number {
