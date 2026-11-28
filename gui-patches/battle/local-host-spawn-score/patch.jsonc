@@ -1,8 +1,8 @@
-// Register the host callbacks get_max_spawn_score and get_unit_spawn_score that the client scripts lack, and
-// keep the mission's persistent spawn costs (customSpawnScore/persistent_costs) from being scaled by weapons.
+// Supply the missing get_max_spawn_score and get_unit_spawn_score callbacks from the battle launch plan.
+// Fixed support costs (customSpawnScore/persistent_costs) ignore the current weapon multiplier.
 // Why the client: on a dedicated server these callbacks are server scripts; a LocalMP host has none.
-// Without it: spawn points are always 0 in modes with spawn scores (ground realistic and others).
-// Kept from the baseline; not re-reviewed in the LocalMP rework.
+// Without it: LocalMP ground realistic starts with zero points and has no base vehicle costs.
+// aces.exe 2.61.0.37: initSpawnScoreFunction at 0x2e4559, getSpawnScoreFunction at 0x2e2463.
 {
   "id": "battle/local-host-spawn-score",
   "title": "Register the LocalMP host's spawn score callbacks",

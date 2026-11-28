@@ -10,7 +10,7 @@
  * - `lobby`: the session lobby settings the client's own room scripts read during the battle
  *   (game mode and both sides' countries).
  * - `battle`: what the client keeps for this battle (session id for the settlement, extra slots,
- *   and `awards`, the parameters of the in-battle reward banner, battle-economy.ts BannerParams).
+ *   `spawnScore` for Ground Realistic Battles, and `awards` for the in-battle reward banner).
  */
 import type { BlkBlock, BlkValue } from '@wto/blk';
 import type { BannerParams } from '../battle/battle-economy.ts';
@@ -57,6 +57,7 @@ export function battleLaunchNotify(
       country: plan.country,
       missionName: plan.missionName,
       extraBattleSlots: plan.extraBattleSlots,
+      ...(plan.spawnScore ? { spawnScore: plan.spawnScore } : {}),
       awards,
     },
   };

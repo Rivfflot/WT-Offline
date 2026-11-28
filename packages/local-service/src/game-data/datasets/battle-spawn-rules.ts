@@ -14,6 +14,8 @@
  * char.vromfs.bin config/wpcost.blk
  *   ucav_*_killstreak{ country:t ... }
  *     The strike UCAVs, one per country.
+ * char.vromfs.bin config/warpoints.blk respawn_points / TankHistorical
+ *   Starting points and unit cost parameters for Ground Realistic Battles.
  */
 import type { BlkBlock } from '@wto/blk';
 import { findParam } from '@wto/blk';
@@ -56,10 +58,25 @@ export interface RandomSpawnGroup {
   readonly units: readonly RandomSpawnUnit[];
 }
 
+interface SpawnScoreParameterSet {
+  readonly parameters: Readonly<Record<string, number>>;
+  readonly classCosts: Readonly<Record<string, number>>;
+}
+
+export interface SpawnScoreRules {
+  readonly common: Readonly<Record<string, number>>;
+  readonly tankHistorical: SpawnScoreParameterSet;
+  readonly overrides: ReadonlyArray<SpawnScoreParameterSet & {
+    readonly minMrank: number;
+    readonly maxMrank: number;
+  }>;
+}
+
 export interface BattleSpawnRulesData {
   /** By event name (`missionSupportPlane` keys are game mode names). */
   readonly supportPlanes: Readonly<Record<string, readonly SupportPlanePreset[]>>;
   readonly strikeUcavs: readonly StrikeUcav[];
+  readonly spawnScore: SpawnScoreRules;
   /** By event economic name, then country. */
   readonly randomSpawnUnits: Readonly<Record<string, Readonly<Record<string, readonly RandomSpawnGroup[]>>>>;
 }
@@ -68,17 +85,44 @@ const STRIKE_UCAV_PATTERN = /^ucav_.*_killstreak$/;
 
 export const battleSpawnRules: Dataset<BattleSpawnRulesData> = {
   id: 'battle-spawn-rules',
-  version: 2,
+  version: 3,
   extract: (source) => {
     const gameplay = source.readBlk('aces.vromfs.bin', 'config/gameplay.blk');
     const wpcost = source.readBlk('char.vromfs.bin', 'config/wpcost.blk');
     return {
       supportPlanes: extractSupportPlanes(blockAt(gameplay, 'missionSupportPlane')),
       strikeUcavs: extractStrikeUcavs(wpcost.blocks),
+      spawnScore: extractSpawnScore(blockAt(source.readBlk('char.vromfs.bin', 'config/warpoints.blk'), 'respawn_points')),
       randomSpawnUnits: extractRandomSpawnUnits(blockAt(gameplay, 'RandomSpawnUnits')),
     };
   },
 };
+
+function extractSpawnScore(root: BlkBlock | undefined): SpawnScoreRules {
+  const tankHistorical = blockAt(root, 'TankHistorical');
+  return {
+    common: numericParams(root),
+    tankHistorical: spawnScoreParams(tankHistorical),
+    overrides: (blockAt(tankHistorical, 'override_params_by_session_rank')?.blocks ?? []).map((block) => ({
+      ...spawnScoreParams(block),
+      minMrank: numberField(block, 'minMRank') ?? -1,
+      maxMrank: numberField(block, 'maxMRank') ?? -1,
+    })),
+  };
+}
+
+function spawnScoreParams(block: BlkBlock | undefined): SpawnScoreParameterSet {
+  return {
+    parameters: numericParams(block),
+    classCosts: numericParams(blockAt(block, 'respawn_cost_mul_by_exp_class')),
+  };
+}
+
+function numericParams(block: BlkBlock | undefined): Record<string, number> {
+  const params = block?.params ?? [];
+  return Object.fromEntries(params.flatMap(({ name, value }) =>
+    value.type === 'int' || value.type === 'real' ? [[name, value.value]] : []));
+}
 
 function extractSupportPlanes(root: BlkBlock | undefined): Record<string, SupportPlanePreset[]> {
   const byEvent: Record<string, SupportPlanePreset[]> = {};

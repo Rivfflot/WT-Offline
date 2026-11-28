@@ -22,6 +22,7 @@ import {
   type CustomBotsPool,
 } from './battle-ranks.ts';
 import type { BattleSessionStore } from './battle-session-store.ts';
+import { battleSpawnScore, type BattleSpawnScore } from './battle-spawn-score.ts';
 import type { BattleTuning } from './battle-tuning.ts';
 
 export interface EnqueueBattleInput {
@@ -65,6 +66,7 @@ export interface BattleLaunchPlan {
   readonly useTankBots: boolean;
   readonly useShipBots: boolean;
   readonly useSpawnScore: boolean;
+  readonly spawnScore?: BattleSpawnScore;
   readonly customBots: CustomBotsPool;
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
 }
@@ -203,6 +205,7 @@ export class BattleMatchmaker {
       rules: this.#spawnRules,
       tuning: this.#tuning,
     });
+    const useSpawnScore = declaration.requiredClass === 'tank' && declaration.difficulty === 'realistic';
     return {
       sessionId: session.sessionId,
       modeId: declaration.gameModeId,
@@ -231,7 +234,10 @@ export class BattleMatchmaker {
       airBotRespawns: this.#tuning.airBotRespawns,
       useTankBots: allowedSet.has('tank'),
       useShipBots: allowedSet.has('ship'),
-      useSpawnScore: declaration.requiredClass === 'tank' && declaration.difficulty === 'realistic',
+      useSpawnScore,
+      ...(useSpawnScore ? {
+        spawnScore: battleSpawnScore(input.slotVehicles, extraBattleSlots, maxMrank, this.#vehiclesByName, this.#spawnRules.spawnScore),
+      } : {}),
       customBots,
       extraBattleSlots,
     };
