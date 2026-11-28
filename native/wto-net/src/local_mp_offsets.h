@@ -271,12 +271,13 @@
  * Nuclear instant win (local_mp_nuke.c, 2.61.0.37):
  *   bomb launch 0x1431c10: launch[3] is the launch record, record+0x70 its instant-win flag
  *     (set at 0x143330d / 0x143337d from the bomb property isInstantWinOnExplode);
- *   create_nuke_destr_area_es 0x63caf0 (registered at 0x641d7c);
+ *   shell explosion 0xbe7c00: 8th argument = the launch record's instant-win flag (passed from
+ *     record+0x70 at 0x2fd778 / 0x2fd7c3);
  *   cta_logic_action 0x11bc400: its context holds the mission variables at +0x40 (data) and
  *     +0x50 (count), 0x20 bytes each, name pointer at +0 and int value at +8 (0x11bd150).
  *
  * @anchor "isInstantWinOnExplode"
- * @anchor "create_nuke_destr_area_es"
+ * @anchor "onBombMiss"
  * @anchor "cta_logic_action"
  * @anchor "mpTi1"
  */
@@ -288,6 +289,6 @@
 #define LMP_MISSION_VAR_OFF_NAME        0x0000u
 #define LMP_MISSION_VAR_OFF_VALUE       0x0008u
 #define LMP_SIG_SHELL_LAUNCH "41 57 41 56 41 54 56 57 55 53 48 81 ec 30 02 00 00 44 0f 29 bc 24 20 02 00 00"
-#define LMP_SIG_NUKE_DESTR_AREA_ES "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 88 01 00 00 44 0f 29 94 24 70 01 00 00 44 0f 29 8c 24 60 01 00 00 44 0f 29 84 24 50 01 00 00 0f 29 bc 24 40 01 00 00 0f 29 b4 24 30 01 00 00 0f b7 6a 02"
+#define LMP_SIG_SHELL_EXPLODE "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 02 00 00 44 0f 29 bc 24 90 02 00 00 44 0f 29 b4 24 80 02 00 00 44 0f 29 ac 24 70 02 00 00 44 0f 29 a4 24 60 02 00 00 44 0f 29 9c 24 50 02 00 00 44 0f 29 94 24 40 02 00 00 44 0f 29 8c 24 30 02 00 00 44 0f 29 84 24 20 02 00 00 0f 29 bc 24 10 02 00 00 0f 29 b4 24 00 02 00 00 41 89 d3"
 #define LMP_SIG_CTA_LOGIC_ACTION "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 02 00 00 44 0f 29 bc 24 90 02 00 00 44 0f 29 b4 24 80 02 00 00 44 0f 29 ac 24 70 02 00 00 44 0f 29 a4 24 60 02 00 00 44 0f 29 9c 24 50 02 00 00 44 0f 29 94 24 40 02 00 00 44 0f 29 8c 24 30 02 00 00 44 0f 29 84 24 20 02 00 00 0f 29 bc 24 10 02 00 00 0f 29 b4 24 00 02 00 00 48 89 cf"
 #define LMP_SIG_IS_SLOT_READY_AT_HOST "41 56 56 57 55 53 48 81 ec a0 00 00 00 0f 29 b4 24 90 00 00 00 44 89 c3 48 89 d6 48 83 3d"

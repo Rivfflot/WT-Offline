@@ -11,8 +11,10 @@
  *    (record +0x70, written at 0x143330d / 0x143337d) from the bomb property
  *    isInstantWinOnExplode (+0x6a6, read at 0x13cb5a5). After it returns, a flagged record of a
  *    unit with an MPlayer remembers that player's team.
- * 2. Nuclear explosion: the ECS system create_nuke_destr_area_es (0x63caf0, registered at
- *    0x641d7c) runs for the nuclear explosion entity. The remembered team becomes the winner.
+ * 2. Projectile explosion 0xbe7c00: the host's shell update passes the launch record's flag as
+ *    its 8th argument (movzx eax, byte [r15+0x70] at 0x2fd778, call at 0x2fd7c3); with the flag
+ *    set it plays the nuclear explosion (flag 0x7bf4958+0x2be2, camera type 0x17 at 0xbe97e6) and
+ *    nothing else. The remembered team becomes the winner.
  * 3. Domination logic cta_logic_action (0x11bc400, the mp_update_trig action registered at
  *    0x11ba558): before it runs, the loser's mission variable mpTi1 / mpTi2 (tickets of team 1 / 2,
  *    looked up at 0x11bd1c7) is set to 0. The stock logic then ends the battle as on tickets:
@@ -28,11 +30,12 @@
 #include <string.h>
 
 typedef void (__fastcall *ShellLaunchFn)(void **launch, void *a2, uint8_t *owner, void *a4, uint64_t a5, uint64_t a6);
-typedef void (__fastcall *EcsSystemFn)(void *a1, void *query, void *a3, void *a4);
+typedef void (__fastcall *ShellExplodeFn)(void *a1, uint64_t a2, void *a3, void *a4, void *a5, void *a6,
+                                          uint64_t a7, uint64_t instant_win, void *a9);
 typedef uint64_t (__fastcall *LogicActionFn)(uint8_t *ctx, void *a2, void *a3, void *a4);
 
 static ShellLaunchFn orig_shell_launch;
-static EcsSystemFn orig_nuke_destr_area;
+static ShellExplodeFn orig_shell_explode;
 static LogicActionFn orig_cta_logic;
 
 /* Team of the last launched instant-win bomb, and the team that won with it (0 = none). */
@@ -69,10 +72,11 @@ static void __fastcall hook_shell_launch(void **launch, void *a2, uint8_t *owner
     g_bomb_team = team;
 }
 
-static void __fastcall hook_nuke_destr_area(void *a1, void *query, void *a3, void *a4)
+static void __fastcall hook_shell_explode(void *a1, uint64_t a2, void *a3, void *a4, void *a5, void *a6,
+                                          uint64_t a7, uint64_t instant_win, void *a9)
 {
-    orig_nuke_destr_area(a1, query, a3, a4);
-    if (!local_mp_is_host() || g_bomb_team == 0 || g_winner_team != 0)
+    orig_shell_explode(a1, a2, a3, a4, a5, a6, a7, instant_win, a9);
+    if ((instant_win & 1u) == 0 || !local_mp_is_host() || g_bomb_team == 0 || g_winner_team != 0)
         return;
     g_winner_team = g_bomb_team;
     g_bomb_team = 0;
@@ -119,16 +123,16 @@ static uint64_t __fastcall hook_cta_logic(uint8_t *ctx, void *a2, void *a3, void
 int install_local_mp_nuke_hooks(const uint8_t *text, size_t text_size)
 {
     uint8_t *p_launch = local_mp_scan_unique(text, text_size, "shell launch (instant-win flag)", LMP_SIG_SHELL_LAUNCH);
-    uint8_t *p_destr = local_mp_scan_unique(text, text_size, "create_nuke_destr_area_es", LMP_SIG_NUKE_DESTR_AREA_ES);
+    uint8_t *p_explode = local_mp_scan_unique(text, text_size, "shell explosion", LMP_SIG_SHELL_EXPLODE);
     uint8_t *p_cta = local_mp_scan_unique(text, text_size, "cta_logic_action", LMP_SIG_CTA_LOGIC_ACTION);
 
-    if (!p_launch || !p_destr || !p_cta)
+    if (!p_launch || !p_explode || !p_cta)
         return 0;
     if (MH_CreateHook(p_launch, (void *)&hook_shell_launch, (void **)&orig_shell_launch) != MH_OK ||
-        MH_CreateHook(p_destr, (void *)&hook_nuke_destr_area, (void **)&orig_nuke_destr_area) != MH_OK ||
+        MH_CreateHook(p_explode, (void *)&hook_shell_explode, (void **)&orig_shell_explode) != MH_OK ||
         MH_CreateHook(p_cta, (void *)&hook_cta_logic, (void **)&orig_cta_logic) != MH_OK ||
         MH_EnableHook(p_launch) != MH_OK ||
-        MH_EnableHook(p_destr) != MH_OK ||
+        MH_EnableHook(p_explode) != MH_OK ||
         MH_EnableHook(p_cta) != MH_OK) {
         log_line("local_mp: failed to install the nuclear instant-win hooks");
         return 0;
