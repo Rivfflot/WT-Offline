@@ -85,3 +85,4 @@ int install_local_mp_award_hooks(const uint8_t *text, size_t text_size, uint8_t 
 int install_local_mp_kill_hooks(const uint8_t *text, size_t text_size, uint8_t *p_ground_dead);
 int install_local_mp_event_hooks(const uint8_t *text, size_t text_size);
 int install_local_mp_score_reader(const uint8_t *text, size_t text_size);
+int install_local_mp_nuke_hooks(const uint8_t *text, size_t text_size);

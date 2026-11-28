@@ -267,4 +267,27 @@
 #define LMP_SIG_CALLER_HIT_CRIT "8b 0d ?? ?? ?? ?? f7 c1 00 00 08 00 75 ?? f7 c1 00 00 00 01 75 ?? 0f b6 8f 10 10 00 00 39 4e 1c 74 ?? 41 20 c0 0f b6 86 49 01 00 00 0f 57 db f3 0f 5f 9e 30 01 00 00 48 8b 4e 58 85 ed f3 0f 5d 1d ?? ?? ?? ?? 88 44 24 30 0f 9f 44 24 28 44 88 44 24 20 48 89 fa 49 89 f0 e8 ?? ?? ?? ??"
 #define LMP_SIG_CALLER_SEVERE_DMG "66 83 be b0 06 00 00 ff 0f 85 ?? ?? ?? ?? 48 89 f1 e8 ?? ?? ?? ?? 84 c0 0f 84 ?? ?? ?? ?? 48 8d 9e b0 06 00 00 48 8b 4f 58 48 89 f2 49 89 f8 e8 ?? ?? ?? ?? 48 89 f1 48 89 fa e8 ?? ?? ?? ?? 0f b6 ae d4 06 00 00"
 #define LMP_SIG_CALLER_NAVAL_DMG "66 83 b9 90 0f 00 00 01 77 ?? 66 83 ff ff 74 ?? 0f b7 c7 0f 57 d2 f3 0f 2a d0 f3 0f 59 15 ?? ?? ?? ?? eb ?? f3 0f 10 15 ?? ?? ?? ?? 48 8b 94 24 c0 03 00 00 0f b6 7c 24 5b 41 89 f9 e8 ?? ?? ?? ?? 0f 57 c0 0f 2e f0 0f 96 c0 40 08 f8 a8 01 75 ?? 48 8b 96 e8 0a 00 00 4c 8b 84 24 c0 03 00 00 49 8b 48 58 0f 28 de e8 ?? ?? ?? ??"
+/*
+ * Nuclear instant win (local_mp_nuke.c, 2.61.0.37):
+ *   bomb launch 0x1431c10: launch[3] is the launch record, record+0x70 its instant-win flag
+ *     (set at 0x143330d / 0x143337d from the bomb property isInstantWinOnExplode);
+ *   create_nuke_destr_area_es 0x63caf0 (registered at 0x641d7c);
+ *   cta_logic_action 0x11bc400: its context holds the mission variables at +0x40 (data) and
+ *     +0x50 (count), 0x20 bytes each, name pointer at +0 and int value at +8 (0x11bd150).
+ *
+ * @anchor "isInstantWinOnExplode"
+ * @anchor "create_nuke_destr_area_es"
+ * @anchor "cta_logic_action"
+ * @anchor "mpTi1"
+ */
+#define LMP_SHELL_LAUNCH_IDX_RECORD     3u
+#define LMP_SHELL_REC_OFF_INSTANT_WIN   0x0070u
+#define LMP_MISSION_VARS_OFF_DATA       0x0040u
+#define LMP_MISSION_VARS_OFF_COUNT      0x0050u
+#define LMP_MISSION_VAR_STRIDE          0x0020u
+#define LMP_MISSION_VAR_OFF_NAME        0x0000u
+#define LMP_MISSION_VAR_OFF_VALUE       0x0008u
+#define LMP_SIG_SHELL_LAUNCH "41 57 41 56 41 54 56 57 55 53 48 81 ec 30 02 00 00 44 0f 29 bc 24 20 02 00 00"
+#define LMP_SIG_NUKE_DESTR_AREA_ES "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 88 01 00 00 44 0f 29 94 24 70 01 00 00 44 0f 29 8c 24 60 01 00 00 44 0f 29 84 24 50 01 00 00 0f 29 bc 24 40 01 00 00 0f 29 b4 24 30 01 00 00 0f b7 6a 02"
+#define LMP_SIG_CTA_LOGIC_ACTION "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 02 00 00 44 0f 29 bc 24 90 02 00 00 44 0f 29 b4 24 80 02 00 00 44 0f 29 ac 24 70 02 00 00 44 0f 29 a4 24 60 02 00 00 44 0f 29 9c 24 50 02 00 00 44 0f 29 94 24 40 02 00 00 44 0f 29 8c 24 30 02 00 00 44 0f 29 84 24 20 02 00 00 0f 29 bc 24 10 02 00 00 0f 29 b4 24 00 02 00 00 48 89 cf"
 #define LMP_SIG_IS_SLOT_READY_AT_HOST "41 56 56 57 55 53 48 81 ec a0 00 00 00 0f 29 b4 24 90 00 00 00 44 89 c3 48 89 d6 48 83 3d"

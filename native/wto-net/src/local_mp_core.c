@@ -283,7 +283,8 @@ void install_local_mp_hooks(void)
         !install_local_mp_award_hooks(text, text_size, p_ground_dead) ||
         !install_local_mp_kill_hooks(text, text_size, p_ground_dead) ||
         !install_local_mp_event_hooks(text, text_size) ||
-        !install_local_mp_score_reader(text, text_size)) {
+        !install_local_mp_score_reader(text, text_size) ||
+        !install_local_mp_nuke_hooks(text, text_size)) {
         log_line("local_mp: one or more LocalMP subsystem hooks failed to initialize");
         return;
     }
