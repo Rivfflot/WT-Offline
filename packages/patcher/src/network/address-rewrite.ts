@@ -1,6 +1,6 @@
 /**
  * Rewrite one configuration string that names a Gaijin server so that it names the local
- * service instead. Only values that clearly are server addresses are touched:
+ * server instead. Only values that clearly are server addresses are touched:
  *
  *   http(s)://host[:port]/path -> http://127.0.0.1:<port>/host/path   (host is a Gaijin domain or an external IP)
  *   ws(s)://host[:port]/path   -> ws://127.0.0.1:<port>/host/path

@@ -4,7 +4,7 @@ One directory per change to the program's behaviour, under patches/exe/<domain>/
 
     patch.jsonc    id, title, features, required patches, the game versions it was verified
                    on, and the bytes to write; comments explain the change and why the local
-                   service cannot provide it
+                   server cannot provide it
     locate.jsonc   how to find the site
 
 Unknown keys are rejected so that explanations stay in comments and in the patch notes.

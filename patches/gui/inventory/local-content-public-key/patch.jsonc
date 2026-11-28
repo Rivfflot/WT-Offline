@@ -3,7 +3,7 @@
 // Without it: GetItemDefsClient fails CONTENT_SIGN_VALIDATION_FAILED and every external item definition is dropped.
 {
   "id": "inventory/local-content-public-key",
-  "title": "外部库存内容验签公钥替换为本地服务的固定公钥",
+  "title": "外部库存内容验签公钥替换为本地服务器的固定公钥",
   "file": "scripts/inventory/inventorycontentsign.nut",
   "features": [
     "G-市场",

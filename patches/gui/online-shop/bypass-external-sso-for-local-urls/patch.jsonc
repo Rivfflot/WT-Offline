@@ -3,7 +3,7 @@
 // Without it: opening the local store or marketplace sends the browser to the real Gaijin login server.
 {
   "id": "online-shop/bypass-external-sso-for-local-urls",
-  "title": "本地服务地址打开网页时跳过 Gaijin 外网单点登录跳转",
+  "title": "本地服务器地址打开网页时跳过 Gaijin 外网单点登录跳转",
   "file": "scripts/onlineshop/url.nut",
   "features": [
     "A-不连 Gaijin",

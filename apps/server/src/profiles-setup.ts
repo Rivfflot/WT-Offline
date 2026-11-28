@@ -1,6 +1,6 @@
 /**
  * Assemble the players' profiles with the rules they depend on, the same way for the local
- * service and for the save editor (save-cli.ts): static data from the dataset cache, the
+ * server and for the save editor (save-cli.ts): static data from the dataset cache, the
  * save store with its format upgrades, and clan membership, research, and modification state
  * (with the modifications the mission support planes' presets need) and the free repair over time (repair/repair-over-time.ts) kept up to date and persisted on
  * every read or write.

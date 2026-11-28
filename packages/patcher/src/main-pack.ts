@@ -1,6 +1,6 @@
 /**
  * Rebuild aces.vromfs.bin with the engine settings' server addresses pointed at the local
- * service.
+ * server.
  *
  * config/settings.blk, block `network`: publicConfigsUrl and publicConfigsUrls are where the
  * engine's public-configs module downloads files at startup, including a signed network.blk
