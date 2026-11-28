@@ -151,22 +151,42 @@ function wtoOnHudMessage(msg) {
   wtoSendLiveFact("kill", kill)
 }
 
+// The battle ends for the local player: close the open life and keep the end time, which the
+// settlement report needs after the mission has been left (the mission is unloaded before the
+// debriefing, so its time and status are gone by then). The first end counts.
+function wtoEndBattleRecord() {
+  let { ndbExists, ndbWrite } = require("nestdb")
+  if (!ndbExists(["wto", "activeBattle"]) || ndbExists(["wto", "battleLog", "sessionEnd"]))
+    return false
+  wtoCloseBattleLife(false)
+  ndbWrite(["wto", "battleLog", "sessionEnd"], require("mission").get_mission_time())
+  return true
+}
+
+// AcesMission::endFinally raises this HUD event with the result for the local player's team on
+// every end of the battle (tickets, nuclear strike, empty team), while the mission still exists.
+// The end that follows on its own (FadeToDebriefing) raises no script event.
+function wtoOnMissionResult(ev) {
+  let { GO_WIN, GO_FAIL } = require("guiMission")
+  let result = ev?.resultNum
+  if (result != GO_WIN && result != GO_FAIL)
+    return
+  if (wtoEndBattleRecord())
+    require("nestdb").ndbWrite(["wto", "battleLog", "outcome"], result == GO_WIN ? "win" : "lose")
+}
+
 function wtoSubscribeBattleAwards() {
   let { g_hud_event_manager } = require("%scripts/hud/hudEventManager.nut")
   g_hud_event_manager.subscribe("wtoLocalMpExpEvent", wtoOnLocalMpExpEvent)
   g_hud_event_manager.subscribe("LocalPlayerAlive", wtoOnLocalPlayerAlive)
   g_hud_event_manager.subscribe("LocalPlayerDead", wtoOnLocalPlayerDead)
   g_hud_event_manager.subscribe("HudMessage", wtoOnHudMessage)
+  g_hud_event_manager.subscribe("MissionResult", wtoOnMissionResult)
 }
 
-// The battle ends for the local player here: close the open life and keep the end time, which the
-// settlement report needs after the mission has been left.
+// Leaving the battle from the menu before it has ended.
 function wtoOnQuitToDebriefing(_p) {
-  let { ndbExists, ndbWrite } = require("nestdb")
-  if (!ndbExists(["wto", "activeBattle"]))
-    return
-  wtoCloseBattleLife(false)
-  ndbWrite(["wto", "battleLog", "sessionEnd"], require("mission").get_mission_time())
+  wtoEndBattleRecord()
 }
 
 wtoSubscribeBattleAwards()

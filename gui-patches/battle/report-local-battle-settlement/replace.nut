@@ -4,14 +4,11 @@
 // no rewards itself.
 function buildWtoBattleReport(wtoBattle, res) {
   let { ndbTryRead } = require("nestdb")
-  let guiMis = require("guiMission")
   let battleLog = ndbTryRead(["wto", "battleLog"]) ?? {}
-  let mStatus = guiMis.get_mission_status()
   let blk = DataBlock()
   blk.sessionId = wtoBattle.sessionId
-  blk.outcome = mStatus == guiMis.MISSION_STATUS_SUCCESS ? "win"
-    : mStatus == guiMis.MISSION_STATUS_FAIL ? "lose"
-    : "running"
+  // Recorded when the battle ended (record-local-battle-awards); none when it was left before.
+  blk.outcome = battleLog?.outcome ?? "running"
   blk.localTeam = (res?.localTeam ?? 1).tointeger()
   blk.teamAScore = (res?.mpTblTeams?[0]?.score ?? 0).tointeger()
   blk.teamBScore = (res?.mpTblTeams?[1]?.score ?? 0).tointeger()
