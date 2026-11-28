@@ -11,10 +11,9 @@ interface DataStepProps {
 export function DataStep({ dataPath, onDataPath, onError }: DataStepProps) {
   const { t } = useTranslation();
   return (
-    <section className="step">
-      <h2>{t('data.title')}</h2>
-      <p className="muted">{t('data.body')}</p>
-      <FolderField path={dataPath} dialogTitle={t('data.title')} onChosen={onDataPath} onError={onError} />
-    </section>
+    <>
+      <p className="lead">{t('data.body')}</p>
+      <FolderField path={dataPath} dialogTitle={t('data.dialogTitle')} onChosen={onDataPath} onError={onError} />
+    </>
   );
 }

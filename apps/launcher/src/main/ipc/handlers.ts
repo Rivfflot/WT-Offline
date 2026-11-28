@@ -1,4 +1,5 @@
-import { app, BrowserWindow, dialog } from 'electron';
+import { app, BrowserWindow, dialog, shell } from 'electron';
+import { patchFeatures, verifiedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
 import { measureFolder } from '../services/game-folder/folder-size.ts';
@@ -6,16 +7,33 @@ import { inspectGameFolder, requireFolder } from '../services/game-folder/inspec
 import { inspectTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
 import { cancelInstall, checkGameFolder, installGame } from '../services/install/install-game.ts';
 import { defaultDataPath, readInstallRecord } from '../services/install/install-record.ts';
+import { resourcePaths } from '../services/resources/resource-paths.ts';
 import { broadcast, handle } from './register.ts';
 
 /** Registers the handler of every contract channel. One line per channel; the work is in services/. */
 export function registerIpcHandlers(): void {
-  handle('app:getInfo', () => ({
-    version: app.getVersion(),
-    electron: process.versions.electron,
-    systemLocale: app.getLocale(),
-    userDataPath: app.getPath('userData'),
-  }));
+  handle('app:getInfo', () => {
+    const resources = resourcePaths();
+    return {
+      version: app.getVersion(),
+      electron: process.versions.electron,
+      systemLocale: app.getLocale(),
+      userDataPath: app.getPath('userData'),
+      supportedGameVersions: verifiedGameVersions(resources.exePatches, resources.guiPatches),
+    };
+  });
+  handle('app:openFolder', async ({ path }) => {
+    await requireFolder(path);
+    const failure = await shell.openPath(path);
+    if (failure) console.warn('[app] opening the folder failed:', path, failure);
+  });
+
+  handle('window:minimize', (_input, sender) => {
+    BrowserWindow.fromWebContents(sender)?.minimize();
+  });
+  handle('window:close', (_input, sender) => {
+    BrowserWindow.fromWebContents(sender)?.close();
+  });
 
   handle('dialog:pickFolder', async ({ title }, sender) => {
     const window = BrowserWindow.fromWebContents(sender);
@@ -40,6 +58,10 @@ export function registerIpcHandlers(): void {
   handle('install:start', (request) => installGame(request, (progress) => broadcast('event:install-progress', progress)));
   handle('install:cancel', () => ({ cancelled: cancelInstall() }));
   handle('install:getRecord', async () => ({ record: await readInstallRecord(), defaultDataPath: defaultDataPath() }));
+  handle('install:listFeatures', () => {
+    const resources = resourcePaths();
+    return patchFeatures(resources.exePatches, resources.guiPatches).map((feature) => ({ ...feature, patchIds: [...feature.patchIds] }));
+  });
 
   handle('settings:get', () => getSettings());
   handle('settings:update', async (patch) => {

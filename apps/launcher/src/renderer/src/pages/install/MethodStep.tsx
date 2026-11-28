@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FolderSize, GameFolderInspection, InstallMethod, TargetFolderInspection } from '@shared/schemas/install.ts';
 import { FolderField } from '../../components/FolderField.tsx';
@@ -33,35 +34,50 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
       .then((target) => onChoice({ method: 'copy', target, steamConfirmed: false }))
       .catch(onError);
   };
+  const steamWarning = steamLibraryInvolved(source, choice)
+    ? <SteamWarning confirmed={choice.steamConfirmed} onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
+    : null;
   return (
-    <section className="step">
-      <h2>{t('method.title')}</h2>
-      <label className="choice">
-        <input type="radio" name="method" checked={choice.method === 'copy'} onChange={() => choose('copy')} />
-        <span>
-          <strong>{t('method.copy')}</strong>
-          <span className="muted">
-            {t('method.copyBody', { size: sourceSize ? formatBytes(sourceSize.bytes) : t('method.measuring') })}
-          </span>
-        </span>
-      </label>
-      {choice.method === 'copy' && (
-        <div className="choice-detail">
-          <FolderField path={choice.target?.path ?? null} dialogTitle={t('method.targetTitle')} onChosen={inspectTarget} onError={onError} />
-          {choice.target && <TargetVerdict target={choice.target} sourceSize={sourceSize} />}
-        </div>
-      )}
-      <label className="choice">
-        <input type="radio" name="method" checked={choice.method === 'in-place'} onChange={() => choose('in-place')} />
-        <span>
-          <strong>{t('method.inPlace')}</strong>
-          <span className="muted">{t('method.inPlaceBody', { path: source.path })}</span>
-        </span>
-      </label>
-      {steamLibraryInvolved(source, choice) && (
-        <SteamWarning confirmed={choice.steamConfirmed} onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
-      )}
-    </section>
+    <>
+      <Choice
+        selected={choice.method === 'copy'}
+        title={t('method.copy')}
+        body={t('method.copyBody', { size: sourceSize ? formatBytes(sourceSize.bytes) : t('method.measuring') })}
+        onSelect={() => choose('copy')}
+      >
+        <FolderField path={choice.target?.path ?? null} dialogTitle={t('method.targetTitle')} onChosen={inspectTarget} onError={onError} />
+        {choice.target && <TargetVerdict target={choice.target} sourceSize={sourceSize} />}
+        {steamWarning}
+      </Choice>
+      <Choice
+        selected={choice.method === 'in-place'}
+        title={t('method.inPlace')}
+        body={t('method.inPlaceBody')}
+        onSelect={() => choose('in-place')}
+      >
+        {steamWarning}
+      </Choice>
+    </>
+  );
+}
+
+interface ChoiceProps {
+  readonly selected: boolean;
+  readonly title: string;
+  readonly body: string;
+  readonly onSelect: () => void;
+  /** Shown under the description while the choice is selected. */
+  readonly children: ReactNode;
+}
+
+function Choice({ selected, title, body, onSelect, children }: ChoiceProps) {
+  return (
+    <div className={selected ? 'choice choice-selected' : 'choice'} onClick={selected ? undefined : onSelect}>
+      <input type="radio" name="method" checked={selected} onChange={onSelect} aria-label={title} />
+      <span className="choice-title">{title}</span>
+      <div className="choice-body">{body}</div>
+      {selected && <div className="choice-detail">{children}</div>}
+    </div>
   );
 }
 

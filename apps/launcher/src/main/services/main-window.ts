@@ -1,18 +1,30 @@
 import { join } from 'node:path';
 import { BrowserWindow, shell } from 'electron';
 
-/** The launcher's single window. */
+/**
+ * The launcher's single window: a fixed size without the system frame, like the game's own
+ * launcher. The window draws its title bar and asks for minimize and close over IPC.
+ */
+
+/** The layout is drawn for exactly this content size. */
+const CONTENT_WIDTH = 1120;
+const CONTENT_HEIGHT = 720;
+/** The window background before the page paints (--bg in the window's styles). */
+const BACKGROUND = '#13191b';
 
 let mainWindow: BrowserWindow | null = null;
 
 export function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
-    width: 960,
-    height: 640,
-    minWidth: 720,
-    minHeight: 480,
+    width: CONTENT_WIDTH,
+    height: CONTENT_HEIGHT,
+    useContentSize: true,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    frame: false,
+    backgroundColor: BACKGROUND,
     show: false,
-    autoHideMenuBar: true,
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       sandbox: true,

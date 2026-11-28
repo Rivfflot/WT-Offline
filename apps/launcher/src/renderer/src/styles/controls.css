@@ -1,0 +1,432 @@
+/* Building blocks shared by the pages: sheets, rows, buttons, fields, notices, choices, progress. */
+
+/* ===== Sheet: page content over the dimmed art (the game launcher's dialog look) ===== */
+.sheet {
+  position: absolute;
+  inset: 16px 16px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  background: linear-gradient(180deg, #343a40, #2b3136);
+  border-bottom: 1px solid #000;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font: 500 21px var(--font-display);
+  color: var(--white);
+  letter-spacing: 0.02em;
+}
+
+.sheet-aside {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.sheet-body {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 22px 22px;
+  user-select: text;
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 22px;
+  border-top: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.15);
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.lead {
+  margin: 0 0 14px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.small {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.section-title {
+  margin: 18px 0 8px;
+  font: 500 14px var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+.error-text {
+  margin: 12px 0 0;
+  color: var(--danger);
+}
+
+/* An error outside the wizard (opening a folder, reading the feature list) over the main area. */
+.app-error {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #f6cfcc;
+  background: rgba(60, 16, 14, 0.92);
+  border: 1px solid rgba(255, 110, 102, 0.45);
+  border-radius: var(--radius);
+}
+
+/* ===== Label / control rows ===== */
+.row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row-label small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-faint);
+}
+
+.row-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.path {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Key / value lists ===== */
+.kv {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.kv dt {
+  color: var(--text-dim);
+}
+
+.kv dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Buttons and links ===== */
+.button {
+  font: 500 14px var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.button:hover:not(:disabled) {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.button-primary {
+  color: var(--white);
+  background: var(--red-soft);
+  border-color: var(--red);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--red);
+}
+
+.link {
+  font: inherit;
+  color: var(--white);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0;
+  cursor: pointer;
+}
+
+.link:hover {
+  border-bottom-color: var(--white);
+}
+
+.more {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 0;
+  font: 500 13px var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.more:hover {
+  color: var(--white);
+}
+
+/* ===== Fields ===== */
+.folder-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-path {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  user-select: text;
+}
+
+.folder-path-empty {
+  color: var(--text-faint);
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.check input {
+  accent-color: var(--red);
+}
+
+.select {
+  font: inherit;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+}
+
+.select option {
+  background: var(--dialog);
+}
+
+/* ===== Tags ===== */
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  font: 500 11px/16px var(--font-body);
+  white-space: nowrap;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+/* ===== Notices ===== */
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  border-radius: var(--radius);
+}
+
+.notice-icon {
+  flex: none;
+  font-weight: 700;
+}
+
+.notice-body {
+  min-width: 0;
+}
+
+.notice-body p,
+.notice-body ul {
+  margin: 0;
+}
+
+.notice-body ul {
+  padding-left: 18px;
+}
+
+.notice-info {
+  color: #cfeed6;
+  background: rgba(123, 216, 143, 0.08);
+  border: 1px solid rgba(123, 216, 143, 0.3);
+}
+
+.notice-warning {
+  color: #f1dcb8;
+  background: rgba(255, 183, 77, 0.08);
+  border: 1px solid rgba(255, 183, 77, 0.35);
+}
+
+.notice-error {
+  color: #f6cfcc;
+  background: rgba(255, 110, 102, 0.08);
+  border: 1px solid rgba(255, 110, 102, 0.35);
+}
+
+.notice details {
+  margin-top: 6px;
+}
+
+.notice summary {
+  cursor: pointer;
+  color: var(--white);
+}
+
+.patch-details {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ===== Choices (radio cards) ===== */
+.choice {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 4px 12px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.choice:hover {
+  border-color: var(--line-strong);
+}
+
+.choice-selected {
+  border-color: var(--red);
+  background: rgba(229, 57, 53, 0.08);
+}
+
+.choice input {
+  margin: 3px 0 0;
+  accent-color: var(--red);
+}
+
+.choice-title {
+  font: 500 16px var(--font-display);
+  color: var(--white);
+}
+
+.choice-body,
+.choice-detail {
+  grid-column: 2;
+}
+
+.choice-body {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.choice-detail {
+  margin-top: 8px;
+}
+
+/* ===== Progress ===== */
+.progress {
+  position: relative;
+  height: 5px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.progress-large {
+  height: 8px;
+  margin: 16px 0 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--cyan);
+  transition: width 0.15s;
+}
+
+.progress-busy {
+  position: absolute;
+  width: 35%;
+  animation: progress-busy 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-busy {
+  from {
+    left: -35%;
+  }
+
+  to {
+    left: 100%;
+  }
+}

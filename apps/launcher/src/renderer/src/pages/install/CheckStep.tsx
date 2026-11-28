@@ -11,40 +11,38 @@ interface CheckStepProps {
   readonly onMissingAccepted: (accepted: boolean) => void;
 }
 
-/** Step 4: which of the offline version's changes fit the player's game build. */
+/** Step 4: which of the offline version's patches apply to the player's game build. */
 export function CheckStep({ check, missingAccepted, onMissingAccepted }: CheckStepProps) {
   const { t } = useTranslation();
   if (!check) {
     return (
-      <section className="step">
-        <h2>{t('check.title')}</h2>
-        <p className="muted">{t('check.running')}</p>
-        <ProgressBar value={0} max={null} />
-      </section>
+      <>
+        <p className="lead">{t('check.running')}</p>
+        <ProgressBar value={0} max={null} large />
+      </>
     );
   }
   const essential = check.unavailable.filter((patch) => patch.essential);
+  if (check.unavailable.length === 0) {
+    return <Notice tone="info">{t('check.allFit', { count: check.exePatchesReady + check.guiPatchesReady })}</Notice>;
+  }
+  if (essential.length > 0) {
+    return (
+      <Notice tone="error">
+        <p>{t('check.essentialMissing')}</p>
+        <PatchList patches={essential} />
+      </Notice>
+    );
+  }
   return (
-    <section className="step">
-      <h2>{t('check.title')}</h2>
-      {check.unavailable.length === 0 && <Notice tone="info">{t('check.allFit', { count: check.exePatchesReady + check.guiPatchesReady })}</Notice>}
-      {essential.length > 0 && (
-        <Notice tone="error">
-          <p>{t('check.essentialMissing')}</p>
-          <PatchList patches={essential} />
-        </Notice>
-      )}
-      {essential.length === 0 && check.unavailable.length > 0 && (
-        <Notice tone="warning">
-          <p>{t('check.someMissing')}</p>
-          <PatchList patches={check.unavailable} />
-          <label className="check">
-            <input type="checkbox" checked={missingAccepted} onChange={(event) => onMissingAccepted(event.target.checked)} />
-            {t('check.accept')}
-          </label>
-        </Notice>
-      )}
-    </section>
+    <Notice tone="warning">
+      <p>{t('check.someMissing', { count: check.unavailable.length })}</p>
+      <PatchList patches={check.unavailable} />
+      <label className="check">
+        <input type="checkbox" checked={missingAccepted} onChange={(event) => onMissingAccepted(event.target.checked)} />
+        {t('check.accept')}
+      </label>
+    </Notice>
   );
 }
 

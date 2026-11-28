@@ -1,0 +1,96 @@
+/*
+ * Design tokens. The look follows the War Thunder website and the game's own launcher: a dark
+ * blue-grey base, red primary actions, condensed upper-case headings, cyan progress.
+ */
+:root {
+  color-scheme: dark;
+
+  --font-display: 'Roboto Condensed', 'Bahnschrift SemiCondensed', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-body: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: Consolas, 'Microsoft YaHei UI', monospace;
+
+  --bg: #13191b;
+  --bg-deep: #0b0f11;
+  --panel: rgba(18, 23, 29, 0.78);
+  --panel-strong: rgba(18, 23, 29, 0.96);
+  --bar: rgba(12, 16, 19, 0.82);
+  --sheet: rgba(27, 34, 39, 0.94);
+  --surface: #222a30;
+  --dialog: #292f36;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.22);
+
+  --text: #cfd8dc;
+  --text-dim: rgba(207, 216, 220, 0.58);
+  --text-faint: rgba(207, 216, 220, 0.38);
+  --white: #ffffff;
+
+  --red: #e53935;
+  --red-soft: rgba(229, 57, 53, 0.7);
+  --run-top: #a40000;
+  --run-bottom: #5c0000;
+  --cyan: #31e3ee;
+  --amber: #ffb74d;
+  --green: #7bd88f;
+  --danger: #ff6e66;
+  --gold: #f5a623;
+
+  --radius: 3px;
+
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  user-select: none;
+}
+
+/* Thin dark scrollbars everywhere. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
+  background-clip: padding-box;
+}
+
+.ok {
+  color: var(--green);
+}
+
+.warn {
+  color: var(--amber);
+}
+
+.bad {
+  color: var(--danger);
+}

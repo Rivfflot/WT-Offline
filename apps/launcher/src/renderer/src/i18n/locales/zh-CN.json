@@ -1,6 +1,17 @@
 {
   "app": {
-    "title": "战争雷霆离线版"
+    "title": "战争雷霆离线版",
+    "subtitle": "战争雷霆离线版"
+  },
+  "nav": {
+    "home": "首页",
+    "copies": "副本",
+    "settings": "设置",
+    "about": "关于"
+  },
+  "window": {
+    "minimize": "最小化",
+    "close": "关闭"
   },
   "language": {
     "label": "语言",
@@ -8,107 +19,210 @@
     "zh-CN": "简体中文",
     "en": "English"
   },
-  "welcome": {
-    "title": "尚未安装",
-    "body": "用你自己的战争雷霆安装离线版。默认会复制一份游戏，原版只读取、不修改。",
-    "install": "开始安装"
+  "footer": {
+    "launcher": "启动器 {{version}}",
+    "game": "游戏 {{version}}",
+    "notInstalled": "未安装",
+    "disclaimer": "非官方爱好者项目，与 Gaijin Entertainment 无关"
   },
-  "installed": {
-    "title": "离线版已安装",
-    "launchLater": "启动游戏的功能将在下一版加入。",
-    "reinstall": "重新安装"
+  "home": {
+    "kicker": "单机离线版 · 本地服务器",
+    "installedKicker": "游戏 {{version}}",
+    "body": "无需联网与账号，即可与 AI 进行完整对局。机库、研发、商店与结算均由本地服务器提供。",
+    "steps": {
+      "choose": "1 · 选择游戏",
+      "chooseBody": "指定正版战争雷霆的安装位置",
+      "copy": "2 · 创建副本",
+      "copyBody": "复制游戏文件，正版保持不变",
+      "launch": "3 · 启动",
+      "launchBody": "此后从启动器直接进入游戏"
+    }
   },
-  "summary": {
-    "copy": "游戏副本",
-    "data": "数据目录",
-    "version": "游戏版本",
-    "method": "安装方式",
-    "methods": {
-      "copy": "复制到新文件夹",
-      "in-place": "直接在原文件夹里安装"
-    },
-    "missing": "你的游戏版本用不上以下功能："
+  "side": {
+    "requirements": "系统要求",
+    "game": "游戏",
+    "gameValue": "战争雷霆正版客户端",
+    "versions": "支持版本",
+    "space": "磁盘空间",
+    "spaceValue": "约 97 GB（复制安装）",
+    "about": "关于离线版",
+    "aboutBody": "本地服务器在本机提供档案、机库、商店、对局与结算等服务。运行期间不联网，不使用任何账号。安装过程仅读取正版文件，不作任何修改。",
+    "statement": "声明与协议",
+    "currentCopy": "当前副本",
+    "copyName": "游戏副本",
+    "adaptation": "适配版本",
+    "features": "功能",
+    "allAvailable": "✓ 全部可用",
+    "someMissing": "⚠ {{count}} 项不可用",
+    "details": "详情",
+    "disclaimer": "非官方爱好者项目，与 Gaijin Entertainment 无关。"
+  },
+  "adaptation": {
+    "verified": "✓ 已核对",
+    "nearest": "⚠ 就近适配"
+  },
+  "bar": {
+    "notInstalled": "未安装",
+    "notInstalledDetail": "需要已安装的战争雷霆正版客户端",
+    "install": "安装",
+    "ready": "就绪",
+    "readyMissing": "就绪 · {{count}} 项功能不可用",
+    "readyDetail": "游戏 {{version}} · 启动功能将在后续版本提供",
+    "launch": "启动"
   },
   "folder": {
-    "none": "尚未选择",
-    "choose": "选择文件夹",
-    "change": "更改"
+    "none": "未选择",
+    "choose": "浏览…",
+    "change": "更改…"
   },
   "wizard": {
+    "title": "安装离线版",
+    "note": "安装过程不会修改正版游戏。补丁文件不在安装时写入，而是在每次启动时生成。",
     "steps": {
       "source": "游戏位置",
       "method": "安装方式",
       "data": "数据目录",
-      "check": "检查",
+      "check": "补丁检查",
       "installing": "安装"
     },
+    "barTitle": "安装 · {{step}}",
+    "stepOf": "第 {{index}} 步，共 {{total}} 步",
     "back": "上一步",
     "next": "下一步",
     "cancel": "取消",
-    "install": "开始安装"
+    "install": "开始安装",
+    "installing": "安装中",
+    "checking": "正在检查补丁",
+    "checkingDetail": "正在核对补丁对所选游戏的适用情况"
   },
   "source": {
-    "title": "选择你的战争雷霆游戏文件夹",
-    "body": "就是装有 aces.vromfs.bin 和 win64 文件夹的那个，例如 Steam 里的 War Thunder 文件夹。",
-    "notAGame": "这不是战争雷霆的游戏文件夹，缺少：{{files}}",
-    "versionVerified": "游戏版本 {{version}}，离线版已适配这个版本。",
-    "versionUnverified": "游戏版本 {{version}}。离线版适配的是 {{verified}}，其他版本可能有部分功能用不了。下一步会检查具体哪些。",
-    "versionUnknown": "未知"
+    "body": "选择战争雷霆的安装文件夹（包含 aces.vromfs.bin 与 win64 文件夹）。",
+    "dialogTitle": "选择战争雷霆的安装文件夹",
+    "notAGame": "所选文件夹不是战争雷霆的安装文件夹，缺少：{{files}}",
+    "versionVerified": "游戏版本 {{version}} · 适配版本 {{version}}（已核对）",
+    "versionUnverified": "游戏版本 {{version}} 暂无对应适配，将使用最接近的 {{nearest}}。部分功能可能不可用，检查结果将在第 4 步列出。",
+    "versionUnknown": "未知",
+    "size": "大小 {{size}} · {{files}} 个文件",
+    "measuring": "正在统计大小…",
+    "readOnly": "安装过程仅读取此文件夹，不作任何修改。"
   },
   "method": {
-    "title": "怎么安装",
-    "copy": "复制到新文件夹（推荐）",
-    "copyBody": "把游戏完整复制一份，离线版装在副本里，原版不受影响。需要约 {{size}} 空间。",
-    "measuring": "（正在计算大小）",
-    "targetTitle": "选择存放游戏副本的文件夹",
-    "inPlace": "直接在这个文件夹里安装",
-    "inPlaceBody": "适合你已经自己准备好一份游戏副本的情况。会替换 {{path}} 里的 4 个文件，原文件备份在其中的 wtoffline\\stock 文件夹。",
-    "room": "这个盘还有 {{free}} 空间。",
-    "noRoom": "空间不够：需要 {{needed}}，这个盘只剩 {{free}}。",
+    "copy": "复制安装（推荐）",
+    "copyBody": "将游戏完整复制到新文件夹，并在副本中安装。正版不受影响。需要约 {{size}} 可用空间。",
+    "measuring": "（正在统计大小）",
+    "targetTitle": "选择存放副本的文件夹",
+    "inPlace": "原位安装",
+    "inPlaceBody": "在所选文件夹中直接安装，适用于自行准备的游戏副本。将替换其中 4 个文件，原文件备份至 wtoffline\\stock。",
+    "room": "目标磁盘可用空间：{{free}}",
+    "noRoom": "可用空间不足：需要 {{needed}}，目标磁盘仅剩 {{free}}。",
     "problem": {
-      "not_empty": "这个文件夹里已经有文件了，请选一个空文件夹或新文件夹。",
-      "overlaps_stock": "不能选原版游戏文件夹本身，也不能选它里面或包含它的文件夹。",
-      "not_a_folder": "这不是一个文件夹。"
+      "not_empty": "所选文件夹不为空。请选择空文件夹或新建文件夹。",
+      "overlaps_stock": "不能选择正版安装文件夹本身，或其上级、下级文件夹。",
+      "not_a_folder": "所选路径不是文件夹。"
     }
   },
   "steam": {
-    "title": "这个文件夹在 Steam 游戏库里。在这里安装：",
-    "risk1": "等于直接改动你的正版客户端；",
-    "risk2": "Steam 校验文件或更新时，改动可能被覆盖；",
-    "risk3": "带着改过的文件联网启动正版，有被封号的风险。",
-    "advice": "建议改用“复制到新文件夹”。",
-    "confirm": "我了解这些风险，仍要在这里安装"
+    "title": "所选文件夹位于 Steam 游戏库中。在此安装将：",
+    "risk1": "修改正版客户端的文件；",
+    "risk2": "可能被 Steam 文件校验或更新覆盖；",
+    "risk3": "若以修改后的文件联网启动正版，存在账号封禁风险。",
+    "advice": "建议改用复制安装。",
+    "confirm": "我已了解上述风险，仍在此文件夹中安装"
   },
   "data": {
-    "title": "选择数据目录",
-    "body": "离线版的存档、缓存和日志都放在这里。拷走这个文件夹就能带走存档。"
+    "body": "存档、缓存与日志保存在此文件夹。迁移该文件夹即可迁移存档。",
+    "dialogTitle": "选择数据目录"
   },
   "check": {
-    "title": "检查你的游戏",
-    "running": "正在核对离线版的改动是否都适用于你的游戏，需要几秒钟……",
-    "allFit": "全部 {{count}} 项改动都适用于你的游戏。",
-    "essentialMissing": "你的游戏版本缺少离线版运行所必需的改动，无法安装。受影响的是：",
-    "someMissing": "有些改动不适用于你的游戏版本，下面这些功能会用不了：",
-    "details": "具体是哪些改动",
-    "accept": "缺少这些功能也继续安装"
+    "running": "正在核对补丁对所选游戏的适用情况，约需数秒。",
+    "allFit": "全部 {{count}} 个补丁均适用于此游戏版本。",
+    "essentialMissing": "此游戏版本缺少离线版运行所必需的补丁，无法安装。受影响的功能：",
+    "someMissing": "{{count}} 个补丁不适用于此游戏版本，以下功能将不可用：",
+    "details": "查看补丁详情",
+    "accept": "在缺少上述功能的情况下继续安装"
   },
   "progress": {
-    "title": "正在安装",
     "phase": {
-      "checking": "正在检查游戏文件……",
-      "measuring": "正在统计要复制的文件……",
-      "copying": "正在复制游戏……",
-      "backing-up": "正在备份原版文件……",
-      "recording": "正在完成安装……"
+      "checking": "检查游戏文件",
+      "measuring": "统计文件",
+      "copying": "复制游戏文件",
+      "backing-up": "备份原版文件",
+      "recording": "完成安装"
     },
-    "copied": "已复制 {{done}} / {{total}}（{{doneFiles}} / {{totalFiles}} 个文件）",
+    "copied": "已复制 {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} 个文件",
+    "cancelHint": "可随时取消，已复制的文件将被删除",
     "cancel": "取消安装",
-    "cancelling": "正在取消……"
+    "cancelling": "正在取消…"
+  },
+  "copies": {
+    "sections": {
+      "summary": "副本详情",
+      "features": "功能状态"
+    },
+    "reinstall": "重新安装…",
+    "none": "尚未安装离线版。",
+    "summary": {
+      "version": "游戏版本",
+      "adaptation": "适配版本",
+      "adaptationHint": "按游戏版本自动选择",
+      "location": "位置",
+      "method": "安装方式",
+      "methods": {
+        "copy": "复制安装",
+        "in-place": "原位安装"
+      },
+      "stock": "原版文件备份",
+      "stockHint": "每次启动时据此生成补丁文件",
+      "data": "数据目录",
+      "dataHint": "存档、缓存与日志",
+      "installedAt": "安装时间",
+      "features": "功能",
+      "open": "打开"
+    },
+    "features": {
+      "lead": "每项功能依赖一个或多个补丁。补丁不适用时，对应功能不可用；标记为“必需”的功能不可用时无法安装。",
+      "essential": "必需",
+      "verifiedOn": "已核对：{{version}}",
+      "unavailable": "补丁不适用：{{patches}}",
+      "allAvailable": "全部可用",
+      "someMissing": "{{count}} 项不可用",
+      "checkedAt": "检查时间：{{time}}（安装时）"
+    }
+  },
+  "featureSections": {
+    "A": "启动与账号",
+    "B": "机库与载具",
+    "C": "科技树与研发",
+    "D": "改装、武器与弹药",
+    "E": "乘员",
+    "F": "外观定制",
+    "G": "经济与商店",
+    "H": "道具与库存",
+    "I": "联队",
+    "J": "对局模式",
+    "K": "对局内",
+    "L": "战后与统计",
+    "M": "回放",
+    "N": "设置、操控与模组",
+    "O": "多人社交"
+  },
+  "settings": {
+    "sections": {
+      "general": "常规"
+    },
+    "language": "语言",
+    "languageHint": "启动器界面的显示语言"
+  },
+  "about": {
+    "launcher": "启动器 {{version}}",
+    "supported": "支持的游戏版本：{{versions}}",
+    "statement": "声明",
+    "statementBody": "本项目为非官方爱好者项目，与 Gaijin Entertainment 无关。WTOffline 不包含任何游戏文件，使用前需拥有战争雷霆正版客户端。运行期间不联网，不使用任何账号。"
   },
   "features": {
     "A-离线启动": "离线启动",
-    "A-与正版隔离": "与正版游戏隔离",
-    "A-不连 Gaijin": "不连接 Gaijin",
+    "A-与正版隔离": "与正版隔离",
+    "A-不连 Gaijin": "阻断 Gaijin 连接",
     "A-新手流程": "新手教程",
     "B-机库与载具": "机库与载具",
     "G-礼包商店": "礼包商店",
@@ -133,26 +247,26 @@
     "K-AI 对手与队友": "AI 对手与队友",
     "K-出生点数 / 重生": "出生点数与重生",
     "K-侦察": "侦察与无人机",
-    "K-击杀、助攻、占点计分": "击杀、助攻和占点计分",
+    "K-击杀、助攻、占点计分": "击杀、助攻与占点计分",
     "K-补充载具": "补充载具",
     "K-计分板": "计分板",
     "L-结算页": "战后结算",
     "L-战斗奖章": "战斗嘉奖"
   },
   "errors": {
-    "internal_error": "启动器内部出错了。",
-    "settings_write_failed": "设置保存失败。",
+    "internal_error": "启动器内部错误。",
+    "settings_write_failed": "无法保存设置。",
     "folder_unreadable": "无法读取文件夹：{{path}}",
-    "not_a_game_folder": "这不是战争雷霆的游戏文件夹：{{path}}",
-    "target_not_usable": "这个文件夹不能用来安装。",
-    "steam_library_not_confirmed": "安装位置在 Steam 游戏库里，需要先确认风险提示。",
-    "not_enough_space": "磁盘空间不够：需要 {{neededGb}} GB，只剩 {{freeGb}} GB。",
-    "essential_patches_unavailable": "你的游戏版本缺少离线版必需的改动，无法安装：{{patches}}",
-    "missing_features_not_accepted": "有些改动用不上，需要先确认是否在缺少这些功能的情况下继续。",
-    "patch_check_failed": "检查游戏文件时出错了。",
-    "copy_failed": "复制游戏失败，已复制的部分已删除。",
-    "install_cancelled": "安装已取消，已复制的部分已删除。",
-    "install_busy": "已经有一个安装在进行。",
-    "unknown": "出错了。"
+    "not_a_game_folder": "所选文件夹不是战争雷霆的安装文件夹：{{path}}",
+    "target_not_usable": "所选文件夹不能用于安装。",
+    "steam_library_not_confirmed": "安装位置位于 Steam 游戏库中，请先确认风险提示。",
+    "not_enough_space": "磁盘空间不足：需要 {{neededGb}} GB，仅剩 {{freeGb}} GB。",
+    "essential_patches_unavailable": "此游戏版本缺少离线版运行所必需的补丁，无法安装：{{patches}}",
+    "missing_features_not_accepted": "部分补丁不适用，请先确认是否在缺少相应功能的情况下继续。",
+    "patch_check_failed": "检查补丁时出错。",
+    "copy_failed": "复制游戏文件失败，已复制的文件已删除。",
+    "install_cancelled": "安装已取消，已复制的文件已删除。",
+    "install_busy": "已有安装正在进行。",
+    "unknown": "发生未知错误。"
   }
 }

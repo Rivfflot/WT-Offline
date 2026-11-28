@@ -14,6 +14,8 @@ export const IPC_CHANNEL_PREFIXES = [
   'install:',
   /** The launcher's own settings. */
   'settings:',
+  /** The launcher window itself (it draws its own title bar). */
+  'window:',
 ] as const;
 
 /** Prefix of main → renderer event channels. */

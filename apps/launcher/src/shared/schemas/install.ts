@@ -51,6 +51,16 @@ export const UnavailablePatchSchema = z.object({
 });
 export type UnavailablePatch = z.output<typeof UnavailablePatchSchema>;
 
+/** A feature inventory row the patches cover, with the patches behind it. */
+export const PatchFeatureSchema = z.object({
+  /** The feature tag, e.g. "K-侦察"; the letter before the dash is the inventory section. */
+  tag: z.string(),
+  /** A copy cannot run, or cannot stay apart from the online game, without it. */
+  essential: z.boolean(),
+  patchIds: z.array(z.string()),
+});
+export type PatchFeature = z.output<typeof PatchFeatureSchema>;
+
 /** Which patches fit the game build; nothing is written by the check. */
 export const PatchCheckSchema = z.object({
   exePatchesReady: z.number(),

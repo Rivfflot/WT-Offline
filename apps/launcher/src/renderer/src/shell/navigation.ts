@@ -1,0 +1,38 @@
+/**
+ * The window's pages and the sections of those that have a section list in the side panel.
+ * Pages for later features (saves, tuning) join this list when they are built.
+ */
+
+export const PAGES = ['home', 'copies', 'settings', 'about'] as const;
+export type PageId = (typeof PAGES)[number];
+
+export const COPY_SECTIONS = ['summary', 'features'] as const;
+export type CopySection = (typeof COPY_SECTIONS)[number];
+
+export const SETTINGS_SECTIONS = ['general'] as const;
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+
+export interface Route {
+  readonly page: PageId;
+  readonly copies: CopySection;
+  readonly settings: SettingsSection;
+}
+
+export const START_ROUTE: Route = { page: 'home', copies: 'summary', settings: 'general' };
+
+/** Where a link points: a page, and for pages with sections, which one. */
+export type Destination =
+  | { readonly page: 'home' | 'about' }
+  | { readonly page: 'copies'; readonly section?: CopySection }
+  | { readonly page: 'settings'; readonly section?: SettingsSection };
+
+export function navigate(route: Route, to: Destination): Route {
+  switch (to.page) {
+    case 'copies':
+      return { ...route, page: 'copies', copies: to.section ?? route.copies };
+    case 'settings':
+      return { ...route, page: 'settings', settings: to.section ?? route.settings };
+    default:
+      return { ...route, page: to.page };
+  }
+}

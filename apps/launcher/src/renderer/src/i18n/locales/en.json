@@ -1,158 +1,272 @@
 {
   "app": {
-    "title": "War Thunder Offline"
+    "title": "War Thunder Offline",
+    "subtitle": "War Thunder offline edition"
+  },
+  "nav": {
+    "home": "Home",
+    "copies": "Copies",
+    "settings": "Settings",
+    "about": "About"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "close": "Close"
   },
   "language": {
     "label": "Language",
-    "system": "System",
+    "system": "System default",
     "zh-CN": "简体中文",
     "en": "English"
   },
-  "welcome": {
-    "title": "Not installed yet",
-    "body": "Install the offline version from your own War Thunder. By default it works on a copy; your original game is only read, never changed.",
-    "install": "Install"
+  "footer": {
+    "launcher": "Launcher {{version}}",
+    "game": "Game {{version}}",
+    "notInstalled": "Not installed",
+    "disclaimer": "Unofficial fan project, not affiliated with Gaijin Entertainment"
   },
-  "installed": {
-    "title": "The offline version is installed",
-    "launchLater": "Starting the game comes in the next version.",
-    "reinstall": "Install again"
+  "home": {
+    "kicker": "Offline edition · Local server",
+    "installedKicker": "Game {{version}}",
+    "body": "Play complete battles against AI without a network connection or an account. Hangar, research, store and battle results are provided by the local server.",
+    "steps": {
+      "choose": "1 · Select game",
+      "chooseBody": "Locate your War Thunder installation",
+      "copy": "2 · Create copy",
+      "copyBody": "Copy the game files; the original stays unchanged",
+      "launch": "3 · Launch",
+      "launchBody": "Start the game from the launcher from then on"
+    }
   },
-  "summary": {
-    "copy": "Game copy",
-    "data": "Data folder",
-    "version": "Game version",
-    "method": "Installed",
-    "methods": {
-      "copy": "as a copy in a new folder",
-      "in-place": "in the original folder"
-    },
-    "missing": "These features do not work with your game version:"
+  "side": {
+    "requirements": "Requirements",
+    "game": "Game",
+    "gameValue": "War Thunder (official client)",
+    "versions": "Versions",
+    "space": "Disk space",
+    "spaceValue": "About 97 GB (copy installation)",
+    "about": "About the offline edition",
+    "aboutBody": "The local server provides profiles, hangar, store, battles and results on this computer. No network connection and no account are used. Installation only reads the original game files and changes nothing.",
+    "statement": "Statement and terms",
+    "currentCopy": "Current copy",
+    "copyName": "Game copy",
+    "adaptation": "Adaptation",
+    "features": "Features",
+    "allAvailable": "✓ All available",
+    "someMissing": "⚠ {{count}} unavailable",
+    "details": "Details",
+    "disclaimer": "Unofficial fan project, not affiliated with Gaijin Entertainment."
+  },
+  "adaptation": {
+    "verified": "✓ Verified",
+    "nearest": "⚠ Nearest version"
+  },
+  "bar": {
+    "notInstalled": "Not installed",
+    "notInstalledDetail": "Requires an installed copy of War Thunder",
+    "install": "Install",
+    "ready": "Ready",
+    "readyMissing": "Ready · {{count}} features unavailable",
+    "readyDetail": "Game {{version}} · Launching will be available in a later version",
+    "launch": "Launch"
   },
   "folder": {
-    "none": "Not chosen",
-    "choose": "Choose folder",
-    "change": "Change"
+    "none": "Not selected",
+    "choose": "Browse…",
+    "change": "Change…"
   },
   "wizard": {
+    "title": "Install the offline edition",
+    "note": "Installation does not modify the original game. Patched files are not written during installation; they are generated each time the game is launched.",
     "steps": {
-      "source": "Game",
-      "method": "Method",
-      "data": "Data",
-      "check": "Check",
+      "source": "Game location",
+      "method": "Installation type",
+      "data": "Data folder",
+      "check": "Patch check",
       "installing": "Install"
     },
+    "barTitle": "Install · {{step}}",
+    "stepOf": "Step {{index}} of {{total}}",
     "back": "Back",
     "next": "Next",
     "cancel": "Cancel",
-    "install": "Install"
+    "install": "Install",
+    "installing": "Installing",
+    "checking": "Checking patches",
+    "checkingDetail": "Checking which patches apply to the selected game"
   },
   "source": {
-    "title": "Choose your War Thunder folder",
-    "body": "The one holding aces.vromfs.bin and the win64 folder, such as the War Thunder folder in Steam.",
-    "notAGame": "This is not a War Thunder folder. Missing: {{files}}",
-    "versionVerified": "Game version {{version}}. The offline version is made for it.",
-    "versionUnverified": "Game version {{version}}. The offline version is made for {{verified}}, so some features may not work. The next steps check which.",
-    "versionUnknown": "unknown"
+    "body": "Select the War Thunder installation folder (the one containing aces.vromfs.bin and the win64 folder).",
+    "dialogTitle": "Select the War Thunder installation folder",
+    "notAGame": "The selected folder is not a War Thunder installation. Missing: {{files}}",
+    "versionVerified": "Game version {{version}} · Adaptation {{version}} (verified)",
+    "versionUnverified": "No adaptation exists for game version {{version}}; the nearest version, {{nearest}}, will be used. Some features may be unavailable; step 4 lists the results.",
+    "versionUnknown": "unknown",
+    "size": "Size {{size}} · {{files}} files",
+    "measuring": "Calculating size…",
+    "readOnly": "Installation only reads this folder and changes nothing in it."
   },
   "method": {
-    "title": "How to install",
-    "copy": "Copy into a new folder (recommended)",
-    "copyBody": "The whole game is copied and the offline version goes into the copy. Your original stays as it is. Needs about {{size}}.",
-    "measuring": "(measuring)",
-    "targetTitle": "Choose a folder for the game copy",
-    "inPlace": "Install into this folder",
-    "inPlaceBody": "For a copy of the game you prepared yourself. Four files in {{path}} are replaced; the originals are kept in its wtoffline\\stock folder.",
-    "room": "{{free}} free on this drive.",
-    "noRoom": "Not enough room: {{needed}} needed, {{free}} free on this drive.",
+    "copy": "Copy installation (recommended)",
+    "copyBody": "Copies the complete game to a new folder and installs into the copy. The original is not affected. Requires about {{size}} of free space.",
+    "measuring": "(calculating size)",
+    "targetTitle": "Select a folder for the copy",
+    "inPlace": "In-place installation",
+    "inPlaceBody": "Installs directly into the selected folder, for a game copy you prepared yourself. Replaces 4 files in it; the originals are backed up to wtoffline\\stock.",
+    "room": "Free space on target drive: {{free}}",
+    "noRoom": "Not enough free space: {{needed}} required, {{free}} available on the target drive.",
     "problem": {
-      "not_empty": "This folder already holds files. Choose an empty or a new folder.",
-      "overlaps_stock": "Choose a folder other than the original game folder, outside it and not containing it.",
-      "not_a_folder": "This is not a folder."
+      "not_empty": "The selected folder is not empty. Select an empty or new folder.",
+      "overlaps_stock": "The folder cannot be the original installation folder, or a folder inside or above it.",
+      "not_a_folder": "The selected path is not a folder."
     }
   },
   "steam": {
-    "title": "This folder is in a Steam library. Installing here:",
-    "risk1": "changes your online game client directly;",
-    "risk2": "can be undone when Steam verifies or updates the game;",
-    "risk3": "risks a ban if the online game is started with the changed files.",
-    "advice": "Copying into a new folder is the safer choice.",
-    "confirm": "I understand these risks and want to install here"
+    "title": "The selected folder is in a Steam library. Installing here will:",
+    "risk1": "modify the files of the official client;",
+    "risk2": "possibly be overwritten by Steam file verification or updates;",
+    "risk3": "risk an account ban if the official game is launched online with the modified files.",
+    "advice": "A copy installation is recommended instead.",
+    "confirm": "I understand these risks and want to install in this folder"
   },
   "data": {
-    "title": "Choose the data folder",
-    "body": "Saves, caches and logs of the offline version go here. Take this folder along to take your saves."
+    "body": "Saves, caches and logs are stored in this folder. Moving the folder moves the saves.",
+    "dialogTitle": "Select the data folder"
   },
   "check": {
-    "title": "Checking your game",
-    "running": "Checking that the offline version's changes fit your game. This takes a few seconds…",
-    "allFit": "All {{count}} changes fit your game.",
-    "essentialMissing": "Your game version lacks changes the offline version cannot run without, so it cannot be installed. Affected:",
-    "someMissing": "Some changes do not fit your game version. These features will not work:",
-    "details": "Which changes",
-    "accept": "Install without these features"
+    "running": "Checking which patches apply to the selected game. This takes a few seconds.",
+    "allFit": "All {{count}} patches apply to this game version.",
+    "essentialMissing": "Patches required by the offline edition do not apply to this game version. Installation is not possible. Affected features:",
+    "someMissing": "{{count}} patches do not apply to this game version. The following features will be unavailable:",
+    "details": "Patch details",
+    "accept": "Continue without these features"
   },
   "progress": {
-    "title": "Installing",
     "phase": {
-      "checking": "Checking the game files…",
-      "measuring": "Counting the files to copy…",
-      "copying": "Copying the game…",
-      "backing-up": "Keeping the original files…",
-      "recording": "Finishing…"
+      "checking": "Checking game files",
+      "measuring": "Counting files",
+      "copying": "Copying game files",
+      "backing-up": "Backing up original files",
+      "recording": "Finishing installation"
     },
-    "copied": "{{done}} of {{total}} copied ({{doneFiles}} of {{totalFiles}} files)",
+    "copied": "Copied {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} files",
+    "cancelHint": "Can be cancelled at any time; copied files will be deleted",
     "cancel": "Cancel installation",
     "cancelling": "Cancelling…"
   },
+  "copies": {
+    "sections": {
+      "summary": "Copy details",
+      "features": "Feature status"
+    },
+    "reinstall": "Reinstall…",
+    "none": "The offline edition is not installed yet.",
+    "summary": {
+      "version": "Game version",
+      "adaptation": "Adaptation",
+      "adaptationHint": "Selected automatically by game version",
+      "location": "Location",
+      "method": "Installation type",
+      "methods": {
+        "copy": "Copy installation",
+        "in-place": "In-place installation"
+      },
+      "stock": "Original file backup",
+      "stockHint": "Patched files are generated from it at each launch",
+      "data": "Data folder",
+      "dataHint": "Saves, caches and logs",
+      "installedAt": "Installed",
+      "features": "Features",
+      "open": "Open"
+    },
+    "features": {
+      "lead": "Each feature depends on one or more patches. When a patch does not apply, its features are unavailable; installation is not possible while a feature marked \"Required\" is unavailable.",
+      "essential": "Required",
+      "verifiedOn": "Verified: {{version}}",
+      "unavailable": "Patch does not apply: {{patches}}",
+      "allAvailable": "All available",
+      "someMissing": "{{count}} unavailable",
+      "checkedAt": "Checked {{time}} (at installation)"
+    }
+  },
+  "featureSections": {
+    "A": "Startup and account",
+    "B": "Hangar and vehicles",
+    "C": "Tech tree and research",
+    "D": "Modifications, weapons and ammunition",
+    "E": "Crew",
+    "F": "Customization",
+    "G": "Economy and store",
+    "H": "Items and inventory",
+    "I": "Squadrons",
+    "J": "Game modes",
+    "K": "In battle",
+    "L": "After battle and statistics",
+    "M": "Replays",
+    "N": "Settings, controls and mods",
+    "O": "Multiplayer social features"
+  },
+  "settings": {
+    "sections": {
+      "general": "General"
+    },
+    "language": "Language",
+    "languageHint": "Display language of the launcher"
+  },
+  "about": {
+    "launcher": "Launcher {{version}}",
+    "supported": "Supported game versions: {{versions}}",
+    "statement": "Statement",
+    "statementBody": "This is an unofficial fan project, not affiliated with Gaijin Entertainment. WTOffline contains no game files; an official War Thunder client is required. No network connection and no account are used."
+  },
   "features": {
-    "A-离线启动": "Starting offline",
-    "A-与正版隔离": "Kept apart from the online game",
-    "A-不连 Gaijin": "No connection to Gaijin",
-    "A-新手流程": "Tutorials",
+    "A-离线启动": "Offline startup",
+    "A-与正版隔离": "Isolation from the official game",
+    "A-不连 Gaijin": "Gaijin connections blocked",
+    "A-新手流程": "Tutorial",
     "B-机库与载具": "Hangar and vehicles",
     "G-礼包商店": "Pack store",
     "G-兑换码": "Redeem codes",
     "G-市场": "Marketplace",
     "G-Marketplace": "Marketplace",
-    "G-货币": "Currency purchases",
+    "G-货币": "Currency purchase",
     "G-高级账户": "Premium account",
     "G-Premium Account": "Premium account",
     "G-Store": "Store",
     "G-加成道具": "Boosters",
     "H-合同 / 赌注": "Battle contracts",
     "H-补给箱": "Supply chests",
-    "H-物品回收与合成": "Recycling and crafting",
+    "H-物品回收与合成": "Item recycling and crafting",
     "H-兑换券": "Coupons",
     "H-External inventory": "External inventory items",
-    "J-对局模式": "Battle modes",
+    "J-对局模式": "Game modes",
     "J-陆战 街机 / 历史": "Ground battles (arcade, realistic)",
     "J-空战 街机 / 历史": "Air battles (arcade, realistic)",
     "J-海战 街机 / 历史": "Naval battles (arcade, realistic)",
-    "J-附加子模式": "Extra modes (such as night battles)",
-    "K-AI 对手与队友": "AI opponents and teammates",
+    "J-附加子模式": "Additional modes (such as night battles)",
+    "K-AI 对手与队友": "AI opponents and allies",
     "K-出生点数 / 重生": "Spawn points and respawning",
     "K-侦察": "Scouting and drones",
     "K-击杀、助攻、占点计分": "Kill, assist and capture scoring",
-    "K-补充载具": "Extra vehicles",
+    "K-补充载具": "Additional vehicles",
     "K-计分板": "Scoreboard",
     "L-结算页": "Battle results",
     "L-战斗奖章": "Battle awards"
   },
   "errors": {
-    "internal_error": "Something went wrong inside the launcher.",
-    "settings_write_failed": "Could not save the settings.",
-    "folder_unreadable": "Cannot read the folder: {{path}}",
-    "not_a_game_folder": "This is not a War Thunder game folder: {{path}}",
-    "target_not_usable": "This folder cannot be used for the installation.",
-    "steam_library_not_confirmed": "The folder is in a Steam library. Confirm the warning first.",
-    "not_enough_space": "Not enough disk space: {{neededGb}} GB needed, {{freeGb}} GB free.",
-    "essential_patches_unavailable": "Your game version lacks changes the offline version cannot run without: {{patches}}",
-    "missing_features_not_accepted": "Some changes do not fit. Confirm whether to go on without those features first.",
-    "patch_check_failed": "Checking the game files failed.",
-    "copy_failed": "Copying the game failed. What was copied has been removed.",
-    "install_cancelled": "Installation cancelled. What was copied has been removed.",
-    "install_busy": "An installation is already running.",
-    "unknown": "Something went wrong."
+    "internal_error": "An internal launcher error occurred.",
+    "settings_write_failed": "The settings could not be saved.",
+    "folder_unreadable": "The folder cannot be read: {{path}}",
+    "not_a_game_folder": "The selected folder is not a War Thunder installation: {{path}}",
+    "target_not_usable": "The selected folder cannot be used for installation.",
+    "steam_library_not_confirmed": "The installation folder is in a Steam library. Confirm the risk notice first.",
+    "not_enough_space": "Not enough disk space: {{neededGb}} GB required, {{freeGb}} GB available.",
+    "essential_patches_unavailable": "Patches required by the offline edition do not apply to this game version. Installation is not possible: {{patches}}",
+    "missing_features_not_accepted": "Some patches do not apply. Confirm whether to continue without the affected features.",
+    "patch_check_failed": "An error occurred while checking patches.",
+    "copy_failed": "Copying the game files failed. The copied files have been deleted.",
+    "install_cancelled": "Installation cancelled. The copied files have been deleted.",
+    "install_busy": "An installation is already in progress.",
+    "unknown": "An unknown error occurred."
   }
 }

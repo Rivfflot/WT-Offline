@@ -6,6 +6,7 @@ import {
   InstallRecordSchema,
   InstallRequestSchema,
   PatchCheckSchema,
+  PatchFeatureSchema,
   TargetFolderInspectionSchema,
 } from '../schemas/install.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
@@ -26,7 +27,14 @@ export const ipcContract = {
       /** The operating system's preferred language, as Electron reports it (e.g. "zh-CN"). */
       systemLocale: z.string(),
       userDataPath: z.string(),
+      /** The game versions every patch was verified on. */
+      supportedGameVersions: z.array(z.string()),
     }),
+  },
+  'app:openFolder': {
+    /** Opens a folder in the file manager; refused unless it exists. */
+    input: z.object({ path: z.string().min(1) }),
+    output: z.void(),
   },
   'dialog:pickFolder': {
     /** The dialog title, already translated by the window. */
@@ -65,6 +73,11 @@ export const ipcContract = {
     input: z.void(),
     output: z.object({ record: InstallRecordSchema.nullable(), defaultDataPath: z.string() }),
   },
+  'install:listFeatures': {
+    /** Every feature the patches cover; which of them a copy lacks is in its install record. */
+    input: z.void(),
+    output: z.array(PatchFeatureSchema),
+  },
   'settings:get': {
     input: z.void(),
     output: SettingsSchema,
@@ -72,6 +85,14 @@ export const ipcContract = {
   'settings:update': {
     input: SettingsPatchSchema,
     output: SettingsSchema,
+  },
+  'window:minimize': {
+    input: z.void(),
+    output: z.void(),
+  },
+  'window:close': {
+    input: z.void(),
+    output: z.void(),
   },
 } as const;
 

@@ -1,0 +1,151 @@
+/* Page-specific layout. */
+
+/* ===== Home ===== */
+.hero {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 26px;
+}
+
+.hero-kicker {
+  font: 500 14px var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 6px #000;
+}
+
+.hero-title {
+  margin: 4px 0 0;
+  font: 700 54px/1.05 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--white);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+
+.hero-body {
+  max-width: 520px;
+  margin: 10px 0 0;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 6px #000;
+}
+
+.welcome-steps {
+  display: flex;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-steps li {
+  flex: 1;
+  max-width: 200px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  background: rgba(12, 16, 19, 0.72);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--red);
+}
+
+.welcome-steps b {
+  display: block;
+  margin-bottom: 2px;
+  font: 500 15px var(--font-display);
+  color: var(--white);
+}
+
+/* ===== Feature status ===== */
+.feature-group {
+  margin-bottom: 14px;
+}
+
+.feature-group h3 {
+  margin: 0 0 4px;
+  font: 500 13px var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.feature-note {
+  font-size: 12px;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.feature-note-warning {
+  color: #e9c58c;
+}
+
+/* ===== Install progress ===== */
+.phase {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 13.5px;
+  color: var(--text-faint);
+}
+
+.phase-done {
+  color: var(--text-dim);
+}
+
+.phase-done .phase-mark {
+  color: var(--green);
+}
+
+.phase-current {
+  color: var(--white);
+}
+
+.phase-mark {
+  width: 18px;
+  text-align: center;
+}
+
+.progress-caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+/* ===== About ===== */
+.about-head {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.about-word {
+  font: 700 34px/1 var(--font-display);
+  color: var(--white);
+}
+
+.about-word span {
+  color: #ffb3ad;
+  font-weight: 400;
+}
+
+.about-versions {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
