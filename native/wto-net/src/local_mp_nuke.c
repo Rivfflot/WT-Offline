@@ -14,7 +14,9 @@
  * 2. Projectile explosion 0xbe7c00: the host's shell update passes the launch record's flag as
  *    its 8th argument (movzx eax, byte [r15+0x70] at 0x2fd778, call at 0x2fd7c3); with the flag
  *    set it plays the nuclear explosion (flag 0x7bf4958+0x2be2, camera type 0x17 at 0xbe97e6) and
- *    nothing else. The remembered team becomes the winner.
+ *    nothing else. The remembered team becomes the winner; a bomb of the local player is also
+ *    reported to the scripts (LMP_NUCLEAR_STRIKE_EVENT_NAME), the fact of the award
+ *    killStreak_bomber_nuclear_success that online the battle server gives.
  * 3. Domination logic cta_logic_action (0x11bc400, the mp_update_trig action registered at
  *    0x11ba558): before it runs, the loser's mission variable mpTi1 / mpTi2 (tickets of team 1 / 2,
  *    looked up at 0x11bd1c7) is set to 0. The stock logic then ends the battle as on tickets:
@@ -38,24 +40,22 @@ static ShellLaunchFn orig_shell_launch;
 static ShellExplodeFn orig_shell_explode;
 static LogicActionFn orig_cta_logic;
 
-/* Team of the last launched instant-win bomb, and the team that won with it (0 = none). */
+/* Team of the last launched instant-win bomb and whether the local player launched it, and the
+ * team that won with it (0 = none). */
 static volatile uint8_t g_bomb_team;
+static volatile uint8_t g_bomb_is_local;
 static volatile uint8_t g_winner_team;
 static uint8_t *g_logic_ctx;
 
-static uint8_t owner_team(const uint8_t *unit)
+static const uint8_t *owner_mplayer(const uint8_t *unit)
 {
-    const uint8_t *mp;
-
-    if (unit == NULL)
-        return 0;
-    mp = *(uint8_t *const *)(unit + LMP_UNIT_OFF_MPLAYER);
-    return mp != NULL ? mp[LMP_MP_OFF_TEAM] : 0;
+    return unit != NULL ? *(const uint8_t *const *)(unit + LMP_UNIT_OFF_MPLAYER) : NULL;
 }
 
 static void __fastcall hook_shell_launch(void **launch, void *a2, uint8_t *owner, void *a4, uint64_t a5, uint64_t a6)
 {
     const uint8_t *record;
+    const uint8_t *mp;
     uint8_t team;
 
     orig_shell_launch(launch, a2, owner, a4, a5, a6);
@@ -64,12 +64,14 @@ static void __fastcall hook_shell_launch(void **launch, void *a2, uint8_t *owner
     record = (const uint8_t *)launch[LMP_SHELL_LAUNCH_IDX_RECORD];
     if (record == NULL || record[LMP_SHELL_REC_OFF_INSTANT_WIN] != 1)
         return;
-    team = owner_team(owner);
+    mp = owner_mplayer(owner);
+    team = mp != NULL ? mp[LMP_MP_OFF_TEAM] : 0;
     if (team != 1 && team != 2)
         return;
     if (g_bomb_team != team)
         log_line("local_mp: instant-win bomb launched by team %u", (unsigned)team);
     g_bomb_team = team;
+    g_bomb_is_local = local_mp_is_local_mplayer(mp) ? 1 : 0;
 }
 
 static void __fastcall hook_shell_explode(void *a1, uint64_t a2, void *a3, void *a4, void *a5, void *a6,
@@ -80,7 +82,11 @@ static void __fastcall hook_shell_explode(void *a1, uint64_t a2, void *a3, void 
         return;
     g_winner_team = g_bomb_team;
     g_bomb_team = 0;
-    log_line("local_mp: nuclear explosion, team %u wins", (unsigned)g_winner_team);
+    log_line("local_mp: nuclear explosion, team %u wins%s", (unsigned)g_winner_team,
+             g_bomb_is_local ? " (local player's bomb)" : "");
+    if (g_bomb_is_local)
+        local_mp_report_nuclear_strike();
+    g_bomb_is_local = 0;
 }
 
 static int *mission_int_var(uint8_t *ctx, const char *name)
@@ -106,6 +112,7 @@ static uint64_t __fastcall hook_cta_logic(uint8_t *ctx, void *a2, void *a3, void
         /* A new mission: nothing launched or won in the previous one carries over. */
         g_logic_ctx = ctx;
         g_bomb_team = 0;
+        g_bomb_is_local = 0;
         g_winner_team = 0;
     }
     if (ctx != NULL && g_winner_team != 0 && local_mp_is_host()) {

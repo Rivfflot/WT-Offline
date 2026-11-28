@@ -8,6 +8,7 @@
  *     "event": time:f unit:s code:i expClass:s victim:s victimIsPlayer:b friendly:b modifier:s damage:i
  *     "life":  unit:s start:f end:f died:b
  *     "kill":  time:f killer:i killerTeam:i victim:i victimTeam:i
+ *     "strike": time:f                                   the local player's nuclear bomb exploded
  *   answer: { streaks: [{ id:s stage:i (-1 = single-stage) stageParam:i wp:i exp:i }] }
  */
 import type { BattleLiveLogs } from '../battle/battle-live-log.ts';
@@ -34,9 +35,10 @@ export function battleLiveRequests(deps: BattleLiveDependencies): Array<[string,
       events: log.events,
       lives: log.lives,
       feed: log.feed,
+      nuclearStrikes: log.nuclearStrikes,
       localPlayerId: int(p.localPlayerId, -1),
       localTeam: int(p.localTeam, 0),
-      sessionEnd: Math.max(0, ...log.lives.map((life) => life.end), ...log.events.map((e) => e.time)),
+      sessionEnd: Math.max(0, ...log.lives.map((life) => life.end), ...log.events.map((e) => e.time), ...log.nuclearStrikes),
     }, session);
     const fresh = awarded.filter((streak) => !streak.hidden && !log.announced.has(streak.key));
     for (const streak of fresh) log.announced.add(streak.key);
@@ -61,6 +63,9 @@ function recordFact(log: ReturnType<BattleLiveLogs['of']>, p: Readonly<Record<st
       return true;
     case 'kill':
       log.feed.push({ time: num(p.time), killer: int(p.killer, -1), killerTeam: int(p.killerTeam, 0), victim: int(p.victim, -1), victimTeam: int(p.victimTeam, 0) });
+      return true;
+    case 'strike':
+      log.nuclearStrikes.push(num(p.time));
       return true;
     default:
       return false;

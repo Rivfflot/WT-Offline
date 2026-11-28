@@ -15,6 +15,8 @@
  *   players{ p{ id:i team:i score:i kills:i groundKills:i humanKills:i navalKills:i aiKills:i
  *               aiGroundKills:i aiNavalKills:i assists:i deaths:i } ... }
  *                                                              the final scoreboard
+ *   strikes{ s{ time:r } ... }                                explosions of the local player's
+ *                                                              nuclear bombs (native local_mp_nuke.c)
  *   spares{ <unit>:i ... }                                    backup vehicles used
  */
 import { findBlock, type BlkBlock } from '@wto/blk';
@@ -79,6 +81,8 @@ export interface BattleReport {
   readonly events: readonly ReportedCombatEvent[];
   readonly feed: readonly FeedKill[];
   readonly players: readonly ScoreboardPlayer[];
+  /** Mission times at which the local player's nuclear bombs exploded. */
+  readonly nuclearStrikes: readonly number[];
   readonly usedSpares: Readonly<Record<string, number>>;
 }
 
@@ -134,6 +138,7 @@ export function parseBattleReport(payload: BlkBlock): BattleReport | undefined {
       team: intOf(block, 'team'),
       ...Object.fromEntries(SCOREBOARD_FIELDS.map((field) => [field, Math.max(0, intOf(block, field))])) as Record<(typeof SCOREBOARD_FIELDS)[number], number>,
     })),
+    nuclearStrikes: (findBlock(payload, 'strikes')?.blocks ?? []).map((block) => realOf(block, 'time')).sort((a, b) => a - b),
     usedSpares: parseSpareMap(findBlock(payload, 'spares')),
   };
 }

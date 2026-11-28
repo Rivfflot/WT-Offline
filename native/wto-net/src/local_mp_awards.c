@@ -81,6 +81,21 @@ void local_mp_report_award_event(const LocalMpAwardEvent *ev)
     fn_blk_dtor(blk);
 }
 
+/* The fact behind the award killStreak_bomber_nuclear_success, which online the battle server
+ * judges itself; the event carries no fields. */
+void local_mp_report_nuclear_strike(void)
+{
+    __declspec(align(16)) uint8_t blk[LMP_BLK_SIZE];
+    uint8_t *gsd = g_game_save_data ? *g_game_save_data : NULL;
+
+    if (gsd == NULL || fn_hud_notify_script == NULL)
+        return;
+    memset(blk, 0, sizeof(blk));
+    fn_blk_ctor(blk);
+    fn_hud_notify_script(gsd + g_hud_queue_off, LMP_NUCLEAR_STRIKE_EVENT_NAME, blk);
+    fn_blk_dtor(blk);
+}
+
 static void *call_target(uint8_t *score_msg, size_t call_off)
 {
     return local_mp_resolve_rip(score_msg + call_off, 1, 5);

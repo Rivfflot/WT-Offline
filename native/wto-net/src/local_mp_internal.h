@@ -12,6 +12,8 @@
 
 /* HUD script event raised for each combat event of the local player (local_mp_awards.c). */
 #define LMP_AWARD_EVENT_NAME "wtoLocalMpExpEvent"
+/* HUD script event raised when the local player's instant-win bomb explodes (local_mp_nuke.c). */
+#define LMP_NUCLEAR_STRIKE_EVENT_NAME "wtoLocalMpNuclearStrike"
 
 typedef char *(__fastcall *LmpGetPlayerCountryFn)(uint8_t *mis, int32_t pid, char *buf, int32_t buf_size);
 typedef void (__fastcall *LmpSetPlayerGuiStateFn)(int32_t player_id, int32_t state);
@@ -62,6 +64,7 @@ void local_mp_players_queue_spawn(int32_t slot_id, int32_t spare_type, int is_si
 
 /* Combat event reporting to the GUI scripts (local_mp_awards.c). */
 void local_mp_report_award_event(const LocalMpAwardEvent *ev);
+void local_mp_report_nuclear_strike(void);
 const char *local_mp_unit_exp_class(const uint8_t *unit);
 
 /* Mission scores of combat events from the mission settings (local_mp_scores.c). */

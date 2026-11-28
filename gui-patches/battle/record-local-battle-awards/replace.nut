@@ -151,6 +151,15 @@ function wtoOnHudMessage(msg) {
   wtoSendLiveFact("kill", kill)
 }
 
+// The local player's nuclear bomb exploded (raised by the native bridge, local_mp_nuke.c).
+function wtoOnLocalMpNuclearStrike(_ev) {
+  if (!require("nestdb").ndbExists(["wto", "activeBattle"]))
+    return
+  let strike = { time = require("mission").get_mission_time() }
+  wtoAppendBattleLog("strikes", strike)
+  wtoSendLiveFact("strike", strike)
+}
+
 // The battle ends for the local player: close the open life and keep the end time, which the
 // settlement report needs after the mission has been left (the mission is unloaded before the
 // debriefing, so its time and status are gone by then). The first end counts.
@@ -182,6 +191,7 @@ function wtoSubscribeBattleAwards() {
   g_hud_event_manager.subscribe("LocalPlayerDead", wtoOnLocalPlayerDead)
   g_hud_event_manager.subscribe("HudMessage", wtoOnHudMessage)
   g_hud_event_manager.subscribe("MissionResult", wtoOnMissionResult)
+  g_hud_event_manager.subscribe("wtoLocalMpNuclearStrike", wtoOnLocalMpNuclearStrike)
 }
 
 // Leaving the battle from the menu before it has ended.

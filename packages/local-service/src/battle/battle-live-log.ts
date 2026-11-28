@@ -11,6 +11,7 @@ export interface LiveBattleLog {
   readonly events: ReportedCombatEvent[];
   readonly lives: BattleLife[];
   readonly feed: FeedKill[];
+  readonly nuclearStrikes: number[];
   /** Keys of the awards already announced (battle-streaks.ts AwardedStreak.key). */
   readonly announced: Set<string>;
 }
@@ -26,7 +27,7 @@ export class BattleLiveLogs {
   of(sessionId: string): LiveBattleLog {
     let log = this.#logs.get(sessionId);
     if (!log) {
-      log = { events: [], lives: [], feed: [], announced: new Set() };
+      log = { events: [], lives: [], feed: [], nuclearStrikes: [], announced: new Set() };
       this.#logs.set(sessionId, log);
       while (this.#logs.size > this.#maxRetained) this.#logs.delete(this.#logs.keys().next().value!);
     }

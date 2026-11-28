@@ -55,6 +55,11 @@ function buildWtoBattleReport(wtoBattle, res) {
     evBlk.modifier = ev.modifier
     evBlk.damage = ev.damage.tointeger()
   }
+  let strikesBlk = blk.addNewBlock("strikes")
+  foreach (strike in (battleLog?.strikes ?? [])) {
+    let strikeBlk = strikesBlk.addNewBlock("s")
+    strikeBlk.time = strike.time.tofloat()
+  }
   let sparesBlk = blk.addNewBlock("spares")
   foreach (spUnit, spCnt in (wtoBattle?.usedSpares ?? {}))
     if (spUnit != "" && spCnt > 0)

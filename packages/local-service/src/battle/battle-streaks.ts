@@ -23,9 +23,11 @@
  *                                           (not those limited by battle rating, e.g. heroic_punisher)
  *   unlocks                                 `num` of the listed awards earned in the battle (all when
  *                                           num is missing, as scripts unlocksConditions.nut counts)
+ *   killStreakNuclearSuccess                each explosion of the local player's nuclear bomb
+ *                                           (killStreak_bomber_nuclear_success)
  * Not supported (the facts are not reported): finalBlow, lastManStanding, killWithoutHit,
  * hitWithoutDeath, killWithoutMiss, landings, scout / repair / extinguish help, squad awards,
- * kill-streak support vehicles, shell interception, specified naval damage, event missions; and
+ * other kill-streak support vehicles, shell interception, specified naval damage, event missions; and
  * any award with a condition on weapon, distance, head shot, scouting, death reason, offender
  * flags, unit tags or the awards' platform-free "customOnline" / "mission". Their awards are
  * never given.
@@ -46,6 +48,8 @@ export interface StreakFacts {
   readonly events: readonly ReportedCombatEvent[];
   readonly lives: readonly BattleLife[];
   readonly feed: readonly FeedKill[];
+  /** Mission times at which the local player's nuclear bombs exploded. */
+  readonly nuclearStrikes: readonly number[];
   readonly localPlayerId: number;
   readonly localTeam: number;
   /** The final scoreboard; absent while the battle runs (after-battle awards are then skipped). */
@@ -166,6 +170,9 @@ export function evaluateStreaks(definitions: readonly StreakDefinition[], facts:
         break;
       case 'missionsWon':
         if (facts.outcome === 'win') award(def, facts.sessionEnd, 1);
+        break;
+      case 'killStreakNuclearSuccess':
+        for (const time of facts.nuclearStrikes) award(def, time, 1);
         break;
       case 'firstKill': {
         const first = facts.feed.find((k) => k.killerTeam !== k.victimTeam);
