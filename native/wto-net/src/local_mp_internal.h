@@ -65,6 +65,9 @@ void local_mp_players_queue_spawn(int32_t slot_id, int32_t spare_type, int is_si
 /* Combat event reporting to the GUI scripts (local_mp_awards.c). */
 void local_mp_report_award_event(const LocalMpAwardEvent *ev);
 void local_mp_report_nuclear_strike(void);
+
+/* A destroyed unit that is some player's mission support unit frees the reference (local_mp_support.c). */
+void local_mp_support_unit_dead(const uint8_t *victim);
 const char *local_mp_unit_exp_class(const uint8_t *unit);
 
 /* Mission scores of combat events from the mission settings (local_mp_scores.c). */

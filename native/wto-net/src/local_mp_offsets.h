@@ -112,6 +112,9 @@
 #define LMP_MP_OFF_SHIP_SEVERE_DMG      0x0a08u
 #define LMP_MP_OFF_STAT_DIRTY           0x0a10u
 #define LMP_MP_OFF_STAT_PAYLOAD         0x0a30u
+/* missionSupportUnitRef: cached unit pointer and entity id (set 0x59da3c..0x59da47, ctor 0x5ad57b). */
+#define LMP_MP_OFF_SUPPORT_UNIT_PTR     0x0b50u
+#define LMP_MP_OFF_SUPPORT_UNIT_EID     0x0b58u
 #define LMP_MP_OFF_RESP_BASE_ID         0x0bd8u
 #define LMP_MP_OFF_SPAWN_DELAY_A        0x0bf4u
 #define LMP_MP_OFF_SPAWN_DELAY_B        0x0bf8u
