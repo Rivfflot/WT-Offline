@@ -22,7 +22,14 @@ import type { BattleRpResult } from './battle-rp-investment.ts';
 const STATS_RESULT_SUCCESS = 1;
 const STATS_RESULT_FAIL = 2;
 
-export function debriefingTable(name: string, rewards: BattleRewards, research: BattleRpResult): BlkBlock {
+/** Battle awards (streaks) of the battle, shown in the root-only row "Unlocks" (debriefingFull.nut). */
+export interface UnlockRewards {
+  readonly count: number;
+  readonly wp: number;
+  readonly exp: number;
+}
+
+export function debriefingTable(name: string, rewards: BattleRewards, research: BattleRpResult, unlocks: UnlockRewards): BlkBlock {
   const root = emptyBlock(name);
   const rootRows = new Map<RewardRow, RowRewards>();
   for (const vehicle of rewards.vehicles) {
@@ -36,7 +43,10 @@ export function debriefingTable(name: string, rewards: BattleRewards, research: 
   setParam(root, 'activity', { type: 'real', value: rewards.activity });
   setParam(root, 'sessionTime', { type: 'real', value: rewards.sessionTime });
   setParam(root, 'battleTime', { type: 'real', value: rewards.battleTime });
-  writeRows(root, rootRows, rewards.wpTotal, rewards.expTotal);
+  if (unlocks.count > 0) {
+    rootRows.set('Unlocks', { count: unlocks.count, noBonusWp: unlocks.wp, noBonusExp: unlocks.exp, premAccWp: 0, premAccExp: 0, premModExp: 0 });
+  }
+  writeRows(root, rootRows, rewards.wpTotal + unlocks.wp, rewards.expTotal + unlocks.exp);
   setParam(root, 'expFree', { type: 'int', value: rewards.expFree });
   setParam(root, 'expSkillBonusTotal', { type: 'int', value: rewards.vehicles.reduce((sum, v) => sum + v.skillBonusExp, 0) });
   setParam(root, 'expSkillBonusLevel', { type: 'int', value: rewards.skillBonusLevel });

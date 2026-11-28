@@ -18,6 +18,9 @@ import { battleEconomy } from './game-data/datasets/battle-economy.ts';
 import { battleSpawnRules } from './game-data/datasets/battle-spawn-rules.ts';
 import { researchEfficiency } from './game-data/datasets/research-efficiency.ts';
 import { ResearchEfficiency } from './research/research-efficiency.ts';
+import { battleStreaks } from './game-data/datasets/battle-streaks.ts';
+import { BattleStreaks } from './battle/battle-streaks.ts';
+import { BattleLiveLogs } from './battle/battle-live-log.ts';
 import { clanEconomy } from './game-data/datasets/clan-economy.ts';
 import { crewSkillData } from './game-data/datasets/crew-skills.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
@@ -86,6 +89,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const spawnRules = datasets.load(battleSpawnRules);
   const economyData = datasets.load(battleEconomy);
   const efficiencyData = datasets.load(researchEfficiency);
+  const streakDefinitions = datasets.load(battleStreaks);
   const decals = datasets.load(decalTextures);
   const labels = datasets.load(uiLabels);
   const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
@@ -110,6 +114,8 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
     new Set(vehicles.filter((vehicle) => vehicle.goldenEagles > 0 || vehicle.premiumPack).map((vehicle) => vehicle.name)),
   );
 
+  const streaks = new BattleStreaks(streakDefinitions, vehicles, economy);
+
   const router = new Router([
     webUi,
     new StoreService(accounts, profiles, catalogues.store, tuning.redeemCodes, options.port),
@@ -124,7 +130,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
       ...catalogues,
       clans: { store: clans, economy: squadronEconomy },
       cloudSettings,
-      battle: { sessions: battleSessions, economy, efficiency: new ResearchEfficiency(efficiencyData, research.techTree) },
+      battle: { sessions: battleSessions, economy, efficiency: new ResearchEfficiency(efficiencyData, research.techTree), streaks },
       notifyInventoryChanged,
     })),
     new DownloadableContentService(decals, options.gameFolder),
@@ -143,6 +149,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
         economy,
         notifyLaunch: (userId, payload) => matching?.notifyUser(userId, 'mrpc.generic_notify', payload),
       },
+      battleLive: { sessions: battleSessions, liveLogs: new BattleLiveLogs(tuning.limits.battleSessionsKept), streaks },
     }),
     log,
     loadOrCreateCredentials(options.dataFolder),

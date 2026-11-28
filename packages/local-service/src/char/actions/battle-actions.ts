@@ -8,6 +8,7 @@ import { parseBattleReport } from '../../battle/battle-report.ts';
 import type { BattleSessionStore } from '../../battle/battle-session-store.ts';
 import { settleBattle, type BattleSettlementDeps } from '../../battle/battle-settlement.ts';
 import type { BattleEconomy } from '../../battle/battle-economy.ts';
+import type { BattleStreaks } from '../../battle/battle-streaks.ts';
 import type { CrewSkillCatalogue } from '../../crew/crew-skill-rules.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
@@ -21,6 +22,7 @@ export interface BattleActionDependencies {
   readonly sessions: BattleSessionStore;
   readonly economy: BattleEconomy;
   readonly efficiency: ResearchEfficiency;
+  readonly streaks: BattleStreaks;
 }
 
 export interface FinishBattleContext {
@@ -38,6 +40,7 @@ export function finishBattleAction(ctx: FinishBattleContext, battle: BattleActio
     equipment: ctx.equipment,
     crew: ctx.crew,
     economy: battle.economy,
+    streaks: battle.streaks,
   };
   return (context) => withAccount(context, ctx.accounts, (account) => {
     const report = context.payload && parseBattleReport(context.payload);

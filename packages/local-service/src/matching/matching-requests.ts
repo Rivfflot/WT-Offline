@@ -10,6 +10,7 @@
  */
 import type { AccountStore } from '../accounts/account-store.ts';
 import type { GameModes } from '../game-modes/game-modes.ts';
+import { battleLiveRequests, type BattleLiveDependencies } from './battle-live-requests.ts';
 import { battleQueueRequests, type BattleQueueDependencies } from './battle-queue-requests.ts';
 import { fetchClustersList } from './cluster-list.ts';
 import { gameModeRequests } from './game-modes-requests.ts';
@@ -37,9 +38,10 @@ export interface MatchingRules {
   readonly gameModes: GameModes;
   readonly accounts?: AccountStore;
   readonly battle?: BattleQueueDependencies;
+  readonly battleLive?: BattleLiveDependencies;
 }
 
-export function matchingRequests({ gameModes, accounts, battle }: MatchingRules): MatchingRequestTable {
+export function matchingRequests({ gameModes, accounts, battle, battleLive }: MatchingRules): MatchingRequestTable {
   return new Map<string, MatchingRequestHandler>([
     ['mlogin.login', (request, session) => signIn(request, session, accounts)],
     ['wtmm_static.fetch_clusters_list', fetchClustersList],
@@ -47,6 +49,7 @@ export function matchingRequests({ gameModes, accounts, battle }: MatchingRules)
     ['mrooms.leave_room', () => ({})],
     ...gameModeRequests(gameModes),
     ...(battle ? battleQueueRequests(battle) : []),
+    ...(battleLive ? battleLiveRequests(battleLive) : []),
   ]);
 }
 

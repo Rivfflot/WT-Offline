@@ -1,14 +1,18 @@
-// Record the local player's lives and combat events in a LocalMP battle and show their reward banner.
-// Why the client: online the battle server prices each event and sends the banner (packet 0xb03d);
-// a LocalMP host has no battle server, so the native bridge reports the facts as the HUD event
-// "wtoLocalMpExpEvent" and only the client sees when the player spawns and dies.
-// Without it: no reward banners in battle and nothing to settle after it.
+// Record the local player's lives, combat events and the battle's kill log in a LocalMP battle,
+// show the reward banner, and pass each fact to the local service live to show the battle awards
+// (streaks) it completes.
+// Why the client: online the battle server prices each event, judges the awards and sends both
+// banners (packet 0xb03d, streak messages); a LocalMP host has no battle server, so the native
+// bridge reports the facts as the HUD event "wtoLocalMpExpEvent" and only the client sees spawns,
+// deaths and the kill log.
+// Without it: no reward or award banners in battle and nothing to settle after it.
 {
   "id": "battle/record-local-battle-awards",
-  "title": "Record LocalMP combat events and lives, and show their reward banner",
+  "title": "Record LocalMP battle facts and show their reward and award banners",
   "file": "scripts/hud/hudrewardmessage.nut",
   "features": [
-    "K-击杀、助攻、占点计分"
+    "K-击杀、助攻、占点计分",
+    "L-战斗奖章"
   ],
   "verified_on": [
     "2.61.0.37"

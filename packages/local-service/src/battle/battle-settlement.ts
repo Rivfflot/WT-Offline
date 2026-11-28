@@ -25,6 +25,8 @@ import type { BattleReport } from './battle-report.ts';
 import { appendBattleResultLog, mergeEarnedRpItems } from './battle-result-log.ts';
 import { computeBattleRewards, type VehicleRewards } from './battle-rewards.ts';
 import { investBattleRp, type VehicleRp } from './battle-rp-investment.ts';
+import { appendStreakLogs } from './battle-streak-log.ts';
+import type { BattleStreaks } from './battle-streaks.ts';
 import type { BattleSession } from './battle-session-store.ts';
 
 /** Talisman modification name (scripts/airinfo.nut shopIsModificationEnabled(unit, "premExpMul")). */
@@ -36,6 +38,7 @@ export interface BattleSettlementDeps {
   readonly equipment: EquipmentCatalogue;
   readonly crew: CrewSkillCatalogue;
   readonly economy: BattleEconomy;
+  readonly streaks: BattleStreaks;
 }
 
 export function settleBattle(profile: BlkBlock, report: BattleReport, session: BattleSession, deps: BattleSettlementDeps): void {
@@ -48,7 +51,13 @@ export function settleBattle(profile: BlkBlock, report: BattleReport, session: B
     hasTalisman: (vehicle) => deps.economy.isPremiumVehicle(vehicle) || ownsModification(profile, vehicle, TALISMAN),
   });
 
-  applyNetSilverLions(profile, rewards.wpTotal);
+  const streaks = deps.streaks.evaluate(report, session);
+  const unlocks = {
+    count: streaks.length,
+    wp: streaks.reduce((sum, streak) => sum + streak.wp, 0),
+    exp: streaks.reduce((sum, streak) => sum + streak.exp, 0),
+  };
+  applyNetSilverLions(profile, rewards.wpTotal + unlocks.wp);
   if (rewards.expFree > 0) addFreeResearchPoints(profile, rewards.expFree);
   const crewExpMul = deps.economy.data.crewExpMul[difficulty];
   for (const vehicle of rewards.vehicles) {
@@ -62,10 +71,12 @@ export function settleBattle(profile: BlkBlock, report: BattleReport, session: B
     difficulty,
     nowUnixSec: serverTimeToUnixSeconds(now),
   }, deps);
-  const debriefing = debriefingTable('wtoDebriefing', rewards, research);
+  const debriefing = debriefingTable('wtoDebriefing', rewards, research, unlocks);
+  appendStreakLogs(profile, session, streaks);
   appendBattleResultLog(profile, session, {
     country: session.country.startsWith('country_') ? session.country : `country_${session.country}`,
     rewards,
+    unlocksWp: unlocks.wp,
     weaponRefillSl,
     usedSpares: report.usedSpares,
     rpItems: mergeEarnedRpItems(research.rpItems),

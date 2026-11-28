@@ -24,7 +24,7 @@ import type { EconomyDifficulty } from '../game-data/datasets/battle-economy.ts'
 import { BattleEconomy, ExpEvent, type DebriefingRow, type PricedEvent } from './battle-economy.ts';
 import type { BattleReport, ReportedCombatEvent } from './battle-report.ts';
 
-export type RewardRow = DebriefingRow | 'BattleTime' | 'TimedAward' | 'Mission';
+export type RewardRow = DebriefingRow | 'BattleTime' | 'TimedAward' | 'Mission' | 'Unlocks';
 
 export interface RowRewards {
   count: number;

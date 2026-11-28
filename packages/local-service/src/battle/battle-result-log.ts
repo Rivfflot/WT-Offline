@@ -21,6 +21,8 @@ export interface EarnedRpItem {
 export interface BattleResultSummary {
   readonly country: string;
   readonly rewards: BattleRewards;
+  /** Silver Lions of the battle awards (streaks), logged separately as EULT_NEW_STREAK. */
+  readonly unlocksWp: number;
   readonly weaponRefillSl: number;
   readonly usedSpares: Readonly<Record<string, number>>;
   readonly rpItems: readonly EarnedRpItem[];
@@ -79,7 +81,7 @@ export function appendBattleResultLog(profile: BlkBlock, session: BattleSession,
     ...(session.missionLocName ? [{ name: 'locName', value: { type: 'string' as const, value: session.missionLocName } }] : []),
     { name: 'country', value: { type: 'string', value: summary.country } },
     { name: 'eventId', value: { type: 'string', value: session.modeName } },
-    { name: 'wpEarned', value: { type: 'int', value: rewards.wpTotal } },
+    { name: 'wpEarned', value: { type: 'int', value: rewards.wpTotal + summary.unlocksWp } },
     { name: 'xpEarned', value: { type: 'int', value: rewards.expTotal } },
     { name: 'activity', value: { type: 'real', value: rewards.activity } },
     ...(friendlyFirePenalty !== 0 ? [{ name: 'friendlyFirePenalty', value: { type: 'int' as const, value: friendlyFirePenalty } }] : []),

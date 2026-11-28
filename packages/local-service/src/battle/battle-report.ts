@@ -5,9 +5,16 @@
  *
  *   sessionId:t   outcome:t ("win" | "lose" | "running")   localTeam:i
  *   teamAScore:i  teamBScore:i  sessionStart:r  sessionEnd:r   (mission time, seconds)
- *   lives{ life{ unit:t start:r end:r } ... }                 one per spawn of the local player
+ *   localPlayerId:i                                            the local player's MPlayer id
+ *   lives{ life{ unit:t start:r end:r died:b } ... }          one per spawn of the local player
  *   events{ e{ time:r unit:t code:i expClass:t victim:t victimIsPlayer:b friendly:b
  *              modifier:t damage:i } ... }                    the local player's combat events
+ *   feed{ k{ time:r killer:i killerTeam:i victim:i victimTeam:i } ... }
+ *                                                              every kill of the HUD kill log
+ *                                                              (HUD_MSG_MULTIPLAYER_DMG, isKill)
+ *   players{ p{ id:i team:i score:i kills:i groundKills:i humanKills:i navalKills:i aiKills:i
+ *               aiGroundKills:i aiNavalKills:i assists:i deaths:i } ... }
+ *                                                              the final scoreboard
  *   spares{ <unit>:i ... }                                    backup vehicles used
  */
 import { findBlock, type BlkBlock } from '@wto/blk';
@@ -19,7 +26,38 @@ export interface BattleLife {
   readonly unit: string;
   readonly start: number;
   readonly end: number;
+  /** The life ended with the vehicle destroyed (not with the battle's end or a vehicle change). */
+  readonly died: boolean;
 }
+
+/** One kill of the HUD kill log; ids are MPlayer ids, -1 when the unit had no player. */
+export interface FeedKill {
+  readonly time: number;
+  readonly killer: number;
+  readonly killerTeam: number;
+  readonly victim: number;
+  readonly victimTeam: number;
+}
+
+/** One row of the final scoreboard (the stock mplayer fields, scripts/mplayerParamType.nut). */
+export interface ScoreboardPlayer {
+  readonly id: number;
+  readonly team: number;
+  readonly score: number;
+  readonly kills: number;
+  readonly groundKills: number;
+  readonly humanKills: number;
+  readonly navalKills: number;
+  readonly aiKills: number;
+  readonly aiGroundKills: number;
+  readonly aiNavalKills: number;
+  readonly assists: number;
+  readonly deaths: number;
+}
+
+const SCOREBOARD_FIELDS = [
+  'score', 'kills', 'groundKills', 'humanKills', 'navalKills', 'aiKills', 'aiGroundKills', 'aiNavalKills', 'assists', 'deaths',
+] as const;
 
 export interface ReportedCombatEvent extends CombatEventFact {
   readonly time: number;
@@ -36,8 +74,11 @@ export interface BattleReport {
   readonly teamBScore: number;
   readonly sessionStart: number;
   readonly sessionEnd: number;
+  readonly localPlayerId: number;
   readonly lives: readonly BattleLife[];
   readonly events: readonly ReportedCombatEvent[];
+  readonly feed: readonly FeedKill[];
+  readonly players: readonly ScoreboardPlayer[];
   readonly usedSpares: Readonly<Record<string, number>>;
 }
 
@@ -52,7 +93,7 @@ export function parseBattleReport(payload: BlkBlock): BattleReport | undefined {
     const unit = strOf(block, 'unit');
     const start = Math.max(sessionStart, realOf(block, 'start'));
     const end = Math.min(sessionEnd, Math.max(start, realOf(block, 'end')));
-    return unit ? [{ unit, start, end }] : [];
+    return unit ? [{ unit, start, end, died: boolOf(block, 'died') }] : [];
   });
   const livedUnits = new Set(lives.map((life) => life.unit));
   const events = (findBlock(payload, 'events')?.blocks ?? []).flatMap((block): ReportedCombatEvent[] => {
@@ -78,8 +119,21 @@ export function parseBattleReport(payload: BlkBlock): BattleReport | undefined {
     teamBScore: intOf(payload, 'teamBScore'),
     sessionStart,
     sessionEnd,
+    localPlayerId: intOf(payload, 'localPlayerId', -1),
     lives,
     events,
+    feed: (findBlock(payload, 'feed')?.blocks ?? []).map((block) => ({
+      time: realOf(block, 'time'),
+      killer: intOf(block, 'killer', -1),
+      killerTeam: intOf(block, 'killerTeam'),
+      victim: intOf(block, 'victim', -1),
+      victimTeam: intOf(block, 'victimTeam'),
+    })).sort((a, b) => a.time - b.time),
+    players: (findBlock(payload, 'players')?.blocks ?? []).map((block): ScoreboardPlayer => ({
+      id: intOf(block, 'id', -1),
+      team: intOf(block, 'team'),
+      ...Object.fromEntries(SCOREBOARD_FIELDS.map((field) => [field, Math.max(0, intOf(block, field))])) as Record<(typeof SCOREBOARD_FIELDS)[number], number>,
+    })),
     usedSpares: parseSpareMap(findBlock(payload, 'spares')),
   };
 }

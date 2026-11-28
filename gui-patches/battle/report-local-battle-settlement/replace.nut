@@ -19,12 +19,31 @@ function buildWtoBattleReport(wtoBattle, res) {
   let sessionEnd = battleLog?.sessionEnd ?? lives.reduce(@(acc, life) life.end > acc ? life.end : acc, 0.0)
   blk.sessionStart = 0.0
   blk.sessionEnd = sessionEnd.tofloat()
+  blk.localPlayerId = (require("mission").get_local_mplayer()?.id ?? -1).tointeger()
   let livesBlk = blk.addNewBlock("lives")
   foreach (life in lives) {
     let lifeBlk = livesBlk.addNewBlock("life")
     lifeBlk.unit = life.unit
     lifeBlk.start = life.start.tofloat()
     lifeBlk.end = life.end.tofloat()
+    lifeBlk.died = life?.died ?? false
+  }
+  let feedBlk = blk.addNewBlock("feed")
+  foreach (kill in (battleLog?.feed ?? [])) {
+    let killBlk = feedBlk.addNewBlock("k")
+    killBlk.time = kill.time.tofloat()
+    foreach (key in ["killer", "killerTeam", "victim", "victimTeam"])
+      killBlk[key] = kill[key].tointeger()
+  }
+  // The final scoreboard, for the awards given to the best player of the battle.
+  let playersBlk = blk.addNewBlock("players")
+  foreach (player in (res?.mplayers_list ?? [])) {
+    let playerBlk = playersBlk.addNewBlock("p")
+    playerBlk.id = (player?.id ?? -1).tointeger()
+    playerBlk.team = (player?.team ?? 0).tointeger()
+    foreach (key in ["score", "kills", "groundKills", "humanKills", "navalKills", "aiKills", "aiGroundKills",
+        "aiNavalKills", "assists", "deaths"])
+      playerBlk[key] = (player?[key] ?? 0).tointeger()
   }
   let eventsBlk = blk.addNewBlock("events")
   foreach (ev in (battleLog?.events ?? [])) {
