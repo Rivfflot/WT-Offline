@@ -1,8 +1,10 @@
 /*
  * LocalMP vehicle loadout, modification map, decals, 3D attachables, and crew-skill bridge.
  *
- * Stores per-unit economic multipliers in `LocalMpUnitRateEntry[32]` without touching
- * `SessionStatsNet` during respawn-screen previews (`requestChangeUnitSilent`).
+ * The 2.61.0.37 client has no receiver for its own vehicle change request (0xb01d,
+ * SemChangeAircraftRequest) on a host; hook_sem_change_aircraft_send builds the
+ * ChangeUnitReflection from the request (weapon, modifications, bullets, skin, decals,
+ * attachables, crew skills, spawn base) and calls Unit::changeAircraft itself.
  */
 #include "hooks.h"
 #include "hook_config.h"
