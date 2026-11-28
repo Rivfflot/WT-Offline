@@ -22,6 +22,11 @@
  *   against the helicopter target like any other (inferred). Once the destination branch has
  *   nothing left to research the RP goes to the vehicle's own branch again (inferred; the option
  *   cannot be switched on then, shop.nut onMoveExpToHelicoptersChange).
+ * - Crews: an expert crew's RP with the vehicle adds up in expertToAceProgress (the stock tooltip:
+ *   "Crew experience with selected vehicle"; the battle's total RP is used, inferred) and lowers
+ *   the ace price by the expert_to_ace_cost_reduce stages; at train3Cost_exp the crew becomes ace
+ *   ("...or obtained for free when the crew gets {expAmount} with the current vehicle",
+ *   crew/qualification/specDescriptionPart; promoted at once, inferred).
  *
  * Each vehicle's breakdown is returned in the shape of the `EULT_SESSION_RESULT`
  * `container.researchPoints.unit` entries the stock debriefing explains RP with
@@ -34,7 +39,7 @@ import type { UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts
 import { isResearchable, type EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { pickDefaultResearchableModule } from '../modifications/module-state.ts';
 import { isModuleResearched, ModuleStatus, vehicleModuleState } from '../modifications/module-status.ts';
-import { addExpertToAceRp, specializationOf } from '../profile/profile-crew-skills.ts';
+import { addExpertToAceRp, clearExpertToAceRp, expertToAceRp, setSpecialization, specializationOf } from '../profile/profile-crew-skills.ts';
 import { crewForVehicleInCountry } from '../profile/profile-crews.ts';
 import { destinationRpDomain, type VehicleDomain } from '../profile/profile-dest-rp.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
@@ -64,6 +69,9 @@ import { currentStatus, refreshResearchState } from '../research/research-state.
 import type { TreeVehicle } from '../research/tech-tree.ts';
 import { VehicleStatus } from '../research/vehicle-status.ts';
 import type { EarnedRpItem } from './battle-result-log.ts';
+
+const EXPERT = 1;
+const ACE = 2;
 
 export interface BattleRpDeps {
   readonly research: ResearchRules;
@@ -406,7 +414,10 @@ function investAceCrewRp(
   const targetRp = catalogue.training(vehicleName)?.aceResearchPoints ?? 0;
   if (targetRp <= 0) return;
   const crew = crewForVehicleInCountry(profile, country, vehicleName);
-  if (crew && specializationOf(crew, vehicleName) === 1) {
-    addExpertToAceRp(crew, vehicleName, amount, targetRp);
+  if (!crew || specializationOf(crew, vehicleName) !== EXPERT) return;
+  addExpertToAceRp(crew, vehicleName, amount, targetRp);
+  if (expertToAceRp(crew, vehicleName) >= targetRp) {
+    setSpecialization(crew, vehicleName, ACE);
+    clearExpertToAceRp(crew, vehicleName);
   }
 }

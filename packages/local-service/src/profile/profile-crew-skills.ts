@@ -98,6 +98,14 @@ export function addExpertToAceRp(crew: BlkBlock, vehicle: string, deltaRp: numbe
   if (next !== current) setParam(ensureBlock(crew, ACE_PROGRESS), vehicle, { type: 'int', value: next });
 }
 
+/** Drop the vehicle's Expert-to-Ace RP, and the block when it is empty (as the client does, 0x93b4eb). */
+export function clearExpertToAceRp(crew: BlkBlock, vehicle: string): void {
+  const progress = findBlock(crew, ACE_PROGRESS);
+  if (!progress) return;
+  progress.params = progress.params.filter((param) => param.name !== vehicle);
+  if (progress.params.length === 0 && progress.blocks.length === 0) crew.blocks = crew.blocks.filter((block) => block !== progress);
+}
+
 function intOf(block: BlkBlock, name: string): number {
   const value = findParam(block, name)?.value;
   if (value?.type === 'int64') return Number(value.value);

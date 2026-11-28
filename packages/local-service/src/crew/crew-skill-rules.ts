@@ -56,13 +56,18 @@ export class CrewSkillCatalogue {
     return this.#training.get(vehicle);
   }
 
+  /**
+   * The price the client shows (wp_get_specialization_cost_gold -> aces.exe 2.61.0.37 0x9165f0):
+   * train3Cost_gold less the discount of the last expert_to_ace_cost_reduce stage whose percent
+   * the crew's RP with the vehicle has reached. A crew that reaches train3Cost_exp becomes ace
+   * without buying (battle/battle-rp-investment.ts).
+   */
   aceGoldenEaglesPrice(vehicle: string, earnedAceRp: number): number {
     const prices = this.#training.get(vehicle);
     if (!prices) return 0;
     const baseGold = Math.max(0, prices.aceGoldenEagles);
     const targetRp = prices.aceResearchPoints;
     if (baseGold === 0 || targetRp <= 0 || earnedAceRp <= 0) return baseGold;
-    if (earnedAceRp >= targetRp) return 0;
     const progressPercent = Math.floor((earnedAceRp * 100) / targetRp);
     let discount = 0;
     for (const stage of this.#aceDiscountStages) {
