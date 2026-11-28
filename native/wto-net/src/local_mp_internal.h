@@ -66,7 +66,8 @@ void local_mp_players_queue_spawn(int32_t slot_id, int32_t spare_type, int is_si
 void local_mp_report_award_event(const LocalMpAwardEvent *ev);
 void local_mp_report_nuclear_strike(void);
 
-/* A destroyed unit that is some player's mission support unit frees the reference (local_mp_support.c). */
+/* A destroyed unit that is some player's mission support unit: its reference is freed once the
+ * player has been given back control (local_mp_support.c). */
 void local_mp_support_unit_dead(const uint8_t *victim);
 const char *local_mp_unit_exp_class(const uint8_t *unit);
 
@@ -92,3 +93,4 @@ int install_local_mp_kill_hooks(const uint8_t *text, size_t text_size, uint8_t *
 int install_local_mp_event_hooks(const uint8_t *text, size_t text_size);
 int install_local_mp_score_reader(const uint8_t *text, size_t text_size);
 int install_local_mp_nuke_hooks(const uint8_t *text, size_t text_size);
+int install_local_mp_support_hooks(const uint8_t *text, size_t text_size);
