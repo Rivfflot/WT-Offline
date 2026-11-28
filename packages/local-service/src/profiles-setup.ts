@@ -2,7 +2,8 @@
  * Assemble the players' profiles with the rules they depend on, the same way for the local
  * service and for the save editor (save-cli.ts): static data from the dataset cache, the
  * save store with its format upgrades, and clan membership, research, and modification state
- * kept up to date and persisted on every read or write.
+ * and the free repair over time (repair/repair-over-time.ts) kept up to date and persisted on
+ * every read or write.
  */
 import type { AccountStore } from './accounts/account-store.ts';
 import type { ClanStore } from './clans/clan-store.ts';
@@ -11,6 +12,7 @@ import { reserveVehicles } from './game-data/datasets/reserve-vehicles.ts';
 import { shopBranches } from './game-data/datasets/shop-branches.ts';
 import { vehicleCatalogue, type CatalogueVehicle } from './game-data/datasets/vehicle-catalogue.ts';
 import { vehicleEquipment } from './game-data/datasets/vehicle-equipment.ts';
+import { vehicleRepair } from './game-data/datasets/vehicle-repair.ts';
 import type { GameFiles } from './game-data/game-files.ts';
 import { removeExpiredItems } from './items/item-expiry.ts';
 import { EquipmentCatalogue } from './modifications/equipment-catalogue.ts';
@@ -20,6 +22,8 @@ import { PlayerProfiles } from './profile/player-profiles.ts';
 import { profileUpgrades } from './profile/profile-upgrades.ts';
 import { serverTimeNow } from './profile/server-time.ts';
 import type { StartingContent } from './profile/starting-content.ts';
+import { repairVehiclesOverTime } from './repair/repair-over-time.ts';
+import { RepairRules } from './repair/repair-rules.ts';
 import { loadResearchRules, type ResearchRules } from './research/research-rules.ts';
 import { refreshResearchState } from './research/research-state.ts';
 import { SaveStore } from './saves/save-store.ts';
@@ -29,6 +33,7 @@ export interface ProfileServices {
   readonly profiles: PlayerProfiles;
   readonly research: ResearchRules;
   readonly equipment: EquipmentCatalogue;
+  readonly repair: RepairRules;
 }
 
 export interface ProfileSyncContext {
@@ -51,6 +56,7 @@ export function setUpProfiles(
   };
   const research = loadResearchRules(datasets, tuning.research, vehicles);
   const equipment = new EquipmentCatalogue(datasets.load(vehicleEquipment));
+  const repair = new RepairRules(datasets.load(vehicleRepair), research.techTree);
   const saves = new SaveStore(dataFolder, profileUpgrades(startingContent));
   const profiles = new PlayerProfiles(saves, gameFiles, startingContent, (profile, userId) => {
     const account = sync?.accounts.byUserId(userId);
@@ -58,7 +64,8 @@ export function setUpProfiles(
     refreshResearchState(profile, research);
     refreshModuleState(profile, equipment);
     removeExpiredItems(profile, serverTimeNow());
+    repairVehiclesOverTime(profile, repair, serverTimeNow());
     trimUserLogs(profile, tuning.limits.userLogsKept);
   });
-  return { profiles, research, equipment };
+  return { profiles, research, equipment, repair };
 }
