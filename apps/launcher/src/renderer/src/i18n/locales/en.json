@@ -10,7 +10,134 @@
   },
   "welcome": {
     "title": "Not installed yet",
-    "body": "Install the offline version from your own copy of War Thunder. Your original game is only read, never changed."
+    "body": "Install the offline version from your own War Thunder. By default it works on a copy; your original game is only read, never changed.",
+    "install": "Install"
+  },
+  "installed": {
+    "title": "The offline version is installed",
+    "launchLater": "Starting the game comes in the next version.",
+    "reinstall": "Install again"
+  },
+  "summary": {
+    "copy": "Game copy",
+    "data": "Data folder",
+    "version": "Game version",
+    "method": "Installed",
+    "methods": {
+      "copy": "as a copy in a new folder",
+      "in-place": "in the original folder"
+    },
+    "missing": "These features do not work with your game version:"
+  },
+  "folder": {
+    "none": "Not chosen",
+    "choose": "Choose folder",
+    "change": "Change"
+  },
+  "wizard": {
+    "steps": {
+      "source": "Game",
+      "method": "Method",
+      "data": "Data",
+      "check": "Check",
+      "installing": "Install"
+    },
+    "back": "Back",
+    "next": "Next",
+    "cancel": "Cancel",
+    "install": "Install"
+  },
+  "source": {
+    "title": "Choose your War Thunder folder",
+    "body": "The one holding aces.vromfs.bin and the win64 folder, such as the War Thunder folder in Steam.",
+    "notAGame": "This is not a War Thunder folder. Missing: {{files}}",
+    "versionVerified": "Game version {{version}}. The offline version is made for it.",
+    "versionUnverified": "Game version {{version}}. The offline version is made for {{verified}}, so some features may not work. The next steps check which.",
+    "versionUnknown": "unknown"
+  },
+  "method": {
+    "title": "How to install",
+    "copy": "Copy into a new folder (recommended)",
+    "copyBody": "The whole game is copied and the offline version goes into the copy. Your original stays as it is. Needs about {{size}}.",
+    "measuring": "(measuring)",
+    "targetTitle": "Choose a folder for the game copy",
+    "inPlace": "Install into this folder",
+    "inPlaceBody": "For a copy of the game you prepared yourself. Four files in {{path}} are replaced; the originals are kept in its wtoffline\\stock folder.",
+    "room": "{{free}} free on this drive.",
+    "noRoom": "Not enough room: {{needed}} needed, {{free}} free on this drive.",
+    "problem": {
+      "not_empty": "This folder already holds files. Choose an empty or a new folder.",
+      "overlaps_stock": "Choose a folder other than the original game folder, outside it and not containing it.",
+      "not_a_folder": "This is not a folder."
+    }
+  },
+  "steam": {
+    "title": "This folder is in a Steam library. Installing here:",
+    "risk1": "changes your online game client directly;",
+    "risk2": "can be undone when Steam verifies or updates the game;",
+    "risk3": "risks a ban if the online game is started with the changed files.",
+    "advice": "Copying into a new folder is the safer choice.",
+    "confirm": "I understand these risks and want to install here"
+  },
+  "data": {
+    "title": "Choose the data folder",
+    "body": "Saves, caches and logs of the offline version go here. Take this folder along to take your saves."
+  },
+  "check": {
+    "title": "Checking your game",
+    "running": "Checking that the offline version's changes fit your game. This takes a few seconds…",
+    "allFit": "All {{count}} changes fit your game.",
+    "essentialMissing": "Your game version lacks changes the offline version cannot run without, so it cannot be installed. Affected:",
+    "someMissing": "Some changes do not fit your game version. These features will not work:",
+    "details": "Which changes",
+    "accept": "Install without these features"
+  },
+  "progress": {
+    "title": "Installing",
+    "phase": {
+      "checking": "Checking the game files…",
+      "measuring": "Counting the files to copy…",
+      "copying": "Copying the game…",
+      "backing-up": "Keeping the original files…",
+      "recording": "Finishing…"
+    },
+    "copied": "{{done}} of {{total}} copied ({{doneFiles}} of {{totalFiles}} files)",
+    "cancel": "Cancel installation",
+    "cancelling": "Cancelling…"
+  },
+  "features": {
+    "A-离线启动": "Starting offline",
+    "A-与正版隔离": "Kept apart from the online game",
+    "A-不连 Gaijin": "No connection to Gaijin",
+    "A-新手流程": "Tutorials",
+    "B-机库与载具": "Hangar and vehicles",
+    "G-礼包商店": "Pack store",
+    "G-兑换码": "Redeem codes",
+    "G-市场": "Marketplace",
+    "G-Marketplace": "Marketplace",
+    "G-货币": "Currency purchases",
+    "G-高级账户": "Premium account",
+    "G-Premium Account": "Premium account",
+    "G-Store": "Store",
+    "G-加成道具": "Boosters",
+    "H-合同 / 赌注": "Battle contracts",
+    "H-补给箱": "Supply chests",
+    "H-物品回收与合成": "Recycling and crafting",
+    "H-兑换券": "Coupons",
+    "H-External inventory": "External inventory items",
+    "J-对局模式": "Battle modes",
+    "J-陆战 街机 / 历史": "Ground battles (arcade, realistic)",
+    "J-空战 街机 / 历史": "Air battles (arcade, realistic)",
+    "J-海战 街机 / 历史": "Naval battles (arcade, realistic)",
+    "J-附加子模式": "Extra modes (such as night battles)",
+    "K-AI 对手与队友": "AI opponents and teammates",
+    "K-出生点数 / 重生": "Spawn points and respawning",
+    "K-侦察": "Scouting and drones",
+    "K-击杀、助攻、占点计分": "Kill, assist and capture scoring",
+    "K-补充载具": "Extra vehicles",
+    "K-计分板": "Scoreboard",
+    "L-结算页": "Battle results",
+    "L-战斗奖章": "Battle awards"
   },
   "errors": {
     "internal_error": "Something went wrong inside the launcher.",

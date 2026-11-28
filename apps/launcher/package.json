@@ -1,5 +1,6 @@
 {
   "name": "@wto/launcher",
+  "productName": "WTOffline Launcher",
   "version": "0.1.0",
   "private": true,
   "description": "Installer and launcher of the War Thunder offline project.",

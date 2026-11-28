@@ -77,20 +77,231 @@ body {
 }
 
 .welcome {
-  max-width: 560px;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.welcome h2 {
-  margin: 0 0 8px;
+.welcome h2,
+.step h2 {
+  margin: 0;
   font-size: 20px;
 }
 
-.welcome p {
+.welcome p,
+.step p {
   margin: 0;
-  color: var(--text-muted);
   line-height: 1.6;
+}
+
+.muted {
+  color: var(--text-muted);
 }
 
 .error-text {
   color: var(--danger);
+  margin: 0;
+}
+
+/* Buttons */
+.button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 16px;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* Install wizard */
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.wizard-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.wizard-steps li {
+  counter-increment: step;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: var(--radius);
+}
+
+.wizard-steps li::before {
+  content: counter(step) '. ';
+}
+
+.wizard-steps li.current {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.wizard-steps li.done {
+  color: var(--text);
+}
+
+.wizard-body,
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wizard-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.folder-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.folder-path {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.folder-path-empty {
+  color: var(--text-muted);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.5;
+}
+
+.choice-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 26px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  line-height: 1.5;
+}
+
+.notice ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.notice-info {
+  background: var(--surface);
+}
+
+.notice-warning {
+  border-color: var(--accent);
+}
+
+.notice-error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.patch-details {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+
+.progress-busy {
+  width: 30%;
+  animation: progress-busy 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.summary dt {
+  color: var(--text-muted);
+}
+
+.summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
