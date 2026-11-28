@@ -69,7 +69,9 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
     setParam(ranks, 'min', integer(plan.minMrank));
     setParam(ranks, 'max', integer(plan.maxMrank));
   }
-  settings.blocks.push(customBotsBlock(plan));
+  // The 2.61.0.37 mission loader copies customRules at 0x126db82 and reads customBots
+  // from that block at 0x126f074.
+  ensureBlock(settings, 'customRules').blocks.push(customBotsBlock(plan));
   return settings;
 }
 
