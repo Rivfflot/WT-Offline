@@ -2,7 +2,7 @@
  * Assemble the players' profiles with the rules they depend on, the same way for the local
  * service and for the save editor (save-cli.ts): static data from the dataset cache, the
  * save store with its format upgrades, and clan membership, research, and modification state
- * and the free repair over time (repair/repair-over-time.ts) kept up to date and persisted on
+ * (with the modifications the mission support planes' presets need) and the free repair over time (repair/repair-over-time.ts) kept up to date and persisted on
  * every read or write.
  */
 import type { AccountStore } from './accounts/account-store.ts';
@@ -17,6 +17,8 @@ import type { GameFiles } from './game-data/game-files.ts';
 import { removeExpiredItems } from './items/item-expiry.ts';
 import { EquipmentCatalogue } from './modifications/equipment-catalogue.ts';
 import { refreshModuleState } from './modifications/module-state.ts';
+import { grantSupportPlaneModifications, supportPlaneModifications } from './modifications/support-plane-modifications.ts';
+import { battleSpawnRules } from './game-data/datasets/battle-spawn-rules.ts';
 import { trimUserLogs } from './profile/profile-trophies-log.ts';
 import { PlayerProfiles } from './profile/player-profiles.ts';
 import { profileUpgrades } from './profile/profile-upgrades.ts';
@@ -57,12 +59,14 @@ export function setUpProfiles(
   const research = loadResearchRules(datasets, tuning.research, vehicles);
   const equipment = new EquipmentCatalogue(datasets.load(vehicleEquipment));
   const repair = new RepairRules(datasets.load(vehicleRepair), research.techTree);
+  const supportPlaneGrants = supportPlaneModifications(datasets.load(battleSpawnRules), equipment);
   const saves = new SaveStore(dataFolder, profileUpgrades(startingContent));
   const profiles = new PlayerProfiles(saves, gameFiles, startingContent, (profile, userId) => {
     const account = sync?.accounts.byUserId(userId);
     if (account && sync) sync.clans.syncProfile(profile, account);
     refreshResearchState(profile, research);
     refreshModuleState(profile, equipment);
+    grantSupportPlaneModifications(profile, supportPlaneGrants);
     removeExpiredItems(profile, serverTimeNow());
     repairVehiclesOverTime(profile, repair, serverTimeNow());
     trimUserLogs(profile, tuning.limits.userLogsKept);
