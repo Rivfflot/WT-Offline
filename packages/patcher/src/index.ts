@@ -17,6 +17,7 @@ export { copyPlayerDecalCache, playerDecalCacheProblem } from './decals/player-d
 export { blockingFailures, ESSENTIAL_FEATURES } from './essential-features.ts';
 export { patchExecutable, type ExecutableResult } from './executable.ts';
 export { assertWritableCopy, GAME_FILES, isInSteamLibrary, type WritableCopyOptions } from './game-copy.ts';
+export { executableVersion, verifiedGameVersions } from './game-version.ts';
 export { rebuildGuiPack, type GuiPackResult } from './gui-pack.ts';
 export { loadGuiPatches, type GuiScriptEdit, type GuiScriptPatch } from './gui-patch-definition.ts';
 export { ENGINE_SETTINGS_PATH, EXTRA_STORE_BUNDLE_GUID_MAP, EXTRA_STORE_BUNDLE_GUIDS, rebuildMainPack, type MainPackResult } from './main-pack.ts';

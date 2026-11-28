@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FolderSizeSchema, GameFolderInspectionSchema, TargetFolderInspectionSchema } from '../schemas/install.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
 /**
@@ -18,6 +19,24 @@ export const ipcContract = {
       systemLocale: z.string(),
       userDataPath: z.string(),
     }),
+  },
+  'dialog:pickFolder': {
+    /** The dialog title, already translated by the window. */
+    input: z.object({ title: z.string().optional() }),
+    /** The chosen folder, or null when the player cancelled. */
+    output: z.object({ path: z.string().nullable() }),
+  },
+  'install:inspectGameFolder': {
+    input: z.object({ path: z.string().min(1) }),
+    output: GameFolderInspectionSchema,
+  },
+  'install:inspectTargetFolder': {
+    input: z.object({ path: z.string().min(1), stockPath: z.string().min(1) }),
+    output: TargetFolderInspectionSchema,
+  },
+  'install:measureFolder': {
+    input: z.object({ path: z.string().min(1) }),
+    output: FolderSizeSchema,
   },
   'settings:get': {
     input: z.void(),

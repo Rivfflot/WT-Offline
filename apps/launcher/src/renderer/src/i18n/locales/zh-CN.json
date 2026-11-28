@@ -15,6 +15,7 @@
   "errors": {
     "internal_error": "启动器内部出错了。",
     "settings_write_failed": "设置保存失败。",
+    "folder_unreadable": "无法读取文件夹：{{path}}",
     "unknown": "出错了。"
   }
 }

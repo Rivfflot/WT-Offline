@@ -14,6 +14,8 @@ export const APP_ERROR_CODES = [
   'internal_error',
   /** The launcher's own settings file could not be written. */
   'settings_write_failed',
+  /** A folder the player chose does not exist or cannot be read (params: path). */
+  'folder_unreadable',
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];

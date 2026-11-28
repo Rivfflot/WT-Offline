@@ -8,6 +8,10 @@
 export const IPC_CHANNEL_PREFIXES = [
   /** The launcher itself: version, folders. */
   'app:',
+  /** System dialogs (folder pickers). */
+  'dialog:',
+  /** Installing the offline version: looking at the chosen folders, copying, patching. */
+  'install:',
   /** The launcher's own settings. */
   'settings:',
 ] as const;

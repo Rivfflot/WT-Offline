@@ -15,6 +15,7 @@
   "errors": {
     "internal_error": "Something went wrong inside the launcher.",
     "settings_write_failed": "Could not save the settings.",
+    "folder_unreadable": "Cannot read the folder: {{path}}",
     "unknown": "Something went wrong."
   }
 }
