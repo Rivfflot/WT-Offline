@@ -21,6 +21,7 @@ import { ResearchEfficiency } from './research/research-efficiency.ts';
 import { battleStreaks } from './game-data/datasets/battle-streaks.ts';
 import { BattleStreaks } from './battle/battle-streaks.ts';
 import { BattleLiveLogs } from './battle/battle-live-log.ts';
+import { supportPlaneUnits } from './battle/battle-support-planes.ts';
 import { clanEconomy } from './game-data/datasets/clan-economy.ts';
 import { crewSkillData } from './game-data/datasets/crew-skills.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
@@ -113,6 +114,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   );
 
   const streaks = new BattleStreaks(streakDefinitions, vehicles, economy);
+  const supportPlanes = supportPlaneUnits(spawnRules);
 
   const router = new Router([
     webUi,
@@ -129,7 +131,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
       ...catalogues,
       clans: { store: clans, economy: squadronEconomy },
       cloudSettings,
-      battle: { sessions: battleSessions, economy, efficiency: new ResearchEfficiency(efficiencyData, research.techTree), streaks },
+      battle: { sessions: battleSessions, economy, efficiency: new ResearchEfficiency(efficiencyData, research.techTree), streaks, supportPlanes },
       notifyInventoryChanged,
     })),
     new DownloadableContentService(),
@@ -148,7 +150,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
         economy,
         notifyLaunch: (userId, payload) => matching?.notifyUser(userId, 'mrpc.generic_notify', payload),
       },
-      battleLive: { sessions: battleSessions, liveLogs: new BattleLiveLogs(tuning.limits.battleSessionsKept), streaks },
+      battleLive: { sessions: battleSessions, liveLogs: new BattleLiveLogs(tuning.limits.battleSessionsKept), streaks, supportPlanes },
     }),
     log,
     loadOrCreateCredentials(options.dataFolder),

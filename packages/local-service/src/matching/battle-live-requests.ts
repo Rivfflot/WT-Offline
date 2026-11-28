@@ -14,12 +14,15 @@
 import type { BattleLiveLogs } from '../battle/battle-live-log.ts';
 import type { BattleSessionStore } from '../battle/battle-session-store.ts';
 import type { BattleStreaks } from '../battle/battle-streaks.ts';
+import { withoutSupportPlanes } from '../battle/battle-support-planes.ts';
 import type { MatchingRequestHandler } from './matching-requests.ts';
 
 export interface BattleLiveDependencies {
   readonly sessions: BattleSessionStore;
   readonly liveLogs: BattleLiveLogs;
   readonly streaks: BattleStreaks;
+  /** Units whose lives and events earn no awards (battle-support-planes.ts). */
+  readonly supportPlanes: ReadonlySet<string>;
 }
 
 export function battleLiveRequests(deps: BattleLiveDependencies): Array<[string, MatchingRequestHandler]> {
@@ -32,8 +35,7 @@ export function battleLiveRequests(deps: BattleLiveDependencies): Array<[string,
     const log = deps.liveLogs.of(session.sessionId);
     if (!recordFact(log, p)) return { streaks: [] };
     const awarded = deps.streaks.evaluate({
-      events: log.events,
-      lives: log.lives,
+      ...withoutSupportPlanes({ events: log.events, lives: log.lives }, deps.supportPlanes),
       feed: log.feed,
       nuclearStrikes: log.nuclearStrikes,
       localPlayerId: int(p.localPlayerId, -1),

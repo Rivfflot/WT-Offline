@@ -9,6 +9,7 @@ import type { BattleSessionStore } from '../../battle/battle-session-store.ts';
 import { settleBattle, type BattleSettlementDeps } from '../../battle/battle-settlement.ts';
 import type { BattleEconomy } from '../../battle/battle-economy.ts';
 import type { BattleStreaks } from '../../battle/battle-streaks.ts';
+import { withoutSupportPlanes } from '../../battle/battle-support-planes.ts';
 import type { CrewSkillCatalogue } from '../../crew/crew-skill-rules.ts';
 import type { ItemCatalogue } from '../../items/item-catalogue.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
@@ -25,6 +26,8 @@ export interface BattleActionDependencies {
   readonly economy: BattleEconomy;
   readonly efficiency: ResearchEfficiency;
   readonly streaks: BattleStreaks;
+  /** Units whose lives and events are not settled (battle-support-planes.ts). */
+  readonly supportPlanes: ReadonlySet<string>;
 }
 
 export interface FinishBattleContext {
@@ -49,8 +52,9 @@ export function finishBattleAction(ctx: FinishBattleContext, battle: BattleActio
     repair: ctx.repair,
   };
   return (context) => withAccount(context, ctx.accounts, (account) => {
-    const report = context.payload && parseBattleReport(context.payload);
-    if (!report) return { kind: 'error', code: 'BAD_PARAMS' };
+    const parsed = context.payload && parseBattleReport(context.payload);
+    if (!parsed) return { kind: 'error', code: 'BAD_PARAMS' };
+    const report = withoutSupportPlanes(parsed, battle.supportPlanes);
     const session = battle.sessions.findForUser(report.sessionId, account.userId);
     if (!session) return { kind: 'error', code: 'BAD_PARAMS' };
     if (session.settled) {
