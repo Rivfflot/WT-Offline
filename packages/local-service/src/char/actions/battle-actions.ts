@@ -12,6 +12,7 @@ import type { CrewSkillCatalogue } from '../../crew/crew-skill-rules.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
 import { clientProfile } from '../../profile/client-profile.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
+import type { ResearchEfficiency } from '../../research/research-efficiency.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { withAccount } from './account-context.ts';
@@ -19,6 +20,7 @@ import { withAccount } from './account-context.ts';
 export interface BattleActionDependencies {
   readonly sessions: BattleSessionStore;
   readonly economy: BattleEconomy;
+  readonly efficiency: ResearchEfficiency;
 }
 
 export interface FinishBattleContext {
@@ -32,6 +34,7 @@ export interface FinishBattleContext {
 export function finishBattleAction(ctx: FinishBattleContext, battle: BattleActionDependencies): CharActionHandler {
   const settlementDeps: BattleSettlementDeps = {
     research: ctx.research,
+    efficiency: battle.efficiency,
     equipment: ctx.equipment,
     crew: ctx.crew,
     economy: battle.economy,

@@ -1,14 +1,26 @@
 /**
- * Post-battle Modification RP and Vehicle RP investment with overflow banking:
- * - Modification RP completes at most the vehicle's active `investMode` modification, sets
- *   `investModePrev = <completedMod>`, clears `investMode = ""`, and banks remaining RP into
- *   `hangar/<unit>/excessExp:i64` (unless all modifications on the vehicle are researched).
- * - Vehicle RP aggregates per `(country, branchType)` before investing, completes at most the
- *   active `currUnit` once, sets `prevUnit = <completedUnit>`, clears `currUnit = ""`, and
- *   banks remaining RP into `researchUnits.<country>.exp<Branch>:i64`.
+ * Invests a battle's Research Points (rules: research/research-efficiency.ts):
+ *
+ * - Modifications: each owned vehicle's RP, before research efficiency, goes to its own active
+ *   `investMode` modification (official wiki: "the total will be equal to the amount of vehicle
+ *   research points awarded (before research efficiency multipliers)"). A finished modification
+ *   becomes `investModePrev`, `investMode` is cleared and the rest is banked in
+ *   `hangar/<unit>/excessExp:i64` while the vehicle has modifications left to research.
+ * - Vehicles: each vehicle's RP plus the Vehicle Research Bonus, with the predecessor bonus or the
+ *   rank penalty against the branch's research target, goes to that branch (all vehicles of a
+ *   branch feed one pool, official wiki). The pool completes at most the current `currUnit`, which
+ *   then becomes `prevUnit` with `currUnit` cleared; the rest is banked in
+ *   `researchUnits.<country>.exp<Type>:i64`, and the stock client asks the player for the next
+ *   research (scripts/researches/researchActions.nut) and spends the banked RP on it
+ *   (cln_move_exp_to_unit). A branch without a research target banks the RP unchanged.
+ *
+ * Each vehicle's breakdown is returned in the shape of the `EULT_SESSION_RESULT`
+ * `container.researchPoints.unit` entries the stock debriefing explains RP with
+ * (gui.vromfs.bin scripts/debriefing/debriefingFull.nut rows ModsTotal, NewNationBonus, UnitTotal).
  */
 import type { BlkBlock } from '@wto/blk';
 import type { CrewSkillCatalogue } from '../crew/crew-skill-rules.ts';
+import type { EconomyDifficulty } from '../game-data/datasets/battle-economy.ts';
 import type { UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
 import { isResearchable, type EquipmentCatalogue } from '../modifications/equipment-catalogue.ts';
 import { pickDefaultResearchableModule } from '../modifications/module-state.ts';
@@ -18,6 +30,7 @@ import { crewForVehicleInCountry } from '../profile/profile-crews.ts';
 import { readRedirectedResearchDomain, type VehicleDomain } from '../profile/profile-dest-rp.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
 import { moduleResearchPoints, setModuleResearchPoints } from '../profile/profile-module-research.ts';
+import { researchBonusBattlesUsed, useResearchBonusBattle } from '../profile/profile-research-bonus.ts';
 import {
   branchExcessRp,
   finishedResearch,
@@ -35,86 +48,201 @@ import {
   setVehicleExcessRp,
   vehicleExcessRp,
 } from '../profile/profile-vehicle-state.ts';
+import type { ResearchEfficiency } from '../research/research-efficiency.ts';
 import { addResearchPoints } from '../research/research-progress.ts';
 import type { ResearchRules } from '../research/research-rules.ts';
 import { currentStatus, refreshResearchState } from '../research/research-state.ts';
+import type { TreeVehicle } from '../research/tech-tree.ts';
 import { VehicleStatus } from '../research/vehicle-status.ts';
 import type { EarnedRpItem } from './battle-result-log.ts';
-import type { BattleSession } from './battle-session-store.ts';
 
 export interface BattleRpDeps {
   readonly research: ResearchRules;
+  readonly efficiency: ResearchEfficiency;
   readonly equipment: EquipmentCatalogue;
   readonly crew: CrewSkillCatalogue;
 }
 
+/** A vehicle's Research Points of the battle, split as the debriefing shows them. */
 export interface VehicleRp {
   readonly vehicle: string;
-  readonly rp: number;
+  readonly noBonusExp: number;
+  readonly premAccExp: number;
+  readonly premModExp: number;
+  readonly skillBonusExp: number;
+  /** The sum of the four. */
+  readonly total: number;
 }
 
-/** Each vehicle's Research Points go both to its own modification research and to its branch's vehicle research. */
-export function collectEarnedBattleRp(
-  profile: BlkBlock,
-  earned: readonly VehicleRp[],
-  session: BattleSession,
-  deps: BattleRpDeps,
-): EarnedRpItem[] {
-  const rpItems: EarnedRpItem[] = [];
-  const owned = ownedVehicles(profile);
-  const branchTotals = new Map<string, { readonly country: string; readonly branchType: string; amount: number }>();
+export interface RpContext {
+  readonly country: string;
+  readonly requiredClass: UnitClass;
+  readonly difficulty: EconomyDifficulty;
+  readonly nowUnixSec: number;
+}
 
+/** One `container.researchPoints.unit` entry. */
+export interface ResearchPointsUnit {
+  readonly unit: string;
+  readonly noBonusExpTotal: number;
+  readonly premAccExpTotal: number;
+  readonly premModExpTotal: number;
+  readonly expSkillBonus: number;
+  readonly invModuleName?: string;
+  /** RP that reached the modification. */
+  invModuleExp: number;
+  /** RP for modifications (the vehicle's total when it is owned, else 0). */
+  readonly moduleTotal: number;
+  readonly newNationBonusPercent: number;
+  readonly newNationBonusExp: number;
+  readonly childBonusPercent: number;
+  readonly childBonusExp: number;
+  readonly rankDiffPenaltyPercent: number;
+  readonly rankDiffPenaltyExp: number;
+  invUnitName?: string;
+  /** RP that reached the researched vehicle. */
+  invUnitExp: number;
+  /** RP for vehicle research after bonuses and penalty. */
+  readonly unitTotal: number;
+}
+
+export interface BranchInvestment {
+  /** Unit type suffix of the research branch: Aircraft, Tank, Ship, Boat or Helicopter. */
+  readonly type: string;
+  /** The researched vehicle, or the vehicle finished last when the branch had no target. */
+  readonly unit: string;
+  readonly invested: number;
+  readonly total: number;
+}
+
+export interface BattleRpResult {
+  readonly units: readonly ResearchPointsUnit[];
+  readonly branches: readonly BranchInvestment[];
+  /** Entries of the session log's `rpEarned` list. */
+  readonly rpItems: readonly EarnedRpItem[];
+}
+
+interface BranchPool {
+  readonly country: string;
+  readonly type: string;
+  readonly target: TreeVehicle | undefined;
+  readonly members: ResearchPointsUnit[];
+  bonusBattle: boolean;
+}
+
+export function investBattleRp(profile: BlkBlock, earned: readonly VehicleRp[], ctx: RpContext, deps: BattleRpDeps): BattleRpResult {
   refreshResearchState(profile, deps.research);
-  for (const { vehicle, rp } of earned) {
-    if (rp <= 0) continue;
-    if (owned.has(vehicle)) {
-      const modItem = investModificationRp(profile, deps.equipment, vehicle, rp);
-      if (modItem) rpItems.push(modItem);
-      investAceCrewRp(profile, deps.crew, session.country, vehicle, rp);
+  const owned = ownedVehicles(profile);
+  const units: ResearchPointsUnit[] = [];
+  const rpItems: EarnedRpItem[] = [];
+  const pools = new Map<string, BranchPool>();
+
+  for (const rp of earned) {
+    if (rp.total <= 0) continue;
+    const isOwned = owned.has(rp.vehicle);
+    const module = isOwned ? investModificationRp(profile, deps.equipment, rp.vehicle, rp.total) : undefined;
+    if (module) rpItems.push(module);
+    if (isOwned) investAceCrewRp(profile, deps.crew, ctx.country, rp.vehicle, rp.total);
+
+    const branch = branchOf(profile, deps.research, rp.vehicle, ctx);
+    if (!branch) continue;
+    const key = `${branch.country}\0${branch.type}`;
+    let pool = pools.get(key);
+    if (!pool) {
+      pool = { ...branch, target: researchTargetOf(profile, deps.research, branch.country, branch.type), members: [], bonusBattle: false };
+      pools.set(key, pool);
     }
-    accumulateBranchRp(branchTotals, profile, deps.research, vehicle, session, rp);
+    const unit = vehicleResearchShare(rp, pool, profile, owned, ctx, deps);
+    units.push({
+      ...unit,
+      ...(module?.modification ? { invModuleName: module.modification } : {}),
+      invModuleExp: module?.rp ?? 0,
+      moduleTotal: isOwned ? rp.total : 0,
+    });
+    pool.members.push(units.at(-1)!);
   }
-  for (const entry of branchTotals.values()) {
-    const item = investIntoBranch(profile, deps.research, entry.country, entry.branchType, entry.amount);
-    if (item) rpItems.push(item);
+
+  const branches: BranchInvestment[] = [];
+  for (const pool of pools.values()) {
+    if (pool.bonusBattle) useResearchBonusBattle(profile, pool.country, pool.type, ctx.nowUnixSec);
+    const invested = investBranchPool(profile, deps.research, pool);
+    if (invested) {
+      rpItems.push(invested.item);
+      branches.push(invested.branch);
+    }
   }
-  return rpItems;
+  return { units, branches, rpItems };
 }
 
-function accumulateBranchRp(
-  branchTotals: Map<string, { readonly country: string; readonly branchType: string; amount: number }>,
+/** One vehicle's share of its branch pool: bonus, predecessor bonus or penalty against the target. */
+function vehicleResearchShare(
+  rp: VehicleRp,
+  pool: BranchPool,
+  profile: BlkBlock,
+  owned: ReadonlySet<string>,
+  ctx: RpContext,
+  deps: BattleRpDeps,
+): Omit<ResearchPointsUnit, 'invModuleExp' | 'moduleTotal' | 'invModuleName'> {
+  const base = {
+    unit: rp.vehicle,
+    noBonusExpTotal: rp.noBonusExp,
+    premAccExpTotal: rp.premAccExp,
+    premModExpTotal: rp.premModExp,
+    expSkillBonus: rp.skillBonusExp,
+    invUnitExp: 0,
+  };
+  const played = deps.research.techTree.vehicle(rp.vehicle);
+  const target = pool.target;
+  if (!target || !played) {
+    return {
+      ...base,
+      newNationBonusPercent: 0,
+      newNationBonusExp: 0,
+      childBonusPercent: 0,
+      childBonusExp: 0,
+      rankDiffPenaltyPercent: 0,
+      rankDiffPenaltyExp: 0,
+      unitTotal: rp.total,
+    };
+  }
+  let nationPercent = deps.efficiency.nationBonusPercent(target, owned);
+  if (nationPercent > 0 && !pool.bonusBattle
+    && researchBonusBattlesUsed(profile, pool.country, pool.type, ctx.nowUnixSec) >= deps.efficiency.dailyBonusBattles) {
+    nationPercent = 0;
+  }
+  // A battle without base RP does not use a bonus battle (news "Following the Roadmap: Vehicle Research Bonuses").
+  if (nationPercent > 0 && rp.noBonusExp > 0) pool.bonusBattle = true;
+  const nationExp = Math.round(rp.noBonusExp * nationPercent / 100);
+  const { childBonusPercent, rankDiffPenaltyPercent } = deps.efficiency.termsFor(played, target, ctx.difficulty);
+  const boosted = rp.total + nationExp;
+  const childBonusExp = Math.round(boosted * childBonusPercent / 100);
+  const rankDiffPenaltyExp = Math.round(boosted * rankDiffPenaltyPercent / 100);
+  return {
+    ...base,
+    newNationBonusPercent: nationExp > 0 ? nationPercent : 0,
+    newNationBonusExp: nationExp,
+    childBonusPercent,
+    childBonusExp,
+    rankDiffPenaltyPercent,
+    rankDiffPenaltyExp,
+    invUnitName: target.name,
+    unitTotal: Math.max(0, boosted + childBonusExp - rankDiffPenaltyExp),
+  };
+}
+
+function branchOf(
   profile: BlkBlock,
   research: ResearchRules,
-  playedVehicleName: string,
-  session: BattleSession,
-  amount: number,
-): void {
-  const played = research.techTree.vehicle(playedVehicleName);
-  if (played) {
-    const targetBranch = readRedirectedResearchDomain(profile, played.country, played.type);
-    addToBranchMap(branchTotals, played.country, targetBranch, amount);
-    return;
-  }
-  const fallbackBranch = resolveFallbackBranch(profile, session.country, session.requiredClass);
-  if (fallbackBranch) {
-    const targetBranch = readRedirectedResearchDomain(profile, session.country, fallbackBranch);
-    addToBranchMap(branchTotals, session.country, targetBranch, amount);
-  }
+  vehicle: string,
+  ctx: RpContext,
+): { country: string; type: string } | undefined {
+  const played = research.techTree.vehicle(vehicle);
+  if (played) return { country: played.country, type: readRedirectedResearchDomain(profile, played.country, played.type) };
+  const fallback = fallbackBranch(profile, ctx.country, ctx.requiredClass);
+  return { country: ctx.country, type: readRedirectedResearchDomain(profile, ctx.country, fallback) };
 }
 
-function addToBranchMap(
-  map: Map<string, { readonly country: string; readonly branchType: string; amount: number }>,
-  country: string,
-  branchType: string,
-  amount: number,
-): void {
-  const key = `${country}\0${branchType}`;
-  const existing = map.get(key);
-  if (existing) existing.amount += amount;
-  else map.set(key, { country, branchType, amount });
-}
-
-function resolveFallbackBranch(profile: BlkBlock, country: string, requiredClass: UnitClass): VehicleDomain | undefined {
+function fallbackBranch(profile: BlkBlock, country: string, requiredClass: UnitClass): VehicleDomain {
   const preferred: Readonly<Record<UnitClass, readonly VehicleDomain[]>> = {
     tank: ['Tank', 'Aircraft', 'Helicopter', 'Boat', 'Ship'],
     aircraft: ['Aircraft', 'Helicopter', 'Tank', 'Boat', 'Ship'],
@@ -122,7 +250,59 @@ function resolveFallbackBranch(profile: BlkBlock, country: string, requiredClass
     ship: ['Ship', 'Boat', 'Aircraft', 'Tank', 'Helicopter'],
   };
   return preferred[requiredClass].find((branch) => Boolean(researchTarget(profile, country, branch)))
-    ?? preferred[requiredClass][0];
+    ?? preferred[requiredClass][0]!;
+}
+
+function researchTargetOf(profile: BlkBlock, research: ResearchRules, country: string, type: string): TreeVehicle | undefined {
+  const name = researchTarget(profile, country, type);
+  const target = name ? research.techTree.vehicle(name) : undefined;
+  if (!target || target.researchPoints <= 0) return undefined;
+  return currentStatus(profile, research, target.name) === VehicleStatus.CAN_RESEARCH ? target : undefined;
+}
+
+function investBranchPool(
+  profile: BlkBlock,
+  research: ResearchRules,
+  pool: BranchPool,
+): { item: EarnedRpItem; branch: BranchInvestment } | undefined {
+  const amount = pool.members.reduce((sum, member) => sum + member.unitTotal, 0);
+  if (amount <= 0) return undefined;
+  const { country, type, target } = pool;
+  if (!target) {
+    if (!hasUnresearchedBranchVehicle(profile, research, country, type)) return undefined;
+    setBranchExcessRp(profile, country, type, branchExcessRp(profile, country, type) + amount);
+    const labelUnit = finishedResearch(profile, country, type);
+    if (!labelUnit) return undefined;
+    return { item: { unit: labelUnit, rp: 0, excessRp: amount }, branch: { type, unit: labelUnit, invested: 0, total: amount } };
+  }
+
+  const before = researchPointsOf(profile, target.name);
+  const invested = Math.min(amount, Math.max(0, target.researchPoints - before));
+  const remaining = amount - invested;
+  if (invested > 0) addResearchPoints(profile, target, invested);
+  let left = invested;
+  for (const member of pool.members) {
+    member.invUnitExp = Math.min(left, member.unitTotal);
+    left -= member.invUnitExp;
+  }
+
+  let bankedExcess = 0;
+  if (before + invested >= target.researchPoints) {
+    setResearchTarget(profile, country, type, '');
+    setFinishedResearch(profile, country, type, target.name);
+    if (hasUnresearchedBranchVehicle(profile, research, country, type)) {
+      if (remaining > 0) {
+        setBranchExcessRp(profile, country, type, branchExcessRp(profile, country, type) + remaining);
+        bankedExcess = remaining;
+      }
+    } else {
+      setBranchExcessRp(profile, country, type, 0);
+    }
+  }
+  return {
+    item: { unit: target.name, rp: invested, ...(bankedExcess > 0 ? { excessRp: bankedExcess } : {}) },
+    branch: { type, unit: target.name, invested, total: amount },
+  };
 }
 
 function investModificationRp(
@@ -172,48 +352,6 @@ function investModificationRp(
   return {
     unit: vehicleName,
     modification: targetName,
-    rp: invested,
-    ...(bankedExcess > 0 ? { excessRp: bankedExcess } : {}),
-  };
-}
-
-function investIntoBranch(
-  profile: BlkBlock,
-  research: ResearchRules,
-  country: string,
-  branchType: string,
-  amount: number,
-): EarnedRpItem | undefined {
-  if (amount <= 0) return undefined;
-  const targetName = researchTarget(profile, country, branchType);
-  const target = targetName ? research.techTree.vehicle(targetName) : undefined;
-  if (!target || target.researchPoints <= 0 || currentStatus(profile, research, target.name) !== VehicleStatus.CAN_RESEARCH) {
-    if (!hasUnresearchedBranchVehicle(profile, research, country, branchType)) return undefined;
-    setBranchExcessRp(profile, country, branchType, branchExcessRp(profile, country, branchType) + amount);
-    const labelUnit = finishedResearch(profile, country, branchType);
-    return labelUnit ? { unit: labelUnit, rp: 0, excessRp: amount } : undefined;
-  }
-
-  const before = researchPointsOf(profile, target.name);
-  const invested = Math.min(amount, Math.max(0, target.researchPoints - before));
-  const remaining = amount - invested;
-  if (invested > 0) addResearchPoints(profile, target, invested);
-
-  let bankedExcess = 0;
-  if (before + invested >= target.researchPoints) {
-    setResearchTarget(profile, country, branchType, '');
-    setFinishedResearch(profile, country, branchType, target.name);
-    if (hasUnresearchedBranchVehicle(profile, research, country, branchType)) {
-      if (remaining > 0) {
-        setBranchExcessRp(profile, country, branchType, branchExcessRp(profile, country, branchType) + remaining);
-        bankedExcess = remaining;
-      }
-    } else {
-      setBranchExcessRp(profile, country, branchType, 0);
-    }
-  }
-  return {
-    unit: target.name,
     rp: invested,
     ...(bankedExcess > 0 ? { excessRp: bankedExcess } : {}),
   };

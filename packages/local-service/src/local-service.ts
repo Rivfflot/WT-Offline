@@ -16,6 +16,8 @@ import { DecorShop } from './decor/decor-purchase.ts';
 import { DownloadableContentService } from './downloadable-content/downloadable-content-service.ts';
 import { battleEconomy } from './game-data/datasets/battle-economy.ts';
 import { battleSpawnRules } from './game-data/datasets/battle-spawn-rules.ts';
+import { researchEfficiency } from './game-data/datasets/research-efficiency.ts';
+import { ResearchEfficiency } from './research/research-efficiency.ts';
 import { clanEconomy } from './game-data/datasets/clan-economy.ts';
 import { crewSkillData } from './game-data/datasets/crew-skills.ts';
 import { DatasetCache } from './game-data/datasets/dataset-cache.ts';
@@ -83,6 +85,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
   const vehicles = datasets.load(vehicleCatalogue);
   const spawnRules = datasets.load(battleSpawnRules);
   const economyData = datasets.load(battleEconomy);
+  const efficiencyData = datasets.load(researchEfficiency);
   const decals = datasets.load(decalTextures);
   const labels = datasets.load(uiLabels);
   const { profiles, research, equipment } = setUpProfiles(options.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
@@ -121,7 +124,7 @@ export async function startLocalService(options: LocalServiceOptions): Promise<R
       ...catalogues,
       clans: { store: clans, economy: squadronEconomy },
       cloudSettings,
-      battle: { sessions: battleSessions, economy },
+      battle: { sessions: battleSessions, economy, efficiency: new ResearchEfficiency(efficiencyData, research.techTree) },
       notifyInventoryChanged,
     })),
     new DownloadableContentService(decals, options.gameFolder),

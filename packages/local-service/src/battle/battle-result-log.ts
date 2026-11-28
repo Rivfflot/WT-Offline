@@ -8,6 +8,7 @@ import { appendUserLog, EULT_SESSION_RESULT } from '../profile/profile-trophies-
 import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
 import type { DebriefingRow } from './battle-economy.ts';
 import type { BattleRewards, Bonuses } from './battle-rewards.ts';
+import type { ResearchPointsUnit } from './battle-rp-investment.ts';
 import type { BattleSession } from './battle-session-store.ts';
 
 export interface EarnedRpItem {
@@ -23,6 +24,7 @@ export interface BattleResultSummary {
   readonly weaponRefillSl: number;
   readonly usedSpares: Readonly<Record<string, number>>;
   readonly rpItems: readonly EarnedRpItem[];
+  readonly researchUnits: readonly ResearchPointsUnit[];
   readonly debriefing: BlkBlock;
 }
 
@@ -162,7 +164,41 @@ function buildContainerBlock(summary: BattleResultSummary): BlkBlock {
     return unit;
   });
   if (skillUnits.length > 0) container.blocks.push({ name: 'expSkillBonus', params: [], blocks: skillUnits });
+  if (summary.researchUnits.length > 0) {
+    container.blocks.push({ name: 'researchPoints', params: [], blocks: summary.researchUnits.map(researchPointsUnitBlock) });
+  }
   return container;
+}
+
+/**
+ * One `container.researchPoints.unit` entry, the RP breakdown the stock debriefing tooltips show
+ * (debriefingFull.nut ModsTotal / NewNationBonus / UnitTotal; the client sums the parts itself).
+ */
+function researchPointsUnitBlock(unit: ResearchPointsUnit): BlkBlock {
+  const block = emptyBlock('unit');
+  const int = (name: string, value: number): void => setParam(block, name, { type: 'int', value });
+  setParam(block, 'unit', { type: 'string', value: unit.unit });
+  int('noBonusExpTotal', unit.noBonusExpTotal);
+  int('premAccExpTotal', unit.premAccExpTotal);
+  int('premModExpTotal', unit.premModExpTotal);
+  int('expSkillBonus', unit.expSkillBonus);
+  if (unit.invModuleName) setParam(block, 'invModuleName', { type: 'string', value: unit.invModuleName });
+  int('invModuleExp', unit.invModuleExp);
+  if (unit.newNationBonusExp > 0) {
+    int('newNationBonusPercent', unit.newNationBonusPercent);
+    int('newNationBonusExp', unit.newNationBonusExp);
+  }
+  if (unit.childBonusExp > 0) {
+    int('childBonusPercent', unit.childBonusPercent);
+    int('childBonusExp', unit.childBonusExp);
+  }
+  if (unit.rankDiffPenaltyExp > 0) {
+    int('rankDiffPenaltyPercent', unit.rankDiffPenaltyPercent);
+    int('rankDiffPenaltyExp', unit.rankDiffPenaltyExp);
+  }
+  if (unit.invUnitName) setParam(block, 'invUnitName', { type: 'string', value: unit.invUnitName });
+  int('invUnitExp', unit.invUnitExp);
+  return block;
 }
 
 function writeAmounts(block: BlkBlock, wp: number, exp: number, bonuses: Bonuses): void {

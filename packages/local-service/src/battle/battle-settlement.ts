@@ -16,14 +16,15 @@ import { remainingPremiumDays } from '../profile/profile-entitlements.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
 import { ownsModification } from '../profile/profile-modifications.ts';
 import { addFreeResearchPoints } from '../profile/profile-research-points.ts';
-import { serverTimeNow } from '../profile/server-time.ts';
+import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
+import type { ResearchEfficiency } from '../research/research-efficiency.ts';
 import type { ResearchRules } from '../research/research-rules.ts';
-import { debriefingTable, type BranchInvestment, type ModuleInvestment } from './battle-debriefing.ts';
+import { debriefingTable } from './battle-debriefing.ts';
 import { economyDifficulty, type BattleEconomy } from './battle-economy.ts';
 import type { BattleReport } from './battle-report.ts';
-import { appendBattleResultLog, mergeEarnedRpItems, type EarnedRpItem } from './battle-result-log.ts';
-import { computeBattleRewards } from './battle-rewards.ts';
-import { collectEarnedBattleRp } from './battle-rp-investment.ts';
+import { appendBattleResultLog, mergeEarnedRpItems } from './battle-result-log.ts';
+import { computeBattleRewards, type VehicleRewards } from './battle-rewards.ts';
+import { investBattleRp, type VehicleRp } from './battle-rp-investment.ts';
 import type { BattleSession } from './battle-session-store.ts';
 
 /** Talisman modification name (scripts/airinfo.nut shopIsModificationEnabled(unit, "premExpMul")). */
@@ -31,6 +32,7 @@ const TALISMAN = 'premExpMul';
 
 export interface BattleSettlementDeps {
   readonly research: ResearchRules;
+  readonly efficiency: ResearchEfficiency;
   readonly equipment: EquipmentCatalogue;
   readonly crew: CrewSkillCatalogue;
   readonly economy: BattleEconomy;
@@ -38,10 +40,11 @@ export interface BattleSettlementDeps {
 
 export function settleBattle(profile: BlkBlock, report: BattleReport, session: BattleSession, deps: BattleSettlementDeps): void {
   const difficulty = economyDifficulty(session.difficulty);
+  const now = serverTimeNow();
   const rewards = computeBattleRewards(report, deps.economy, {
     difficulty,
     economicName: session.economicName,
-    premiumAccount: remainingPremiumDays(profile, serverTimeNow()) > 0,
+    premiumAccount: remainingPremiumDays(profile, now) > 0,
     hasTalisman: (vehicle) => deps.economy.isPremiumVehicle(vehicle) || ownsModification(profile, vehicle, TALISMAN),
   });
 
@@ -53,36 +56,34 @@ export function settleBattle(profile: BlkBlock, report: BattleReport, session: B
     if (crew && vehicle.expTotal > 0) addEarnedSkillPoints(crew, vehicle.expTotal * crewExpMul);
   }
   const weaponRefillSl = refillOwnedEquipment(profile, deps.equipment);
-  const rpItems = collectEarnedBattleRp(
-    profile,
-    rewards.vehicles.map((vehicle) => ({ vehicle: vehicle.vehicle, rp: vehicle.expTotal })),
-    session,
-    deps,
-  );
-  const debriefing = debriefingTable('wtoDebriefing', rewards, investmentsOf(rpItems, deps.research));
+  const research = investBattleRp(profile, rewards.vehicles.map(vehicleRpOf), {
+    country: session.country,
+    requiredClass: session.requiredClass,
+    difficulty,
+    nowUnixSec: serverTimeToUnixSeconds(now),
+  }, deps);
+  const debriefing = debriefingTable('wtoDebriefing', rewards, research);
   appendBattleResultLog(profile, session, {
     country: session.country.startsWith('country_') ? session.country : `country_${session.country}`,
     rewards,
     weaponRefillSl,
     usedSpares: report.usedSpares,
-    rpItems: mergeEarnedRpItems(rpItems),
+    rpItems: mergeEarnedRpItems(research.rpItems),
+    researchUnits: research.units,
     debriefing,
   });
 }
 
-function investmentsOf(items: readonly EarnedRpItem[], research: ResearchRules): { modules: ModuleInvestment[]; branches: BranchInvestment[] } {
-  const modules: ModuleInvestment[] = [];
-  const branches: BranchInvestment[] = [];
-  for (const item of items) {
-    if (item.rp <= 0) continue;
-    if (item.modification) {
-      modules.push({ vehicle: item.unit, module: item.modification, rp: item.rp });
-      continue;
-    }
-    const type = research.techTree.vehicle(item.unit)?.type;
-    if (type) branches.push({ type, unit: item.unit, rp: item.rp });
+function vehicleRpOf(vehicle: VehicleRewards): VehicleRp {
+  let noBonusExp = 0;
+  let premAccExp = 0;
+  let premModExp = 0;
+  for (const amounts of vehicle.rows.values()) {
+    noBonusExp += amounts.noBonusExp;
+    premAccExp += amounts.premAccExp;
+    premModExp += amounts.premModExp;
   }
-  return { modules, branches };
+  return { vehicle: vehicle.vehicle, noBonusExp, premAccExp, premModExp, skillBonusExp: vehicle.skillBonusExp, total: vehicle.expTotal };
 }
 
 function applyNetSilverLions(profile: BlkBlock, netDelta: number): void {

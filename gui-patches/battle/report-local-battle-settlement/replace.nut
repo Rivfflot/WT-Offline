@@ -52,12 +52,11 @@ function applyWtoSettledDebriefing(wtoBattle) {
     .findvalue(@(l) l?.wtoSessionId == wtoBattle.sessionId)
   if (sessionLog?.wtoDebriefing == null)
     return
-  ndbWrite(["wto", "settledExp"], sessionLog.wtoDebriefing)
+  ndbWrite(["wto", "settled"], { exp = sessionLog.wtoDebriefing, roomId = sessionLog.roomId })
   gatherDebriefingResult()
-  ndbDelete(["wto", "settledExp"])
+  ndbDelete(["wto", "settled"])
   let cur = getDebriefingResult()
   cur.isSucceed = sessionLog?.win ?? false
-  cur.roomUserlogs = [sessionLog].extend((cur?.roomUserlogs ?? []).filter(@(l) l?.type != EULT_SESSION_RESULT))
   let evObj = events.getEvent(wtoBattle?.modeName ?? "")
   if (evObj != null && cur.roomEvent == null)
     cur.roomEvent = {

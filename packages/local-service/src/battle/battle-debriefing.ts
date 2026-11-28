@@ -10,34 +10,19 @@
  *   investUnitName<Type>:t  expInvestUnit<Type>:i  expInvestUnitTotal<Type>:i
  * Vehicle only: expSkillBonus:i  investModuleName:t  expInvestModule:i  expInvestModuleTotal:i
  *   expInvestUnit:i  expInvestUnitTotal:i
+ * Invest<...> is what reached the researched modification / vehicle, Invest<...>Total all RP for
+ * modification / vehicle research (battle-rp-investment.ts).
  * (key names from the strings of 0x1053b70, 0xf86c10 and 0xf89f90).
  */
 import { emptyBlock, setParam, type BlkBlock } from '@wto/blk';
 import type { BattleRewards, RewardRow, RowRewards } from './battle-rewards.ts';
+import type { BattleRpResult } from './battle-rp-investment.ts';
 
 /** STATS_RESULT_* script constants, registered by aces.exe 0x17db810 (SUCCESS 1, FAIL 2). */
 const STATS_RESULT_SUCCESS = 1;
 const STATS_RESULT_FAIL = 2;
 
-export interface ModuleInvestment {
-  readonly vehicle: string;
-  readonly module: string;
-  readonly rp: number;
-}
-
-export interface BranchInvestment {
-  /** Unit type suffix of the research branch: Aircraft, Tank, Ship, Boat or Helicopter. */
-  readonly type: string;
-  readonly unit: string;
-  readonly rp: number;
-}
-
-export interface DebriefingInvestments {
-  readonly modules: readonly ModuleInvestment[];
-  readonly branches: readonly BranchInvestment[];
-}
-
-export function debriefingTable(name: string, rewards: BattleRewards, investments: DebriefingInvestments): BlkBlock {
+export function debriefingTable(name: string, rewards: BattleRewards, research: BattleRpResult): BlkBlock {
   const root = emptyBlock(name);
   const rootRows = new Map<RewardRow, RowRewards>();
   for (const vehicle of rewards.vehicles) {
@@ -55,10 +40,10 @@ export function debriefingTable(name: string, rewards: BattleRewards, investment
   setParam(root, 'expFree', { type: 'int', value: rewards.expFree });
   setParam(root, 'expSkillBonusTotal', { type: 'int', value: rewards.vehicles.reduce((sum, v) => sum + v.skillBonusExp, 0) });
   setParam(root, 'expSkillBonusLevel', { type: 'int', value: rewards.skillBonusLevel });
-  for (const branch of investments.branches) {
+  for (const branch of research.branches) {
     setParam(root, `investUnitName${branch.type}`, { type: 'string', value: branch.unit });
-    setParam(root, `expInvestUnit${branch.type}`, { type: 'int', value: branch.rp });
-    setParam(root, `expInvestUnitTotal${branch.type}`, { type: 'int', value: branch.rp });
+    setParam(root, `expInvestUnit${branch.type}`, { type: 'int', value: branch.invested });
+    setParam(root, `expInvestUnitTotal${branch.type}`, { type: 'int', value: branch.total });
   }
 
   const aircrafts = emptyBlock('aircrafts');
@@ -69,12 +54,13 @@ export function debriefingTable(name: string, rewards: BattleRewards, investment
     writeRows(block, vehicle.rows, vehicle.wpTotal, vehicle.expTotal);
     setParam(block, 'expSkillBonus', { type: 'int', value: vehicle.skillBonusExp });
     setParam(block, 'expSkillBonusTotal', { type: 'int', value: vehicle.skillBonusExp });
-    const module = investments.modules.find((m) => m.vehicle === vehicle.vehicle);
-    if (module) setParam(block, 'investModuleName', { type: 'string', value: module.module });
-    setParam(block, 'expInvestModule', { type: 'int', value: module?.rp ?? 0 });
-    setParam(block, 'expInvestModuleTotal', { type: 'int', value: module?.rp ?? 0 });
-    setParam(block, 'expInvestUnit', { type: 'int', value: vehicle.expTotal });
-    setParam(block, 'expInvestUnitTotal', { type: 'int', value: vehicle.expTotal });
+    // expInvestModule < expInvestModuleTotal marks the modification as finished (debriefingFull.nut expModuleCapped).
+    const unit = research.units.find((entry) => entry.unit === vehicle.vehicle);
+    setParam(block, 'investModuleName', { type: 'string', value: unit?.invModuleName ?? '' });
+    setParam(block, 'expInvestModule', { type: 'int', value: unit?.invModuleExp ?? 0 });
+    setParam(block, 'expInvestModuleTotal', { type: 'int', value: unit?.moduleTotal ?? 0 });
+    setParam(block, 'expInvestUnit', { type: 'int', value: unit?.invUnitExp ?? 0 });
+    setParam(block, 'expInvestUnitTotal', { type: 'int', value: unit?.unitTotal ?? 0 });
     aircrafts.blocks.push(block);
   }
   root.blocks.push(aircrafts);
