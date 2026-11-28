@@ -1,9 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Let BotSystem::changeUnit spawn the AI players' vehicles on a LocalMP host (0x11b2c3a: the g_multiplayer
+// null guard becomes a jump to the Unit::changeAircraft call at 0x11b314e).
+// Why the exe: the build drops the dedicated server's script spawn permission, so with a multiplayer
+// session the function only logs "spawn denied by scripts"; non-host sessions already return at its start.
+// Without it: no AI vehicle ever spawns in a LocalMP battle.
+// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/allow-local-host-bot-spawns",
-  "title": "允许本地多人主机模式下 BotSystem 为双方 AI 槽位刷出载具",
+  "title": "Let BotSystem spawn AI vehicles on a LocalMP host",
   "features": [
-    "L-AI出车"
+    "K-AI 对手与队友"
   ],
   "requires": [],
   "verified_on": [

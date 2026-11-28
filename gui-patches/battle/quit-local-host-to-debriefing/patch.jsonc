@@ -1,11 +1,15 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// In a LocalMP random battle show the normal quit confirmation (crews left, early leave) instead of the
+// custom-room host warning, and quit to the debriefing on confirm (flightmenu.nut).
+// Why the client: the flight menu tests is_mplayer_host before GM_DOMINATION, and the native
+// leave_mp_session (0x17909a0) returns at once on a host.
+// Without it: Esc -> Return to hangar shows the host warning and cannot leave the battle.
+// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/quit-local-host-to-debriefing",
-  "title": "局内菜单在本地多人主机模式下显示常规随机战退局提示并直接进入战后结算",
+  "title": "Quit a LocalMP battle from the flight menu to the debriefing",
   "file": "scripts/flightmenu/flightmenu.nut",
   "features": [
-    "K-战局任务加载",
-    "M-战后结算"
+    "L-结算页"
   ],
   "verified_on": [
     "2.61.0.37"

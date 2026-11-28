@@ -1,10 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Mark the economic state ready on a LocalMP host and re-check the spawn bases, so the respawn screen opens.
+// Why the client: misloadingstate.nut waits for on_update_es_from_host, which only the battle server's sync
+// packet raises; a LocalMP host sends no such packet to itself.
+// Without it: the battle stays on "Waiting for the server..." and the crew list never appears.
+// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/ready-local-host-respawn",
-  "title": "本地多人主机模式下自动置位战局经济与出生点就绪状态以打开乘员组重生面板",
+  "title": "Open the respawn screen on a LocalMP host",
   "file": "scripts/respawn/misloadingstate.nut",
   "features": [
-    "K-战局任务加载"
+    "K-出生点数 / 重生"
   ],
   "verified_on": [
     "2.61.0.37"

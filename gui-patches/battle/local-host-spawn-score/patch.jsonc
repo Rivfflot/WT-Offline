@@ -1,10 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Register the host callbacks get_max_spawn_score and get_unit_spawn_score that the client scripts lack, and
+// keep the mission's persistent spawn costs (customSpawnScore/persistent_costs) from being scaled by weapons.
+// Why the client: on a dedicated server these callbacks are server scripts; a LocalMP host has none.
+// Without it: spawn points are always 0 in modes with spawn scores (ground realistic and others).
+// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/local-host-spawn-score",
-  "title": "Register missing LocalMP host spawn-point callbacks and preserve persistent costs",
+  "title": "Register the LocalMP host's spawn score callbacks",
   "file": "scripts/respawn/respawnstate.nut",
   "features": [
-    "K-战局任务加载"
+    "K-出生点数 / 重生"
   ],
   "verified_on": [
     "2.61.0.37"

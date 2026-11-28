@@ -1,9 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Let the LocalMP host's player spawn in versus modes (GM_DOMINATION and others): the UnitRespawnRequest
+// (0xf02f) branch of Unit::onEvent takes the spawn path at 0x1044f03 for every game mode (0x1044ecc jb -> jmp).
+// Why the exe: the client keeps the spawn path only for GM_SINGLE_MISSION and GM_DYNAMIC; the versus modes'
+// branch belongs to the dedicated server, which the build drops, and nothing outside the function decides it.
+// Without it: after the "To Battle!" countdown the player falls back to vehicle selection.
+// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/allow-local-host-player-respawn",
-  "title": "允许本地多人主机模式下人类玩家在对战模式（GM_DOMINATION 等）中正常刷出载具参战",
+  "title": "Let the LocalMP host's player spawn in versus modes",
   "features": [
-    "K-战局任务加载"
+    "K-出生点数 / 重生"
   ],
   "requires": [],
   "verified_on": [

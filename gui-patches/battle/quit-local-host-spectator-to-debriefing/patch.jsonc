@@ -1,11 +1,14 @@
-// Battle patch pending review in the LocalMP rework; its comment is rewritten when the review concludes.
+// Leave a LocalMP battle from the respawn or spectator screen to the debriefing (quitMission in starthud.nut).
+// Why the client: quitMission calls leave_mp_session for every multiplayer session, and the native
+// leave_mp_session (0x17909a0) returns at once on a host.
+// Without it: "Return to hangar" on the respawn or spectator screen does nothing.
+// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/quit-local-host-spectator-to-debriefing",
-  "title": "重生与观战界面在本地多人主机模式下退出任务时直接进入战后结算",
+  "title": "Quit a LocalMP battle from the respawn screen to the debriefing",
   "file": "scripts/hud/starthud.nut",
   "features": [
-    "K-战局任务加载",
-    "M-战后结算"
+    "L-结算页"
   ],
   "verified_on": [
     "2.61.0.37"
