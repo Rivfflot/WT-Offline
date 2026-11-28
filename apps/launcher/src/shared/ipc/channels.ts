@@ -1,0 +1,16 @@
+/**
+ * Prefixes of the IPC channels the window may use. The preload forwards only these.
+ *
+ * Dependency-free: the preload runs sandboxed and cannot load packages.
+ */
+
+/** Prefixes of renderer → main invoke channels. */
+export const IPC_CHANNEL_PREFIXES = [
+  /** The launcher itself: version, folders. */
+  'app:',
+  /** The launcher's own settings. */
+  'settings:',
+] as const;
+
+/** Prefix of main → renderer event channels. */
+export const IPC_EVENT_PREFIX = 'event:';

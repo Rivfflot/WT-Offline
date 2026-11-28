@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --text: #1d1f21;
+  --text-muted: #5c6166;
+  --border: #d9dbdd;
+  --accent: #b5541c;
+  --danger: #b3261e;
+  --radius: 8px;
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', system-ui, sans-serif;
+  font-size: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191b;
+    --surface: #212427;
+    --text: #e8e9ea;
+    --text-muted: #a2a7ac;
+    --border: #363a3e;
+    --accent: #e0864c;
+    --danger: #f2a49e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  padding: 24px 20px;
+}
+
+.language-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.language-menu select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+}
+
+.welcome {
+  max-width: 560px;
+}
+
+.welcome h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.welcome p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.error-text {
+  color: var(--danger);
+}

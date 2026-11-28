@@ -12,6 +12,7 @@ aces*.exe
 # Build output and unpacked game scripts
 /build/
 /out/
+/apps/launcher/out/
 **/dist/
 **/unpacked/
 
