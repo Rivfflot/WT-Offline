@@ -11,7 +11,7 @@
  *
  * Only committed files go into a pack: the script refuses when patches/ has uncommitted changes or
  * untracked files, so a version record is released only after it was committed (it is committed
- * once the build was played in the game, docs/architecture.md 5.2). --min-app-version defaults to
+ * once the build was played in the game, packages/patcher/src/version-record.ts). --min-app-version defaults to
  * the launcher version in apps/launcher/package.json, the oldest launcher whose patch engine is
  * known to read this pack.
  *
