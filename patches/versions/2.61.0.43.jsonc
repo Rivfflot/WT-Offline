@@ -1,0 +1,539 @@
+// Patch check results for this game build; written by scripts/record-game-version.ts.
+{
+  "game_version": "2.61.0.43",
+  "executable_sha256": "c775ad0b4f42c73656117ef780f185cf3397c48cace9650582df13aafe32da15",
+  "gui_pack_sha256": "7b6231153acd3730c2814c0aab642fc28bc0b753ec81c351660ab361b6ba6e75",
+  "exe_patches": {
+    "battle/allow-local-host-bot-spawns": {
+      "variant": "2.61.0.37",
+      "rva": "0x11b70da"
+    },
+    "battle/allow-local-host-player-respawn": {
+      "variant": "2.61.0.37",
+      "rva": "0x10492ec"
+    },
+    "battle/allow-local-host-ucav-launch": {
+      "variant": "2.61.0.37",
+      "rva": "0x1021123"
+    },
+    "battle/count-bots-as-active-players": {
+      "variant": "2.61.0.37",
+      "rva": "0x11be018"
+    },
+    "isolation/never-load-battleye": {
+      "variant": "2.61.0.37",
+      "rva": "0x30d151c"
+    },
+    "isolation/never-upload-crash-reports": {
+      "variant": "2.61.0.37",
+      "rva": "0x41000ca"
+    },
+    "isolation/registry-key": {
+      "variant": "2.61.0.37",
+      "rva": "0x7a45d02"
+    },
+    "isolation/user-data-folder-name": {
+      "variant": "2.61.0.37",
+      "rva": "0x778a51b"
+    },
+    "online/accept-local-tls-certificate": {
+      "variant": "2.61.0.37",
+      "rva": "0x5650a62"
+    },
+    "online/matching-server-public-key": {
+      "variant": "2.61.0.37",
+      "rva": "0x734d980"
+    },
+    "online/network-hook-library": {
+      "variant": "2.61.0.37",
+      "rva": "0x7a57140"
+    },
+    "startup/skip-resource-archive-signature-check": {
+      "variant": "2.61.0.37",
+      "rva": "0x407e1c0"
+    }
+  },
+  "gui_patches": {
+    "battle/append-extra-battle-slots": {
+      "variant": "2.61.0.37"
+    },
+    "battle/force-extra-slot-weapons": {
+      "variant": "2.61.0.37"
+    },
+    "battle/launch-local-battle-from-queue": {
+      "variant": "2.61.0.37"
+    },
+    "battle/lineup-br-for-submodes": {
+      "variant": "2.61.0.37"
+    },
+    "battle/local-host-spawn-score": {
+      "variant": "2.61.0.37"
+    },
+    "battle/match-settled-battle-room-logs": {
+      "variant": "2.61.0.37"
+    },
+    "battle/pass-spawn-modifications-blk": {
+      "variant": "2.61.0.37"
+    },
+    "battle/quit-local-host-spectator-to-debriefing": {
+      "variant": "2.61.0.37"
+    },
+    "battle/quit-local-host-to-debriefing": {
+      "variant": "2.61.0.37"
+    },
+    "battle/ready-local-host-respawn": {
+      "variant": "2.61.0.37"
+    },
+    "battle/record-local-battle-awards": {
+      "variant": "2.61.0.37"
+    },
+    "battle/report-local-battle-settlement": {
+      "variant": "2.61.0.37"
+    },
+    "battle/scoreboard-team-country-flags": {
+      "variant": "2.61.0.37"
+    },
+    "battle/stabilize-respawn-countdown-button": {
+      "variant": "2.61.0.37"
+    },
+    "battle/use-settled-debriefing-stats": {
+      "variant": "2.61.0.37"
+    },
+    "inventory/local-content-public-key": {
+      "variant": "2.61.0.37"
+    },
+    "inventory/show-coupon-redemption-reward": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/bypass-external-sso-for-local-urls": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/collect-entitlement-purchase-rewards": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/defer-explicit-browser-update-to-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/free-offline-payment-method": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/localize-vehicle-pack-titles": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/open-entitlement-purchase-receipts": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/present-saved-entitlement-grants": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/refresh-profile-after-browser-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/refresh-profile-after-currency-shop-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/refresh-profile-after-premium-shop-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/render-retired-entitlement-log": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/resume-purchase-receipts-after-price-update": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/return-entitlement-reward-handler": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/show-direct-entitlement-gift-icons": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/show-direct-entitlement-gifts": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/show-entitlement-purchase-rewards": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/use-entitlement-receipt-for-native-payment": {
+      "variant": "2.61.0.37"
+    },
+    "tutorials/immediate-save-skip-tutorial": {
+      "variant": "2.61.0.37"
+    }
+  },
+  "native_modules": {
+    "local_mp_core": {
+      "disabled_slots_mask": "2.61.0.37",
+      "do_respawn_player": "2.61.0.37",
+      "get_player_country": "2.61.0.37",
+      "sq_local_country": "2.61.0.37",
+      "refl_dtor": "2.61.0.37",
+      "aircraft_change_result": "2.61.0.37",
+      "set_player_gui_state": "2.61.0.37",
+      "get_unit_by_eid": "2.61.0.37",
+      "set_owning_mplayer": "2.61.0.37",
+      "iground_on_dead": "2.61.0.37",
+      "datablock_get_str": "2.61.0.37",
+      "datablock_set_from": "2.61.0.37",
+      "mp_construct_local": "2.61.0.37",
+      "gui_state_update": "2.61.0.37",
+      "app_econ_state": "2.61.0.37",
+      "mplayer_matching": "2.61.0.37",
+      "unit_change_aircraft": "2.61.0.37",
+      "unit_type": "2.61.0.37",
+      "unit_info_name": "2.61.0.37",
+      "unit_mplayer": "2.61.0.37",
+      "refl_stdmem": "2.61.0.37",
+      "mission_settings_load": "2.61.0.37",
+      "mission_custom_bots": "2.61.0.37",
+      "scoreboard_rows": "2.61.0.37",
+      "mplayer_unit_eid": "2.61.0.37"
+    },
+    "local_mp_actions": {
+      "mp_init_chat": "2.61.0.37",
+      "mp_chat": "2.61.0.37",
+      "bot_system_setup": "2.61.0.37",
+      "mp_team_countries": "2.61.0.37"
+    },
+    "local_mp_awards": {
+      "add_score_message": "2.61.0.37",
+      "score_msg_blk_ctor": "2.61.0.37",
+      "score_msg_blk_set_str": "2.61.0.37",
+      "score_msg_blk_to_owned": "2.61.0.37",
+      "score_msg_blk_set_int": "2.61.0.37",
+      "score_msg_hud_queue": "2.61.0.37",
+      "score_msg_blk_dtor": "2.61.0.37",
+      "score_msg_exp_class": "2.61.0.37",
+      "game_save_data": "2.61.0.37"
+    },
+    "local_mp_scores": {
+      "datablock_get_real": "2.61.0.37",
+      "mission_score_params": "2.61.0.37"
+    },
+    "local_mp_kills": {
+      "mplayer_add_score": "2.61.0.37",
+      "mplayer_score": "2.61.0.37",
+      "mplayer_stat_sync": "2.61.0.37",
+      "net_mark_dirty": "2.61.0.37",
+      "on_unit_dead_once": "2.61.0.37",
+      "unit_severe": "2.61.0.37",
+      "ground_death_flags": "2.61.0.37",
+      "ground_bailout": "2.61.0.37",
+      "ground_offenders": "2.61.0.37",
+      "iground_award_assists": "2.61.0.37",
+      "offender_fields": "2.61.0.37",
+      "stat_kills": "2.61.0.37",
+      "stat_ground_kills": "2.61.0.37",
+      "stat_human_kills": "2.61.0.37",
+      "stat_naval_kills": "2.61.0.37",
+      "stat_team_kills": "2.61.0.37",
+      "stat_ai_kills": "2.61.0.37",
+      "stat_ai_ground_kills": "2.61.0.37",
+      "stat_ai_naval_kills": "2.61.0.37",
+      "stat_assists": "2.61.0.37",
+      "stat_deaths": "2.61.0.37",
+      "stat_capture_zone": "2.61.0.37",
+      "stat_score": "2.61.0.37",
+      "stat_award_damage": "2.61.0.37",
+      "stat_air_severe": "2.61.0.37",
+      "stat_ship_severe": "2.61.0.37"
+    },
+    "local_mp_events": {
+      "dispatch_assist": "2.61.0.37",
+      "caller_capture_zone": "2.61.0.37",
+      "caller_hit_crit": "2.61.0.37",
+      "caller_severe_damage": "2.61.0.37",
+      "caller_naval_damage": "2.61.0.37",
+      "offender_assist": "2.61.0.37"
+    },
+    "local_mp_players": {
+      "mplayer_init_matching": "2.61.0.37",
+      "is_slot_ready_at_host": "2.61.0.37",
+      "mplayer_gui_state": "2.61.0.37",
+      "mplayer_clear_before_lobby": "2.61.0.37",
+      "mplayer_used_spares": "2.61.0.37",
+      "mission_allies_country": "2.61.0.37",
+      "mission_axis_country": "2.61.0.37",
+      "mission_arcade_country": "2.61.0.37"
+    },
+    "local_mp_loadout": {
+      "sem_change_aircraft_send": "2.61.0.37",
+      "refl_ctor": "2.61.0.37",
+      "datablock_dtor": "2.61.0.37",
+      "bullet_vec_assign": "2.61.0.37",
+      "get_decals_blk": "2.61.0.37",
+      "get_attachables_blk": "2.61.0.37",
+      "str_hash_fnv1": "2.61.0.37",
+      "namemap_add_name_id": "2.61.0.37",
+      "crew_skills_init": "2.61.0.37",
+      "refl_objects": "2.61.0.37",
+      "refl_names": "2.61.0.37",
+      "refl_flags": "2.61.0.37",
+      "refl_targeting": "2.61.0.37",
+      "refl_vertical_targeting": "2.61.0.37",
+      "refl_bomb_fuse": "2.61.0.37",
+      "respawn_spawn": "2.61.0.37",
+      "unit_spawn_state": "2.61.0.37",
+      "change_req_slot": "2.61.0.37",
+      "econ_clear": "2.61.0.37",
+      "change_req_bullets": "2.61.0.37",
+      "unit_crew_skills": "2.61.0.37"
+    },
+    "local_mp_nuke": {
+      "shell_launch": "2.61.0.37",
+      "shell_instant_win": "2.61.0.37",
+      "shell_explode": "2.61.0.37",
+      "cta_logic_action": "2.61.0.37",
+      "mission_vars_data": "2.61.0.37",
+      "mission_vars_walk": "2.61.0.37",
+      "mission_vars_step": "2.61.0.37",
+      "mission_vars_value": "2.61.0.37"
+    },
+    "local_mp_support": {
+      "set_controlled_unit": "2.61.0.37",
+      "mplayer_update": "2.61.0.37",
+      "mplayer_support_unit": "2.61.0.37"
+    }
+  },
+  "native_values": {
+    "add_score_message": "0x18a0260",
+    "aircraft_change_result": "0xec04c0",
+    "aircraft_change_result.econ_change_req": "0xf578",
+    "app_econ_state": "0x15642d7",
+    "app_econ_state.econ_holder": "0x3f0",
+    "app_econ_state.econ_state": "0x9a8",
+    "bot_system_setup": "0x11b3890",
+    "bullet_vec_assign": "0x4f1610",
+    "caller_capture_zone": "0x3db060",
+    "caller_capture_zone.call": "0x357290",
+    "caller_hit_crit": "0xffc99a",
+    "caller_hit_crit.call": "0x35bba0",
+    "caller_naval_damage": "0xd083da",
+    "caller_naval_damage.call": "0x35a570",
+    "caller_severe_damage": "0xe594ea",
+    "caller_severe_damage.call": "0x35c290",
+    "change_req_bullets": "0x2dd3df",
+    "change_req_bullets.bullets_begin": "0xf608",
+    "change_req_bullets.bullets_end": "0xf610",
+    "change_req_slot": "0xec0687",
+    "change_req_slot.slot_id": "0xf65c",
+    "crew_skills_init": "0x1036550",
+    "cta_logic_action": "0x11c08a0",
+    "datablock_dtor": "0x309de20",
+    "datablock_get_real": "0x544f8c0",
+    "datablock_get_str": "0x309e7c0",
+    "datablock_set_from": "0x309d5d0",
+    "datablock_set_from.dagmem_alloc": "0x6c0007c",
+    "disabled_slots_mask": "0x6bd4e0",
+    "disabled_slots_mask.app": "0x7bb7788",
+    "disabled_slots_mask.local_mplayer": "0x7b8d7f0",
+    "disabled_slots_mask.mplayer_broken_slots": "0x4d0",
+    "disabled_slots_mask.multiplayer": "0x7b8fce0",
+    "dispatch_assist": "0x35be30",
+    "do_respawn_player": "0xc6fa40",
+    "do_respawn_player.app_score_rules": "0x3e0",
+    "do_respawn_player.hero": "0x7bb9778",
+    "econ_clear": "0x2dd280",
+    "game_save_data": "0x428009",
+    "game_save_data.game_save_data": "0x7c00cf8",
+    "get_attachables_blk": "0x2e0870",
+    "get_decals_blk": "0x2df920",
+    "get_player_country": "0x127b9f0",
+    "get_player_country.mp_is_local_mp": "0x61",
+    "get_player_country.player_count": "0x7b8d810",
+    "get_player_country.player_table": "0x7b8d800",
+    "get_unit_by_eid": "0x110fdf0",
+    "ground_bailout": "0x427c51",
+    "ground_bailout.bailout_dead": "0x3888",
+    "ground_death_flags": "0x427680",
+    "ground_death_flags.already_dead": "0x2101",
+    "ground_death_flags.dead_silent": "0x1c19",
+    "ground_offenders": "0x427c9d",
+    "ground_offenders.killer": "0x19e8",
+    "ground_offenders.killer_pid": "0x1a08",
+    "ground_offenders.killer_uid": "0x1a40",
+    "ground_offenders.offender_size": "0x160",
+    "ground_offenders.offenders": "0x17c0",
+    "ground_offenders.offenders_count": "0x17d0",
+    "ground_offenders.unit_type": "0x8c",
+    "gui_state_update": "0x15641b0",
+    "iground_award_assists": "0x465730",
+    "iground_award_assists.choose_offender": "0x498",
+    "iground_on_dead": "0x4275f0",
+    "is_slot_ready_at_host": "0x17a8430",
+    "mission_allies_country": "0x127bb40",
+    "mission_allies_country.allies_country": "0xd0",
+    "mission_arcade_country": "0x127baca",
+    "mission_arcade_country.arcade_country": "0x1d0",
+    "mission_axis_country": "0x127bb58",
+    "mission_axis_country.axis_country": "0xc8",
+    "mission_custom_bots": "0x12735cd",
+    "mission_custom_bots.custom_bots": "0x718",
+    "mission_score_params": "0x1271da2",
+    "mission_score_params.custom_score_params": "0x6d8",
+    "mission_settings_load": "0x1269de0",
+    "mission_vars_data": "0x11c0996",
+    "mission_vars_data.data": "0x40",
+    "mission_vars_step": "0x11c1620",
+    "mission_vars_step.name": "-0x8",
+    "mission_vars_step.stride": "0x20",
+    "mission_vars_value": "0x11c1646",
+    "mission_vars_value.value": "0x8",
+    "mission_vars_walk": "0x11c15f0",
+    "mission_vars_walk.count": "0x50",
+    "mission_vars_walk.entry_bias": "0x8",
+    "mp_chat": "0x5be022",
+    "mp_chat.mp_chat": "0x1f0",
+    "mp_construct_local": "0x5be250",
+    "mp_construct_local.mp_chat_host": "0xf8",
+    "mp_construct_local.mp_is_host": "0x60",
+    "mp_init_chat": "0x5bdf90",
+    "mp_team_countries": "0x11b423f",
+    "mp_team_countries.team1_countries": "0x150",
+    "mp_team_countries.team2_countries": "0x170",
+    "mplayer_add_score": "0x59fbd0",
+    "mplayer_clear_before_lobby": "0x599f80",
+    "mplayer_gui_state": "0x1564411",
+    "mplayer_gui_state.gui_state": "0x640",
+    "mplayer_init_matching": "0x59ef60",
+    "mplayer_matching": "0x59f25f",
+    "mplayer_matching.match_team": "0x4",
+    "mplayer_matching.mp_team": "0x228",
+    "mplayer_matching.mp_user_id": "0xb8",
+    "mplayer_score": "0x59fc0d",
+    "mplayer_score.score": "0x8f8",
+    "mplayer_stat_sync": "0x59fef8",
+    "mplayer_stat_sync.dirty": "0xa10",
+    "mplayer_stat_sync.payload": "0xa30",
+    "mplayer_support_unit": "0x59e33c",
+    "mplayer_support_unit.eid": "0xb58",
+    "mplayer_support_unit.unit": "0xb50",
+    "mplayer_unit_eid": "0x129723b",
+    "mplayer_unit_eid.controlled_eid": "0x880",
+    "mplayer_unit_eid.unit_eid": "0x850",
+    "mplayer_update": "0x59db70",
+    "mplayer_used_spares": "0x59aa02",
+    "mplayer_used_spares.used_spares": "0x520",
+    "namemap_add_name_id": "0xed4b0",
+    "net_mark_dirty": "0x310d460",
+    "offender_assist": "0x465a86",
+    "offender_assist.assist_sent": "0x148",
+    "offender_fields": "0x465a22",
+    "offender_fields.army": "0x1c",
+    "offender_fields.pid": "0x20",
+    "offender_fields.uid": "0x58",
+    "offender_fields.unit_army": "0x1010",
+    "on_unit_dead_once": "0xe5ec00",
+    "on_unit_dead_once.skip_kill": "0x3058",
+    "refl_bomb_fuse": "0xff57a3",
+    "refl_bomb_fuse.bomb_fuse": "0xe4",
+    "refl_ctor": "0xcd0890",
+    "refl_dtor": "0x549120",
+    "refl_flags": "0xff56fa",
+    "refl_flags.flags": "0xd0",
+    "refl_names": "0x5491a2",
+    "refl_names.custom_skin": "0x68",
+    "refl_names.skin": "0x60",
+    "refl_names.unit": "0x50",
+    "refl_names.weapon": "0x58",
+    "refl_objects": "0x549145",
+    "refl_objects.attachables": "0x90",
+    "refl_objects.bullets": "0x190",
+    "refl_objects.custom_preset": "0xb0",
+    "refl_objects.decals": "0x70",
+    "refl_objects.disabled_mods": "0x140",
+    "refl_objects.enabled_mods": "0xf0",
+    "refl_stdmem": "0x5491ab",
+    "refl_stdmem.stdmem": "0x8031c18",
+    "refl_targeting": "0xff572e",
+    "refl_targeting.gun_convergence": "0xdc",
+    "refl_vertical_targeting": "0xff576e",
+    "refl_vertical_targeting.vertical_targeting": "0xe0",
+    "respawn_spawn": "0xc6feba",
+    "respawn_spawn.resp_base_id": "0xbd8",
+    "respawn_spawn.spawn_delay_a": "0xbf4",
+    "respawn_spawn.spawn_pos_x": "0xbfc",
+    "respawn_spawn.spawn_pos_y": "0xc00",
+    "respawn_spawn.spawn_pos_z": "0xc04",
+    "score_msg_blk_ctor": "0x18a131c",
+    "score_msg_blk_ctor.call": "0x309d3c0",
+    "score_msg_blk_dtor": "0x18a1810",
+    "score_msg_blk_dtor.call": "0x309de20",
+    "score_msg_blk_set_int": "0x18a13e8",
+    "score_msg_blk_set_int.call": "0x309f4f0",
+    "score_msg_blk_set_str": "0x18a13b4",
+    "score_msg_blk_set_str.call": "0x309ed10",
+    "score_msg_blk_to_owned": "0x18a13cf",
+    "score_msg_blk_to_owned.call": "0x30a3c80",
+    "score_msg_exp_class": "0x18a1499",
+    "score_msg_exp_class.exp_class": "0x38",
+    "score_msg_exp_class.unit_info": "0x1020",
+    "score_msg_hud_queue": "0x18a17bb",
+    "score_msg_hud_queue.call": "0x1809c90",
+    "score_msg_hud_queue.queue": "0xb18",
+    "scoreboard_rows": "0x1297030",
+    "sem_change_aircraft_send": "0xccf4f0",
+    "set_controlled_unit": "0x599370",
+    "set_owning_mplayer": "0xfd2440",
+    "set_owning_mplayer.mp_pid": "0x8",
+    "set_player_gui_state": "0x1564310",
+    "shell_explode": "0xbeb630",
+    "shell_instant_win": "0x14378fd",
+    "shell_instant_win.instant_win": "0x70",
+    "shell_instant_win.record": "0x18",
+    "shell_launch": "0x1436210",
+    "sq_local_country": "0x17a4660",
+    "sq_local_country.mission_settings": "0x7bc13b8",
+    "stat_ai_ground_kills": "0x11235fe",
+    "stat_ai_ground_kills.field": "0x9e6",
+    "stat_ai_kills": "0x11235e7",
+    "stat_ai_kills.field": "0x9e4",
+    "stat_ai_naval_kills": "0x1123615",
+    "stat_ai_naval_kills.field": "0x9e8",
+    "stat_air_severe": "0x1297adc",
+    "stat_air_severe.field": "0xa06",
+    "stat_assists": "0x112362c",
+    "stat_assists.field": "0x9ec",
+    "stat_award_damage": "0x11236ab",
+    "stat_award_damage.field": "0xa00",
+    "stat_capture_zone": "0x112365a",
+    "stat_capture_zone.field": "0x9ee",
+    "stat_deaths": "0x1123643",
+    "stat_deaths.field": "0x9dc",
+    "stat_ground_kills": "0x112358b",
+    "stat_ground_kills.field": "0x9de",
+    "stat_human_kills": "0x11235a2",
+    "stat_human_kills.field": "0x9e0",
+    "stat_kills": "0x1123574",
+    "stat_kills.field": "0x9d8",
+    "stat_naval_kills": "0x11235b9",
+    "stat_naval_kills.field": "0x9e2",
+    "stat_score": "0x1123687",
+    "stat_score.fallback": "0x2d8",
+    "stat_score.score": "0x8f8",
+    "stat_ship_severe": "0x1297b08",
+    "stat_ship_severe.field": "0xa08",
+    "stat_team_kills": "0x11235d0",
+    "stat_team_kills.field": "0x9da",
+    "str_hash_fnv1": "0x21b670",
+    "unit_change_aircraft": "0xff5380",
+    "unit_crew_skills": "0x485a40",
+    "unit_crew_skills.crew_skills": "0x10a8",
+    "unit_info_name": "0xff5605",
+    "unit_info_name.info_name": "0x10",
+    "unit_info_name.unit_info": "0x1020",
+    "unit_mplayer": "0xfd2748",
+    "unit_mplayer.unit_mplayer": "0xf98",
+    "unit_severe": "0xe5ecc7",
+    "unit_severe.severe_idx": "0x6b0",
+    "unit_severe.severe_pid": "0x6d0",
+    "unit_severe.severe_uid": "0x708",
+    "unit_spawn_state": "0x1049411",
+    "unit_spawn_state.resp_base_id": "0xbd8",
+    "unit_spawn_state.spawn_delay_a": "0xbf4",
+    "unit_spawn_state.spawn_delay_b": "0xbf8",
+    "unit_spawn_state.unit_mplayer": "0xf98",
+    "unit_type": "0xff556f",
+    "unit_type.unit_type": "0x8c"
+  },
+  "unavailable": {}
+}

@@ -18,12 +18,12 @@ WTOffline 是《战争雷霆》（War Thunder）Windows 客户端的单机离线
 
 | 项目 | 说明 |
 |---|---|
-| 目标客户端 | Windows x64，Steam 版 `2.61.0.37` |
+| 目标客户端 | Windows x64，Steam 版。已核对的版本见 `patches/versions/` |
 | 本地服务器 | 可用。当前通过命令行启动 |
 | 游戏副本构建 | 可用。命令行脚本与启动器共用同一套构建代码 |
 | 启动器 | 安装向导（选择原版目录、补丁兼容性检查、复制、备份）可用；从启动器启动服务器和游戏仍在开发 |
 
-其他客户端版本没有验证过。补丁和 native 模块按特征码、字符串引用和从代码中读出的值定位，小版本更新后通常仍能命中，但没有核对记录（`patches/versions/`）的版本不保证功能正确。
+`patches/versions/` 中每份核对记录对应一个检查通过并在游戏中验证过的客户端版本。补丁和 native 模块按特征码、字符串引用和从代码中读出的值定位，不依赖固定地址，小版本更新后通常仍能命中，但没有核对记录的版本不保证功能正确。
 
 ## 功能
 
@@ -98,7 +98,7 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 
 ### 本地对局
 
-客户端在排队时只会以客户端身份连接远程对战服务器，2.61.0.37 的客户端程序中也不包含服务端的对局逻辑。本项目的做法是：
+客户端在排队时只会以客户端身份连接远程对战服务器，客户端程序中也不包含服务端的对局逻辑。本项目的做法是：
 
 1. 本地服务器的匹配服务在排队后下发开局通知，内容是完整的任务配置，包括地图、AI 阵容和出生规则。
 2. 界面脚本补丁收到通知后，在游戏进程内以 LocalMP 主机身份开局。
@@ -160,7 +160,7 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 - Node.js 24 或更高版本
 - Visual Studio 或 Build Tools，含 x64 C++ 工具，用于构建 `wto_ws.dll`
 - Python 3.12 或更高版本，仅补丁检查工具需要
-- 一份 `2.61.0.37` 原版客户端
+- 一份原版客户端，版本最好有核对记录（`patches/versions/`）
 
 ### 安装依赖并运行启动器
 
@@ -276,12 +276,12 @@ The repository contains source code and patch definitions only. It does not cont
 
 | Component | Status |
 |---|---|
-| Target client | Windows x64, Steam `2.61.0.37` |
+| Target client | Windows x64, Steam. Checked versions are listed in `patches/versions/` |
 | Local server | Working. Currently started from the command line |
 | Game copy build | Working. The command-line script and the launcher share the same build code |
 | Launcher | The install wizard (select the original folder, check patch compatibility, copy, back up) works. Starting the server and the game from the launcher is in development |
 
-Other client versions have not been verified. Patches and native modules are located by signatures, string references and values read from the code, so they usually still match after a minor update, but correct behavior is not guaranteed for a version without a check record (`patches/versions/`).
+Each check record in `patches/versions/` stands for a client version that passed the checks and was verified in game. Patches and native modules are located by signatures, string references and values read from the code rather than fixed addresses, so they usually still match after a minor update, but correct behavior is not guaranteed for a version without a check record.
 
 ## Features
 
@@ -356,7 +356,7 @@ Static data such as vehicles, tech trees, prices, and reward factors is extracte
 
 ### Local battles
 
-When queueing, the client only ever connects to a remote battle server as a client, and the `2.61.0.37` executable does not contain the server-side battle logic. This project works around that as follows:
+When queueing, the client only ever connects to a remote battle server as a client, and the client executable does not contain the server-side battle logic. This project works around that as follows:
 
 1. After the player queues, the local matching service sends a battle start notification carrying the full mission configuration, including the map, AI lineups, and spawn rules.
 2. A UI script patch receives the notification and starts the battle in the game process as a LocalMP host.
@@ -418,7 +418,7 @@ To override defaults, create `tuning/<same file name>.jsonc` in the data folder 
 - Node.js 24 or newer
 - Visual Studio or Build Tools with the x64 C++ tools, to build `wto_ws.dll`
 - Python 3.12 or newer, only for the patch check tools
-- A stock `2.61.0.37` client
+- A stock client, preferably a version with a check record (`patches/versions/`)
 
 ### Install dependencies and run the launcher
 
