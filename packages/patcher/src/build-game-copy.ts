@@ -84,10 +84,16 @@ export function buildGameCopy(inputs: GameCopyInputs): GameCopyBuild {
   const executable = patchExecutable(inputs.stock.executable, folders.exe);
   const stockImage = new PeImage(inputs.stock.executable);
   const native = resolveNativeModules(stockImage, loadNativeModules(folders.native));
-  const { pack: charPack, ...charReport } = rebuildCharPack(inputs.stock.charPack, endpoint, { placeholderDecals: inputs.placeholderDecals });
+  const guiPack = rebuildGuiPack(inputs.stock.guiPack, endpoint, folders.gui);
+  const appliedGuiPatches = guiPack.applied.map((item) => item.patch.id);
+  const localRegistration = appliedGuiPatches.includes('registration/open-local-page') &&
+    appliedGuiPatches.includes('registration/keep-local-page-embedded');
+  const { pack: charPack, ...charReport } = rebuildCharPack(inputs.stock.charPack, endpoint, {
+    placeholderDecals: inputs.placeholderDecals,
+    localRegistration,
+  });
   const bundles = offlinePackBundleGuids(inputs.stock.charPack, inputs.multiVehiclePackIds);
   const mainPack = rebuildMainPack(inputs.stock.mainPack, endpoint, bundles);
-  const guiPack = rebuildGuiPack(inputs.stock.guiPack, endpoint, folders.gui);
 
   const executableFolder = dirname(GAME_FILES.executable);
   const hookSettings = networkHookSettings(endpoint, stockImage, native.values);
@@ -105,7 +111,7 @@ export function buildGameCopy(inputs: GameCopyInputs): GameCopyBuild {
     files,
     endpoint,
     exePatches: { applied: executable.plan.writes.map((write) => ({ patchId: write.patchId, rva: write.rva })), failures: executable.plan.failures },
-    guiPatches: { applied: guiPack.applied.map((item) => item.patch.id), failures: guiPack.failures },
+    guiPatches: { applied: appliedGuiPatches, failures: guiPack.failures },
     nativeModules: { available: [...native.available.keys()], failures: native.failures },
     blocking: blockingFailures(failures),
     charPack: charReport,

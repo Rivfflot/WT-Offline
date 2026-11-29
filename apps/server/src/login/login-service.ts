@@ -50,7 +50,10 @@ export class LoginService implements Service {
     if (!login) return yuplayAnswer('LOGINERROR', {}, 'sign-in: empty login');
 
     const result = this.#accounts.signIn(login, password);
-    if (result.kind === 'wrong-password') return yuplayAnswer('LOGINERROR', {}, `sign-in ${login}: wrong password`);
+    if (result.kind !== 'signed-in') {
+      const problem = result.kind === 'unknown-login' ? 'account not registered' : 'wrong password';
+      return yuplayAnswer('LOGINERROR', {}, `sign-in ${login}: ${problem}`);
+    }
 
     const { account } = result;
     const credentials = issueCredentials(account);
@@ -67,7 +70,7 @@ export class LoginService implements Service {
       nickorig: account.nick,
       nicksfx: '',
       meta: {},
-    }, `sign-in ${login} -> user ${account.userId}${result.registered ? ' (new account)' : ''}`);
+    }, `sign-in ${login} -> user ${account.userId}`);
   }
 }
 

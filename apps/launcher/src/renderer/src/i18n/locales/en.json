@@ -520,6 +520,7 @@
   },
   "features": {
     "A-Offline startup": "Offline startup",
+    "A-Local accounts": "Local accounts",
     "A-Isolation from the official game": "Isolation from the official game",
     "A-No Gaijin connections": "Gaijin connections blocked",
     "A-Tutorials": "Tutorial",

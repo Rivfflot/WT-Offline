@@ -30,7 +30,8 @@ const zh = {
   failed: '无法注册本地账号。',
 };
 
-const chinese = navigator.language.toLowerCase().startsWith('zh');
+const language = new URLSearchParams(location.search).get('skin_lang') || navigator.language;
+const chinese = language.toLowerCase().startsWith('zh');
 const text = chinese ? zh : en;
 document.documentElement.lang = chinese ? 'zh-CN' : 'en';
 document.title = text.title;

@@ -27,6 +27,7 @@ export interface CharPackResult {
 export interface CharPackOptions {
   /** Store the placeholder decal index (false when the player's own web cache is copied). */
   readonly placeholderDecals: boolean;
+  readonly localRegistration: boolean;
 }
 
 export function rebuildCharPack(stockPack: Uint8Array, endpoint: LocalEndpoint, options: CharPackOptions): CharPackResult {
@@ -35,7 +36,7 @@ export function rebuildCharPack(stockPack: Uint8Array, endpoint: LocalEndpoint, 
   let revealedVehicles = 0;
   const decals = options.placeholderDecals ? offlineDecalIndex(readPackBlk(stockPack, DECALS_CONFIG_PATH)) : undefined;
   const pack = editPackBlks(stockPack, [
-    { path: NETWORK_CONFIG_PATH, edit: (root) => { network = redirectNetworkConfig(root, endpoint); } },
+    { path: NETWORK_CONFIG_PATH, edit: (root) => { network = redirectNetworkConfig(root, endpoint, options.localRegistration); } },
     { path: GAME_SETTINGS_PATH, edit: (root) => { features = enableFeaturesForEveryone(root, OFFLINE_FEATURES); } },
     { path: SHOP_PATH, edit: (root) => { revealedVehicles = revealHiddenVehicles(root); } },
   ], decals?.files ?? []);

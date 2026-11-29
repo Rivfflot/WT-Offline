@@ -520,6 +520,7 @@
   },
   "features": {
     "A-Offline startup": "离线启动",
+    "A-Local accounts": "本地账号",
     "A-Isolation from the official game": "与正版隔离",
     "A-No Gaijin connections": "阻断 Gaijin 连接",
     "A-Tutorials": "新手教程",

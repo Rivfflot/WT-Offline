@@ -1,0 +1,32 @@
+// Close registration without refreshing account entitlements or retrying in the system browser.
+{
+  "id": "registration/keep-local-page-embedded",
+  "title": "Keep local registration inside the game window",
+  "features": [
+    "A-Local accounts"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/onlineshop/browserwnd.nut",
+      "edits": [
+        {
+          "find": "find-frame.nut",
+          "replace": "replace-frame.nut"
+        },
+        {
+          "find": "find-close.nut",
+          "replace": "replace-close.nut"
+        },
+        {
+          "find": "find-external.nut",
+          "replace": "replace-external.nut"
+        },
+        {
+          "find": "find-crash.nut",
+          "replace": "replace-crash.nut"
+        }
+      ]
+    }
+  ]
+}

@@ -18,19 +18,22 @@ export interface NetworkRedirectReport {
   readonly addresses: readonly AddressChange[];
 }
 
-export function redirectNetworkConfig(root: BlkBlock, endpoint: LocalEndpoint): NetworkRedirectReport {
+export function redirectNetworkConfig(root: BlkBlock, endpoint: LocalEndpoint, localRegistration: boolean): NetworkRedirectReport {
   const addresses = redirectAddresses(root, endpoint);
   const environments = root.blocks.filter((block) => findParam(block, 'charServer'));
-  for (const environment of environments) configureEnvironment(environment, endpoint);
+  for (const environment of environments) configureEnvironment(environment, endpoint, localRegistration);
   return { environments: environments.map((block) => block.name), addresses };
 }
 
-function configureEnvironment(environment: BlkBlock, endpoint: LocalEndpoint): void {
+function configureEnvironment(environment: BlkBlock, endpoint: LocalEndpoint, localRegistration: boolean): void {
   setParam(environment, 'enableSslCertCheck', { type: 'bool', value: false });
   // The local store page. The stock value carries URL tags; here only
   // auto_local, so scripts/onlineShop/url.nut adds ?skin_lang=<game language> and opens it in
   // the built-in browser. No auto_login: that goes through Gaijin's login.gaijin.net.
   setParam(environment, 'webstoreURL', { type: 'string', value: `auto_local http://${endpoint.host}:${endpoint.port}/store` });
+  if (localRegistration) {
+    setParam(environment, 'signUpURL', { type: 'string', value: `auto_local http://${endpoint.host}:${endpoint.port}/register` });
+  }
   const login = ensureBlock(environment, 'yuplay');
   for (const [key, value] of loginOverrides(endpoint)) setParam(login, key, { type: 'string', value });
 }
