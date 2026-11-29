@@ -5,6 +5,7 @@
   },
   "nav": {
     "home": "首页",
+    "saves": "存档",
     "copies": "副本",
     "settings": "设置",
     "about": "关于"
@@ -251,6 +252,40 @@
     "N": "设置、操控与模组",
     "O": "多人社交"
   },
+  "saves": {
+    "sections": {
+      "list": "全部存档",
+      "overview": "概览",
+      "battles": "战绩",
+      "vehicles": "载具与研发"
+    },
+    "create": "新建存档",
+    "login": "登录账号",
+    "nick": "昵称",
+    "password": "密码",
+    "confirmPassword": "确认密码",
+    "passwordMismatch": "两次输入的密码不一致。",
+    "readOnly": "游戏或本地服务器正在运行，存档为只读。",
+    "noCopy": "选择游戏副本后即可管理该副本的存档。",
+    "empty": "此副本没有本地存档。",
+    "loading": "正在读取存档",
+    "silverLions": "银狮",
+    "goldenEagles": "金鹰",
+    "gjnCents": "GJN",
+    "freeRp": "通用研发点",
+    "vehicles": "载具",
+    "battles": "已记录对局",
+    "lastBattle": "上次对局",
+    "premiumDays": "高级账户剩余天数",
+    "apply": "保存更改",
+    "saved": "更改已保存。",
+    "noBattles": "此存档没有对局记录。",
+    "win": "胜利",
+    "loss": "失败",
+    "battleRewards": "{{sl}} 银狮 · {{rp}} 研发点",
+    "owned": "已拥有载具",
+    "research": "研发进度"
+  },
   "settings": {
     "sections": {
       "general": "常规",
@@ -363,6 +398,13 @@
     "internal_error": "启动器内部错误。",
     "logs_folder_open_failed": "无法打开启动器日志文件夹。",
     "diagnostics_export_failed": "无法保存诊断信息。",
+    "save_not_found": "找不到所选存档。",
+    "save_read_only": "游戏或本地服务器运行期间存档为只读。",
+    "save_operation_failed": "存档操作失败。请查看启动器日志。",
+    "save_login_invalid": "登录账号不能包含空格。",
+    "save_login_exists": "该登录账号已注册。",
+    "save_password_invalid": "请输入密码。",
+    "save_nick_invalid": "请输入最多 16 个字符的昵称。",
     "copy_not_found": "所选副本已不可用。",
     "copies_write_failed": "无法保存副本记录。",
     "copy_location_in_use": "副本位置或数据目录与已有副本重叠。",

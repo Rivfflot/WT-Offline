@@ -14,6 +14,8 @@ export const IPC_CHANNEL_PREFIXES = [
   'install:',
   /** Listing and managing installed copies. */
   'copies:',
+  /** Local account and save management. */
+  'saves:',
   /** Starting and stopping the active copy. */
   'launch:',
   /** The launcher's own settings. */

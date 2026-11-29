@@ -15,6 +15,7 @@ import {
 } from '../schemas/install.ts';
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
+import { CurrencyEditsSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema } from '../schemas/saves.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
 /**
@@ -126,6 +127,26 @@ export const ipcContract = {
   'copies:cancelMaintenance': {
     input: z.void(),
     output: z.void(),
+  },
+  'saves:list': {
+    input: z.object({ copyId: CopyIdSchema }),
+    output: SaveListSchema,
+  },
+  'saves:details': {
+    input: SaveKeysSchema,
+    output: SaveDetailsSchema,
+  },
+  'saves:setCurrent': {
+    input: SaveKeysSchema,
+    output: SaveListSchema,
+  },
+  'saves:create': {
+    input: SaveRegistrationSchema,
+    output: SaveListSchema,
+  },
+  'saves:editCurrencies': {
+    input: SaveKeysSchema.extend({ values: CurrencyEditsSchema }),
+    output: SaveDetailsSchema,
   },
   'launch:getState': {
     input: z.void(),

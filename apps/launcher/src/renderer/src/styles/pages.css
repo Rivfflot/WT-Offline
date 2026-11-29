@@ -303,6 +303,10 @@
   margin-top: 10px;
 }
 
+.saves-list {
+  margin-top: 12px;
+}
+
 /* ===== About ===== */
 .about-head {
   display: flex;

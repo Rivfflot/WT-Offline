@@ -134,6 +134,7 @@ export const InstallRecordSchema = z.object({
   unavailablePatches: z.array(UnavailablePatchSchema),
   installedAt: z.string(),
   lastCheckedAt: z.string().optional(),
+  currentSaveId: z.string().regex(/^\d+$/).optional(),
   /** Relative paths read from the installation source during the last copy or update. */
   sourceFiles: z.array(z.string().min(1)).optional(),
 });

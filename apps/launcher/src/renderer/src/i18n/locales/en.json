@@ -5,6 +5,7 @@
   },
   "nav": {
     "home": "Home",
+    "saves": "Saves",
     "copies": "Copies",
     "settings": "Settings",
     "about": "About"
@@ -251,6 +252,40 @@
     "N": "Settings, controls and mods",
     "O": "Multiplayer social features"
   },
+  "saves": {
+    "sections": {
+      "list": "All saves",
+      "overview": "Overview",
+      "battles": "Battle history",
+      "vehicles": "Vehicles and research"
+    },
+    "create": "Create save",
+    "login": "Login",
+    "nick": "Nickname",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordMismatch": "The passwords do not match.",
+    "readOnly": "The local server or game is running. Saves are read-only.",
+    "noCopy": "Select a game copy to manage its saves.",
+    "empty": "There are no local saves for this copy.",
+    "loading": "Loading save",
+    "silverLions": "Silver Lions",
+    "goldenEagles": "Golden Eagles",
+    "gjnCents": "GJN",
+    "freeRp": "Free research points",
+    "vehicles": "Vehicles",
+    "battles": "Recorded battles",
+    "lastBattle": "Last battle",
+    "premiumDays": "Premium account days",
+    "apply": "Save changes",
+    "saved": "Changes saved.",
+    "noBattles": "The save has no recorded battles.",
+    "win": "Victory",
+    "loss": "Defeat",
+    "battleRewards": "{{sl}} Silver Lions · {{rp}} research points",
+    "owned": "Owned vehicles",
+    "research": "Research progress"
+  },
   "settings": {
     "sections": {
       "general": "General",
@@ -363,6 +398,13 @@
     "internal_error": "An internal launcher error occurred.",
     "logs_folder_open_failed": "The launcher log folder could not be opened.",
     "diagnostics_export_failed": "The diagnostics archive could not be saved.",
+    "save_not_found": "The selected save could not be found.",
+    "save_read_only": "Saves are read-only while the game or local server is running.",
+    "save_operation_failed": "The save operation failed. See the launcher log.",
+    "save_login_invalid": "Enter a login without spaces.",
+    "save_login_exists": "An account with this login already exists.",
+    "save_password_invalid": "Enter a password.",
+    "save_nick_invalid": "Enter a nickname with up to 16 characters.",
     "copy_not_found": "The selected copy is no longer available.",
     "copies_write_failed": "The copy registry could not be saved.",
     "copy_location_in_use": "The copy or data location overlaps an existing copy.",

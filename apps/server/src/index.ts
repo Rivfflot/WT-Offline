@@ -6,4 +6,5 @@ export { LOOPBACK, startServer, type ServerOptions, type RunningServer } from '.
 export { AccountStore, type RegistrationResult } from './accounts/account-store.ts';
 export { REGISTRATION_PATH } from './accounts/registration-service.ts';
 export { HEALTH_PATH } from './transport/http-listener.ts';
+export { editSaveCurrencies, listSaveSummaries, readSaveDetails } from './saves/save-editor.ts';
 export { multiVehiclePackIds } from './store/store-pack-ids.ts';
