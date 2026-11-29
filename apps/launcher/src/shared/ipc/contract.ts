@@ -15,7 +15,7 @@ import {
 } from '../schemas/install.ts';
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
-import { CurrencyEditsSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema } from '../schemas/saves.ts';
+import { CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
 /**
@@ -146,6 +146,34 @@ export const ipcContract = {
   },
   'saves:editCurrencies': {
     input: SaveKeysSchema.extend({ values: CurrencyEditsSchema }),
+    output: SaveDetailsSchema,
+  },
+  'saves:pickArchive': {
+    input: z.void(),
+    output: z.object({ path: z.string().nullable() }),
+  },
+  'saves:export': {
+    input: SaveKeysSchema,
+    output: z.object({ path: z.string().nullable() }),
+  },
+  'saves:transfer': {
+    input: SaveTransferSchema,
+    output: SaveListSchema,
+  },
+  'saves:delete': {
+    input: SaveKeysSchema,
+    output: SaveListSchema,
+  },
+  'saves:listBackups': {
+    input: SaveKeysSchema,
+    output: z.array(SaveBackupSchema),
+  },
+  'saves:takeBackup': {
+    input: SaveKeysSchema,
+    output: z.array(SaveBackupSchema),
+  },
+  'saves:restoreBackup': {
+    input: SaveKeysSchema.extend({ name: SaveBackupNameSchema }),
     output: SaveDetailsSchema,
   },
   'launch:getState': {

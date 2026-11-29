@@ -1,14 +1,16 @@
 import { join } from 'node:path';
-import { utilityProcess } from 'electron';
+import { dialog, utilityProcess, type BrowserWindow } from 'electron';
+import { compareVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { InstallRecord } from '@shared/schemas/install.ts';
-import type { CurrencyEdits, SaveDetails, SaveList, SaveRegistration } from '@shared/schemas/saves.ts';
+import type { CurrencyEdits, SaveBackup, SaveDetails, SaveList, SaveRegistration, SaveTransfer } from '@shared/schemas/saves.ts';
 import type { SaveReply, SaveResult, SaveTask } from '../../workers/save-protocol.ts';
 import { maintenanceInProgress } from '../copies/copy-maintenance.ts';
 import { listCopies, updateCopyRecord } from '../install/install-record.ts';
 import { gameProcessRunning, launchInProgress } from '../launch/launch-controller.ts';
 import { labStatusUrl, readInstalledLab } from '../launch/lab-handoff.ts';
 import { forwardProcessOutput } from '../launch/process-output.ts';
+import { archivedBackup, backupList, captureSave, changeSaveFolder, readArchive, restoreDirectory, saveBackup, writeArchive, type SaveArchive } from './save-archive.ts';
 
 let writing = false;
 
@@ -61,6 +63,103 @@ export async function setSaveCurrencies(copyId: string, userId: string, values: 
   });
 }
 
+export async function pickSaveArchive(window: BrowserWindow | null): Promise<{ path: string | null }> {
+  const options = { properties: ['openFile' as const], filters: [{ name: 'ZIP', extensions: ['zip'] }] };
+  const result = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options);
+  return { path: result.canceled ? null : result.filePaths[0] ?? null };
+}
+
+export async function exportSave(copyId: string, userId: string, window: BrowserWindow | null): Promise<{ path: string | null }> {
+  const copy = await requireCopy(copyId);
+  await getSaveDetails(copyId, userId);
+  const options = { defaultPath: `WTOffline-save-${userId}.zip`, filters: [{ name: 'ZIP', extensions: ['zip'] }] };
+  const result = window ? await dialog.showSaveDialog(window, options) : await dialog.showSaveDialog(options);
+  if (result.canceled || !result.filePath) return { path: null };
+  try {
+    await writeArchive(result.filePath, await captureSave(copy, userId));
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    console.error('[saves] could not export the save:', error);
+    throw new AppError('save_operation_failed');
+  }
+  return { path: result.filePath };
+}
+
+export async function transferSave({ source, copyId, login, password, nick }: SaveTransfer): Promise<SaveList> {
+  return write(async () => {
+    const target = await requireCopy(copyId);
+    let archive: SaveArchive;
+    if (source.kind === 'file') {
+      archive = await readArchive(source.path);
+    } else {
+      const parent = await requireCopy(source.copyId);
+      await getSaveDetails(parent.id, source.userId);
+      archive = await captureSave(parent, source.userId);
+    }
+    await validateProfile(archive, target);
+    const { userId } = await run({ operation: 'create', ...location(target), login, password, nick }) as { userId: string };
+    try {
+      await restoreDirectory(target, userId, archive);
+    } catch (error) {
+      await run({ operation: 'remove', ...location(target), userId }).catch((failure) =>
+        console.error('[saves] could not remove the unfinished registration:', failure));
+      throw error;
+    }
+    await updateCopyRecord(copyId, (record) => ({ ...record, currentSaveId: userId }));
+    return getSaveList(copyId);
+  });
+}
+
+export async function removeSave(copyId: string, userId: string): Promise<SaveList> {
+  return write(async () => {
+    const copy = await requireCopy(copyId);
+    await getSaveDetails(copyId, userId);
+    await changeSaveFolder(copy, userId, () => run({ operation: 'remove', ...location(copy), userId }));
+    if (copy.currentSaveId === userId) {
+      await updateCopyRecord(copyId, (record) => {
+        if (record.currentSaveId !== userId) return record;
+        const { currentSaveId: _removed, ...rest } = record;
+        return rest;
+      });
+    }
+    return getSaveList(copyId);
+  });
+}
+
+export async function listSaveBackups(copyId: string, userId: string): Promise<SaveBackup[]> {
+  const copy = await requireCopy(copyId);
+  return backupList(copy, userId);
+}
+
+export async function takeSaveBackup(copyId: string, userId: string): Promise<SaveBackup[]> {
+  return write(async () => {
+    const copy = await requireCopy(copyId);
+    await getSaveDetails(copyId, userId);
+    await saveBackup(copy, userId, 'manual');
+    return backupList(copy, userId);
+  });
+}
+
+export async function restoreSaveBackup(copyId: string, userId: string, name: string): Promise<SaveDetails> {
+  return write(async () => {
+    const copy = await requireCopy(copyId);
+    await getSaveDetails(copyId, userId);
+    const archive = await archivedBackup(copy, userId, name);
+    await validateProfile(archive, copy);
+    await saveBackup(copy, userId, 'restore');
+    await restoreDirectory(copy, userId, archive);
+    return getSaveDetails(copyId, userId);
+  });
+}
+
+async function validateProfile(archive: SaveArchive, copy: InstallRecord): Promise<void> {
+  const profile = archive.files['profile.blk'];
+  if (!profile) return;
+  const filter = archive.gameVersion === null || copy.gameVersion === null ||
+    compareVersions(archive.gameVersion, copy.gameVersion) > 0;
+  archive.files['profile.blk'] = await run({ operation: 'filter', ...location(copy), profile, filter }) as Uint8Array;
+}
+
 async function write<T>(operation: () => Promise<T>): Promise<T> {
   if (writing || launchInProgress() || maintenanceInProgress()) throw new AppError('save_read_only');
   writing = true;
@@ -69,6 +168,10 @@ async function write<T>(operation: () => Promise<T>): Promise<T> {
       throw new AppError('save_read_only');
     }
     return await operation();
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    console.error('[saves] could not write the save:', error);
+    throw new AppError('save_operation_failed');
   } finally {
     writing = false;
   }

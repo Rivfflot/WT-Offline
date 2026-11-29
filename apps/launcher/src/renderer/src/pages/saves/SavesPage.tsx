@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { InstallRecord } from '@shared/schemas/install.ts';
-import type { CurrencyEdits, SaveDetails, SaveList } from '@shared/schemas/saves.ts';
+import type { CurrencyEdits, SaveDetails, SaveList, SaveTransfer } from '@shared/schemas/saves.ts';
 import { Row } from '../../components/Row.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import { ipcInvoke } from '../../ipc.ts';
 import type { SaveSection } from '../../shell/navigation.ts';
+import { SaveBackups } from './SaveBackups.tsx';
 
 interface SavesPageProps {
   readonly copy: InstallRecord;
+  readonly copies: readonly InstallRecord[];
   readonly section: SaveSection;
   readonly readOnly: boolean;
   readonly onError: (error: unknown) => void;
@@ -16,11 +18,15 @@ interface SavesPageProps {
 
 const CURRENCIES = ['silverLions', 'goldenEagles', 'gjnCents', 'freeRp'] as const;
 
-export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) {
+export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPageProps) {
   const { t, i18n } = useTranslation();
   const [list, setList] = useState<SaveList | null>(null);
   const [details, setDetails] = useState<SaveDetails | null>(null);
   const [creating, setCreating] = useState(false);
+  const [source, setSource] = useState<SaveTransfer['source'] | null>(null);
+  const [selectingSource, setSelectingSource] = useState(false);
+  const [other, setOther] = useState<{ copyId: string; saves: SaveList['saves'] } | null>(null);
+  const [deleting, setDeleting] = useState<SaveList['saves'][number] | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const userId = list?.current ?? null;
@@ -45,6 +51,18 @@ export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) 
 
   const date = (time: number | null): string => time ? new Date(time * 1000).toLocaleString(i18n.language) : '—';
   const format = new Intl.NumberFormat(i18n.language);
+  const begin = (from: SaveTransfer['source'] | null): void => {
+    setSelectingSource(false);
+    setSource(from);
+    setMessage('');
+    setCreating(true);
+  };
+
+  const updateDetails = (updated: SaveDetails): void => {
+    setDetails(updated);
+    setList((current) => current && { ...current, saves: current.saves.map((save) => save.userId === updated.save.userId ? updated.save : save) });
+  };
+
   const submitNew = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -55,7 +73,9 @@ export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) 
     }
     setSaving(true);
     setMessage('');
-    ipcInvoke('saves:create', { copyId: copy.id, login: String(data.get('login') ?? ''), password, nick: String(data.get('nick') ?? '') })
+    const request = { copyId: copy.id, login: String(data.get('login') ?? ''), password, nick: String(data.get('nick') ?? '') };
+    const operation = source ? ipcInvoke('saves:transfer', { ...request, source }) : ipcInvoke('saves:create', request);
+    operation
       .then((next) => { setList(next); setCreating(false); })
       .catch(onError)
       .finally(() => setSaving(false));
@@ -74,8 +94,7 @@ export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) 
     setMessage('');
     ipcInvoke('saves:editCurrencies', { copyId: copy.id, userId, values })
       .then((updated) => {
-        setDetails(updated);
-        setList((current) => current && { ...current, saves: current.saves.map((save) => save.userId === userId ? updated.save : save) });
+        updateDetails(updated);
         setMessage(t('saves.saved'));
       })
       .catch(onError)
@@ -87,10 +106,37 @@ export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) 
     return (
       <Sheet title={title} aside={copy.name}>
         {readOnly && <p className="small">{t('saves.readOnly')}</p>}
-        <button type="button" className="button button-primary" disabled={readOnly || creating} onClick={() => {
-          setMessage('');
-          setCreating(true);
-        }}>{t('saves.create')}</button>
+        <div className="copy-list-actions">
+          <button type="button" className="button button-primary" disabled={readOnly || creating} onClick={() => begin(null)}>{t('saves.create')}</button>
+          <button type="button" className="button" disabled={readOnly || creating || copies.length <= 1} onClick={() => setSelectingSource(!selectingSource)}>
+            {t('saves.archive.fromCopy')}
+          </button>
+          <button type="button" className="button" disabled={readOnly || creating} onClick={() => {
+            ipcInvoke('saves:pickArchive').then(({ path }) => { if (path) begin({ kind: 'file', path }); }).catch(onError);
+          }}>{t('saves.archive.import')}</button>
+        </div>
+        {selectingSource && (
+          <div className="maintenance-confirm">
+            <Row label={t('saves.archive.sourceCopy')}>
+              <select className="select" aria-label={t('saves.archive.sourceCopy')} value={other?.copyId ?? ''} onChange={(event) => {
+                const copyId = event.target.value;
+                if (!copyId) { setOther(null); return; }
+                setOther({ copyId, saves: [] });
+                ipcInvoke('saves:list', { copyId }).then(({ saves }) =>
+                  setOther((previous) => previous?.copyId === copyId ? { copyId, saves } : previous)).catch(onError);
+              }}>
+                <option value="">{t('folder.none')}</option>
+                {copies.filter(({ id }) => id !== copy.id).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </Row>
+            {other?.saves.map((save) => (
+              <button key={save.userId} type="button" className="button" onClick={() => begin({ kind: 'save', copyId: other.copyId, userId: save.userId })}>
+                {save.nick} · {save.login}
+              </button>
+            ))}
+            {other && other.saves.length === 0 && <p className="small">{t('saves.empty')}</p>}
+          </div>
+        )}
         {creating && (
           <form className="maintenance-confirm" onSubmit={submitNew}>
             <Row label={t('saves.login')}><input className="input" aria-label={t('saves.login')} autoComplete="username" name="login" required /></Row>
@@ -100,7 +146,7 @@ export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) 
             {message && <p className="error-text" role="alert">{message}</p>}
             <div className="copy-list-actions">
               <button type="button" className="button" disabled={saving} onClick={() => setCreating(false)}>{t('wizard.cancel')}</button>
-              <button type="submit" className="button button-primary" disabled={saving || readOnly}>{t('saves.create')}</button>
+              <button type="submit" className="button button-primary" disabled={saving || readOnly}>{t(source ? 'saves.archive.transfer' : 'saves.create')}</button>
             </div>
           </form>
         )}
@@ -119,14 +165,40 @@ export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) 
                 <dt>{t('saves.battles')}</dt><dd>{format.format(save.battleCount)}</dd>
                 <dt>{t('saves.lastBattle')}</dt><dd>{date(save.lastBattle)}</dd>
               </dl>
-              {save.userId !== list.current && (
-                <button type="button" className="button" onClick={() => {
-                  ipcInvoke('saves:setCurrent', { copyId: copy.id, userId: save.userId }).then(setList).catch(onError);
-                }}>{t('copies.list.select')}</button>
-              )}
+              <div className="copy-list-actions">
+                {save.userId !== list.current && (
+                  <button type="button" className="button" onClick={() => {
+                    ipcInvoke('saves:setCurrent', { copyId: copy.id, userId: save.userId }).then(setList).catch(onError);
+                  }}>{t('copies.list.select')}</button>
+                )}
+                <button type="button" className="button" disabled={readOnly || creating} onClick={() => begin({ kind: 'save', copyId: copy.id, userId: save.userId })}>
+                  {t('saves.archive.copy')}
+                </button>
+                <button type="button" className="button" onClick={() => ipcInvoke('saves:export', { copyId: copy.id, userId: save.userId }).catch(onError)}>
+                  {t('saves.archive.export')}
+                </button>
+                <button type="button" className="button" disabled={readOnly || saving} onClick={() => setDeleting(save)}>
+                  {t('saves.archive.delete')}
+                </button>
+              </div>
             </article>
           ))}
         </div>
+        {deleting && (
+          <div className="maintenance-confirm">
+            <p>{t('saves.archive.confirmDelete', { name: deleting.nick })}</p>
+            <div className="copy-list-actions">
+              <button type="button" className="button" disabled={saving} onClick={() => setDeleting(null)}>{t('wizard.cancel')}</button>
+              <button type="button" className="button button-primary" disabled={readOnly || saving} onClick={() => {
+                setSaving(true);
+                ipcInvoke('saves:delete', { copyId: copy.id, userId: deleting.userId }).then((next) => {
+                  setList(next);
+                  setDeleting(null);
+                }).catch(onError).finally(() => setSaving(false));
+              }}>{t('saves.archive.delete')}</button>
+            </div>
+          </div>
+        )}
       </Sheet>
     );
   }
@@ -164,6 +236,7 @@ export function SavesPage({ copy, section, readOnly, onError }: SavesPageProps) 
           </Row>
         ))
       )}
+      {section === 'backup' && <SaveBackups key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} onRestored={updateDetails} />}
       {section === 'vehicles' && (
         <>
           <Row label={t('saves.owned')}>{details.owned.length ? details.owned.join(', ') : '—'}</Row>

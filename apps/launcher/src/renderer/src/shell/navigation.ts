@@ -6,7 +6,7 @@
 export const PAGES = ['home', 'saves', 'copies', 'settings', 'about'] as const;
 export type PageId = (typeof PAGES)[number];
 
-export const SAVE_SECTIONS = ['list', 'overview', 'battles', 'vehicles'] as const;
+export const SAVE_SECTIONS = ['list', 'overview', 'battles', 'vehicles', 'backup'] as const;
 export type SaveSection = (typeof SAVE_SECTIONS)[number];
 
 export const COPY_SECTIONS = ['list', 'summary', 'features', 'maintain'] as const;

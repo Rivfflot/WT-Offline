@@ -40,6 +40,20 @@ export const SaveRegistrationSchema = z.object({
   copyId: CopyIdSchema, login: z.string(), password: z.string(), nick: z.string(),
 });
 
+export const SaveTransferSchema = SaveRegistrationSchema.extend({
+  source: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('save'), copyId: CopyIdSchema, userId: LocalUserIdSchema }),
+    z.object({ kind: z.literal('file'), path: z.string().min(1) }),
+  ]),
+});
+export const SaveBackupNameSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.(manual|launch|restore)\.[0-9a-f-]{36}\.zip$/);
+export const SaveBackupSchema = z.object({
+  name: SaveBackupNameSchema, createdAt: z.string(), type: z.enum(['manual', 'launch', 'restore']), size: z.number().int().nonnegative(),
+});
+
+export type SaveTransfer = z.output<typeof SaveTransferSchema>;
+export type SaveBackup = z.output<typeof SaveBackupSchema>;
+
 export type SaveList = z.output<typeof SaveListSchema>;
 export type SaveDetails = z.output<typeof SaveDetailsSchema>;
 export type CurrencyEdits = z.output<typeof CurrencyEditsSchema>;

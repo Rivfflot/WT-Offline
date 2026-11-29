@@ -13,7 +13,7 @@ import { createCopyDraft, listCopies, readInstallRecord, renameCopy, setCurrentC
 import { readInstalledLab } from '../services/launch/lab-handoff.ts';
 import { getLaunchState, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
 import { resourcePaths } from '../services/resources/resource-paths.ts';
-import { createSave, getSaveDetails, getSaveList, saveWriteInProgress, selectSave, setSaveCurrencies } from '../services/saves/manage-saves.ts';
+import { createSave, exportSave, getSaveDetails, getSaveList, listSaveBackups, pickSaveArchive, removeSave, restoreSaveBackup, saveWriteInProgress, selectSave, setSaveCurrencies, takeSaveBackup, transferSave } from '../services/saves/manage-saves.ts';
 import { broadcast, handle } from './register.ts';
 
 /** Registers the handler of every contract channel. One line per channel; the work is in services/. */
@@ -109,6 +109,14 @@ export function registerIpcHandlers(): void {
   handle('saves:setCurrent', ({ copyId, userId }) => selectSave(copyId, userId));
   handle('saves:create', (request) => createSave(request));
   handle('saves:editCurrencies', ({ copyId, userId, values }) => setSaveCurrencies(copyId, userId, values));
+
+  handle('saves:pickArchive', (_input, sender) => pickSaveArchive(BrowserWindow.fromWebContents(sender)));
+  handle('saves:export', ({ copyId, userId }, sender) => exportSave(copyId, userId, BrowserWindow.fromWebContents(sender)));
+  handle('saves:transfer', (request) => transferSave(request));
+  handle('saves:delete', ({ copyId, userId }) => removeSave(copyId, userId));
+  handle('saves:listBackups', ({ copyId, userId }) => listSaveBackups(copyId, userId));
+  handle('saves:takeBackup', ({ copyId, userId }) => takeSaveBackup(copyId, userId));
+  handle('saves:restoreBackup', ({ copyId, userId, name }) => restoreSaveBackup(copyId, userId, name));
 
   handle('launch:getState', () => getLaunchState());
   handle('launch:getLabInfo', () => readInstalledLab().catch(() => null));

@@ -257,7 +257,29 @@
       "list": "All saves",
       "overview": "Overview",
       "battles": "Battle history",
-      "vehicles": "Vehicles and research"
+      "vehicles": "Vehicles and research",
+      "backup": "Backup and restore"
+    },
+    "archive": {
+      "fromCopy": "Copy from another copy",
+      "import": "Import save file…",
+      "sourceCopy": "Source copy",
+      "transfer": "Create from save",
+      "copy": "Copy",
+      "export": "Export…",
+      "delete": "Delete…",
+      "confirmDelete": "Delete the local account and save for {{name}}?",
+      "automatic": "Back up before launch",
+      "retention": "The latest 10 automatic backups are retained for each save.",
+      "backup": "Back up now",
+      "restore": "Restore",
+      "noBackups": "There are no backups for this save.",
+      "confirmRestore": "Restore this backup? The current save will be backed up first.",
+      "type": {
+        "manual": "Manual backup",
+        "launch": "Before launch",
+        "restore": "Before restore"
+      }
     },
     "create": "Create save",
     "login": "Login",
@@ -398,6 +420,7 @@
     "internal_error": "An internal launcher error occurred.",
     "logs_folder_open_failed": "The launcher log folder could not be opened.",
     "diagnostics_export_failed": "The diagnostics archive could not be saved.",
+    "save_archive_invalid": "The selected file is not a supported WTOffline save archive.",
     "save_not_found": "The selected save could not be found.",
     "save_read_only": "Saves are read-only while the game or local server is running.",
     "save_operation_failed": "The save operation failed. See the launcher log.",
