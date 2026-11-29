@@ -143,6 +143,10 @@
   font-size: 13px;
 }
 
+.kv.install-requirements {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
 .kv dt {
   color: var(--text-dim);
 }

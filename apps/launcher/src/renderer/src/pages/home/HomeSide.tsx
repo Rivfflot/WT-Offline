@@ -22,7 +22,7 @@ export function HomeSide({ record, copies, supportedVersions, onNavigate, onSele
       <>
         <h3 className="side-heading">{t('side.requirements')}</h3>
         <div className="side-block">
-          <dl className="kv">
+          <dl className="kv install-requirements">
             <dt>{t('side.game')}</dt>
             <dd>{t('side.gameValue')}</dd>
             <dt>{t('side.versions')}</dt>
