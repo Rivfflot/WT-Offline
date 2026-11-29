@@ -1,0 +1,47 @@
+import { useTranslation } from 'react-i18next';
+import type { Copies } from '@shared/schemas/install.ts';
+import { Sheet } from '../../components/Sheet.tsx';
+import { adaptationFor } from '../../versions.ts';
+
+interface CopyListProps {
+  readonly registry: Copies;
+  readonly supportedVersions: readonly string[];
+  readonly onSelect: (id: string, detail?: boolean) => void;
+  readonly onAdd: () => void;
+}
+
+export function CopyList({ registry, supportedVersions, onSelect, onAdd }: CopyListProps) {
+  const { t } = useTranslation();
+  return (
+    <Sheet title={t('copies.sections.list')}>
+      {registry.copies.length === 0 && <p className="lead">{t('copies.none')}</p>}
+      <div className="copy-list">
+        {registry.copies.map((copy) => {
+          const current = copy.id === registry.current;
+          const unknown = t('source.versionUnknown');
+          return (
+            <article key={copy.id} className={current ? 'copy-list-card copy-list-current' : 'copy-list-card'}>
+              <div className="copy-list-heading">
+                <strong>{copy.name}</strong>
+                {current && <span className="ok">{t('copies.list.current')}</span>}
+              </div>
+              <dl className="kv">
+                <dt>{t('copies.summary.version')}</dt>
+                <dd>{copy.gameVersion ?? unknown}</dd>
+                <dt>{t('copies.summary.adaptation')}</dt>
+                <dd>{adaptationFor(copy.gameVersion, supportedVersions) ?? unknown}</dd>
+                <dt>{t('copies.summary.location')}</dt>
+                <dd className="folder-path" title={copy.copyPath}>{copy.copyPath}</dd>
+              </dl>
+              <div className="copy-list-actions">
+                {!current && <button type="button" className="button button-primary" onClick={() => onSelect(copy.id)}>{t('copies.list.select')}</button>}
+                <button type="button" className="button" onClick={() => onSelect(copy.id, true)}>{t('side.details')}</button>
+              </div>
+            </article>
+          );
+        })}
+        <button type="button" className="button copy-list-add" onClick={onAdd}>{t('copies.add')}</button>
+      </div>
+    </Sheet>
+  );
+}

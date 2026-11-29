@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { BackgroundPictureSchema } from '../schemas/background.ts';
 import {
+  CopiesSchema,
+  CopyIdSchema,
+  CopyNameSchema,
   FolderSizeSchema,
   GameFolderInspectionSchema,
   InstallProgressSchema,
@@ -59,6 +62,10 @@ export const ipcContract = {
     /** The chosen folder, or null when the player cancelled. */
     output: z.object({ path: z.string().nullable() }),
   },
+  'install:prepareCopy': {
+    input: z.void(),
+    output: z.object({ id: CopyIdSchema, dataPath: z.string() }),
+  },
   'install:inspectGameFolder': {
     input: z.object({ path: z.string().min(1) }),
     output: GameFolderInspectionSchema,
@@ -88,12 +95,24 @@ export const ipcContract = {
   },
   'install:getRecord': {
     input: z.void(),
-    output: z.object({ record: InstallRecordSchema.nullable(), defaultDataPath: z.string() }),
+    output: z.object({ record: InstallRecordSchema.nullable() }),
   },
   'install:listFeatures': {
     /** Every feature the patches cover; which of them a copy lacks is in its install record. */
     input: z.void(),
     output: z.array(PatchFeatureSchema),
+  },
+  'copies:list': {
+    input: z.void(),
+    output: CopiesSchema,
+  },
+  'copies:setCurrent': {
+    input: z.object({ id: CopyIdSchema }),
+    output: CopiesSchema,
+  },
+  'copies:rename': {
+    input: z.object({ id: CopyIdSchema, name: CopyNameSchema }),
+    output: CopiesSchema,
   },
   'launch:getState': {
     input: z.void(),
@@ -137,6 +156,7 @@ export const ipcEvents = {
   'event:settings-changed': SettingsSchema,
   'event:install-progress': InstallProgressSchema,
   'event:launch-state': LaunchStateSchema,
+  'event:copies-changed': CopiesSchema,
 } as const;
 
 export type IpcChannel = keyof typeof ipcContract;

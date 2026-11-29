@@ -8,7 +8,7 @@ export function HomeMain({ record }: { readonly record: InstallRecord | null }) 
     return (
       <div className="hero">
         <div className="hero-kicker">{t('home.installedKicker', { version: record.gameVersion ?? t('source.versionUnknown') })}</div>
-        <h1 className="hero-title">{t('app.title')}</h1>
+        <h1 className="hero-title">{record.name}</h1>
       </div>
     );
   }

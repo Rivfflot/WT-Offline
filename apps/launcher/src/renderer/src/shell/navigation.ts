@@ -6,7 +6,7 @@
 export const PAGES = ['home', 'copies', 'settings', 'about'] as const;
 export type PageId = (typeof PAGES)[number];
 
-export const COPY_SECTIONS = ['summary', 'features'] as const;
+export const COPY_SECTIONS = ['list', 'summary', 'features'] as const;
 export type CopySection = (typeof COPY_SECTIONS)[number];
 
 export const SETTINGS_SECTIONS = ['general', 'launch', 'diag', 'dev'] as const;
@@ -18,7 +18,7 @@ export interface Route {
   readonly settings: SettingsSection;
 }
 
-export const START_ROUTE: Route = { page: 'home', copies: 'summary', settings: 'general' };
+export const START_ROUTE: Route = { page: 'home', copies: 'list', settings: 'general' };
 
 /** Where a link points: a page, and for pages with sections, which one. */
 export type Destination =

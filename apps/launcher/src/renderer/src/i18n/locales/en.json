@@ -21,7 +21,7 @@
   },
   "footer": {
     "launcher": "Launcher {{version}}",
-    "game": "Game {{version}}",
+    "game": "{{name}} · Game {{version}}",
     "notInstalled": "Not installed"
   },
   "home": {
@@ -89,7 +89,7 @@
     "change": "Change…"
   },
   "wizard": {
-    "title": "Install the offline edition",
+    "title": "Add a copy",
     "steps": {
       "source": "Game location",
       "method": "Installation type",
@@ -97,7 +97,7 @@
       "check": "Patch check",
       "installing": "Install"
     },
-    "barTitle": "Install · {{step}}",
+    "barTitle": "Add a copy · {{step}}",
     "stepOf": "Step {{index}} of {{total}}",
     "back": "Back",
     "next": "Next",
@@ -164,12 +164,17 @@
   },
   "copies": {
     "sections": {
+      "list": "All copies",
       "summary": "Copy details",
       "features": "Feature status"
     },
-    "reinstall": "Reinstall…",
+    "add": "Add a copy",
+    "list": { "current": "Current", "select": "Set as current" },
     "none": "The offline edition is not installed yet.",
     "summary": {
+      "name": "Copy name",
+      "rename": "Rename",
+      "source": "Installation source",
       "version": "Game version",
       "adaptation": "Adaptation",
       "adaptationHint": "Selected automatically by game version",
@@ -326,6 +331,9 @@
     "internal_error": "An internal launcher error occurred.",
     "logs_folder_open_failed": "The launcher log folder could not be opened.",
     "diagnostics_export_failed": "The diagnostics archive could not be saved.",
+    "copy_not_found": "The selected copy is no longer available.",
+    "copies_write_failed": "The copy registry could not be saved.",
+    "copy_location_in_use": "The copy or data location overlaps an existing copy.",
     "launch_no_copy": "A game copy must be installed before launching.",
     "launch_busy": "A launch is already in progress.",
     "launch_lab_required": "Enable developer mode to launch through the isolated lab.",

@@ -539,6 +539,13 @@
   overflow: hidden;
 }
 
+.footer span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .footer-separator {
   opacity: 0.5;
 }

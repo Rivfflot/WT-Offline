@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { InstallRecord } from '@shared/schemas/install.ts';
 import type { Destination } from '../../shell/navigation.ts';
@@ -6,13 +7,16 @@ import { missingFeatures } from '../copies/missing-features.ts';
 
 interface HomeSideProps {
   readonly record: InstallRecord | null;
+  readonly copies: readonly InstallRecord[];
+  readonly onSelectCopy: (id: string) => void;
   readonly supportedVersions: readonly string[];
   readonly onNavigate: (to: Destination) => void;
 }
 
 /** The side panel of the home and about pages: requirements before installation, the current copy after. */
-export function HomeSide({ record, supportedVersions, onNavigate }: HomeSideProps) {
+export function HomeSide({ record, copies, supportedVersions, onNavigate, onSelectCopy }: HomeSideProps) {
   const { t } = useTranslation();
+  const [choosingCopy, setChoosingCopy] = useState(false);
   if (!record) {
     return (
       <>
@@ -35,10 +39,22 @@ export function HomeSide({ record, supportedVersions, onNavigate }: HomeSideProp
   return (
     <>
       <h3 className="side-heading">{t('side.currentCopy')}</h3>
-      <div className="copy-card">
-        <div className="copy-card-name">{t('side.copyName')}</div>
-        <div className="copy-card-meta" title={record.copyPath}>{record.gameVersion ?? t('source.versionUnknown')} · {record.copyPath}</div>
-      </div>
+      <button type="button" className="copy-card copy-card-button" aria-expanded={choosingCopy} onClick={() => setChoosingCopy(!choosingCopy)}>
+        <span className="copy-card-name">{record.name}</span>
+        <span className="copy-card-meta" title={record.copyPath}>{record.gameVersion ?? t('source.versionUnknown')} · {record.copyPath}</span>
+      </button>
+      {choosingCopy && (
+        <div className="copy-picker">
+          {copies.map((copy) => (
+            <button key={copy.id} type="button" className="button" disabled={copy.id === record.id} onClick={() => {
+              setChoosingCopy(false);
+              onSelectCopy(copy.id);
+            }}>
+              {copy.name} · {copy.gameVersion ?? t('source.versionUnknown')}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="side-block">
         <dl className="kv">
           <dt>{t('side.adaptation')}</dt>

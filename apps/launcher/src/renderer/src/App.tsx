@@ -1,13 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IpcOutput } from '@shared/ipc/contract.ts';
-import type { InstallRecord } from '@shared/schemas/install.ts';
+import type { Copies } from '@shared/schemas/install.ts';
 import type { LaunchState } from '@shared/schemas/launch.ts';
 import type { Settings } from '@shared/schemas/settings.ts';
 import { Sheet } from './components/Sheet.tsx';
 import { applyLanguage, resolveLanguage } from './i18n/index.ts';
 import { ipcInvoke, ipcOn } from './ipc.ts';
 import { AboutPage } from './pages/about/AboutPage.tsx';
+import { CopyList } from './pages/copies/CopyList.tsx';
 import { CopySummary } from './pages/copies/CopySummary.tsx';
 import { FeatureStatus } from './pages/copies/FeatureStatus.tsx';
 import { BackgroundSwitch } from './pages/home/BackgroundSwitch.tsx';
@@ -35,8 +36,7 @@ import { useErrorMessage } from './useErrorMessage.ts';
 interface AppProps {
   readonly info: IpcOutput<'app:getInfo'>;
   readonly initialSettings: Settings;
-  readonly initialRecord: InstallRecord | null;
-  readonly defaultDataPath: string;
+  readonly initialCopies: Copies;
 }
 
 interface View {
@@ -50,26 +50,22 @@ interface View {
  * panel and the main area; the bottom bar belongs to the current task (the install wizard while
  * it runs, otherwise install / launch).
  */
-export function App({ info, initialSettings, initialRecord, defaultDataPath }: AppProps) {
+export function App({ info, initialSettings, initialCopies }: AppProps) {
   const { t } = useTranslation();
   const { message, report } = useErrorMessage();
   const [settings, setSettings] = useState(initialSettings);
-  const [record, setRecord] = useState(initialRecord);
+  const [registry, setRegistry] = useState(initialCopies);
+  const record = registry.copies.find((copy) => copy.id === registry.current) ?? null;
   const [launch, setLaunch] = useState<LaunchState>({ phase: 'ready' });
   const [route, setRoute] = useState<Route>(START_ROUTE);
   const supported = info.supportedGameVersions;
 
-  const wizard = useInstallWizard({
-    defaultDataPath: record?.dataPath ?? defaultDataPath,
-    onInstalled: (installed) => {
-      setRecord(installed);
-      setRoute(START_ROUTE);
-    },
-  });
+  const wizard = useInstallWizard({ onInstalled: () => setRoute(START_ROUTE) });
 
   const backgrounds = useBackgrounds(record?.copyPath ?? null, settings, report);
 
   useEffect(() => ipcOn('event:settings-changed', setSettings), []);
+  useEffect(() => ipcOn('event:copies-changed', setRegistry), []);
   useEffect(() => applyLanguage(resolveLanguage(settings.language, info.systemLocale)), [settings.language, info.systemLocale]);
 
   useEffect(() => {
@@ -86,7 +82,14 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
   }, [report]);
 
   const go = (to: Destination): void => setRoute((current) => navigate(current, to));
-  const home = homeBar(record, launch, t, wizard.start, {
+  const selectCopy = (id: string, details = false): void => {
+    ipcInvoke('copies:setCurrent', { id }).then(() => {
+      if (details) go({ page: 'copies', section: 'summary' });
+    }).catch(report);
+  };
+  const perCopyStatus = ['version-changed', 'failed', 'port-busy', 'server-exited'].includes(launch.phase);
+  const launchStatus: LaunchState = perCopyStatus && launch.copyId && launch.copyId !== record?.id ? { phase: 'ready' } : launch;
+  const home = homeBar(record, launchStatus, t, wizard.start, {
     start: () => { ipcInvoke('launch:start').catch(report); },
     stop: () => { ipcInvoke('launch:stop').catch(report); },
     checkVersion: () => go({ page: 'copies', section: 'features' }),
@@ -96,7 +99,7 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
     if (wizard.active) {
       return { side: <WizardSide step={wizard.step} />, main: <WizardMain wizard={wizard} supportedVersions={supported} />, bar: wizardBar(wizard, t) };
     }
-    const homeSide = <HomeSide record={record} supportedVersions={supported} onNavigate={go} />;
+    const homeSide = <HomeSide record={record} copies={registry.copies} supportedVersions={supported} onNavigate={go} onSelectCopy={selectCopy} />;
     switch (route.page) {
       case 'home':
         return {
@@ -126,14 +129,10 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
         };
       }
       case 'copies': {
-        const side = (
-          <>
-            <SubNav sections={COPY_SECTIONS} active={route.copies} label={(section) => t(`copies.sections.${section}`)} onSelect={(section) => go({ page: 'copies', section })} />
-            <div className="side-foot">
-              <button type="button" className="button" onClick={wizard.start}>{record ? t('copies.reinstall') : t('bar.install')}</button>
-            </div>
-          </>
-        );
+        const side = <SubNav sections={COPY_SECTIONS} active={route.copies} label={(section) => t(`copies.sections.${section}`)} onSelect={(section) => go({ page: 'copies', section })} />;
+        if (route.copies === 'list') {
+          return { side, main: <CopyList registry={registry} supportedVersions={supported} onSelect={selectCopy} onAdd={wizard.start} />, bar: home };
+        }
         if (!record) {
           return {
             side,
@@ -148,7 +147,7 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
         }
         const main = route.copies === 'features'
           ? <FeatureStatus record={record} supportedVersions={supported} onError={report} />
-          : <CopySummary record={record} supportedVersions={supported} onShowFeatures={() => go({ page: 'copies', section: 'features' })} onReinstall={wizard.start} onError={report} />;
+          : <CopySummary record={record} supportedVersions={supported} onShowFeatures={() => go({ page: 'copies', section: 'features' })} onError={report} />;
         return { side, main, bar: home };
       }
     }
@@ -165,7 +164,7 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
         {message && <p className="app-error" role="alert">{message}</p>}
       </main>
       <BottomBar model={view.bar} />
-      <Footer launcherVersion={info.version} gameVersion={record?.gameVersion ?? null} installed={record !== null} />
+      <Footer launcherVersion={info.version} gameVersion={record?.gameVersion ?? null} copyName={record?.name ?? null} />
     </div>
   );
 }

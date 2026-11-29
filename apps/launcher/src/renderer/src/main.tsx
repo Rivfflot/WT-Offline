@@ -12,7 +12,7 @@ import './styles/controls.css';
 import './styles/pages.css';
 
 async function start(): Promise<void> {
-  const [settings, info, install] = await Promise.all([ipcInvoke('settings:get'), ipcInvoke('app:getInfo'), ipcInvoke('install:getRecord')]);
+  const [settings, info, copies] = await Promise.all([ipcInvoke('settings:get'), ipcInvoke('app:getInfo'), ipcInvoke('copies:list')]);
   const language = resolveLanguage(settings.language, info.systemLocale);
   await initI18n(language);
   document.documentElement.lang = language;
@@ -20,7 +20,7 @@ async function start(): Promise<void> {
   if (!root) throw new Error('#root is missing from index.html');
   createRoot(root).render(
     <StrictMode>
-      <App info={info} initialSettings={settings} initialRecord={install.record} defaultDataPath={install.defaultDataPath} />
+      <App info={info} initialSettings={settings} initialCopies={copies} />
     </StrictMode>,
   );
 }

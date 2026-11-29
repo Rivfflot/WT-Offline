@@ -12,6 +12,8 @@ export const IPC_CHANNEL_PREFIXES = [
   'dialog:',
   /** Installing the offline version: looking at the chosen folders, copying, patching. */
   'install:',
+  /** Listing and managing installed copies. */
+  'copies:',
   /** Starting and stopping the active copy. */
   'launch:',
   /** The launcher's own settings. */

@@ -225,6 +225,66 @@
   color: var(--text-dim);
 }
 
+/* ===== Copies ===== */
+.copy-card-button {
+  display: block;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.copy-card-button span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.copy-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  max-height: 260px;
+  margin: 0 20px 12px;
+  overflow-y: auto;
+}
+
+.copy-picker .button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.copy-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.copy-list-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .14);
+  overflow-wrap: anywhere;
+}
+
+.copy-list-current {
+  border-color: var(--red);
+}
+
+.copy-list-heading, .copy-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.copy-list-add {
+  min-height: 84px;
+}
+
 /* ===== About ===== */
 .about-head {
   display: flex;

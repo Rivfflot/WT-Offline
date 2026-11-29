@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { FolderSize, GameFolderInspection, InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
+import type { FolderSize, GameFolderInspection, InstallProgress, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
 import { ipcInvoke, ipcOn } from '../../ipc.ts';
 import { useErrorMessage } from '../../useErrorMessage.ts';
 import { checkUsable } from './CheckStep.tsx';
@@ -12,8 +12,7 @@ export type WizardStep = (typeof WIZARD_STEPS)[number];
 const NO_CHOICE: MethodChoice = { method: 'copy', target: null, steamConfirmed: false };
 
 interface WizardOptions {
-  readonly defaultDataPath: string;
-  readonly onInstalled: (record: InstallRecord) => void;
+  readonly onInstalled: () => void;
 }
 
 /**
@@ -21,14 +20,16 @@ interface WizardOptions {
  * the side panel, the current step in the main area, and back / next in the bottom bar. The work
  * is done by the main process over IPC.
  */
-export function useInstallWizard({ defaultDataPath, onInstalled }: WizardOptions) {
+export function useInstallWizard({ onInstalled }: WizardOptions) {
   const { message, report, clear } = useErrorMessage();
   const [active, setActive] = useState(false);
   const [step, setStep] = useState<WizardStep>('source');
   const [source, setSource] = useState<GameFolderInspection | null>(null);
   const [sourceSize, setSourceSize] = useState<FolderSize | null>(null);
   const [choice, setChoice] = useState<MethodChoice>(NO_CHOICE);
-  const [dataPath, setDataPath] = useState(defaultDataPath);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [dataPath, setDataPath] = useState('');
   const [check, setCheck] = useState<PatchCheck | null>(null);
   const [missingAccepted, setMissingAccepted] = useState(false);
   const [progress, setProgress] = useState<InstallProgress | null>(null);
@@ -70,17 +71,27 @@ export function useInstallWizard({ defaultDataPath, onInstalled }: WizardOptions
   const start = (): void => {
     clear();
     setStep('source');
+    setSource(null);
+    setChoice(NO_CHOICE);
+    setName('');
+    setDraftId(null);
+    setDataPath('');
     setActive(true);
+    ipcInvoke('install:prepareCopy').then(({ id, dataPath: folder }) => {
+      setDraftId(id);
+      setDataPath(folder);
+    }).catch(report);
   };
 
   const chooseSource = (found: GameFolderInspection | null): void => {
     setSource(found);
     setChoice(NO_CHOICE);
+    setName(found?.path.split(/[\\/]/).filter(Boolean).at(-1) ?? '');
   };
 
   const install = (): void => {
-    if (!sourceUsable(source)) return;
-    const choices = { dataPath, steamLibraryConfirmed: choice.steamConfirmed, missingFeaturesAccepted: missingAccepted };
+    if (!sourceUsable(source) || !draftId) return;
+    const choices = { id: draftId, name, dataPath, steamLibraryConfirmed: choice.steamConfirmed, missingFeaturesAccepted: missingAccepted };
     const request: InstallRequest = choice.method === 'copy'
       ? { method: 'copy', sourcePath: source.path, copyPath: choice.target!.path, ...choices }
       : { method: 'in-place', gamePath: source.path, ...choices };
@@ -89,9 +100,9 @@ export function useInstallWizard({ defaultDataPath, onInstalled }: WizardOptions
     setCancelling(false);
     setStep('installing');
     ipcInvoke('install:start', request)
-      .then((record) => {
+      .then(() => {
         setActive(false);
-        onInstalled(record);
+        onInstalled();
       })
       .catch((error: unknown) => {
         report(error);
@@ -101,8 +112,8 @@ export function useInstallWizard({ defaultDataPath, onInstalled }: WizardOptions
 
   const canGoOn = ((): boolean => {
     switch (step) {
-      case 'source': return sourceUsable(source);
-      case 'method': return sourceUsable(source) && methodUsable(source, sourceSize, choice);
+      case 'source': return draftId !== null && sourceUsable(source);
+      case 'method': return name.trim().length > 0 && sourceUsable(source) && methodUsable(source, sourceSize, choice);
       case 'data': return dataPath.length > 0;
       case 'check': return checkUsable(check, missingAccepted);
       case 'installing': return false;
@@ -130,8 +141,8 @@ export function useInstallWizard({ defaultDataPath, onInstalled }: WizardOptions
   };
 
   return {
-    active, step, index, source, sourceSize, choice, dataPath, check, missingAccepted, progress, cancelling, message, canGoOn,
-    start, back, next, cancel, report, chooseSource, setChoice, setDataPath, setMissingAccepted,
+    active, step, index, source, sourceSize, choice, name, dataPath, check, missingAccepted, progress, cancelling, message, canGoOn,
+    start, back, next, cancel, report, chooseSource, setChoice, setName, setDataPath, setMissingAccepted,
   };
 }
 

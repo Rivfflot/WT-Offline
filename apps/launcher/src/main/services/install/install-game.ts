@@ -4,7 +4,7 @@ import type { InstallProgress, InstallRecord, InstallRequest, PatchCheck } from 
 import { inspectGameFolder } from '../game-folder/inspect-game-folder.ts';
 import { inspectTargetFolder } from '../game-folder/inspect-target-folder.ts';
 import { copyPlannedFiles, planCopy, removeInterruptedCopy } from './copy-game.ts';
-import { writeInstallRecord } from './install-record.ts';
+import { requireAvailableCopy, writeInstallRecord } from './install-record.ts';
 import { checkPatches } from './patch-check.ts';
 import { backUpStockFiles, stockBackupPath } from './stock-backup.ts';
 
@@ -67,6 +67,7 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
   const gameFolder = request.method === 'copy' ? request.sourcePath : request.gamePath;
   const game = await requireGameFolder(gameFolder);
   const copyPath = request.method === 'copy' ? request.copyPath : request.gamePath;
+  await requireAvailableCopy(request.id, copyPath, request.dataPath);
 
   const target = request.method === 'copy' ? await inspectTargetFolder(copyPath, gameFolder) : null;
   if (target?.problem) throw new AppError('target_not_usable', { problem: target.problem });
@@ -88,6 +89,9 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
 
   report({ phase: 'recording', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
   const record: InstallRecord = {
+    id: request.id,
+    name: request.name,
+    sourcePath: request.method === 'copy' ? request.sourcePath : null,
     method: request.method,
     copyPath,
     dataPath: request.dataPath,
