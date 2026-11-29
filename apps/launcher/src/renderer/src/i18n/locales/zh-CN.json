@@ -62,8 +62,26 @@
     "install": "安装",
     "ready": "就绪",
     "readyMissing": "就绪 · {{count}} 项功能不可用",
-    "readyDetail": "游戏 {{version}} · 启动暂不可用",
+    "readyDetail": "游戏 {{version}}",
     "launch": "启动"
+  },
+  "launch": {
+    "checking": "正在检查副本",
+    "building": "正在生成游戏文件",
+    "starting-server": "正在启动本地服务器",
+    "starting-game": "正在启动游戏",
+    "starting": "启动中…",
+    "running": "游戏运行中",
+    "runningDetail": "本地服务器 · 端口 {{port}}",
+    "stopping": "正在结束游戏",
+    "cancel": "取消",
+    "stop": "结束游戏",
+    "retry": "重试",
+    "check": "检查",
+    "version-changed": "副本版本已变更",
+    "versionDetail": "游戏版本 {{version}}",
+    "port-busy": "端口 {{port}} 已被占用",
+    "server-exited": "本地服务器意外退出"
   },
   "folder": {
     "none": "未选择",
@@ -199,7 +217,32 @@
   "settings": {
     "sections": {
       "general": "常规",
+      "launch": "启动",
+      "dev": "开发者",
       "diag": "诊断"
+    },
+    "windowClose": "关闭窗口时",
+    "windowQuit": "退出启动器",
+    "windowTray": "最小化到系统托盘",
+    "afterGameStarts": "游戏启动后",
+    "windowMinimize": "最小化启动器",
+    "windowKeep": "保持窗口",
+    "launch": {
+      "port": "本地服务器端口",
+      "portHint": "使用已安装实验自动化的端口设置",
+      "exit": "游戏退出后",
+      "exitHint": "隔离启动",
+      "automatic": "关闭本地服务器"
+    },
+    "developer": {
+      "mode": "开发模式",
+      "modeHint": "以 wto-lab 用户身份启动实验副本",
+      "enabled": "启用",
+      "stock": "原版文件备份",
+      "stockHint": "默认使用当前副本的原版文件备份",
+      "data": "实验数据目录",
+      "dataHint": "默认使用当前副本的数据目录",
+      "reset": "恢复默认"
     },
     "diagnostics": {
       "logs": "日志",
@@ -208,7 +251,9 @@
       "export": "导出诊断信息",
       "exportHint": "导出包含日志、设置和安装记录的 ZIP 文件",
       "save": "导出…",
-      "saved": "诊断信息已保存到 {{path}}。"
+      "saved": "诊断信息已保存到 {{path}}。",
+      "serverStatus": "本地服务器状态页",
+      "openStatus": "在浏览器中打开"
     },
     "language": "语言",
     "languageHint": "启动器界面的显示语言"
@@ -281,6 +326,18 @@
     "internal_error": "启动器内部错误。",
     "logs_folder_open_failed": "无法打开启动器日志文件夹。",
     "diagnostics_export_failed": "无法保存诊断信息。",
+    "launch_no_copy": "启动前需要安装游戏副本。",
+    "launch_busy": "启动流程正在运行。",
+    "launch_lab_required": "请启用开发模式以通过隔离实验副本启动。",
+    "launch_lab_missing": "无法读取隔离实验自动化配置。",
+    "launch_lab_version": "实验副本和原版文件备份必须使用同一游戏版本。",
+    "launch_lab_failed": "隔离启动失败。请查看启动器日志。",
+    "launch_game_running": "已有游戏进程在运行。",
+    "launch_copy_in_steam": "启动需使用 Steam 目录外的副本和数据目录。",
+    "launch_build_failed": "无法生成游戏文件。",
+    "launch_build_unavailable": "生成游戏文件时发现需要重新确认的不可用补丁。",
+    "launch_port_busy": "本地服务器端口已被占用。",
+    "launch_server_exited": "本地服务器不可用。",
     "settings_write_failed": "无法保存设置。",
     "folder_unreadable": "无法读取文件夹：{{path}}",
     "not_a_game_folder": "所选文件夹不是战争雷霆的安装文件夹：{{path}}",

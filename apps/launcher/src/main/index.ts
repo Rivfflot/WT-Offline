@@ -2,7 +2,8 @@ import { app } from 'electron';
 import { registerIpcHandlers } from './ipc/handlers.ts';
 import { handleArtProtocol, registerArtScheme } from './services/background-art/art-protocol.ts';
 import { startLauncherLogging } from './services/diagnostics/launcher-log.ts';
-import { createMainWindow, showMainWindow } from './services/main-window.ts';
+import { stopLaunch } from './services/launch/launch-controller.ts';
+import { beginWindowQuit, createMainWindow, showMainWindow } from './services/main-window.ts';
 
 /**
  * Main process entry. Order:
@@ -26,6 +27,18 @@ if (!app.requestSingleInstanceLock()) {
   startLauncherLogging();
   app.on('second-instance', () => showMainWindow());
   app.on('window-all-closed', () => app.quit());
+  let quitAfterLaunch = false;
+  app.on('before-quit', (event) => {
+    const cleanup = stopLaunch();
+    if (!cleanup) {
+      beginWindowQuit();
+      return;
+    }
+    event.preventDefault();
+    if (quitAfterLaunch) return;
+    quitAfterLaunch = true;
+    void cleanup.finally(() => app.quit());
+  });
   // A top-level await on whenReady deadlocks an ESM main entry on Windows.
   void app.whenReady().then(() => {
     registerIpcHandlers();

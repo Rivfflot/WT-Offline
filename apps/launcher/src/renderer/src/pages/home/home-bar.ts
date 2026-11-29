@@ -1,13 +1,72 @@
 import type { TFunction } from 'i18next';
 import type { InstallRecord } from '@shared/schemas/install.ts';
+import type { LaunchState } from '@shared/schemas/launch.ts';
 import type { BarModel } from '../../shell/bar-model.ts';
 import { missingFeatures } from '../copies/missing-features.ts';
 
-/**
- * The bottom bar outside the wizard: install before the first installation, launch after it.
- * The launch action is disabled until the launcher can start a copy.
- */
-export function homeBar(record: InstallRecord | null, t: TFunction, onInstall: () => void): BarModel {
+interface LaunchActions {
+  readonly start: () => void;
+  readonly stop: () => void;
+  readonly checkVersion: () => void;
+}
+
+/** The installation and launch actions shown outside the wizard. */
+export function homeBar(
+  record: InstallRecord | null,
+  state: LaunchState,
+  t: TFunction,
+  onInstall: () => void,
+  actions: LaunchActions,
+): BarModel {
+  const launch = { label: t('bar.launch'), onClick: actions.start };
+  const retry = { label: t('launch.retry'), onClick: actions.start };
+  const starting = { label: t('launch.starting'), disabled: true };
+  const progress = { value: state.filesWritten ?? 0, max: state.filesTotal || null };
+  switch (state.phase) {
+    case 'checking':
+    case 'building':
+      return {
+        tone: 'busy',
+        title: state.phase === 'checking' ? t('launch.checking') : t('launch.building'),
+        detail: state.file,
+        progress,
+        primary: starting,
+        secondary: { label: t('launch.cancel'), onClick: actions.stop },
+      };
+    case 'starting-server':
+    case 'starting-game':
+    case 'stopping':
+      return {
+        tone: 'busy',
+        title: t(`launch.${state.phase}`),
+        progress: { value: 0, max: null },
+        primary: starting,
+      };
+    case 'running':
+      return {
+        tone: 'ok',
+        title: t('launch.running'),
+        detail: t('launch.runningDetail', { port: state.port }),
+        primary: { label: t('launch.running'), disabled: true },
+        secondary: { label: t('launch.stop'), onClick: actions.stop },
+      };
+    case 'port-busy':
+      return { tone: 'bad', title: t('launch.port-busy', { port: state.port }), primary: retry };
+    case 'server-exited':
+      return { tone: 'bad', title: t('launch.server-exited'), primary: retry };
+    case 'version-changed':
+      return {
+        tone: 'warn',
+        title: t('launch.version-changed'),
+        detail: t('launch.versionDetail', { version: state.actualVersion ?? t('source.versionUnknown') }),
+        primary: { label: t('launch.check'), onClick: actions.checkVersion },
+      };
+    case 'failed':
+      return { tone: 'bad', title: t(`errors.${state.error ?? 'launch_lab_failed'}`), primary: retry };
+    case 'ready':
+      break;
+  }
+
   if (!record) {
     return {
       tone: 'idle',
@@ -21,6 +80,6 @@ export function homeBar(record: InstallRecord | null, t: TFunction, onInstall: (
     tone: missing ? 'warn' : 'ok',
     title: missing ? t('bar.readyMissing', { count: missing }) : t('bar.ready'),
     detail: t('bar.readyDetail', { version: record.gameVersion ?? t('source.versionUnknown') }),
-    primary: { label: t('bar.launch'), disabled: true },
+    primary: launch,
   };
 }

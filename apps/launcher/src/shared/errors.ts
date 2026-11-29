@@ -16,6 +16,18 @@ export const APP_ERROR_CODES = [
   'settings_write_failed',
   'logs_folder_open_failed',
   'diagnostics_export_failed',
+  'launch_no_copy',
+  'launch_busy',
+  'launch_lab_required',
+  'launch_lab_missing',
+  'launch_lab_version',
+  'launch_lab_failed',
+  'launch_game_running',
+  'launch_copy_in_steam',
+  'launch_build_failed',
+  'launch_build_unavailable',
+  'launch_port_busy',
+  'launch_server_exited',
   /** A folder the player chose does not exist or cannot be read (params: path). */
   'folder_unreadable',
   /** The chosen folder lacks the files of a War Thunder installation (params: path). */

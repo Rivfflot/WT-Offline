@@ -38,6 +38,18 @@ export function GeneralSettings({ settings, pictures, onError }: GeneralSettings
       <Row label={t('settings.language')} hint={t('settings.languageHint')}>
         <LanguageMenu value={settings.language} onError={onError} plain />
       </Row>
+      <Row label={t('settings.windowClose')}>
+        <select className="select" value={settings.windowClose} onChange={(event) => update({ windowClose: event.target.value === 'tray' ? 'tray' : 'quit' })}>
+          <option value="quit">{t('settings.windowQuit')}</option>
+          <option value="tray">{t('settings.windowTray')}</option>
+        </select>
+      </Row>
+      <Row label={t('settings.afterGameStarts')}>
+        <select className="select" value={settings.afterGameStarts} onChange={(event) => update({ afterGameStarts: event.target.value === 'keep' ? 'keep' : 'minimize' })}>
+          <option value="minimize">{t('settings.windowMinimize')}</option>
+          <option value="keep">{t('settings.windowKeep')}</option>
+        </select>
+      </Row>
       <Row label={t('background.official')} hint={t('background.officialHint')}>
         <label className="check check-inline">
           <input type="checkbox" checked={settings.officialWallpapers} onChange={(event) => update({ officialWallpapers: event.target.checked })} />

@@ -5,10 +5,11 @@ import { Sheet } from '../../components/Sheet.tsx';
 import { ipcInvoke } from '../../ipc.ts';
 
 interface DiagnosticsSettingsProps {
+  readonly serverRunning: boolean;
   readonly onError: (error: unknown) => void;
 }
 
-export function DiagnosticsSettings({ onError }: DiagnosticsSettingsProps) {
+export function DiagnosticsSettings({ onError, serverRunning }: DiagnosticsSettingsProps) {
   const { t } = useTranslation();
   const [exporting, setExporting] = useState(false);
   const [savedPath, setSavedPath] = useState<string | null>(null);
@@ -36,6 +37,11 @@ export function DiagnosticsSettings({ onError }: DiagnosticsSettingsProps) {
       <Row label={t('settings.diagnostics.export')} hint={t('settings.diagnostics.exportHint')}>
         <button type="button" className="button" disabled={exporting} onClick={() => { void save(); }}>
           {t('settings.diagnostics.save')}
+        </button>
+      </Row>
+      <Row label={t('settings.diagnostics.serverStatus')}>
+        <button type="button" className="button" disabled={!serverRunning} onClick={() => ipcInvoke('launch:openServerStatus').catch(onError)}>
+          {t('settings.diagnostics.openStatus')}
         </button>
       </Row>
       {savedPath && <p className="small" role="status">{t('settings.diagnostics.saved', { path: savedPath })}</p>}

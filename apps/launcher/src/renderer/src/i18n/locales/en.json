@@ -62,8 +62,26 @@
     "install": "Install",
     "ready": "Ready",
     "readyMissing": "Ready · {{count}} features unavailable",
-    "readyDetail": "Game {{version}} · Launch unavailable",
+    "readyDetail": "Game {{version}}",
     "launch": "Launch"
+  },
+  "launch": {
+    "checking": "Checking the game copy",
+    "building": "Generating game files",
+    "starting-server": "Starting local server",
+    "starting-game": "Starting game",
+    "starting": "Starting…",
+    "running": "Game running",
+    "runningDetail": "Local server · Port {{port}}",
+    "stopping": "Stopping game",
+    "cancel": "Cancel",
+    "stop": "End game",
+    "retry": "Retry",
+    "check": "Check",
+    "version-changed": "The copy version has changed",
+    "versionDetail": "Game version {{version}}",
+    "port-busy": "Port {{port}} is already in use",
+    "server-exited": "The local server exited unexpectedly"
   },
   "folder": {
     "none": "Not selected",
@@ -199,7 +217,32 @@
   "settings": {
     "sections": {
       "general": "General",
+      "launch": "Launch",
+      "dev": "Developer",
       "diag": "Diagnostics"
+    },
+    "windowClose": "When closing the window",
+    "windowQuit": "Quit launcher",
+    "windowTray": "Minimize to system tray",
+    "afterGameStarts": "When the game starts",
+    "windowMinimize": "Minimize launcher",
+    "windowKeep": "Keep window open",
+    "launch": {
+      "port": "Local server port",
+      "portHint": "Port set by the installed lab automation",
+      "exit": "When the game exits",
+      "exitHint": "Isolated launch",
+      "automatic": "Close local server"
+    },
+    "developer": {
+      "mode": "Developer mode",
+      "modeHint": "Launches the lab copy under the wto-lab Windows account",
+      "enabled": "Enabled",
+      "stock": "Stock backup",
+      "stockHint": "Defaults to the selected copy’s stock backup",
+      "data": "Lab data folder",
+      "dataHint": "Defaults to the selected copy’s data folder",
+      "reset": "Restore default"
     },
     "diagnostics": {
       "logs": "Logs",
@@ -208,7 +251,9 @@
       "export": "Export diagnostics",
       "exportHint": "Save logs, settings and the installation record to a ZIP file",
       "save": "Export…",
-      "saved": "Diagnostics saved to {{path}}."
+      "saved": "Diagnostics saved to {{path}}.",
+      "serverStatus": "Local server status",
+      "openStatus": "Open in browser"
     },
     "language": "Language",
     "languageHint": "Display language of the launcher"
@@ -281,6 +326,18 @@
     "internal_error": "An internal launcher error occurred.",
     "logs_folder_open_failed": "The launcher log folder could not be opened.",
     "diagnostics_export_failed": "The diagnostics archive could not be saved.",
+    "launch_no_copy": "A game copy must be installed before launching.",
+    "launch_busy": "A launch is already in progress.",
+    "launch_lab_required": "Enable developer mode to launch through the isolated lab.",
+    "launch_lab_missing": "The isolated lab automation could not be loaded.",
+    "launch_lab_version": "The lab copy and the stock backup must use the same game version.",
+    "launch_lab_failed": "The isolated launch failed. See the launcher log.",
+    "launch_game_running": "Another game process is running.",
+    "launch_copy_in_steam": "The launch requires a separate copy and data folder outside Steam.",
+    "launch_build_failed": "The game files could not be generated.",
+    "launch_build_unavailable": "The build found unavailable patches that require review.",
+    "launch_port_busy": "The local server port is already in use.",
+    "launch_server_exited": "The local server is unavailable.",
     "settings_write_failed": "The settings could not be saved.",
     "folder_unreadable": "The folder cannot be read: {{path}}",
     "not_a_game_folder": "The selected folder is not a War Thunder installation: {{path}}",

@@ -14,6 +14,7 @@ export default defineConfig({
         // Utility process entries sit next to index.js, where the main process forks them.
         input: {
           index: resolve('src/main/index.ts'),
+          'build-worker': resolve('src/main/workers/build-worker.ts'),
           'patch-check-worker': resolve('src/main/workers/patch-check-worker.ts'),
         },
       },

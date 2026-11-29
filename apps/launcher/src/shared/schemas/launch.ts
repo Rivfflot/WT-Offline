@@ -1,0 +1,22 @@
+import { z } from 'zod';
+import { APP_ERROR_CODES } from '../errors.ts';
+
+export const LaunchStateSchema = z.object({
+  phase: z.enum([
+    'ready', 'checking', 'building', 'starting-server', 'starting-game', 'running',
+    'stopping', 'port-busy', 'version-changed', 'server-exited', 'failed',
+  ]),
+  port: z.number().int().min(1).max(65535).optional(),
+  filesWritten: z.number().int().nonnegative().optional(),
+  filesTotal: z.number().int().nonnegative().optional(),
+  file: z.string().optional(),
+  actualVersion: z.string().nullable().optional(),
+  error: z.enum(APP_ERROR_CODES).optional(),
+});
+
+export type LaunchState = z.output<typeof LaunchStateSchema>;
+
+export const LabInfoSchema = z.object({
+  copyPath: z.string(),
+  port: z.number().int().min(1).max(65535),
+});
