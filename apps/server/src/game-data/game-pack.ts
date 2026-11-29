@@ -27,7 +27,11 @@ export class GamePack {
   }
 
   readText(pathInPack: string): string {
-    return Buffer.from(getFile(this.#archive, pathInPack)).toString('utf8');
+    return Buffer.from(this.readBytes(pathInPack)).toString('utf8');
+  }
+
+  readBytes(pathInPack: string): Uint8Array {
+    return getFile(this.#archive, pathInPack);
   }
 
   /** Every file path in the pack, sorted. */

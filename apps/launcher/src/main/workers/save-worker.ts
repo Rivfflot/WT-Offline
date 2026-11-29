@@ -1,20 +1,27 @@
 import type { MessageEvent } from 'electron';
-import { AccountStore, editSaveAccount, editSaveCurrencies, editSaveResearch, importOfficialBackup, listSaveSummaries, prepareTransferredProfile, previewOfficialBackup, readSaveDetails, readSaveResearch } from '@wto/server';
+import { AccountStore, editSaveAccount, editSaveCurrencies, editSaveResearch, importOfficialBackup, listSaveAvatars, listSaveSummaries, prepareTransferredProfile, previewOfficialBackup, readSaveAvatar, readSaveDetails, readSaveResearch } from '@wto/server';
 import type { SaveTask, SaveReply } from './save-protocol.ts';
 
 function execute(task: SaveTask): SaveReply {
   switch (task.operation) {
     case 'list':
-      return { ok: true, result: listSaveSummaries(task.dataFolder) };
+      return { ok: true, result: listSaveSummaries(task.dataFolder, task.gameFolder) };
     case 'details': {
-      const result = readSaveDetails(task.dataFolder, task.userId);
+      const result = readSaveDetails(task.dataFolder, task.userId, task.gameFolder);
       return result ? { ok: true, result } : { ok: false, error: 'save_not_found' };
     }
-    case 'editAccount': {
-      const status = editSaveAccount(task, task.userId, task.edits);
-      if (status === 'updated') return { ok: true, result: null };
-      return { ok: false, error: status === 'invalid-nick' ? 'save_nick_invalid' : 'save_not_found' };
-    }
+    case 'avatars':
+      return { ok: true, result: listSaveAvatars(task) };
+    case 'avatarPreview':
+      return { ok: true, result: readSaveAvatar(task, task.avatar) };
+    case 'editAccount':
+      switch (editSaveAccount(task, task.userId, task.edits)) {
+        case 'updated': return { ok: true, result: null };
+        case 'invalid-nick': return { ok: false, error: 'save_nick_invalid' };
+        case 'invalid-avatar': return { ok: false, error: 'save_avatar_invalid' };
+        case 'invalid-level': return { ok: false, error: 'save_level_invalid' };
+        case 'not-found': return { ok: false, error: 'save_not_found' };
+      }
     case 'edit':
       return editSaveCurrencies(task, task.userId, task.values)
         ? { ok: true, result: null } : { ok: false, error: 'save_not_found' };

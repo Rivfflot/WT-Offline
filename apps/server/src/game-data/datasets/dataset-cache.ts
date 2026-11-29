@@ -111,19 +111,23 @@ class TrackedSource implements DatasetSource {
   }
 
   readBlk(pack: GamePackName, path: string): BlkBlock {
-    const gamePack = this.#gameFiles.pack(pack);
-    const sha1 = gamePack.fileDigest(path);
-    if (sha1 === undefined) throw new Error(`${pack} has no file ${path}`);
-    this.#files.set(`${pack}/${path}`, { pack, path, sha1 });
-    return gamePack.readBlk(path);
+    return this.#trackFile(pack, path).readBlk(path);
   }
 
   readText(pack: GamePackName, path: string): string {
+    return this.#trackFile(pack, path).readText(path);
+  }
+
+  readBytes(pack: GamePackName, path: string): Uint8Array {
+    return this.#trackFile(pack, path).readBytes(path);
+  }
+
+  #trackFile(pack: GamePackName, path: string) {
     const gamePack = this.#gameFiles.pack(pack);
     const sha1 = gamePack.fileDigest(path);
     if (sha1 === undefined) throw new Error(`${pack} has no file ${path}`);
     this.#files.set(`${pack}/${path}`, { pack, path, sha1 });
-    return gamePack.readText(path);
+    return gamePack;
   }
 
   listFiles(pack: GamePackName): readonly string[] {

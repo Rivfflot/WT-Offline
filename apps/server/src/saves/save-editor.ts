@@ -4,17 +4,20 @@ import { decodeBlk, findBlock, findParam, type BlkBlock } from '@wto/blk';
 import { AccountStore, normalizedNickname, type Account } from '../accounts/account-store.ts';
 import { ClanStore } from '../clans/clan-store.ts';
 import { DatasetCache } from '../game-data/datasets/dataset-cache.ts';
+import { playerRankThresholds } from '../game-data/datasets/rank-settings.ts';
 import { GameFiles } from '../game-data/game-files.ts';
 import { intField, stringField } from '../profile/blk-fields.ts';
+import { appearance, setAppearance } from '../profile/profile-appearance.ts';
 import { balanceOf, setGjnCents, setGoldenEagles, setSilverLions } from '../profile/profile-currency.ts';
 import { remainingPremiumDays, setPremiumDays } from '../profile/profile-entitlements.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
-import { freeResearchPoints, setFreeResearchPoints } from '../profile/profile-research-points.ts';
+import { freeResearchPoints, playerExperience, setFreeResearchPoints, setPlayerExperience } from '../profile/profile-research-points.ts';
 import { EULT_SESSION_RESULT } from '../profile/profile-trophies-log.ts';
 import { researchPointsOf } from '../profile/profile-vehicle-research.ts';
 import { serverTimeNow } from '../profile/server-time.ts';
 import { setUpProfiles } from '../profiles-setup.ts';
 import { loadTuning } from '../tuning/tuning.ts';
+import { DEFAULT_SAVE_AVATAR, readSaveAvatar } from './save-avatars.ts';
 
 export interface SaveLocation {
   readonly gameFolder: string;
@@ -28,11 +31,14 @@ export interface CurrencyEdits {
   readonly freeRp?: number | undefined;
 }
 
-function summary(account: Account, profile: BlkBlock | undefined) {
+function summary(account: Account, profile: BlkBlock | undefined, thresholds: readonly number[]) {
   const battles = profile ? battleEntries(profile) : [];
   const { userId, login, nick, created } = account;
+  const xp = profile ? playerExperience(profile) : 0n;
   return {
     userId, login, nick, created,
+    avatar: (profile && appearance(profile).pilotIcon) || DEFAULT_SAVE_AVATAR,
+    level: thresholds.length ? thresholds.filter((threshold) => xp >= BigInt(threshold)).length : null,
     currencies: profile ? { ...balanceOf(profile), freeRp: freeResearchPoints(profile) } : null,
     vehicleCount: profile ? ownedVehicles(profile).size : 0,
     battleCount: battles.length,
@@ -71,11 +77,24 @@ function battleEntries(profile: BlkBlock) {
     .sort((a, b) => b.time - a.time || b.id.localeCompare(a.id));
 }
 
-export function listSaveSummaries(dataFolder: string) {
-  return new AccountStore(dataFolder).all().map((account) => summary(account, readSaveSnapshot(dataFolder, account.userId)));
+function rankThresholds(dataFolder: string, gameFolder: string | undefined): readonly number[] {
+  if (!gameFolder) return [];
+  try {
+    return new DatasetCache(dataFolder, new GameFiles(gameFolder), () => {}).load(playerRankThresholds);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
 }
 
-export function readSaveDetails(dataFolder: string, userId: string) {
+export function listSaveSummaries(dataFolder: string, gameFolder?: string) {
+  const accounts = new AccountStore(dataFolder).all();
+  if (!accounts.length) return [];
+  const thresholds = rankThresholds(dataFolder, gameFolder);
+  return accounts.map((account) => summary(account, readSaveSnapshot(dataFolder, account.userId), thresholds));
+}
+
+export function readSaveDetails(dataFolder: string, userId: string, gameFolder?: string) {
   const account = new AccountStore(dataFolder).byUserId(userId);
   if (!account) return null;
   const profile = readSaveSnapshot(dataFolder, userId);
@@ -84,22 +103,42 @@ export function readSaveDetails(dataFolder: string, userId: string) {
     ? (findBlock(profile, 'unitResearch')?.blocks ?? []).map(({ name }) => ({ name, points: researchPointsOf(profile, name) }))
       .filter(({ points }) => points > 0)
     : [];
-  return { save: summary(account, profile), battles: profile ? battleEntries(profile) : [], owned, research };
+  const thresholds = rankThresholds(dataFolder, gameFolder);
+  return {
+    save: summary(account, profile, thresholds),
+    battles: profile ? battleEntries(profile) : [],
+    owned,
+    research,
+    maxLevel: thresholds.length || null,
+  };
 }
 
 export interface AccountEdits {
   readonly nick?: string | undefined;
   readonly premiumDays?: number | undefined;
+  readonly avatar?: string | undefined;
+  readonly level?: number | undefined;
 }
 
-export function editSaveAccount(location: SaveLocation, userId: string, edits: AccountEdits): 'updated' | 'invalid-nick' | 'not-found' {
+export function editSaveAccount(location: SaveLocation, userId: string, edits: AccountEdits): 'updated' | 'invalid-nick' | 'invalid-avatar' | 'invalid-level' | 'not-found' {
   const accounts = new AccountStore(location.dataFolder);
   if (!accounts.byUserId(userId)) return 'not-found';
   const nick = edits.nick === undefined ? undefined : normalizedNickname(edits.nick);
   if (edits.nick !== undefined && nick === undefined) return 'invalid-nick';
-  const days = edits.premiumDays;
-  if (days !== undefined) {
-    updateProfile(location, accounts, userId, (profile) => setPremiumDays(profile, days, serverTimeNow()));
+  const { avatar, level, premiumDays } = edits;
+  if (avatar !== undefined && readSaveAvatar(location, avatar) === null) return 'invalid-avatar';
+  let xp: number | undefined;
+  if (level !== undefined) {
+    const thresholds = rankThresholds(location.dataFolder, location.gameFolder);
+    if (!thresholds.length || !Number.isSafeInteger(level) || level < 0 || level > thresholds.length) return 'invalid-level';
+    xp = level === 0 ? 0 : thresholds[level - 1];
+  }
+  if (avatar !== undefined || xp !== undefined || premiumDays !== undefined) {
+    updateProfile(location, accounts, userId, (profile) => {
+      if (avatar !== undefined) setAppearance(profile, 'pilotIcon', avatar);
+      if (xp !== undefined) setPlayerExperience(profile, BigInt(xp));
+      if (premiumDays !== undefined) setPremiumDays(profile, premiumDays, serverTimeNow());
+    });
   }
   return nick === undefined ? 'updated' : accounts.rename(userId, nick);
 }

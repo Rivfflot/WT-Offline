@@ -4,7 +4,19 @@ import { CopyIdSchema } from './install.ts';
 export const LocalUserIdSchema = z.string().regex(/^\d+$/);
 
 export const SaveKeysSchema = z.object({ copyId: CopyIdSchema, userId: LocalUserIdSchema });
-export const AccountEditsSchema = z.object({ nick: z.string().optional(), premiumDays: z.number().int().nonnegative().optional() });
+export const SaveAvatarIdSchema = z.string().regex(/^cardicon_[a-z0-9_]+$/);
+export const SaveAvatarChoicesSchema = z.array(z.object({
+  id: SaveAvatarIdSchema,
+  name: z.object({ en: z.string(), zh: z.string() }),
+}));
+export type SaveAvatarChoices = z.output<typeof SaveAvatarChoicesSchema>;
+
+export const AccountEditsSchema = z.object({
+  nick: z.string().optional(),
+  premiumDays: z.number().int().nonnegative().optional(),
+  avatar: SaveAvatarIdSchema.optional(),
+  level: z.number().int().nonnegative().optional(),
+});
 export type AccountEdits = z.output<typeof AccountEditsSchema>;
 
 export const CurrencyEditsSchema = z.object({
@@ -18,6 +30,8 @@ const SaveSummarySchema = z.object({
   login: z.string(),
   nick: z.string(),
   created: z.string(),
+  avatar: z.string(),
+  level: z.number().int().nonnegative().nullable(),
   currencies: z.object({
     silverLions: z.number(),
     goldenEagles: z.number(),
@@ -32,6 +46,7 @@ const SaveSummarySchema = z.object({
 export const SaveListSchema = z.object({ saves: z.array(SaveSummarySchema), current: LocalUserIdSchema.nullable() });
 export const SaveDetailsSchema = z.object({
   save: SaveSummarySchema,
+  maxLevel: z.number().int().positive().nullable(),
   battles: z.array(z.object({
     id: z.string(), time: z.number(), won: z.boolean().nullable(), mission: z.string(), mode: z.string(),
     vehicles: z.array(z.string()), silverLions: z.number(), researchPoints: z.number(),

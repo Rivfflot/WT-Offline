@@ -7,6 +7,7 @@ import { Sheet } from '../../components/Sheet.tsx';
 import { ipcInvoke } from '../../ipc.ts';
 import type { SaveSection } from '../../shell/navigation.ts';
 import { OfficialSaveImport } from './OfficialSaveImport.tsx';
+import { SaveAvatarField } from './SaveAvatarField.tsx';
 import { SaveResearch } from './SaveResearch.tsx';
 import { SaveBackups } from './SaveBackups.tsx';
 
@@ -109,8 +110,12 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
     const data = new FormData(event.currentTarget);
     const nick = String(data.get('nick') ?? '').trim();
     const days = String(data.get('premiumDays') ?? '').trim();
+    const avatar = String(data.get('avatar') ?? '');
+    const level = String(data.get('level') ?? '').trim();
     const edits: AccountEdits = {};
     if (nick !== details.save.nick) edits.nick = nick;
+    if (avatar && avatar !== details.save.avatar) edits.avatar = avatar;
+    if (level !== '' && Number(level) !== details.save.level) edits.level = Number(level);
     if (days !== '' && Number(days) !== details.save.premiumDays) edits.premiumDays = Number(days);
     if (Object.keys(edits).length === 0) return;
     setSaving(true);
@@ -180,6 +185,7 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
               </div>
               <dl className="kv">
                 <dt>{t('saves.login')}</dt><dd>{save.login}</dd>
+                <dt>{t('saves.level')}</dt><dd>{save.level === null ? '—' : format.format(save.level)}</dd>
                 <dt>{t('saves.silverLions')}</dt><dd>{save.currencies ? format.format(save.currencies.silverLions) : '—'}</dd>
                 <dt>{t('saves.vehicles')}</dt><dd>{format.format(save.vehicleCount)}</dd>
                 <dt>{t('saves.battles')}</dt><dd>{format.format(save.battleCount)}</dd>
@@ -231,9 +237,16 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
         <>
           {readOnly && <p className="small">{t('saves.readOnly')}</p>}
           <Row label={t('saves.login')}>{save.login}</Row>
-          <form key={save.userId + ':' + save.nick + ':' + save.premiumDays} onSubmit={submitAccount}>
+          <form key={JSON.stringify([copy.id, save.userId, save.nick, save.avatar, save.level, save.premiumDays])} onSubmit={submitAccount}>
             <Row label={t('saves.nick')}>
               <input className="input" aria-label={t('saves.nick')} name="nick" defaultValue={save.nick} disabled={readOnly || saving} required />
+            </Row>
+            <SaveAvatarField copyId={copy.id} avatar={save.avatar} disabled={readOnly || saving} onError={onError} />
+            <Row label={t('saves.level')}>
+              {details.maxLevel === null ? '—' : (
+                <input className="input" aria-label={t('saves.level')} type="number" min="0" max={details.maxLevel}
+                  step="1" name="level" defaultValue={save.level ?? ''} disabled={readOnly || saving} />
+              )}
             </Row>
             <Row label={t('saves.premiumDays')}>
               <input className="input" aria-label={t('saves.premiumDays')} type="number" min="0" step="1"

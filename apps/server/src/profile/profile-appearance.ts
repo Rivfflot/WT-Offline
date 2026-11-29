@@ -30,6 +30,10 @@ export function appearance(profile: BlkBlock): Partial<Record<AppearanceField, s
     const value = block && findParam(block, field)?.value;
     if (value?.type === 'string') result[field] = value.value;
   }
+  if (result.pilotIcon === undefined) {
+    const legacy = findParam(profile, 'pilotIcon')?.value;
+    if (legacy?.type === 'string') result.pilotIcon = legacy.value;
+  }
   return result;
 }
 

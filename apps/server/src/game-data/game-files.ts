@@ -13,7 +13,8 @@ export type GamePackName =
   | 'aces.vromfs.bin'
   | 'gui.vromfs.bin'
   | 'lang.vromfs.bin'
-  | 'ui/atlases.vromfs.bin';
+  | 'ui/atlases.vromfs.bin'
+  | 'ui/images.vromfs.bin';
 
 /** Size and modification time provide a quick preliminary check of a pack file. */
 export interface PackStamp {

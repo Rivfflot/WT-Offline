@@ -16,6 +16,22 @@ import type { Dataset } from './dataset.ts';
 const RANK = 'config/rank.blk';
 const SLOT = /^slot(\d+)$/;
 
+/** Cumulative XP thresholds read in the same order as scripts/ranks.nut. */
+export const playerRankThresholds: Dataset<readonly number[]> = {
+  id: 'player-rank-thresholds',
+  version: 1,
+  extract: (source) => {
+    const block = source.readBlk('char.vromfs.bin', RANK).blocks.find((child) => child.name === 'exp_for_playerRank');
+    const thresholds: number[] = [];
+    for (const { value } of block?.params ?? []) {
+      const threshold = value.type === 'int' || value.type === 'int64' ? Number(value.value) : NaN;
+      if (!Number.isSafeInteger(threshold) || threshold <= (thresholds.at(-1) ?? 0)) return [];
+      thresholds.push(threshold);
+    }
+    return thresholds;
+  },
+};
+
 /** country -> parameter name -> vehicles needed, as written. */
 export type EraRequirements = Readonly<Record<string, Readonly<Record<string, number>>>>;
 

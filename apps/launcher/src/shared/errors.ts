@@ -28,6 +28,8 @@ export const APP_ERROR_CODES = [
   'save_login_exists',
   'save_password_invalid',
   'save_nick_invalid',
+  'save_avatar_invalid',
+  'save_level_invalid',
   'copies_write_failed',
   'maintenance_busy',
   'maintenance_location',

@@ -3,7 +3,7 @@ import { app, dialog, utilityProcess, type BrowserWindow } from 'electron';
 import { compareVersions, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { InstallRecord } from '@shared/schemas/install.ts';
-import type { AccountEdits, CurrencyEdits, OfficialImportOptions, OfficialPreview, SaveBackup, SaveDetails, SaveList, SaveRegistration, SaveTransfer, ResearchBranch, ResearchOperation, SaveResearch } from '@shared/schemas/saves.ts';
+import type { AccountEdits, CurrencyEdits, OfficialImportOptions, OfficialPreview, SaveBackup, SaveDetails, SaveList, SaveRegistration, SaveTransfer, ResearchBranch, ResearchOperation, SaveAvatarChoices, SaveResearch } from '@shared/schemas/saves.ts';
 import type { SaveReply, SaveResult, SaveTask } from '../../workers/save-protocol.ts';
 import { maintenanceInProgress } from '../copies/copy-maintenance.ts';
 import { canonicalCopyPath, copyPathContains, listCopies, updateCopyRecord } from '../install/install-record.ts';
@@ -55,15 +55,27 @@ export async function createSave({ copyId, login, password, nick }: SaveRegistra
   });
 }
 
+export async function getSaveAvatarChoices(copyId: string): Promise<SaveAvatarChoices> {
+  const copy = await requireCopy(copyId);
+  return await run({ operation: 'avatars', ...location(copy) }) as SaveAvatarChoices;
+}
+
+export async function getSaveAvatarPreview(copyId: string, avatar: string): Promise<string | null> {
+  const copy = await requireCopy(copyId);
+  return await run({ operation: 'avatarPreview', ...location(copy), avatar }) as string | null;
+}
+
 export async function changeSaveAccount(copyId: string, userId: string, edits: AccountEdits): Promise<SaveDetails> {
   return write(async () => {
     const copy = await requireCopy(copyId);
-    const before = edits.premiumDays === undefined ? null : await captureSave(copy, userId);
+    const changesProfile = edits.premiumDays !== undefined || edits.avatar !== undefined || edits.level !== undefined;
+    const before = changesProfile ? await captureSave(copy, userId) : null;
     try {
       await run({ operation: 'editAccount', ...location(copy), userId, edits });
     } catch (error) {
-      if (before &&
-          (!(error instanceof AppError) || (error.code !== 'save_nick_invalid' && error.code !== 'save_not_found'))) {
+      const rejectedEdit = error instanceof AppError &&
+        ['save_nick_invalid', 'save_avatar_invalid', 'save_level_invalid', 'save_not_found'].includes(error.code);
+      if (before && !rejectedEdit) {
         await restoreDirectory(copy, userId, before);
       }
       throw error;
