@@ -10,6 +10,7 @@
     "@wto/blk": "*",
     "@wto/exepatch": "*",
     "@wto/jsonc": "*",
-    "@wto/vromfs": "*"
+    "@wto/vromfs": "*",
+    "fflate": "^0.8.2"
   }
 }

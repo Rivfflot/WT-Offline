@@ -28,6 +28,34 @@ export { redirectNetworkConfig, type NetworkRedirectReport } from './network/red
 export { loadNativeModules, type NativeModule, type NativeSite, type NativeSiteVariant } from './native/native-definition.ts';
 export { resolveNativeModules, type NativeResolution } from './native/native-resolve.ts';
 export { patchFeatures, type PatchFeature } from './patch-features.ts';
+export { checkPatchSet, type PatchSetSummary } from './patch-pack/check-patch-set.ts';
+export {
+  compareAppVersions,
+  comparePackVersions,
+  formatManifest,
+  isPackVersion,
+  manifestIncompatibility,
+  MANIFEST_FILE,
+  packFileNames,
+  packVersionOfTag,
+  parseManifest,
+  PATCH_PACK_FORMAT,
+  PATCH_PACK_TAG_PREFIX,
+  type ManifestIncompatibility,
+  type PatchPackFileNames,
+  type PatchPackManifest,
+} from './patch-pack/manifest.ts';
+export { packGameVersions, readPatchPack, writePatchPack, type PatchPackContents, type PatchPackFile } from './patch-pack/pack-archive.ts';
+export { PatchPackError, type PatchPackProblem } from './patch-pack/patch-pack-error.ts';
+export { patchPackTuning, type PatchPackTuning } from './patch-pack/patch-pack-tuning.ts';
+export {
+  generateSigningKeys,
+  packSigningPublicKey,
+  signPatchPack,
+  SIGNING_PUBLIC_KEY_FILE,
+  verifyPatchPack,
+  type SigningKeyPair,
+} from './patch-pack/signature.ts';
 export { patchSetFolders, type PatchSetFolders } from './patch-set.ts';
 export { offlinePackBundleGuids } from './store/offline-bundles.ts';
 export {

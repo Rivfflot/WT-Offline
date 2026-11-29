@@ -1,0 +1,14 @@
+// Adaptation packs (packages/patcher/src/patch-pack/): where the launcher looks for them and the
+// limits it applies to what it downloads.
+{
+  // GitHub repository whose Releases carry the packs (tags `patches-<version>`).
+  "repository": "N0VAN0M4LY/WT-Offline",
+  // How many of the newest releases one check reads; packs are found among them.
+  "releases_per_check": 30,
+  // Largest pack (zip) the launcher downloads, and the most its files may add up to unpacked.
+  // The whole patch set is about 0.2 MB today.
+  "max_pack_bytes": 16777216,
+  "max_unpacked_bytes": 67108864,
+  // A request to GitHub that takes longer is given up.
+  "request_timeout_ms": 20000
+}
