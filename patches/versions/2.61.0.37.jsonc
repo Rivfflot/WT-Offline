@@ -1,0 +1,164 @@
+// Patch check results for this game build; written by scripts/record-game-version.ts.
+{
+  "game_version": "2.61.0.37",
+  "executable_sha256": "4540a9ccc48ca508cafc680501d3b3001d88ba321863b4cf6d8d222fe10ce9c6",
+  "gui_pack_sha256": "1df3a5e8f5458fea5647cbd36ba1f6239eea243bd08158eba14ef8f54270254e",
+  "exe_patches": {
+    "battle/allow-local-host-bot-spawns": {
+      "variant": "2.61.0.37",
+      "rva": "0x11b2c3a"
+    },
+    "battle/allow-local-host-player-respawn": {
+      "variant": "2.61.0.37",
+      "rva": "0x1044ecc"
+    },
+    "battle/allow-local-host-ucav-launch": {
+      "variant": "2.61.0.37",
+      "rva": "0x101cd03"
+    },
+    "battle/count-bots-as-active-players": {
+      "variant": "2.61.0.37",
+      "rva": "0x11b9b78"
+    },
+    "isolation/never-load-battleye": {
+      "variant": "2.61.0.37",
+      "rva": "0x30c715c"
+    },
+    "isolation/never-upload-crash-reports": {
+      "variant": "2.61.0.37",
+      "rva": "0x40f594a"
+    },
+    "isolation/registry-key": {
+      "variant": "2.61.0.37",
+      "rva": "0x7a39c4e"
+    },
+    "isolation/user-data-folder-name": {
+      "variant": "2.61.0.37",
+      "rva": "0x777eb97"
+    },
+    "online/accept-local-tls-certificate": {
+      "variant": "2.61.0.37",
+      "rva": "0x5646412"
+    },
+    "online/matching-server-public-key": {
+      "variant": "2.61.0.37",
+      "rva": "0x73422b0"
+    },
+    "online/network-hook-library": {
+      "variant": "2.61.0.37",
+      "rva": "0x7a4b090"
+    },
+    "startup/skip-resource-archive-signature-check": {
+      "variant": "2.61.0.37",
+      "rva": "0x4073d30"
+    }
+  },
+  "gui_patches": {
+    "battle/append-extra-battle-slots": {
+      "variant": "2.61.0.37"
+    },
+    "battle/force-extra-slot-weapons": {
+      "variant": "2.61.0.37"
+    },
+    "battle/launch-local-battle-from-queue": {
+      "variant": "2.61.0.37"
+    },
+    "battle/lineup-br-for-submodes": {
+      "variant": "2.61.0.37"
+    },
+    "battle/local-host-spawn-score": {
+      "variant": "2.61.0.37"
+    },
+    "battle/match-settled-battle-room-logs": {
+      "variant": "2.61.0.37"
+    },
+    "battle/pass-spawn-modifications-blk": {
+      "variant": "2.61.0.37"
+    },
+    "battle/quit-local-host-spectator-to-debriefing": {
+      "variant": "2.61.0.37"
+    },
+    "battle/quit-local-host-to-debriefing": {
+      "variant": "2.61.0.37"
+    },
+    "battle/ready-local-host-respawn": {
+      "variant": "2.61.0.37"
+    },
+    "battle/record-local-battle-awards": {
+      "variant": "2.61.0.37"
+    },
+    "battle/report-local-battle-settlement": {
+      "variant": "2.61.0.37"
+    },
+    "battle/scoreboard-team-country-flags": {
+      "variant": "2.61.0.37"
+    },
+    "battle/stabilize-respawn-countdown-button": {
+      "variant": "2.61.0.37"
+    },
+    "battle/use-settled-debriefing-stats": {
+      "variant": "2.61.0.37"
+    },
+    "inventory/local-content-public-key": {
+      "variant": "2.61.0.37"
+    },
+    "inventory/show-coupon-redemption-reward": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/bypass-external-sso-for-local-urls": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/collect-entitlement-purchase-rewards": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/defer-explicit-browser-update-to-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/free-offline-payment-method": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/localize-vehicle-pack-titles": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/open-entitlement-purchase-receipts": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/present-saved-entitlement-grants": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/refresh-profile-after-browser-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/refresh-profile-after-currency-shop-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/refresh-profile-after-premium-shop-close": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/render-retired-entitlement-log": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/resume-purchase-receipts-after-price-update": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/return-entitlement-reward-handler": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/show-direct-entitlement-gift-icons": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/show-direct-entitlement-gifts": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/show-entitlement-purchase-rewards": {
+      "variant": "2.61.0.37"
+    },
+    "online-shop/use-entitlement-receipt-for-native-payment": {
+      "variant": "2.61.0.37"
+    },
+    "tutorials/immediate-save-skip-tutorial": {
+      "variant": "2.61.0.37"
+    }
+  },
+  "unavailable": {}
+}
