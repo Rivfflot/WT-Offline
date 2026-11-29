@@ -4,6 +4,7 @@
  */
 import type { Server } from 'node:net';
 import { AccountStore } from './accounts/account-store.ts';
+import { RegistrationService } from './accounts/registration-service.ts';
 import { BattleEconomy } from './battle/battle-economy.ts';
 import { BattleMatchmaker } from './battle/battle-matchmaker.ts';
 import { BattleSessionStore } from './battle/battle-session-store.ts';
@@ -118,6 +119,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
 
   const router = new Router([
     webUi,
+    new RegistrationService(accounts),
     new StoreService(accounts, profiles, catalogues.store, tuning.redeemCodes, options.port),
     new MarketplaceService(accounts, profiles, catalogues.inventory, notifyInventoryChanged, tuning.marketplace),
     new InventoryService(accounts, profiles, catalogues.inventory),

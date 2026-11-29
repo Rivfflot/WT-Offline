@@ -24,7 +24,7 @@ import { StoreMediaCache, STORE_MEDIA_PREFIX } from './store-media-cache.ts';
 import { contentResponse, createStaticWebSite, notFound } from './web-helpers.ts';
 
 const PREFIX = '/_wto/ui/';
-const SHARED_FILES = createStaticWebSite(new URL('./web/', import.meta.url), ['common.css', 'common.js', 'official-images.json', 'official-store-media.json']);
+const SHARED_FILES = createStaticWebSite(new URL('./web/', import.meta.url), ['common.css', 'common.js', 'register.css', 'register.js', 'official-images.json', 'official-store-media.json']);
 const ICON_PATH = /^(vehicle|flag)\/([^/]+)\.svg$/;
 const ART_PATH = /^art\/(vehicle|group|product|skin|decal|attachable|unlock)\/([^/]+)$/;
 const PACK_PREFIX = 'asset-pack/';

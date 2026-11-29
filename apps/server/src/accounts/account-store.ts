@@ -23,6 +23,10 @@ export type SignInResult =
   | { readonly kind: 'signed-in'; readonly account: Account; readonly registered: boolean }
   | { readonly kind: 'wrong-password' };
 
+export type RegistrationResult =
+  | { readonly kind: 'registered'; readonly account: Account }
+  | { readonly kind: 'invalid-login' | 'invalid-password' | 'invalid-nick' | 'already-registered' };
+
 interface AccountFile {
   formatVersion: 1;
   nextUserId: number;
@@ -50,12 +54,28 @@ export class AccountStore {
       return { kind: 'signed-in', account: existing, registered: false };
     }
 
-    const userId = String(this.#file.nextUserId);
-    const account: Account = { login, userId, nick: nickFromLogin(login, userId), passwordHash: hashPassword(password), created: new Date().toISOString() };
-    this.#file = { ...this.#file, nextUserId: this.#file.nextUserId + 1, accounts: [...this.#file.accounts, account] };
-    writeFileAtomic(this.#path, JSON.stringify(this.#file, null, 2));
-    this.#lastSignedInUserId = userId;
+    const account = this.#create(login, password, nickFromLogin(login, String(this.#file.nextUserId)));
+    this.#lastSignedInUserId = account.userId;
     return { kind: 'signed-in', account, registered: true };
+  }
+
+  register(login: string, password: string, nick: string): RegistrationResult {
+    login = login.trim();
+    nick = nick.trim();
+    if (!login || /[\s\p{Cc}]/u.test(login)) return { kind: 'invalid-login' };
+    if (!password) return { kind: 'invalid-password' };
+    if (!nick || [...nick].length > NICK_MAX_LENGTH || /\p{Cc}/u.test(nick)) return { kind: 'invalid-nick' };
+    if (this.#find(login)) return { kind: 'already-registered' };
+    return { kind: 'registered', account: this.#create(login, password, nick) };
+  }
+
+  #create(login: string, password: string, nick: string): Account {
+    const userId = String(this.#file.nextUserId);
+    const account: Account = { login, userId, nick, passwordHash: hashPassword(password), created: new Date().toISOString() };
+    const file = { ...this.#file, nextUserId: this.#file.nextUserId + 1, accounts: [...this.#file.accounts, account] };
+    writeFileAtomic(this.#path, JSON.stringify(file, null, 2));
+    this.#file = file;
+    return account;
   }
 
   /**
