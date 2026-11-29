@@ -1,0 +1,47 @@
+// Score table of a LocalMP battle (native/wto-net/src/local_mp_scores.c): the local server puts it
+// in the mission's customScoreParams; the host reads it there.
+// Without it: kills, assists and captures score nothing.
+{
+  "module": "local_mp_scores",
+  "features": [
+    "K-Kill, assist and capture scoring"
+  ],
+  "requires": [
+    "local_mp_core"
+  ],
+  "sites": {
+    // DataBlock::getReal wrapper.
+    // 2.61.0.37: 0x5445270
+    "datablock_get_real": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "48 83 ec 28 f3 0f 11 54 24 24 4c 8d 44 24 24 e8 ?? ?? ?? ?? 90 48 83 c4 28 c3 cc cc cc cc cc cc 56 57 53 48 83 ec 30 48 89 d7 48 89 ce 48 8d 15"
+          }
+        }
+      ]
+    },
+    // MissionSettings customScoreParams copy.
+    // 2.61.0.37: 0x126d762 (lea rcx, [rax + 0x6d8]; mov eax, dword ptr [r13 + 0x10]; cmp eax, -1; ...)
+    "mission_score_params": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "within",
+            "in": "mission_settings_load",
+            "pattern": "48 8d 88 ?? ?? ?? ?? 41 8b 45 10 83 f8 ff 74 ?? 45 0f b7 45 0e 46 8d 0c 00 31 d2 44 39 c8 0f 8d ?? ?? ?? ?? ff c7 4d 8b 4d 00 45 8b 51 5c 4d 01 d1 49 81 c1 90 00 00 00 41 bb ff ff ff 3f 45 31 d2 66 66 66 66 2e 0f 1f 84 00 00 00 00 00 42 8d 34 10 48 c1 e6 05 41 8b 5c 31 08 44 21 db 39 fb 74 ?? 41 ff c2 45 39 d0 75 ?? eb ?? 41 0f b7 45 0e 31 d2 85 c0 74 ?? ff c7 4d 8b 4d 18 4d 8b 01 45 8b 49 08 44 8d 14 c5 00 00 00 00 45 29 d1 41 ba ff ff ff 3f 45 31 db 66 0f 1f 44 00 00 4b 8b 34 08 8b 76 08 44 21 d6 39 fe 74 ?? 41 ff c3 49 83 c1 08 44 39 d8 75 ?? eb ?? 49 01 f1 31 d2 45 39 c2 49 0f 42 d1 eb ?? 41 39 c3 73 ?? 44 89 c8 49 8b 14 00 eb ?? 31 d2 48 85 d2 49 0f 44 d6 31 f6 45 31 c0 e8 ?? ?? ?? ?? 49 8b 5d 00 bf ff ff ff ff 48 85 db 74 ?? 48 8d 0d ?? ?? ?? ?? ba 16 00 00 00",
+            "captures": {
+              "custom_score_params": {
+                "offset": 3,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@
  *
  *   node scripts/build-game-copy.ts --game <stock game folder> --out <game copy folder> --port <n>
  *                                   --data <local server data folder>
- *                                   [--patches <exe patches>] [--gui-patches <GUI patches>]
+ *                                   [--patches <patch set>]
  *                                   [--native <folder with wto_ws.dll>] [--decal-cache <folder>]
  *                                   [--skip-unavailable] [--verbose]
  *
@@ -16,8 +16,8 @@
  * char.vromfs.bin gets the placeholder decal index.
  * When a patch is unavailable nothing is written, unless --skip-unavailable is given and none of
  * the unavailable patches is essential (the patcher's essential-features.ts).
- * The patch folders and the hook library default to this repository's patches/exe, patches/gui
- * and build/native. The launcher runs the same build at every launch, with the port the player chose.
+ * The patch set (exe, GUI and native definitions) and the hook library default to this
+ * repository's patches/ and build/native. The launcher runs the same build at every launch, with the port the player chose.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,7 +38,7 @@ import { multiVehiclePackIds } from '@wto/server';
 
 const REPOSITORY = fileURLToPath(new URL('..', import.meta.url));
 const USAGE = 'usage: build-game-copy.ts --game <stock game folder> --out <game copy folder> --port <n> --data <local server data folder> '
-  + '[--patches <exe patches>] [--gui-patches <GUI patches>] [--native <folder with wto_ws.dll>] [--decal-cache <folder>] '
+  + '[--patches <patch set>] [--native <folder with wto_ws.dll>] [--decal-cache <folder>] '
   + '[--skip-unavailable] [--verbose]';
 
 function main(): number {
@@ -48,8 +48,7 @@ function main(): number {
       out: { type: 'string' },
       port: { type: 'string' },
       data: { type: 'string' },
-      patches: { type: 'string', default: join(REPOSITORY, 'patches', 'exe') },
-      'gui-patches': { type: 'string', default: join(REPOSITORY, 'patches', 'gui') },
+      patches: { type: 'string', default: join(REPOSITORY, 'patches') },
       native: { type: 'string', default: join(REPOSITORY, 'build', 'native') },
       'decal-cache': { type: 'string' },
       'skip-unavailable': { type: 'boolean', default: false },
@@ -76,15 +75,14 @@ function main(): number {
   const build = buildGameCopy({
     stock: readStockGameFiles(values.game),
     port: Number(values.port),
-    exePatches: values.patches,
-    guiPatches: values['gui-patches'],
+    patches: values.patches,
     networkHookLibrary: readFileSync(hookLibraryPath),
     multiVehiclePackIds: multiVehiclePackIds(values.data, (line) => console.log(line)),
     placeholderDecals: decalCache === undefined,
   });
   report(build, values.verbose);
 
-  const failures = [...build.exePatches.failures, ...build.guiPatches.failures];
+  const failures = [...build.exePatches.failures, ...build.guiPatches.failures, ...build.nativeModules.failures];
   if (build.blocking.length) {
     console.error(`essential patch(es) unavailable: ${build.blocking.map((failure) => failure.patchId).join(', ')}; nothing was written`);
     return 1;
@@ -122,6 +120,9 @@ function report(build: GameCopyBuild, verbose: boolean): void {
   console.log(`gui.vromfs.bin: ${build.guiPatches.applied.length} GUI patch(es) ready, ${build.guiPatches.failures.length} unavailable`);
   if (verbose) for (const id of build.guiPatches.applied) console.log(`  ready   ${id}`);
   reportFailures(build.guiPatches.failures);
+  console.log(`wto_ws.cfg: ${build.nativeModules.available.length} native module(s) ready, ${build.nativeModules.failures.length} unavailable`);
+  if (verbose) for (const module of build.nativeModules.available) console.log(`  ready   ${module}`);
+  reportFailures(build.nativeModules.failures);
 }
 
 function reportFailures(failures: readonly PatchFailure[]): void {

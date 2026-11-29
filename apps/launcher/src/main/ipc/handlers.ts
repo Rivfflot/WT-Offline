@@ -20,7 +20,7 @@ export function registerIpcHandlers(): void {
       electron: process.versions.electron,
       systemLocale: app.getLocale(),
       userDataPath: app.getPath('userData'),
-      supportedGameVersions: recordedGameVersions(resources.versionRecords),
+      supportedGameVersions: recordedGameVersions(resources.patches),
     };
   });
   handle('app:listBackgrounds', async () => {
@@ -65,7 +65,7 @@ export function registerIpcHandlers(): void {
   handle('install:getRecord', async () => ({ record: await readInstallRecord(), defaultDataPath: defaultDataPath() }));
   handle('install:listFeatures', () => {
     const resources = resourcePaths();
-    return patchFeatures(resources.exePatches, resources.guiPatches).map((feature) => ({ ...feature, patchIds: [...feature.patchIds] }));
+    return patchFeatures(resources.patches).map((feature) => ({ ...feature, patchIds: [...feature.patchIds] }));
   });
 
   handle('settings:get', () => getSettings());

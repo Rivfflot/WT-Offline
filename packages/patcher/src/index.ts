@@ -25,7 +25,10 @@ export { redirectAddresses, type AddressChange } from './network/address-rewrite
 export { hostPort, localEndpoint, localUrl, type LocalEndpoint } from './network/local-endpoint.ts';
 export { NETWORK_HOOK_LIBRARY, networkHookSettings } from './network/network-hook.ts';
 export { redirectNetworkConfig, type NetworkRedirectReport } from './network/redirect-network-config.ts';
+export { loadNativeModules, type NativeModule, type NativeSite, type NativeSiteVariant } from './native/native-definition.ts';
+export { resolveNativeModules, type NativeResolution } from './native/native-resolve.ts';
 export { patchFeatures, type PatchFeature } from './patch-features.ts';
+export { patchSetFolders, type PatchSetFolders } from './patch-set.ts';
 export { offlinePackBundleGuids } from './store/offline-bundles.ts';
 export {
   checkGameBuild,

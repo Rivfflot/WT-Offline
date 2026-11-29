@@ -27,13 +27,12 @@ function checkPatches(request: PatchCheckRequest): PatchCheck {
   const build = buildGameCopy({
     stock: readStockGameFiles(request.stockFolder),
     port: CHECK_PORT,
-    exePatches: request.exePatches,
-    guiPatches: request.guiPatches,
+    patches: request.patches,
     networkHookLibrary: readFileSync(request.networkHookLibrary),
     multiVehiclePackIds: multiVehiclePackIds(request.dataFolder, () => undefined),
     placeholderDecals: true,
   });
-  const failures = [...build.exePatches.failures, ...build.guiPatches.failures];
+  const failures = [...build.exePatches.failures, ...build.guiPatches.failures, ...build.nativeModules.failures];
   return {
     exePatchesReady: build.exePatches.applied.length,
     guiPatchesReady: build.guiPatches.applied.length,

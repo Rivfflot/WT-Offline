@@ -1,6 +1,7 @@
 /**
- * Read-only view of a PE executable: its sections, and the mapping between RVAs (addresses
- * relative to the image base) and file offsets. Only what locating and writing patches needs.
+ * Read-only view of a PE executable: its sections, the mapping between RVAs (addresses relative
+ * to the image base) and file offsets, and the function ranges of its exception directory. Only
+ * what locating and writing patches needs.
  */
 import { PeFormatError } from './errors.ts';
 
@@ -12,15 +13,49 @@ export interface Section {
   readonly rawSize: number;
 }
 
+/** A function, or one part of a function, from the exception directory: [begin, end). */
+export interface FunctionRange {
+  readonly begin: number;
+  readonly end: number;
+}
+
 const SECTION_HEADER_SIZE = 40;
+const PE32_PLUS_MAGIC = 0x20b;
+/** Offset of the data directories in a PE32+ optional header. */
+const DATA_DIRECTORIES = 112;
+const EXCEPTION_DIRECTORY = 3;
+const RUNTIME_FUNCTION_SIZE = 12;
 
 export class PeImage {
   readonly data: Uint8Array;
   readonly sections: readonly Section[];
+  #functions: readonly FunctionRange[] | undefined;
+  readonly #cache = new Map<string, unknown>();
 
   constructor(data: Uint8Array) {
     this.data = data;
     this.sections = readSections(data);
+  }
+
+  /** The function range containing `rva`, or null when the exception directory has none. */
+  functionContaining(rva: number): FunctionRange | null {
+    const functions = (this.#functions ??= readFunctions(this));
+    let low = 0;
+    let high = functions.length - 1;
+    while (low <= high) {
+      const middle = (low + high) >> 1;
+      const range = functions[middle]!;
+      if (rva < range.begin) high = middle - 1;
+      else if (rva >= range.end) low = middle + 1;
+      else return range;
+    }
+    return null;
+  }
+
+  /** A value derived from this image, computed once (indexes the locate methods build). */
+  cached<T>(key: string, compute: () => T): T {
+    if (!this.#cache.has(key)) this.#cache.set(key, compute());
+    return this.#cache.get(key) as T;
   }
 
   section(name: string): Section {
@@ -70,4 +105,20 @@ function readSections(data: Uint8Array): Section[] {
       rawOffset: view.getUint32(at + 20, true),
     };
   });
+}
+
+function readFunctions(image: PeImage): FunctionRange[] {
+  const view = new DataView(image.data.buffer, image.data.byteOffset, image.data.byteLength);
+  const optionalHeader = view.getUint32(0x3c, true) + 24;
+  if (view.getUint16(optionalHeader, true) !== PE32_PLUS_MAGIC) throw new PeFormatError('not a PE32+ executable');
+  const directory = optionalHeader + DATA_DIRECTORIES + EXCEPTION_DIRECTORY * 8;
+  const rva = view.getUint32(directory, true);
+  const size = view.getUint32(directory + 4, true);
+  const table = image.read(rva, size);
+  const entries = new DataView(table.buffer, table.byteOffset, table.byteLength);
+  const functions: FunctionRange[] = [];
+  for (let at = 0; at + RUNTIME_FUNCTION_SIZE <= size; at += RUNTIME_FUNCTION_SIZE) {
+    functions.push({ begin: entries.getUint32(at, true), end: entries.getUint32(at + 4, true) });
+  }
+  return functions.sort((left, right) => left.begin - right.begin);
 }

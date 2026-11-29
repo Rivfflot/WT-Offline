@@ -21,7 +21,7 @@ export async function inspectGameFolder(path: string): Promise<GameFolderInspect
     path,
     missingFiles,
     version: missingFiles.includes(GAME_FILES.executable) ? null : await readVersion(join(path, GAME_FILES.executable)),
-    verifiedVersions: recordedGameVersions(resources.versionRecords),
+    verifiedVersions: recordedGameVersions(resources.patches),
     inSteamLibrary: isInSteamLibrary(path),
   };
 }

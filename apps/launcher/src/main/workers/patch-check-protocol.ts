@@ -6,8 +6,8 @@ export interface PatchCheckRequest {
   readonly stockFolder: string;
   /** The local server's data folder: its store tuning names the packs that get bundle GUIDs. */
   readonly dataFolder: string;
-  readonly exePatches: string;
-  readonly guiPatches: string;
+  /** Root of the patch set (@wto/patcher patch-set.ts). */
+  readonly patches: string;
   readonly networkHookLibrary: string;
 }
 

@@ -1,0 +1,434 @@
+// Core of the LocalMP host bridge (native/wto-net/src/local_mp_core.c): the engine globals, the
+// MPlayer table, the allocator and the helpers every other LocalMP module uses.
+// Without it: no LocalMP module runs, the battle host misses everything the dedicated server did.
+{
+  "module": "local_mp_core",
+  "features": [],
+  "requires": [],
+  "sites": {
+    // getDisabledSlotsMask: reads g_multiplayer, the App and the local MPlayer, and the MPlayer broken
+    // slots mask (+0x4a0 | broken slots).
+    // 2.61.0.37: 0x6bb480
+    "disabled_slots_mask": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "31 c0 48 83 3d ?? ?? ?? ?? 00 74 ?? 48 8b 0d ?? ?? ?? ?? 0f b6 89 f3 00 00 00 f6 c1 01 74 ?? 48 8b 0d ?? ?? ?? ?? 48 85 c9 74 ?? 8b 81 a0 04 00 00 0b 81 d0 04 00 00 c3",
+            "captures": {
+              "multiplayer": {
+                "offset": 5,
+                "type": "rel32",
+                "end": 10
+              },
+              "app": {
+                "offset": 15,
+                "type": "rel32"
+              },
+              "local_mplayer": {
+                "offset": 34,
+                "type": "rel32"
+              },
+              "mplayer_broken_slots": {
+                "offset": 51,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // doRespawnPlayer (App method): App score rules pointer, and the global hero unit.
+    // 2.61.0.37: 0xc6c010
+    "do_respawn_player": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "56 57 53 48 81 ec 40 01 00 00 44 0f 29 84 24 30 01 00 00 0f 29 bc 24 20 01 00 00 0f 29 b4 24 10 01 00 00 48 8b 91 e0 03 00 00 48 c7 c0 ff ff ff ff 48 85 d2 0f 84 ?? ?? ?? ?? 8b 92 f0 00 00 00 83 fa 01 0f 85 ?? ?? ?? ?? f3 0f 10 81 e4 06 00 00 0f 57 c9 0f 2e c1 0f 83 ?? ?? ?? ?? 4c 8b 05 ?? ?? ?? ?? 40 b6 01 4d 85 c0 0f 84 ?? ?? ?? ?? f6 05 ?? ?? ?? ?? 04 0f 84 ?? ?? ?? ?? 48 8b 15 ?? ?? ?? ?? 48 85 d2 0f 84 ?? ?? ?? ??",
+            "captures": {
+              "app_score_rules": {
+                "offset": 38,
+                "type": "u32"
+              },
+              "hero": {
+                "offset": 128,
+                "type": "rel32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // MissionSettings::getPlayerCountry: Multiplayer isLocalMP flag, and the MPlayer table and its count.
+    // 2.61.0.37: 0x12773b0
+    "get_player_country": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "56 48 83 ec 40 4c 89 c0 4c 8b 05 ?? ?? ?? ?? 4d 85 c0 0f 84 ?? ?? ?? ?? 45 31 d2 41 80 78 61 00 44 0f 44 d2 81 fa fa 00 00 00 44 0f 45 d2 44 3b 15 ?? ?? ?? ?? 73 ?? 4c 8b 1d ?? ?? ?? ??",
+            "captures": {
+              "mp_is_local_mp": {
+                "offset": 30,
+                "type": "u8"
+              },
+              "player_count": {
+                "offset": 49,
+                "type": "rel32"
+              },
+              "player_table": {
+                "offset": 58,
+                "type": "rel32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // Script binding get_local_player_country: the global MissionSettings.
+    // 2.61.0.37: 0x179f400
+    "sq_local_country": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 56 56 57 53 48 83 ec 68 48 89 ce 48 8b 05 ?? ?? ?? ?? 48 85 c0 74 ?? 0f b6 50 08 48 8d 0d ?? ?? ?? ?? 4c 8d 44 24 20 41 b9 40 00 00 00 e8 ?? ?? ?? ?? 48 89 c7",
+            "captures": {
+              "mission_settings": {
+                "offset": 31,
+                "type": "rel32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // ChangeUnitReflection destructor.
+    // 2.61.0.37: 0x548f20
+    "refl_dtor": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "56 57 53 48 83 ec 40 48 89 ce 48 8d 05 ?? ?? ?? ?? 48 89 01 48 8b 89 b0 01 00 00 48 85 c9 74 ?? e8 ?? ?? ?? ?? 48 8b be 90 01 00 00 48 8b 9e 98 01 00 00 48 39 df"
+          }
+        }
+      ]
+    },
+    // GameSaveData::aircraftChangeResultFromHost: the change request inside the economic state.
+    // 2.61.0.37: 0xebc490
+    "aircraft_change_result": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 57 41 56 56 57 53 48 83 ec 50 41 89 d0 48 89 ce 48 81 c1 78 f5 00 00 48 89 f2 e8 ?? ?? ?? ?? 84 c0 0f 84 ?? ?? ?? ?? 48 8b 9e 78 f5 00 00 48 85 db 48 8d 3d ?? ?? ?? ?? 48 0f 44 df",
+            "captures": {
+              "econ_change_req": {
+                "offset": 20,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // setPlayerGuiState(player id, state).
+    // 2.61.0.37: 0x155f5f0
+    "set_player_gui_state": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 57 41 56 41 54 56 57 55 53 48 83 ec 40 89 d6 48 8b 15 ?? ?? ?? ?? 48 85 d2 74 ?? 80 7a 60 00 0f 84 ?? ?? ?? ?? 85 c9 78 ?? 31 c0 80 7a 61 00 0f 44 c1 81 f9 fa 00 00 00 0f 45 c1 eb ?? 89 c8"
+          }
+        }
+      ]
+    },
+    // getUnitByEid (a leaf function without unwind info).
+    // 2.61.0.37: 0x110b960
+    "get_unit_by_eid": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "39 0d ?? ?? ?? ?? 74 2f 89 ca c1 ea 0a 3b 15 ?? ?? ?? ??"
+          }
+        }
+      ]
+    },
+    // Unit::setOwningMPlayer(unit, mplayer, ...): its start reads the MPlayer player id.
+    // 2.61.0.37: 0xfce410 (push r15; push r14; push r13; ...)
+    "set_owning_mplayer": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 98 00 00 00 44 89 c3 48 89 d7 48 89 ce 48 85 d2 74 ?? 0f b6 6f ??",
+            "captures": {
+              "mp_pid": {
+                "offset": 36,
+                "type": "u8"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // IGroundModel::onBecameDead.
+    // 2.61.0.37: 0x427400
+    "iground_on_dead": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 01 00 00 44 0f 29 8c 24 90 01 00 00 44 0f 29 84 24 80 01 00 00 0f 29 bc 24 70 01 00 00 0f 29 b4 24 60 01 00 00 89 d3"
+          }
+        }
+      ]
+    },
+    // DataBlock::getStr wrapper.
+    // 2.61.0.37: 0x3094400
+    "datablock_get_str": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "48 83 ec 28 4c 89 44 24 20 4c 8d 44 24 20 e8 ?? ?? ?? ?? 90 48 83 c4 28 c3 cc cc cc cc cc cc cc 41 57"
+          }
+        }
+      ]
+    },
+    // DataBlock::setFrom; its first call is the Dagor allocator.
+    // 2.61.0.37: 0x3093210
+    "datablock_set_from": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48 48 89 d7 48 89 ce 66 2e 0f 1f 84 00 00 00 00 00 b9 90 00 00 00 e8 ?? ?? ?? ?? 48 85 c0 75 ?? 48 8b 05 ?? ?? ?? ??",
+            "captures": {
+              "dagmem_alloc": {
+                "offset": 38,
+                "type": "rel32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // Multiplayer::constructLocalMP: builds the chat host at +0x1f8 and sets isHost and isLocalMP (one word).
+    // 2.61.0.37: 0x5bd960
+    "mp_construct_local": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "56 57 53 48 83 ec 60 48 89 ce 48 81 c1 f8 00 00 00 e8 ?? ?? ?? ?? 66 c7 46 60 01 01",
+            "captures": {
+              "mp_chat_host": {
+                "offset": 13,
+                "type": "u32"
+              },
+              "mp_is_host": {
+                "offset": 25,
+                "type": "u8"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // GuiState::update.
+    // 2.61.0.37: 0x155f490
+    "gui_state_update": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "56 57 48 83 ec 48 48 89 ce f3 0f 10 41 08 f3 0f 58 c1 f3 0f 11 41 08 f3 0f 10 51 10 0f 57 c0 0f 2e c2 73 ?? f3 0f 5c d1 f3 0f 11 56 10 48 8b 0d ?? ?? ?? ?? b0 01 0f 2e 81 e4 06 00 00 76 ??"
+          }
+        }
+      ]
+    },
+    // App -> economic state holder -> GameEconomicState.
+    // 2.61.0.37: 0x155f5b7 (mov rax, qword ptr [rax + 0x3f0]; mov rax, qword ptr [rax + 0x9a8])
+    "app_econ_state": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "within",
+            "in": "gui_state_update",
+            "pattern": "48 8b 80 ?? ?? ?? ?? 48 8b 80 ?? ?? ?? ??",
+            "captures": {
+              "econ_holder": {
+                "offset": 3,
+                "type": "u32"
+              },
+              "econ_state": {
+                "offset": 10,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // MPlayer::initFromMatching: team of the matching info, the MPlayer team, and the user id it logs.
+    // 2.61.0.37: 0x59e95f (mov edx, dword ptr [rdi + 4]; test rdx, rdx; je 0x59ea61; ...)
+    "mplayer_matching": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "string_ref",
+            "string": "MPlayer::setMatchingPlayerInfo",
+            "pattern": "8b 57 ?? 48 85 d2 0f 84 ?? ?? ?? ?? 83 fa 02 0f 87 ?? ?? ?? ?? 8b 86 80 07 00 00 83 f8 08 0f 85 ?? ?? ?? ?? 0f b6 86 ?? ?? ?? ?? 85 c0 0f 94 c1 39 c2 41 0f 94 c0 41 08 c8 75 ?? 48 8b 8e ?? ?? ?? ?? 4c 8d 05 ?? ?? ?? ??",
+            "lea_at": 66,
+            "captures": {
+              "match_team": {
+                "offset": 2,
+                "type": "u8"
+              },
+              "mp_team": {
+                "offset": 39,
+                "type": "u32"
+              },
+              "mp_user_id": {
+                "offset": 62,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // Unit::changeAircraft(unit, reflection).
+    // 2.61.0.37: 0xff1020
+    "unit_change_aircraft": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 57 41 56 56 57 55 53 48 81 ec 88 00 00 00 48 89 ce 8b 81 90 00 00 00 a8 10 75 ?? 80 be 1a 0f 00 00 00 75 ?? 48 8b 05 ?? ?? ?? ?? 0f b6 80 f3 00 00 00 0f b6 0d ?? ?? ?? ?? 08 c8 a8 01 74 ??"
+          }
+        }
+      ]
+    },
+    // Unit type (word) compared with helicopter.
+    // 2.61.0.37: 0xff120f (cmp word ptr [rsi + 0x8c], 0xd; jne 0xff1369)
+    "unit_type": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "within",
+            "in": "unit_change_aircraft",
+            "pattern": "66 83 be ?? ?? ?? ?? 0d 0f 85 ?? ?? ?? ??",
+            "captures": {
+              "unit_type": {
+                "offset": 3,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // Unit -> unit info -> unit name.
+    // 2.61.0.37: 0xff12a5 (mov rax, qword ptr [rsi + 0x1020]; mov rax, qword ptr [rax + 0x10]; test rax, rax; ...)
+    "unit_info_name": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "within",
+            "in": "unit_change_aircraft",
+            "pattern": "48 8b 86 ?? ?? ?? ?? 48 8b 40 ?? 48 85 c0 48 8d 0d ?? ?? ?? ?? 48 0f 44 c1 48 8b 52 50 48 89 44 24 48 c7 44 24 40 01 00 00 00 48 85 d2 48 0f 44 d1 48 89 54 24 58 c7 44 24 50 01 00 00 00 48 8d 15 ?? ?? ?? ?? eb ??",
+            "captures": {
+              "unit_info": {
+                "offset": 3,
+                "type": "u32"
+              },
+              "info_name": {
+                "offset": 10,
+                "type": "u8"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // Unit owning MPlayer.
+    // 2.61.0.37: 0xfce718 (cmp qword ptr [rsi + 0xf98], rdi; je 0xfce7ed)
+    "unit_mplayer": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "within",
+            "in": "set_owning_mplayer",
+            "pattern": "48 39 be ?? ?? ?? ?? 0f 84 ?? ?? ?? ??",
+            "captures": {
+              "unit_mplayer": {
+                "offset": 3,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // The Dagor default allocator global.
+    // 2.61.0.37: 0x548fab (mov rcx, qword ptr [rip + 0x7adc2e6]; mov rax, qword ptr [rcx]; call qword ptr [rax + 0x40]; ...)
+    "refl_stdmem": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "within",
+            "in": "refl_dtor",
+            "pattern": "48 8b 0d ?? ?? ?? ?? 48 8b 01 ff 50 40 48 8b 56 60",
+            "captures": {
+              "stdmem": {
+                "offset": 3,
+                "type": "rel32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    // The mission settings loader (refers to "customScoreParams").
+    // 2.61.0.37: 0x12657a0
+    "mission_settings_load": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "string_ref",
+            "string": "customScoreParams",
+            "target": "function"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -14,8 +14,7 @@ export function checkPatches(stockFolder: string, dataFolder: string): Promise<P
   const request: PatchCheckRequest = {
     stockFolder,
     dataFolder,
-    exePatches: resources.exePatches,
-    guiPatches: resources.guiPatches,
+    patches: resources.patches,
     networkHookLibrary: resources.networkHookLibrary,
   };
   return new Promise((resolve, reject) => {

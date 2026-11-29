@@ -6,7 +6,7 @@
 import { readCaptures, readCaptureSpecs, type Captures, type CaptureSpec } from './captures.ts';
 import { DefinitionError, LocateError } from './errors.ts';
 import { asObject, rejectUnknownKeys } from './json-fields.ts';
-import { locateMethod, type LocateMethod } from './locate/index.ts';
+import { locateMethod, NO_CONTEXT, type LocateContext, type LocateMethod } from './locate/index.ts';
 import type { PeImage } from './pe-image.ts';
 
 export interface SiteSpec {
@@ -35,8 +35,8 @@ export function readSiteSpec(raw: unknown, where: string): SiteSpec {
 }
 
 /** The single place the spec matches, with its captures; anything else is a LocateError. */
-export function findSite(image: PeImage, site: SiteSpec): FoundSite {
-  const hits = site.method.locate(image, site.spec);
+export function findSite(image: PeImage, site: SiteSpec, context: LocateContext = NO_CONTEXT): FoundSite {
+  const hits = site.method.locate(image, site.spec, context);
   if (!hits.length) throw new LocateError('site not found: this game build differs from the verified ones, or the executable is already patched');
   if (hits.length > 1) throw new LocateError(`site found in ${hits.length} places, so it is ambiguous: ${hits.map(hex).join(', ')}`);
   return { rva: hits[0]!, captures: readCaptures(image, hits[0]!, site.captures) };
