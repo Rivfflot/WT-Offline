@@ -7,5 +7,6 @@ export { AccountStore, type RegistrationResult } from './accounts/account-store.
 export { REGISTRATION_PATH } from './accounts/registration-service.ts';
 export { HEALTH_PATH } from './transport/http-listener.ts';
 export { editSaveCurrencies, listSaveSummaries, readSaveDetails } from './saves/save-editor.ts';
+export { importOfficialBackup, previewOfficialBackup } from './saves/import/official-backup.ts';
 export { prepareTransferredProfile } from './saves/transferred-profile.ts';
 export { multiVehiclePackIds } from './store/store-pack-ids.ts';

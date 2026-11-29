@@ -19,6 +19,8 @@ export const APP_ERROR_CODES = [
   'copy_not_found',
   'save_not_found',
   'save_archive_invalid',
+  'save_official_invalid',
+  'save_official_location',
   'save_read_only',
   'save_operation_failed',
   'save_login_invalid',

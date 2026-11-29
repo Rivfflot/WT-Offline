@@ -258,7 +258,26 @@
       "overview": "概览",
       "battles": "战绩",
       "vehicles": "载具与研发",
+      "official": "导入正版备份",
       "backup": "备份与还原"
+    },
+    "official": {
+      "files": "备份文件",
+      "fileHint": "请选择复制备份的 global.blk、machine.blk 或 storage.blk。",
+      "choose": "选择文件…",
+      "content": "导入内容",
+      "settings": "游戏设置",
+      "unlock": "解锁预设中的载具",
+      "equipment": "改装件",
+      "full": "完全体",
+      "basic": "基础生存配件",
+      "stock": "白板状态",
+      "includeUsed": "包含备份中的其他已用载具",
+      "preview": "预览",
+      "import": "导入",
+      "summary": "{{files}} 个文件 · {{presets}} 套预设 · {{vehicles}} 辆可用载具",
+      "omitted": "将跳过的不可用载具 · {{names}}",
+      "done": "备份已导入。原存档可在「备份与还原」中恢复。"
     },
     "archive": {
       "fromCopy": "从其他副本复制",
@@ -278,7 +297,8 @@
       "type": {
         "manual": "手动备份",
         "launch": "启动前自动备份",
-        "restore": "还原前自动备份"
+        "restore": "还原前自动备份",
+        "import": "导入前自动备份"
       }
     },
     "create": "新建存档",
@@ -420,6 +440,8 @@
     "internal_error": "启动器内部错误。",
     "logs_folder_open_failed": "无法打开启动器日志文件夹。",
     "diagnostics_export_failed": "无法保存诊断信息。",
+    "save_official_invalid": "所选文件不是受支持的正版备份。",
+    "save_official_location": "请选择复制到正版目录以外的备份文件。",
     "save_archive_invalid": "所选文件不是受支持的 WTOffline 存档归档。",
     "save_not_found": "找不到所选存档。",
     "save_read_only": "游戏或本地服务器运行期间存档为只读。",

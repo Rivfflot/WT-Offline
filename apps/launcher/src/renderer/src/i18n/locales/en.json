@@ -258,7 +258,26 @@
       "overview": "Overview",
       "battles": "Battle history",
       "vehicles": "Vehicles and research",
+      "official": "Import official backup",
       "backup": "Backup and restore"
+    },
+    "official": {
+      "files": "Backup files",
+      "fileHint": "Select copies of global.blk, machine.blk or storage.blk.",
+      "choose": "Choose files…",
+      "content": "Import contents",
+      "settings": "Game settings",
+      "unlock": "Unlock vehicles from presets",
+      "equipment": "Modifications",
+      "full": "All equipment",
+      "basic": "Essential equipment",
+      "stock": "Stock configuration",
+      "includeUsed": "Include other vehicles found in the backup",
+      "preview": "Preview",
+      "import": "Import",
+      "summary": "{{files}} file(s) · {{presets}} preset(s) · {{vehicles}} available vehicle(s)",
+      "omitted": "Unavailable vehicles to skip · {{names}}",
+      "done": "Backup imported. The previous save is available in Backup and restore."
     },
     "archive": {
       "fromCopy": "Copy from another copy",
@@ -278,7 +297,8 @@
       "type": {
         "manual": "Manual backup",
         "launch": "Before launch",
-        "restore": "Before restore"
+        "restore": "Before restore",
+        "import": "Before import"
       }
     },
     "create": "Create save",
@@ -420,6 +440,8 @@
     "internal_error": "An internal launcher error occurred.",
     "logs_folder_open_failed": "The launcher log folder could not be opened.",
     "diagnostics_export_failed": "The diagnostics archive could not be saved.",
+    "save_official_invalid": "The selected files are not supported official backup files.",
+    "save_official_location": "Choose backup files copied outside the official game's folders.",
     "save_archive_invalid": "The selected file is not a supported WTOffline save archive.",
     "save_not_found": "The selected save could not be found.",
     "save_read_only": "Saves are read-only while the game or local server is running.",

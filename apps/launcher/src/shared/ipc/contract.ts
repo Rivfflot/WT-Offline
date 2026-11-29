@@ -15,7 +15,7 @@ import {
 } from '../schemas/install.ts';
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
-import { CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
+import { OfficialImportOptionsSchema, OfficialPreviewSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
 /**
@@ -175,6 +175,18 @@ export const ipcContract = {
   'saves:restoreBackup': {
     input: SaveKeysSchema.extend({ name: SaveBackupNameSchema }),
     output: SaveDetailsSchema,
+  },
+  'saves:pickOfficialBackups': {
+    input: z.void(),
+    output: z.array(z.string()),
+  },
+  'saves:previewOfficial': {
+    input: SaveOfficialRequestSchema.extend({ includeUsedVehicles: z.boolean() }),
+    output: OfficialPreviewSchema,
+  },
+  'saves:importOfficial': {
+    input: SaveOfficialRequestSchema.extend({ options: OfficialImportOptionsSchema }),
+    output: OfficialPreviewSchema,
   },
   'launch:getState': {
     input: z.void(),

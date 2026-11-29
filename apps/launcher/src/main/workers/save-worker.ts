@@ -1,5 +1,5 @@
 import type { MessageEvent } from 'electron';
-import { AccountStore, editSaveCurrencies, listSaveSummaries, prepareTransferredProfile, readSaveDetails } from '@wto/server';
+import { AccountStore, editSaveCurrencies, importOfficialBackup, listSaveSummaries, prepareTransferredProfile, previewOfficialBackup, readSaveDetails } from '@wto/server';
 import type { SaveTask, SaveReply } from './save-protocol.ts';
 
 function execute(task: SaveTask): SaveReply {
@@ -13,6 +13,10 @@ function execute(task: SaveTask): SaveReply {
     case 'edit':
       return editSaveCurrencies(task, task.userId, task.values)
         ? { ok: true, result: null } : { ok: false, error: 'save_not_found' };
+    case 'previewOfficial':
+      return { ok: true, result: previewOfficialBackup(task, task.paths, task.includeUsedVehicles) };
+    case 'importOfficial':
+      return { ok: true, result: importOfficialBackup(task, task.userId, task.paths, task.options) };
     case 'remove':
       return new AccountStore(task.dataFolder).remove(task.userId)
         ? { ok: true, result: null } : { ok: false, error: 'save_not_found' };
@@ -37,7 +41,8 @@ process.parentPort.once('message', (event: MessageEvent) => {
     reply = execute(event.data as SaveTask);
   } catch (error) {
     console.error('[saves] the save operation failed:', error);
-    reply = { ok: false, error: 'save_operation_failed' };
+    const { operation } = event.data as SaveTask;
+    reply = { ok: false, error: operation === 'previewOfficial' || operation === 'importOfficial' ? 'save_official_invalid' : 'save_operation_failed' };
   }
   process.parentPort.postMessage(reply);
 });
