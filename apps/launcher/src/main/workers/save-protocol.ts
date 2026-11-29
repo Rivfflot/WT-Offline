@@ -1,5 +1,5 @@
 import type { AppErrorCode } from '@shared/errors.ts';
-import type { CurrencyEdits, OfficialImportOptions, OfficialPreview, ResearchBranch, ResearchOperation, SaveDetails, SaveList, SaveResearch } from '@shared/schemas/saves.ts';
+import type { AccountEdits, CurrencyEdits, OfficialImportOptions, OfficialPreview, ResearchBranch, ResearchOperation, SaveDetails, SaveList, SaveResearch } from '@shared/schemas/saves.ts';
 
 interface Location {
   readonly gameFolder: string;
@@ -9,6 +9,7 @@ interface Location {
 export type SaveTask = Location & (
   | { readonly operation: 'list' }
   | { readonly operation: 'details'; readonly userId: string }
+  | { readonly operation: 'editAccount'; readonly userId: string; readonly edits: AccountEdits }
   | { readonly operation: 'edit'; readonly userId: string; readonly values: CurrencyEdits }
   | { readonly operation: 'previewOfficial'; readonly paths: readonly string[]; readonly includeUsedVehicles: boolean }
   | { readonly operation: 'importOfficial'; readonly paths: readonly string[]; readonly userId: string; readonly options: OfficialImportOptions }

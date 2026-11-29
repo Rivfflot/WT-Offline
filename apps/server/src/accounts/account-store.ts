@@ -61,12 +61,12 @@ export class AccountStore {
 
   register(login: string, password: string, nick: string): RegistrationResult {
     login = login.trim();
-    nick = nick.trim();
+    const displayName = normalizedNickname(nick);
     if (!login || /[\s\p{Cc}]/u.test(login)) return { kind: 'invalid-login' };
     if (!password) return { kind: 'invalid-password' };
-    if (!nick || [...nick].length > NICK_MAX_LENGTH || /\p{Cc}/u.test(nick)) return { kind: 'invalid-nick' };
+    if (displayName === undefined) return { kind: 'invalid-nick' };
     if (this.#find(login)) return { kind: 'already-registered' };
-    return { kind: 'registered', account: this.#create(login, password, nick) };
+    return { kind: 'registered', account: this.#create(login, password, displayName) };
   }
 
   #create(login: string, password: string, nick: string): Account {
@@ -76,6 +76,19 @@ export class AccountStore {
     writeFileAtomic(this.#path, JSON.stringify(file, null, 2));
     this.#file = file;
     return account;
+  }
+
+  rename(userId: string, nick: string): 'updated' | 'invalid-nick' | 'not-found' {
+    const displayName = normalizedNickname(nick);
+    if (displayName === undefined) return 'invalid-nick';
+    const prior = this.byUserId(userId);
+    if (!prior) return 'not-found';
+    if (prior.nick === displayName) return 'updated';
+    const accounts = this.#file.accounts.map((account) => account.userId === userId ? { ...account, nick: displayName } : account);
+    const file = { ...this.#file, accounts };
+    writeFileAtomic(this.#path, JSON.stringify(file, null, 2));
+    this.#file = file;
+    return 'updated';
   }
 
   remove(userId: string): boolean {
@@ -113,6 +126,11 @@ export class AccountStore {
     const key = login.toLowerCase();
     return this.#file.accounts.find((account) => account.login.toLowerCase() === key);
   }
+}
+
+export function normalizedNickname(nick: string): string | undefined {
+  const value = nick.trim();
+  return value && [...value].length <= NICK_MAX_LENGTH && !/\p{Cc}/u.test(value) ? value : undefined;
 }
 
 function readAccountFile(path: string): AccountFile {

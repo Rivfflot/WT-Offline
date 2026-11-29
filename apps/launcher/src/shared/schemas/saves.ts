@@ -4,6 +4,9 @@ import { CopyIdSchema } from './install.ts';
 export const LocalUserIdSchema = z.string().regex(/^\d+$/);
 
 export const SaveKeysSchema = z.object({ copyId: CopyIdSchema, userId: LocalUserIdSchema });
+export const AccountEditsSchema = z.object({ nick: z.string().optional(), premiumDays: z.number().int().nonnegative().optional() });
+export type AccountEdits = z.output<typeof AccountEditsSchema>;
+
 export const CurrencyEditsSchema = z.object({
   silverLions: z.number().int().nonnegative().optional(),
   goldenEagles: z.number().int().min(0).max(0x7fffffff).optional(),

@@ -16,7 +16,7 @@ import {
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
 import { ActivePatchSetSchema, PackApplyResultSchema, PackCheckSchema } from '../schemas/patch-pack.ts';
-import { ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
+import { AccountEditsSchema, ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { TuningPatchSchema, TuningViewSchema } from '../schemas/tuning.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
@@ -145,6 +145,10 @@ export const ipcContract = {
   'saves:create': {
     input: SaveRegistrationSchema,
     output: SaveListSchema,
+  },
+  'saves:editAccount': {
+    input: SaveKeysSchema.extend({ edits: AccountEditsSchema }),
+    output: SaveDetailsSchema,
   },
   'saves:editCurrencies': {
     input: SaveKeysSchema.extend({ values: CurrencyEditsSchema }),
