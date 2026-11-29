@@ -4,7 +4,7 @@ import type { InstallRecord } from '@shared/schemas/install.ts';
 import { Row } from '../../components/Row.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import { ipcInvoke } from '../../ipc.ts';
-import { adaptationFor, isVerified } from '../../versions.ts';
+import { isVerified } from '../../versions.ts';
 import { missingFeatures } from './missing-features.ts';
 
 interface CopySummaryProps {
@@ -37,8 +37,7 @@ export function CopySummary({ record, supportedVersions, onShowFeatures, onError
       </Row>
       <Row label={t('copies.summary.version')}>{record.gameVersion ?? t('source.versionUnknown')}</Row>
       <Row label={t('copies.summary.adaptation')} hint={t('copies.summary.adaptationHint')}>
-        {adaptationFor(record.gameVersion, supportedVersions) ?? t('source.versionUnknown')}
-        <span className={verified ? 'ok' : 'warn'}>{verified ? t('adaptation.verified') : t('adaptation.nearest')}</span>
+        <span className={verified ? 'ok' : 'warn'}>{verified ? t('adaptation.verified') : t('adaptation.unverified')}</span>
       </Row>
       <Row label={t('copies.summary.location')}>{folder(record.copyPath)}</Row>
       <Row label={t('copies.summary.method')}>{t(`copies.summary.methods.${record.method}`)}</Row>

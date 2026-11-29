@@ -49,7 +49,7 @@
     "spaceValue": "About 97 GB (copy installation)",
     "currentCopy": "Current copy",
     "copyName": "Game copy",
-    "adaptation": "Adaptation",
+    "adaptation": "Check status",
     "features": "Features",
     "allAvailable": "✓ All available",
     "someMissing": "⚠ {{count}} unavailable",
@@ -57,7 +57,7 @@
   },
   "adaptation": {
     "verified": "✓ Verified",
-    "nearest": "⚠ Nearest version"
+    "unverified": "⚠ Not verified"
   },
   "bar": {
     "notInstalled": "Not installed",
@@ -114,8 +114,8 @@
     "body": "Select the folder where War Thunder is installed.",
     "dialogTitle": "Select the War Thunder installation folder",
     "notAGame": "The selected folder is not a War Thunder installation. Missing: {{files}}",
-    "versionVerified": "Game version {{version}} · Adaptation {{version}} (verified)",
-    "versionUnverified": "Game version {{version}} will use adaptation {{nearest}}. Check the patches to see which features are available.",
+    "versionVerified": "Game version {{version}} (verified)",
+    "versionUnverified": "Game version {{version}} has no check record yet. Installing still tries every patch; the patch check shows which features are available.",
     "versionUnknown": "unknown",
     "size": "Size {{size}} · {{files}} files",
     "measuring": "Calculating size…"
@@ -211,8 +211,8 @@
       "rename": "Rename",
       "source": "Installation source",
       "version": "Game version",
-      "adaptation": "Adaptation",
-      "adaptationHint": "Selected automatically by game version",
+      "adaptation": "Check status",
+      "adaptationHint": "Whether every patch was checked on this game version and verified in game",
       "location": "Location",
       "method": "Installation type",
       "methods": {
@@ -231,6 +231,7 @@
       "lead": "Patch compatibility determines which features are available. Installation requires all essential patches.",
       "essential": "Required",
       "verifiedOn": "Verified: {{version}}",
+      "passedCheck": "Passed the patch check (this game version is not verified)",
       "unavailable": "Patch does not apply: {{patches}}",
       "allAvailable": "All available",
       "someMissing": "{{count}} unavailable",

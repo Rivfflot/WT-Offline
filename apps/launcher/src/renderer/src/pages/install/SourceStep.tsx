@@ -4,7 +4,7 @@ import { FolderField } from '../../components/FolderField.tsx';
 import { Notice } from '../../components/Notice.tsx';
 import { formatBytes } from '../../format.ts';
 import { ipcInvoke } from '../../ipc.ts';
-import { adaptationFor, isVerified } from '../../versions.ts';
+import { isVerified } from '../../versions.ts';
 
 interface SourceStepProps {
   readonly source: GameFolderInspection | null;
@@ -48,10 +48,7 @@ function SourceVerdict({ source, sourceSize, supportedVersions }: { readonly sou
   return (
     <Notice tone="warning">
       <p>
-        {t('source.versionUnverified', {
-          version: source.version ?? t('source.versionUnknown'),
-          nearest: adaptationFor(source.version, supportedVersions) ?? t('source.versionUnknown'),
-        })}
+        {t('source.versionUnverified', { version: source.version ?? t('source.versionUnknown') })}
       </p>
       <p className="small">{size}</p>
     </Notice>

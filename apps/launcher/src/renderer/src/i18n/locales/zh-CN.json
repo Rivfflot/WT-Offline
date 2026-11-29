@@ -49,7 +49,7 @@
     "spaceValue": "约 97 GB（复制安装）",
     "currentCopy": "当前副本",
     "copyName": "游戏副本",
-    "adaptation": "适配版本",
+    "adaptation": "核对状态",
     "features": "功能",
     "allAvailable": "✓ 全部可用",
     "someMissing": "⚠ {{count}} 项不可用",
@@ -57,7 +57,7 @@
   },
   "adaptation": {
     "verified": "✓ 已核对",
-    "nearest": "⚠ 就近适配"
+    "unverified": "⚠ 未核对"
   },
   "bar": {
     "notInstalled": "未安装",
@@ -114,8 +114,8 @@
     "body": "选择已安装的战争雷霆文件夹。",
     "dialogTitle": "选择战争雷霆安装文件夹",
     "notAGame": "所选文件夹不是战争雷霆的安装文件夹，缺少：{{files}}",
-    "versionVerified": "游戏版本 {{version}} · 适配版本 {{version}}（已核对）",
-    "versionUnverified": "游戏版本 {{version}} 将使用适配版本 {{nearest}}。可用功能以补丁检查结果为准。",
+    "versionVerified": "游戏版本 {{version}}（已核对）",
+    "versionUnverified": "游戏版本 {{version}} 还没有核对记录。安装时仍会逐个尝试全部补丁，可用功能以补丁检查结果为准。",
     "versionUnknown": "未知",
     "size": "大小 {{size}} · {{files}} 个文件",
     "measuring": "正在统计大小…"
@@ -211,8 +211,8 @@
       "rename": "重命名",
       "source": "安装来源",
       "version": "游戏版本",
-      "adaptation": "适配版本",
-      "adaptationHint": "按游戏版本自动选择",
+      "adaptation": "核对状态",
+      "adaptationHint": "这个游戏版本是否检查过全部补丁并在游戏里验证过",
       "location": "位置",
       "method": "安装方式",
       "methods": {
@@ -231,6 +231,7 @@
       "lead": "补丁检查结果决定功能是否可用。安装需要全部必需补丁。",
       "essential": "必需",
       "verifiedOn": "已核对：{{version}}",
+      "passedCheck": "补丁检查通过（这个游戏版本未核对）",
       "unavailable": "补丁不适用：{{patches}}",
       "allAvailable": "全部可用",
       "someMissing": "{{count}} 项不可用",

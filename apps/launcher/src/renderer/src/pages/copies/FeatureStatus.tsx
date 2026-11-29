@@ -4,7 +4,7 @@ import type { InstallRecord, PatchFeature } from '@shared/schemas/install.ts';
 import { Sheet } from '../../components/Sheet.tsx';
 import { featureName } from '../../features.ts';
 import { ipcInvoke } from '../../ipc.ts';
-import { adaptationFor } from '../../versions.ts';
+import { isVerified } from '../../versions.ts';
 
 interface FeatureStatusProps {
   readonly record: InstallRecord;
@@ -31,7 +31,9 @@ export function FeatureStatus({ record, supportedVersions, onError }: FeatureSta
   for (const patch of record.unavailablePatches) {
     for (const tag of patch.features) unavailable.set(tag, [...(unavailable.get(tag) ?? []), patch.patchId]);
   }
-  const adaptation = adaptationFor(record.gameVersion, supportedVersions) ?? t('source.versionUnknown');
+  const available = isVerified(record.gameVersion, supportedVersions)
+    ? t('copies.features.verifiedOn', { version: record.gameVersion })
+    : t('copies.features.passedCheck');
   const sections = groupBySection(features ?? []);
 
   return (
@@ -54,7 +56,7 @@ export function FeatureStatus({ record, supportedVersions, onError }: FeatureSta
                   {feature.essential && <> <span className="tag">{t('copies.features.essential')}</span></>}
                 </span>
                 <span className={failed ? 'feature-note feature-note-warning' : 'feature-note'}>
-                  {failed ? t('copies.features.unavailable', { patches: failed.join(', ') }) : t('copies.features.verifiedOn', { version: adaptation })}
+                  {failed ? t('copies.features.unavailable', { patches: failed.join(', ') }) : available}
                 </span>
               </div>
             );

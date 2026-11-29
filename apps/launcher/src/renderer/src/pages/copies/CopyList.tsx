@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Copies } from '@shared/schemas/install.ts';
 import { Sheet } from '../../components/Sheet.tsx';
-import { adaptationFor } from '../../versions.ts';
+import { isVerified } from '../../versions.ts';
 
 interface CopyListProps {
   readonly registry: Copies;
@@ -29,7 +29,11 @@ export function CopyList({ registry, supportedVersions, onSelect, onAdd }: CopyL
                 <dt>{t('copies.summary.version')}</dt>
                 <dd>{copy.gameVersion ?? unknown}</dd>
                 <dt>{t('copies.summary.adaptation')}</dt>
-                <dd>{adaptationFor(copy.gameVersion, supportedVersions) ?? unknown}</dd>
+                <dd>
+                  {isVerified(copy.gameVersion, supportedVersions)
+                    ? <span className="ok">{t('adaptation.verified')}</span>
+                    : <span className="warn">{t('adaptation.unverified')}</span>}
+                </dd>
                 <dt>{t('copies.summary.location')}</dt>
                 <dd className="folder-path" title={copy.copyPath}>{copy.copyPath}</dd>
               </dl>

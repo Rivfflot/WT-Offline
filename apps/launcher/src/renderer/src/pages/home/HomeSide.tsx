@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { InstallRecord } from '@shared/schemas/install.ts';
 import type { Destination } from '../../shell/navigation.ts';
-import { adaptationFor, isVerified } from '../../versions.ts';
+import { isVerified } from '../../versions.ts';
 import { missingFeatures } from '../copies/missing-features.ts';
 
 interface HomeSideProps {
@@ -35,7 +35,6 @@ export function HomeSide({ record, copies, supportedVersions, onNavigate, onSele
     );
   }
   const missing = missingFeatures(record).length;
-  const adaptation = adaptationFor(record.gameVersion, supportedVersions);
   return (
     <>
       <h3 className="side-heading">{t('side.currentCopy')}</h3>
@@ -59,10 +58,9 @@ export function HomeSide({ record, copies, supportedVersions, onNavigate, onSele
         <dl className="kv">
           <dt>{t('side.adaptation')}</dt>
           <dd>
-            {adaptation ?? t('source.versionUnknown')}{' '}
             {isVerified(record.gameVersion, supportedVersions)
               ? <span className="ok">{t('adaptation.verified')}</span>
-              : <span className="warn">{t('adaptation.nearest')}</span>}
+              : <span className="warn">{t('adaptation.unverified')}</span>}
           </dd>
           <dt>{t('side.features')}</dt>
           <dd>
