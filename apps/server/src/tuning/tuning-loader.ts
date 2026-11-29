@@ -17,12 +17,19 @@ export interface TuningFiles {
   read(name: string): TuningReader;
 }
 
-export function tuningFiles(dataFolder: string, report: (line: string) => void): TuningFiles {
-  const overridesFolder = join(dataFolder, 'tuning');
+export function tuningFiles(
+  dataFolder: string | null,
+  report: (line: string) => void,
+  proposed?: ReadonlyMap<string, Record<string, unknown>>,
+): TuningFiles {
+  const overridesFolder = dataFolder === null ? null : join(dataFolder, 'tuning');
   return {
     read(name: string): TuningReader {
       const fileName = `${name}.jsonc`;
       const defaults = parseFile(join(DEFAULTS_FOLDER, fileName));
+      const candidate = proposed?.get(name);
+      if (candidate) return new TuningReader(fileName, mergeOverride(defaults, candidate));
+      if (overridesFolder === null) return new TuningReader(fileName, defaults);
       const overridePath = join(overridesFolder, fileName);
       if (!existsSync(overridePath)) return new TuningReader(fileName, defaults);
       report(`tuning ${fileName}: using overrides from ${overridePath}`);

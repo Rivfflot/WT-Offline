@@ -6,6 +6,7 @@
   "nav": {
     "home": "Home",
     "saves": "Saves",
+    "tuning": "Tuning",
     "copies": "Copies",
     "settings": "Settings",
     "about": "About"
@@ -360,6 +361,45 @@
     "owned": "Owned vehicles",
     "research": "Research progress"
   },
+  "tuning": {
+    "sections": {
+      "rewards": "Rewards",
+      "battle": "Battles",
+      "newProfile": "New saves",
+      "research": "Research"
+    },
+    "fields": {
+      "rewardMultiplierSilverLions": "Silver Lions multiplier",
+      "rewardMultiplierResearchPoints": "Research points multiplier",
+      "friendlyKillPenaltyMul": "Friendly-fire penalty multiplier",
+      "maxPlayers": "Player limit per battle",
+      "smallTeamsMaxPlayers": "Small teams player limit",
+      "brSpreadMrank": "Matchmaking BR range",
+      "subModeChance": "Sub-mode probability",
+      "tankBotRespawns": "AI tank respawns",
+      "airBotRespawns": "AI aircraft respawns",
+      "strikeUcavSpawnScore": "Strike UCAV spawn points",
+      "silverLions": "Starting Silver Lions",
+      "goldenEagles": "Starting Golden Eagles",
+      "preferLineSuccessor": "Prefer the next vehicle in the line",
+      "autoTargetPick": "Automatic research target"
+    },
+    "target": {
+      "lowestRank": "Lowest rank",
+      "highestRank": "Highest rank",
+      "treeOrder": "Research tree order"
+    },
+    "shared": "These settings apply to all saves in this copy.",
+    "nextLaunch": "Changes take effect the next time the local server starts.",
+    "reset": "Restore defaults for this section",
+    "default": "Default {{value}}",
+    "on": "Enabled",
+    "off": "Disabled",
+    "saved": "Tuning values saved.",
+    "invalid": "Enter values within the supported range.",
+    "loading": "Loading tuning values",
+    "noCopy": "Select a game copy to edit its tuning values."
+  },
   "settings": {
     "sections": {
       "general": "General",
@@ -482,6 +522,7 @@
     "save_login_exists": "An account with this login already exists.",
     "save_password_invalid": "Enter a password.",
     "save_nick_invalid": "Enter a nickname with up to 16 characters.",
+    "tuning_invalid": "The tuning values could not be read or saved. Check the session limits and the launcher log.",
     "copy_not_found": "The selected copy is no longer available.",
     "copies_write_failed": "The copy registry could not be saved.",
     "copy_location_in_use": "The copy or data location overlaps an existing copy.",

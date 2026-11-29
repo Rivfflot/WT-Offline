@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, shell } from 'electron';
 import { patchFeatures, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
+import { getCopyTuning, updateCopyTuning } from '../services/config/copy-tuning.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
 import { cancelMaintenance, maintainCopy, maintenanceInfo, maintenanceInProgress } from '../services/copies/copy-maintenance.ts';
 import { exportDiagnostics, openLogsFolder } from '../services/diagnostics/diagnostics.ts';
@@ -126,6 +127,9 @@ export function registerIpcHandlers(): void {
 
   handle('saves:research', ({ copyId, userId, branch }) => getSaveResearch(copyId, userId, branch));
   handle('saves:editResearch', ({ copyId, userId, branch, action }) => changeSaveResearch(copyId, userId, branch, action));
+
+  handle('tuning:get', ({ copyId }) => getCopyTuning(copyId));
+  handle('tuning:update', ({ copyId, patch }) => updateCopyTuning(copyId, patch));
 
   handle('launch:getState', () => getLaunchState());
   handle('launch:getLabInfo', () => readInstalledLab().catch(() => null));

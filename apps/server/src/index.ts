@@ -10,4 +10,5 @@ export { editSaveResearch, readSaveResearch } from './saves/save-research.ts';
 export { editSaveCurrencies, listSaveSummaries, readSaveDetails } from './saves/save-editor.ts';
 export { importOfficialBackup, previewOfficialBackup } from './saves/import/official-backup.ts';
 export { prepareTransferredProfile } from './saves/transferred-profile.ts';
+export { readLauncherTuning, writeLauncherTuning, type LauncherTuningPatch } from './tuning/launcher-tuning.ts';
 export { multiVehiclePackIds } from './store/store-pack-ids.ts';

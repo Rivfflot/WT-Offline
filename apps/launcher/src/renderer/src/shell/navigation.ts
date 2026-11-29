@@ -3,11 +3,14 @@
  * Pages for later features (saves, tuning) join this list when they are built.
  */
 
-export const PAGES = ['home', 'saves', 'copies', 'settings', 'about'] as const;
+export const PAGES = ['home', 'saves', 'tuning', 'copies', 'settings', 'about'] as const;
 export type PageId = (typeof PAGES)[number];
 
 export const SAVE_SECTIONS = ['list', 'overview', 'battles', 'vehicles', 'official', 'backup'] as const;
 export type SaveSection = (typeof SAVE_SECTIONS)[number];
+
+export const TUNING_SECTIONS = ['rewards', 'battle', 'newProfile', 'research'] as const;
+export type TuningSection = (typeof TUNING_SECTIONS)[number];
 
 export const COPY_SECTIONS = ['list', 'summary', 'features', 'maintain'] as const;
 export type CopySection = (typeof COPY_SECTIONS)[number];
@@ -19,15 +22,17 @@ export interface Route {
   readonly page: PageId;
   readonly copies: CopySection;
   readonly saves: SaveSection;
+  readonly tuning: TuningSection;
   readonly settings: SettingsSection;
 }
 
-export const START_ROUTE: Route = { page: 'home', saves: 'list', copies: 'list', settings: 'general' };
+export const START_ROUTE: Route = { page: 'home', saves: 'list', tuning: 'rewards', copies: 'list', settings: 'general' };
 
 /** Where a link points: a page, and for pages with sections, which one. */
 export type Destination =
   | { readonly page: 'home' | 'about' }
   | { readonly page: 'saves'; readonly section?: SaveSection }
+  | { readonly page: 'tuning'; readonly section?: TuningSection }
   | { readonly page: 'copies'; readonly section?: CopySection }
   | { readonly page: 'settings'; readonly section?: SettingsSection };
 
@@ -35,6 +40,8 @@ export function navigate(route: Route, to: Destination): Route {
   switch (to.page) {
     case 'saves':
       return { ...route, page: 'saves', saves: to.section ?? route.saves };
+    case 'tuning':
+      return { ...route, page: 'tuning', tuning: to.section ?? route.tuning };
     case 'copies':
       return { ...route, page: 'copies', copies: to.section ?? route.copies };
     case 'settings':

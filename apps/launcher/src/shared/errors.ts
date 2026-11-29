@@ -17,6 +17,7 @@ export const APP_ERROR_CODES = [
   'logs_folder_open_failed',
   'diagnostics_export_failed',
   'copy_not_found',
+  'tuning_invalid',
   'save_not_found',
   'save_archive_invalid',
   'save_official_invalid',

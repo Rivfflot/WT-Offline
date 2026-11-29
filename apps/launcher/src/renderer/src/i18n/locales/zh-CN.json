@@ -6,6 +6,7 @@
   "nav": {
     "home": "首页",
     "saves": "存档",
+    "tuning": "数值",
     "copies": "副本",
     "settings": "设置",
     "about": "关于"
@@ -360,6 +361,45 @@
     "owned": "已拥有载具",
     "research": "研发进度"
   },
+  "tuning": {
+    "sections": {
+      "rewards": "收益",
+      "battle": "对局",
+      "newProfile": "新存档",
+      "research": "研发"
+    },
+    "fields": {
+      "rewardMultiplierSilverLions": "银狮倍率",
+      "rewardMultiplierResearchPoints": "研发点倍率",
+      "friendlyKillPenaltyMul": "误伤惩罚倍率",
+      "maxPlayers": "每局人数上限（含 AI）",
+      "smallTeamsMaxPlayers": "小规模模式人数上限",
+      "brSpreadMrank": "匹配范围",
+      "subModeChance": "附加模式概率",
+      "tankBotRespawns": "AI 坦克重生次数",
+      "airBotRespawns": "AI 飞机重生次数",
+      "strikeUcavSpawnScore": "打击无人机所需出生点数",
+      "silverLions": "初始银狮",
+      "goldenEagles": "初始金鹰",
+      "preferLineSuccessor": "优先研发同系载具",
+      "autoTargetPick": "自动研发目标"
+    },
+    "target": {
+      "lowestRank": "最低等级",
+      "highestRank": "最高等级",
+      "treeOrder": "研发树顺序"
+    },
+    "shared": "这些数值适用于此副本的全部存档。",
+    "nextLaunch": "更改将在下次启动本地服务器时生效。",
+    "reset": "恢复本页默认值",
+    "default": "默认 {{value}}",
+    "on": "启用",
+    "off": "停用",
+    "saved": "数值已保存。",
+    "invalid": "请输入受支持范围内的数值。",
+    "loading": "正在读取数值",
+    "noCopy": "选择游戏副本后即可编辑数值。"
+  },
   "settings": {
     "sections": {
       "general": "常规",
@@ -482,6 +522,7 @@
     "save_login_exists": "该登录账号已注册。",
     "save_password_invalid": "请输入密码。",
     "save_nick_invalid": "请输入最多 16 个字符的昵称。",
+    "tuning_invalid": "无法读取或保存数值。请核对对局人数限制和启动器日志。",
     "copy_not_found": "所选副本已不可用。",
     "copies_write_failed": "无法保存副本记录。",
     "copy_location_in_use": "副本位置或数据目录与已有副本重叠。",

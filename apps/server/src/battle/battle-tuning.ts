@@ -29,10 +29,8 @@ export interface BattleTuning {
 
 export function readBattleTuning(reader: TuningReader): BattleTuning {
   const maxPlayers = reader.int('maxPlayers', { min: 2, max: 64 });
-  const maxBots = reader.int('maxBots', { min: 1, max: 63 });
-  if (maxBots >= maxPlayers) {
-    throw new TuningError(`tuning file battle.jsonc: maxBots (${maxBots}) must be less than maxPlayers (${maxPlayers})`);
-  }
+  // Keep one slot for the player when the launcher lowers the session capacity.
+  const maxBots = Math.min(reader.int('maxBots', { min: 1, max: 63 }), maxPlayers - 1);
   const smallTeamsMaxPlayers = reader.int('smallTeamsMaxPlayers', { min: 2, max: 64 });
   if (smallTeamsMaxPlayers > maxPlayers) {
     throw new TuningError(
