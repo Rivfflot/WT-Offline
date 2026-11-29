@@ -2,6 +2,7 @@
   "name": "wto",
   "private": true,
   "description": "War Thunder offline project: a local server emulating Gaijin's servers, and the patcher that builds the game copy.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "workspaces": [
     "apps/*",

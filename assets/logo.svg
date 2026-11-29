@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 184" role="img" aria-labelledby="title description">
+  <title id="title">WTOffline</title>
+  <desc id="description">A red WT monogram above a light OFFLINE wordmark on a charcoal plate.</desc>
+
+  <path fill="#13191b" d="M36 7h350l26 26v114l-30 30H8V35z"/>
+  <path fill="#20282c" d="M8 116h369l35-35v66l-30 30H8z"/>
+  <path fill="none" stroke="#48545a" stroke-width="2" d="M36 7h350l26 26v114l-30 30H8V35z"/>
+  <path fill="#e53935" d="M36 7h91l-9 5H38L13 37v31H8V35z"/>
+
+  <g fill="#ef4942">
+    <path d="M79 27h26l13 50 17-36h21l17 36 13-50h27l-23 78h-25l-20-35-21 35h-24z"/>
+    <path d="M226 27h115l-8 21h-37v57h-27V48h-51z"/>
+  </g>
+
+  <g fill="#e8eef1" transform="translate(48 123)">
+    <path fill-rule="evenodd" d="M6 0h29l6 6v30l-6 6H6l-6-6V6zm5 10v22h19V10z"/>
+    <path transform="translate(52)" d="M0 0h39l-5 10H11v7h20v10H11v15H0z"/>
+    <path transform="translate(102)" d="M0 0h39l-5 10H11v7h20v10H11v15H0z"/>
+    <path transform="translate(152)" d="M0 0h11v32h26l-5 10H0z"/>
+    <path transform="translate(200)" d="M0 0h21v9h-5v24h5v9H0v-9h5V9H0z"/>
+    <path transform="translate(232)" d="M0 0h10l22 24V0h11v42H33L11 18v24H0z"/>
+    <path transform="translate(286)" d="M0 0h39v10H11v6h20v10H11v6h28v10H0z"/>
+  </g>
+</svg>
