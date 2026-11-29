@@ -27,7 +27,6 @@ export function SourceStep({ source, sourceSize, supportedVersions, onSource, on
       <p className="lead">{t('source.body')}</p>
       <FolderField path={source?.path ?? null} dialogTitle={t('source.dialogTitle')} onChosen={inspect} onError={onError} />
       {source && <SourceVerdict source={source} sourceSize={sourceSize} supportedVersions={supportedVersions} />}
-      <p className="small">{t('source.readOnly')}</p>
     </>
   );
 }

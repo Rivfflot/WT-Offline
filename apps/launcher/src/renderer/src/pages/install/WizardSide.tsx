@@ -15,7 +15,6 @@ export function WizardSide({ step }: { readonly step: WizardStep }) {
           </li>
         ))}
       </ol>
-      <div className="side-foot">{t('wizard.note')}</div>
     </>
   );
 }

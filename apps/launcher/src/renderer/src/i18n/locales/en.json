@@ -22,40 +22,35 @@
   "footer": {
     "launcher": "Launcher {{version}}",
     "game": "Game {{version}}",
-    "notInstalled": "Not installed",
-    "disclaimer": "Unofficial fan project, not affiliated with Gaijin Entertainment"
+    "notInstalled": "Not installed"
   },
   "home": {
-    "kicker": "Offline edition · Local server",
+    "kicker": "Local server · AI battles",
     "installedKicker": "Game {{version}}",
-    "body": "Play complete battles against AI without a network connection or an account. Hangar, research, store and battle results are provided by the local server.",
+    "body": "Select Install to set up an offline copy.",
     "steps": {
-      "choose": "1 · Select game",
-      "chooseBody": "Locate your War Thunder installation",
-      "copy": "2 · Create copy",
-      "copyBody": "Copy the game files; the original stays unchanged",
-      "launch": "3 · Launch",
-      "launchBody": "Start the game from the launcher from then on"
+      "choose": "Select game",
+      "chooseBody": "Locate the game installation",
+      "method": "Choose installation type",
+      "methodBody": "Create a copy or use an existing folder",
+      "check": "Check patches",
+      "checkBody": "Review the features available for this version"
     }
   },
   "side": {
-    "requirements": "Requirements",
+    "requirements": "Installation requirements",
     "game": "Game",
     "gameValue": "War Thunder (official client)",
-    "versions": "Versions",
+    "versions": "Verified versions",
     "space": "Disk space",
     "spaceValue": "About 97 GB (copy installation)",
-    "about": "About the offline edition",
-    "aboutBody": "The local server provides profiles, hangar, store, battles and results on this computer. No network connection and no account are used. Installation only reads the original game files and changes nothing.",
-    "statement": "Statement and terms",
     "currentCopy": "Current copy",
     "copyName": "Game copy",
     "adaptation": "Adaptation",
     "features": "Features",
     "allAvailable": "✓ All available",
     "someMissing": "⚠ {{count}} unavailable",
-    "details": "Details",
-    "disclaimer": "Unofficial fan project, not affiliated with Gaijin Entertainment."
+    "details": "Details"
   },
   "adaptation": {
     "verified": "✓ Verified",
@@ -67,7 +62,7 @@
     "install": "Install",
     "ready": "Ready",
     "readyMissing": "Ready · {{count}} features unavailable",
-    "readyDetail": "Game {{version}} · Launching will be available in a later version",
+    "readyDetail": "Game {{version}} · Launch unavailable",
     "launch": "Launch"
   },
   "folder": {
@@ -77,7 +72,6 @@
   },
   "wizard": {
     "title": "Install the offline edition",
-    "note": "Installation does not modify the original game. Patched files are not written during installation; they are generated each time the game is launched.",
     "steps": {
       "source": "Game location",
       "method": "Installation type",
@@ -96,50 +90,46 @@
     "checkingDetail": "Checking which patches apply to the selected game"
   },
   "source": {
-    "body": "Select the War Thunder installation folder (the one containing aces.vromfs.bin and the win64 folder).",
+    "body": "Select the folder where War Thunder is installed.",
     "dialogTitle": "Select the War Thunder installation folder",
     "notAGame": "The selected folder is not a War Thunder installation. Missing: {{files}}",
     "versionVerified": "Game version {{version}} · Adaptation {{version}} (verified)",
-    "versionUnverified": "No adaptation exists for game version {{version}}; the nearest version, {{nearest}}, will be used. Some features may be unavailable; step 4 lists the results.",
+    "versionUnverified": "Game version {{version}} will use adaptation {{nearest}}. Check the patches to see which features are available.",
     "versionUnknown": "unknown",
     "size": "Size {{size}} · {{files}} files",
-    "measuring": "Calculating size…",
-    "readOnly": "Installation only reads this folder and changes nothing in it."
+    "measuring": "Calculating size…"
   },
   "method": {
     "copy": "Copy installation (recommended)",
-    "copyBody": "Copies the complete game to a new folder and installs into the copy. The original is not affected. Requires about {{size}} of free space.",
-    "measuring": "(calculating size)",
+    "copyBody": "Copies the game to a new folder. Requires about {{size}} of free space.",
     "targetTitle": "Select a folder for the copy",
     "inPlace": "In-place installation",
-    "inPlaceBody": "Installs directly into the selected folder, for a game copy you prepared yourself. Replaces 4 files in it; the originals are backed up to wtoffline\\stock.",
+    "inPlaceBody": "Uses the selected game folder as the copy. Original files are backed up to wtoffline\\stock, and patches are applied on first launch.",
     "room": "Free space on target drive: {{free}}",
     "noRoom": "Not enough free space: {{needed}} required, {{free}} available on the target drive.",
     "problem": {
       "not_empty": "The selected folder is not empty. Select an empty or new folder.",
       "overlaps_stock": "The folder cannot be the original installation folder, or a folder inside or above it.",
       "not_a_folder": "The selected path is not a folder."
-    }
+    },
+    "copyBodyPending": "Copies the game to a new folder. Calculating the required space."
   },
   "steam": {
-    "title": "The selected folder is in a Steam library. Installing here will:",
-    "risk1": "modify the files of the official client;",
-    "risk2": "possibly be overwritten by Steam file verification or updates;",
-    "risk3": "risk an account ban if the official game is launched online with the modified files.",
-    "advice": "A copy installation is recommended instead.",
-    "confirm": "I understand these risks and want to install in this folder"
+    "inPlaceWarning": "Launching offline will modify the game files in this Steam installation. Steam updates or file verification may overwrite the changes. Launching the official game online with modified files may result in an account ban.",
+    "copyWarning": "The destination is in a Steam library. Choose a folder outside the library to keep the offline copy separate.",
+    "confirm": "Confirm this folder"
   },
   "data": {
-    "body": "Saves, caches and logs are stored in this folder. Moving the folder moves the saves.",
+    "body": "Select a folder for saves, caches, and logs.",
     "dialogTitle": "Select the data folder"
   },
   "check": {
-    "running": "Checking which patches apply to the selected game. This takes a few seconds.",
+    "running": "Checking patches for the selected game version.",
     "allFit": "All {{count}} patches apply to this game version.",
-    "essentialMissing": "Patches required by the offline edition do not apply to this game version. Installation is not possible. Affected features:",
+    "essentialMissing": "A required patch could not be applied. Installation cannot continue. Affected features:",
     "someMissing": "{{count}} patches do not apply to this game version. The following features will be unavailable:",
     "details": "Patch details",
-    "accept": "Continue without these features"
+    "accept": "Accept the unavailable features and continue"
   },
   "progress": {
     "phase": {
@@ -180,7 +170,7 @@
       "open": "Open"
     },
     "features": {
-      "lead": "Each feature depends on one or more patches. When a patch does not apply, its features are unavailable; installation is not possible while a feature marked \"Required\" is unavailable.",
+      "lead": "Patch compatibility determines which features are available. Installation requires all essential patches.",
       "essential": "Required",
       "verifiedOn": "Verified: {{version}}",
       "unavailable": "Patch does not apply: {{patches}}",
@@ -215,9 +205,9 @@
   },
   "background": {
     "title": "Background",
-    "hint": "Website wallpapers come from the public wallpaper gallery of the War Thunder website; game pictures are read from the current copy. The launcher itself contains no game pictures.",
+    "hint": "Game backgrounds come from the current copy.",
     "official": "Website wallpapers",
-    "officialHint": "Requires a network connection. Only public pictures are downloaded; no sign-in and no account information is sent. Downloaded wallpapers remain available offline.",
+    "officialHint": "Downloads wallpapers from the official website. Downloaded wallpapers are available offline.",
     "officialToggle": "Get wallpapers from the War Thunder website",
     "officialItem": "Website · {{name}}",
     "random": "Random",
@@ -242,8 +232,8 @@
   "about": {
     "launcher": "Launcher {{version}}",
     "supported": "Supported game versions: {{versions}}",
-    "statement": "Statement",
-    "statementBody": "This is an unofficial fan project, not affiliated with Gaijin Entertainment. WTOffline contains no game files; an official War Thunder client is required. No network connection and no account are used."
+    "statement": "Project information",
+    "statementBody": "WTOffline is an independent, unofficial project with no affiliation to Gaijin Entertainment. An installed copy of the official War Thunder client is required."
   },
   "features": {
     "A-离线启动": "Offline startup",

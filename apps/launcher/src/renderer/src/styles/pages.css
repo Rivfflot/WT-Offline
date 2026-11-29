@@ -47,7 +47,7 @@
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--text-dim);
-  background: rgba(12, 16, 19, 0.72);
+  background: rgba(12, 16, 19, 0.79);
   border: 1px solid var(--line);
   border-top: 2px solid var(--red);
 }
@@ -70,7 +70,7 @@
   padding: 4px 6px 4px 10px;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.75);
-  background: rgba(10, 14, 16, 0.55);
+  background: rgba(10, 14, 16, 0.61);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -145,7 +145,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--white);
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.66);
 }
 
 .thumb-random {

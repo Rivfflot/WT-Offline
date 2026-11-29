@@ -19,8 +19,8 @@ export function HomeMain({ record }: { readonly record: InstallRecord | null }) 
       <p className="hero-body">{t('home.body')}</p>
       <ol className="welcome-steps">
         <li><b>{t('home.steps.choose')}</b>{t('home.steps.chooseBody')}</li>
-        <li><b>{t('home.steps.copy')}</b>{t('home.steps.copyBody')}</li>
-        <li><b>{t('home.steps.launch')}</b>{t('home.steps.launchBody')}</li>
+        <li><b>{t('home.steps.method')}</b>{t('home.steps.methodBody')}</li>
+        <li><b>{t('home.steps.check')}</b>{t('home.steps.checkBody')}</li>
       </ol>
     </div>
   );

@@ -27,12 +27,6 @@ export function HomeSide({ record, supportedVersions, onNavigate }: HomeSideProp
             <dd>{t('side.spaceValue')}</dd>
           </dl>
         </div>
-        <h3 className="side-heading">{t('side.about')}</h3>
-        <div className="side-block side-text">
-          {t('side.aboutBody')}
-          <div><button type="button" className="more" onClick={() => onNavigate({ page: 'about' })}>{t('side.statement')} ›</button></div>
-        </div>
-        <div className="side-foot">{t('side.disclaimer')}</div>
       </>
     );
   }
@@ -67,7 +61,6 @@ export function HomeSide({ record, supportedVersions, onNavigate }: HomeSideProp
           </dd>
         </dl>
       </div>
-      <div className="side-foot">{t('side.disclaimer')}</div>
     </>
   );
 }

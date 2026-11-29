@@ -35,14 +35,14 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
       .catch(onError);
   };
   const steamWarning = steamLibraryInvolved(source, choice)
-    ? <SteamWarning confirmed={choice.steamConfirmed} onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
+    ? <SteamWarning method={choice.method} confirmed={choice.steamConfirmed} onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
     : null;
   return (
     <>
       <Choice
         selected={choice.method === 'copy'}
         title={t('method.copy')}
-        body={t('method.copyBody', { size: sourceSize ? formatBytes(sourceSize.bytes) : t('method.measuring') })}
+        body={sourceSize ? t('method.copyBody', { size: formatBytes(sourceSize.bytes) }) : t('method.copyBodyPending')}
         onSelect={() => choose('copy')}
       >
         <FolderField path={choice.target?.path ?? null} dialogTitle={t('method.targetTitle')} onChosen={inspectTarget} onError={onError} />
@@ -90,17 +90,11 @@ function TargetVerdict({ target, sourceSize }: { readonly target: TargetFolderIn
   return target.freeBytes === null ? null : <Notice tone="info">{t('method.room', { free: formatBytes(target.freeBytes) })}</Notice>;
 }
 
-function SteamWarning({ confirmed, onConfirmed }: { readonly confirmed: boolean; readonly onConfirmed: (confirmed: boolean) => void }) {
+function SteamWarning({ method, confirmed, onConfirmed }: { readonly method: InstallMethod; readonly confirmed: boolean; readonly onConfirmed: (confirmed: boolean) => void }) {
   const { t } = useTranslation();
   return (
     <Notice tone="warning">
-      <p>{t('steam.title')}</p>
-      <ul>
-        <li>{t('steam.risk1')}</li>
-        <li>{t('steam.risk2')}</li>
-        <li>{t('steam.risk3')}</li>
-      </ul>
-      <p>{t('steam.advice')}</p>
+      <p>{t(method === 'in-place' ? 'steam.inPlaceWarning' : 'steam.copyWarning')}</p>
       <label className="check">
         <input type="checkbox" checked={confirmed} onChange={(event) => onConfirmed(event.target.checked)} />
         {t('steam.confirm')}

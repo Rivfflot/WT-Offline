@@ -11,10 +11,10 @@
 
   --bg: #13191b;
   --bg-deep: #0b0f11;
-  --panel: rgba(18, 23, 29, 0.78);
+  --panel: rgba(18, 23, 29, 0.86);
   --panel-strong: rgba(18, 23, 29, 0.96);
-  --bar: rgba(12, 16, 19, 0.82);
-  --sheet: rgba(27, 34, 39, 0.94);
+  --bar: rgba(12, 16, 19, 0.90);
+  --sheet: rgba(27, 34, 39, 0.98);
   --surface: #222a30;
   --dialog: #292f36;
   --line: rgba(255, 255, 255, 0.11);
