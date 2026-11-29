@@ -1,56 +1,69 @@
+import { z } from 'zod';
+
 /**
  * What the launcher reports about adaptation packs (main/services/patch-pack/): which patch set
  * the builds use, and whether a newer pack is released.
  */
 
 /** The patch set that ships with the launcher, or a downloaded adaptation pack. */
-export type PatchSetSource = 'bundled' | 'downloaded';
+export const PatchSetSourceSchema = z.enum(['bundled', 'downloaded']);
 
-export interface ActivePatchSet {
-  readonly source: PatchSetSource;
+export const ActivePatchSetSchema = z.object({
+  source: PatchSetSourceSchema,
   /** Pack version; null for a bundled set without one (a repository checkout). */
-  readonly version: string | null;
+  version: z.string().nullable(),
   /** Game versions with a version record in the set. */
-  readonly gameVersions: readonly string[];
-}
+  gameVersions: z.array(z.string()),
+});
 
-export interface PackRelease {
-  readonly version: string;
-  readonly gameVersions: readonly string[];
-  readonly minAppVersion: string;
-  readonly publishedAt: string | null;
-}
+export const PackReleaseSchema = z.object({
+  version: z.string(),
+  gameVersions: z.array(z.string()),
+  minAppVersion: z.string(),
+  publishedAt: z.string().nullable(),
+});
 
-export type PackCheckStatus =
+export const PackCheckStatusSchema = z.enum([
   /** No release is newer than the active set. */
-  | 'up_to_date'
+  'up_to_date',
   /** A newer pack this launcher can use. */
-  | 'available'
+  'available',
   /** A newer pack needs a newer offline version (launcher) first. */
-  | 'needs_app_update'
+  'needs_app_update',
   /** The check could not be made; see `problem`. */
-  | 'failed';
+  'failed',
+]);
 
-export type PackProblem =
+export const PackProblemSchema = z.enum([
   /** This build of the launcher carries no signing key, so it accepts no pack. */
-  | 'no_signing_key'
+  'no_signing_key',
   /** GitHub could not be reached or answered with an error. */
-  | 'network'
+  'network',
   /** The release or the pack is malformed. */
-  | 'contents'
+  'contents',
   /** The signature does not match. */
-  | 'signature'
+  'signature',
   /** The pack is larger than allowed. */
-  | 'size';
+  'size',
+]);
 
-export interface PackCheck {
-  readonly status: PackCheckStatus;
-  readonly active: ActivePatchSet;
+export const PackCheckSchema = z.object({
+  status: PackCheckStatusSchema,
+  active: ActivePatchSetSchema,
   /** The newest released pack; null when none is released or the check failed. */
-  readonly latest: PackRelease | null;
-  readonly problem: PackProblem | null;
-}
+  latest: PackReleaseSchema.nullable(),
+  problem: PackProblemSchema.nullable(),
+});
 
-export type PackApplyResult =
-  | { readonly ok: true; readonly active: ActivePatchSet }
-  | { readonly ok: false; readonly problem: PackProblem | 'needs_app_update' | 'up_to_date' };
+export const PackApplyResultSchema = z.discriminatedUnion('ok', [
+  z.object({ ok: z.literal(true), active: ActivePatchSetSchema }),
+  z.object({ ok: z.literal(false), problem: z.union([PackProblemSchema, z.enum(['needs_app_update', 'up_to_date'])]) }),
+]);
+
+export type PatchSetSource = z.output<typeof PatchSetSourceSchema>;
+export type ActivePatchSet = z.output<typeof ActivePatchSetSchema>;
+export type PackRelease = z.output<typeof PackReleaseSchema>;
+export type PackCheckStatus = z.output<typeof PackCheckStatusSchema>;
+export type PackProblem = z.output<typeof PackProblemSchema>;
+export type PackCheck = z.output<typeof PackCheckSchema>;
+export type PackApplyResult = z.output<typeof PackApplyResultSchema>;

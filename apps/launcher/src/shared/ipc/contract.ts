@@ -15,6 +15,7 @@ import {
 } from '../schemas/install.ts';
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
+import { ActivePatchSetSchema, PackApplyResultSchema, PackCheckSchema } from '../schemas/patch-pack.ts';
 import { ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { TuningPatchSchema, TuningViewSchema } from '../schemas/tuning.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
@@ -233,6 +234,26 @@ export const ipcContract = {
     input: SettingsPatchSchema,
     output: SettingsSchema,
   },
+  'patches:active': {
+    /** The patch set builds use: the bundled one or a downloaded adaptation pack. */
+    input: z.void(),
+    output: ActivePatchSetSchema,
+  },
+  'patches:check': {
+    /** Asks GitHub for the newest adaptation pack. */
+    input: z.void(),
+    output: PackCheckSchema,
+  },
+  'patches:apply': {
+    /** Downloads, verifies and activates the newest pack; the window asks the player first. */
+    input: z.void(),
+    output: PackApplyResultSchema,
+  },
+  'patches:useBundled': {
+    /** Stops using downloaded packs. */
+    input: z.void(),
+    output: ActivePatchSetSchema,
+  },
   'window:minimize': {
     input: z.void(),
     output: z.void(),
@@ -249,6 +270,8 @@ export const ipcEvents = {
   'event:launch-state': LaunchStateSchema,
   'event:copies-changed': CopiesSchema,
   'event:copy-maintenance': MaintenanceProgressSchema,
+  /** Another patch set became active (a pack was installed, or the bundled set restored). */
+  'event:patch-set-changed': ActivePatchSetSchema,
 } as const;
 
 export type IpcChannel = keyof typeof ipcContract;

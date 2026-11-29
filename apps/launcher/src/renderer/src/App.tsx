@@ -34,6 +34,7 @@ import { COPY_SECTIONS, navigate, SAVE_SECTIONS, SETTINGS_SECTIONS, START_ROUTE,
 import { SubNav } from './shell/SubNav.tsx';
 import { TitleBar } from './shell/TitleBar.tsx';
 import { useBackgrounds } from './shell/useBackgrounds.ts';
+import { usePatchPack } from './shell/usePatchPack.ts';
 import { useErrorMessage } from './useErrorMessage.ts';
 
 interface AppProps {
@@ -61,7 +62,9 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
   const record = registry.copies.find((copy) => copy.id === registry.current) ?? null;
   const [launch, setLaunch] = useState<LaunchState>({ phase: 'ready' });
   const [route, setRoute] = useState<Route>(START_ROUTE);
-  const supported = info.supportedGameVersions;
+  // The setting as the window opened: turning it on later does not check right away.
+  const patchPack = usePatchPack(initialSettings.checkPatchPacksOnStart, report);
+  const supported = patchPack.active?.gameVersions ?? info.supportedGameVersions;
 
   const wizard = useInstallWizard({ onInstalled: () => setRoute(START_ROUTE) });
 
@@ -116,7 +119,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
           bar: home,
         };
       case 'about':
-        return { side: homeSide, main: <AboutPage launcherVersion={info.version} supportedVersions={supported} />, bar: home };
+        return { side: homeSide, main: <AboutPage launcherVersion={info.version} supportedVersions={supported} patchPack={patchPack} />, bar: home };
       case 'settings': {
         const sections = SETTINGS_SECTIONS.filter((section) => info.development || section !== 'dev');
         const content = {
@@ -186,7 +189,13 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
         {message && <p className="app-error" role="alert">{message}</p>}
       </main>
       <BottomBar model={view.bar} />
-      <Footer launcherVersion={info.version} gameVersion={record?.gameVersion ?? null} copyName={record?.name ?? null} />
+      <Footer
+        launcherVersion={info.version}
+        gameVersion={record?.gameVersion ?? null}
+        copyName={record?.name ?? null}
+        packUpdate={patchPack.check?.status === 'available' ? (patchPack.check.latest?.version ?? null) : null}
+        onOpenPackUpdate={() => go({ page: 'about' })}
+      />
     </div>
   );
 }

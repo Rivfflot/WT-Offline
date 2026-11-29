@@ -539,7 +539,7 @@
   overflow: hidden;
 }
 
-.footer span:last-child {
+.footer-copy {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -548,4 +548,21 @@
 
 .footer-separator {
   opacity: 0.5;
+}
+
+/* An available adaptation pack, at the right end. */
+.footer-update {
+  margin-left: auto;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--amber);
+  cursor: pointer;
+}
+
+.footer-update:hover,
+.footer-update:focus-visible {
+  text-decoration: underline;
 }

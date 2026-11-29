@@ -13,6 +13,7 @@ import { cancelInstall, checkGameFolder, installGame } from '../services/install
 import { createCopyDraft, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
 import { readInstalledLab } from '../services/launch/lab-handoff.ts';
 import { getLaunchState, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
+import { activePatchSet, applyPackUpdate, checkPackUpdate, revertToBundledPatchSet } from '../services/patch-pack/pack-update.ts';
 import { resourcePaths } from '../services/resources/resource-paths.ts';
 import { changeSaveResearch, createSave, exportSave, getSaveDetails, getSaveList, getSaveResearch, importSelectedBackups, listSaveBackups, pickOfficialBackups, pickSaveArchive, previewSelectedBackups, removeSave, restoreSaveBackup, saveWriteInProgress, selectSave, setSaveCurrencies, takeSaveBackup, transferSave } from '../services/saves/manage-saves.ts';
 import { broadcast, handle } from './register.ts';
@@ -139,6 +140,22 @@ export function registerIpcHandlers(): void {
   });
   handle('launch:stop', async () => { await stopLaunch(); });
   handle('launch:openServerStatus', () => openServerStatus());
+
+  handle('patches:active', () => activePatchSet());
+  handle('patches:check', () => checkPackUpdate());
+  handle('patches:apply', async () => {
+    // A build reads the patch set while it runs; switch only between builds.
+    if (maintenanceInProgress()) throw new AppError('maintenance_busy');
+    const result = await applyPackUpdate();
+    if (result.ok) broadcast('event:patch-set-changed', result.active);
+    return result;
+  });
+  handle('patches:useBundled', async () => {
+    if (maintenanceInProgress()) throw new AppError('maintenance_busy');
+    const active = await revertToBundledPatchSet();
+    broadcast('event:patch-set-changed', active);
+    return active;
+  });
 
   handle('settings:get', () => getSettings());
   handle('settings:update', async (patch) => {

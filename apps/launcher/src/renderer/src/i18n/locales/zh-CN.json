@@ -24,7 +24,8 @@
   "footer": {
     "launcher": "启动器 {{version}}",
     "game": "{{name}} · 游戏 {{version}}",
-    "notInstalled": "未安装"
+    "notInstalled": "未安装",
+    "packUpdate": "适配包 {{version}} 可用 · 更新 ›"
   },
   "home": {
     "kicker": "本地服务器 · AI 对局",
@@ -407,6 +408,9 @@
       "dev": "开发者",
       "diag": "诊断"
     },
+    "patchPacks": "适配包更新",
+    "patchPacksHint": "游戏更新后，新版本的补丁会以适配包的形式发布在 GitHub 上。",
+    "patchPacksToggle": "启动时检查有没有新的适配包",
     "windowClose": "关闭窗口时",
     "windowQuit": "退出启动器",
     "windowTray": "最小化到系统托盘",
@@ -473,6 +477,42 @@
   "about": {
     "launcher": "启动器 {{version}}",
     "supported": "支持的游戏版本：{{versions}}",
+    "pack": {
+      "title": "适配数据",
+      "current": "当前使用",
+      "currentHint": "安装和更新副本时使用的补丁。",
+      "bundled": "启动器自带",
+      "bundledVersion": "启动器自带（{{version}}）",
+      "downloaded": "适配包 {{version}}",
+      "useBundled": "改回启动器自带",
+      "check": "检查更新",
+      "checkHint": "在 GitHub 上查找新的适配包，不会连接 Gaijin。",
+      "checkButton": "检查",
+      "checking": "正在检查…",
+      "applying": "正在下载并校验适配包…",
+      "upToDate": "已是最新（最新的适配包是 {{version}}）。",
+      "noneReleased": "还没有发布适配包。",
+      "available": "适配包 {{version}} 可用，支持的游戏版本：{{versions}}。",
+      "availableHint": "下载后会先校验签名，通过后才启用；之后安装和更新副本都使用新的补丁。",
+      "apply": "下载并启用 {{version}}",
+      "needsAppUpdate": "适配包 {{version}} 需要离线版 {{app}} 或更新的版本，请先更新离线版。",
+      "checkFailed": {
+        "no_signing_key": "这个启动器没有内置签名公钥，不接受适配包。",
+        "network": "连不上 GitHub，请稍后再试。",
+        "contents": "发布的适配包信息不完整或格式不对。",
+        "signature": "适配包的签名不对，已拒绝。",
+        "size": "适配包超出大小上限，已拒绝。"
+      },
+      "applyFailed": {
+        "no_signing_key": "这个启动器没有内置签名公钥，不接受适配包。",
+        "network": "下载失败：连不上 GitHub，请稍后再试。",
+        "contents": "适配包内容不完整或格式不对，没有启用。",
+        "signature": "适配包的签名不对，已拒绝，没有启用。",
+        "size": "适配包超出大小上限，已拒绝。",
+        "needs_app_update": "这个适配包需要更新版本的离线版，请先更新离线版。",
+        "up_to_date": "已是最新，没有需要下载的适配包。"
+      }
+    },
     "statement": "项目信息",
     "statementBody": "WTOffline 是独立开发的非官方项目，与 Gaijin Entertainment 无关。运行需要已安装的战争雷霆正版客户端。"
   },

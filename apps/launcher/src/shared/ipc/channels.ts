@@ -22,6 +22,8 @@ export const IPC_CHANNEL_PREFIXES = [
   'launch:',
   /** The launcher's own settings. */
   'settings:',
+  /** Adaptation packs: the active patch set, update checks, installing a newer pack. */
+  'patches:',
   /** The launcher window itself (it draws its own title bar). */
   'window:',
 ] as const;

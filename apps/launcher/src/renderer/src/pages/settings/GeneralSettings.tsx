@@ -56,6 +56,12 @@ export function GeneralSettings({ settings, pictures, onError }: GeneralSettings
           {t('background.officialToggle')}
         </label>
       </Row>
+      <Row label={t('settings.patchPacks')} hint={t('settings.patchPacksHint')}>
+        <label className="check check-inline">
+          <input type="checkbox" checked={settings.checkPatchPacksOnStart} onChange={(event) => update({ checkPatchPacksOnStart: event.target.checked })} />
+          {t('settings.patchPacksToggle')}
+        </label>
+      </Row>
       <h3 className="section-title section-title-spaced">{t('background.title')}</h3>
       <p className="small">{t('background.hint')}</p>
       {pictures.length === 0 ? (

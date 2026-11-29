@@ -24,7 +24,8 @@
   "footer": {
     "launcher": "Launcher {{version}}",
     "game": "{{name}} · Game {{version}}",
-    "notInstalled": "Not installed"
+    "notInstalled": "Not installed",
+    "packUpdate": "Adaptation pack {{version}} available · Update ›"
   },
   "home": {
     "kicker": "Local server · AI battles",
@@ -407,6 +408,9 @@
       "dev": "Developer",
       "diag": "Diagnostics"
     },
+    "patchPacks": "Adaptation pack updates",
+    "patchPacksHint": "After a game update, the patches for the new version are released on GitHub as an adaptation pack.",
+    "patchPacksToggle": "Check for a new adaptation pack at start",
     "windowClose": "When closing the window",
     "windowQuit": "Quit launcher",
     "windowTray": "Minimize to system tray",
@@ -473,6 +477,42 @@
   "about": {
     "launcher": "Launcher {{version}}",
     "supported": "Supported game versions: {{versions}}",
+    "pack": {
+      "title": "Adaptation data",
+      "current": "In use",
+      "currentHint": "The patches used to install and update copies.",
+      "bundled": "Included with the launcher",
+      "bundledVersion": "Included with the launcher ({{version}})",
+      "downloaded": "Adaptation pack {{version}}",
+      "useBundled": "Go back to the included patches",
+      "check": "Check for updates",
+      "checkHint": "Looks for a new adaptation pack on GitHub. Gaijin is not contacted.",
+      "checkButton": "Check",
+      "checking": "Checking…",
+      "applying": "Downloading and verifying the adaptation pack…",
+      "upToDate": "Up to date (the newest adaptation pack is {{version}}).",
+      "noneReleased": "No adaptation pack has been released yet.",
+      "available": "Adaptation pack {{version}} is available. Supported game versions: {{versions}}.",
+      "availableHint": "Its signature is verified before it is used. Installing and updating copies then use the new patches.",
+      "apply": "Download and use {{version}}",
+      "needsAppUpdate": "Adaptation pack {{version}} needs offline version {{app}} or newer. Update the offline version first.",
+      "checkFailed": {
+        "no_signing_key": "This launcher has no signing key built in, so it accepts no adaptation pack.",
+        "network": "GitHub could not be reached. Try again later.",
+        "contents": "The released adaptation pack is incomplete or malformed.",
+        "signature": "The adaptation pack's signature is wrong. It was refused.",
+        "size": "The adaptation pack is larger than allowed. It was refused."
+      },
+      "applyFailed": {
+        "no_signing_key": "This launcher has no signing key built in, so it accepts no adaptation pack.",
+        "network": "The download failed: GitHub could not be reached. Try again later.",
+        "contents": "The adaptation pack is incomplete or malformed. It is not in use.",
+        "signature": "The adaptation pack's signature is wrong. It was refused and is not in use.",
+        "size": "The adaptation pack is larger than allowed. It was refused.",
+        "needs_app_update": "This adaptation pack needs a newer offline version. Update the offline version first.",
+        "up_to_date": "Up to date: there is no adaptation pack to download."
+      }
+    },
     "statement": "Project information",
     "statementBody": "WTOffline is an independent, unofficial project with no affiliation to Gaijin Entertainment. An installed copy of the official War Thunder client is required."
   },
