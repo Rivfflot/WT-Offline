@@ -1,5 +1,5 @@
 import { readdir, realpath, stat, statfs } from 'node:fs/promises';
-import { dirname, parse, relative, resolve, isAbsolute } from 'node:path';
+import { dirname, relative, resolve, isAbsolute } from 'node:path';
 import { isInSteamLibrary } from '@wto/patcher';
 import type { TargetFolderInspection } from '@shared/schemas/install.ts';
 
@@ -15,8 +15,24 @@ export async function inspectTargetFolder(path: string, stockPath: string): Prom
     problem: await targetProblem(target, stock),
     inSteamLibrary: isInSteamLibrary(target),
     freeBytes: await freeBytes(target),
-    sameDriveAsStock: parse(target).root.toLowerCase() === parse(stock).root.toLowerCase(),
+    sameDriveAsStock: await sameVolume(target, stock),
   };
+}
+
+/** Compare actual volumes, including directories reached through junctions. */
+export async function sameVolume(left: string, right: string): Promise<boolean> {
+  const [first, second] = await Promise.all([volumeDevice(left), volumeDevice(right)]);
+  return first !== null && first === second;
+}
+
+async function volumeDevice(path: string): Promise<bigint | null> {
+  for (let folder = resolve(path); ; folder = dirname(folder)) {
+    try {
+      return (await stat(folder, { bigint: true })).dev || null;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT' || dirname(folder) === folder) return null;
+    }
+  }
 }
 
 async function targetProblem(target: string, stock: string): Promise<TargetFolderInspection['problem']> {
@@ -39,7 +55,7 @@ function contains(outer: string, inner: string): boolean {
 }
 
 /** Free bytes on the drive of the nearest existing folder at or above `path`. */
-async function freeBytes(path: string): Promise<number | null> {
+export async function freeBytes(path: string): Promise<number | null> {
   for (let folder = path; ; folder = dirname(folder)) {
     try {
       const info = await statfs(folder);

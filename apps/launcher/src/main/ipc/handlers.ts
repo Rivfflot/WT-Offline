@@ -61,10 +61,10 @@ export function registerIpcHandlers(): void {
   handle('install:prepareCopy', () => createCopyDraft());
   handle('install:inspectGameFolder', ({ path }) => inspectGameFolder(path));
   handle('install:inspectTargetFolder', ({ path, stockPath }) => inspectTargetFolder(path, stockPath));
-  handle('install:measureFolder', async ({ path }) => {
+  handle('install:measureFolder', async ({ path, version }) => {
     await requireFolder(path);
     try {
-      return await measureFolder(path);
+      return await measureFolder(path, version);
     } catch (error) {
       console.warn('[install] measuring the folder failed:', error);
       throw new AppError('folder_unreadable', { path });

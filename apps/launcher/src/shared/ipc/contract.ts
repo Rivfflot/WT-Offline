@@ -79,7 +79,7 @@ export const ipcContract = {
     output: TargetFolderInspectionSchema,
   },
   'install:measureFolder': {
-    input: z.object({ path: z.string().min(1) }),
+    input: z.object({ path: z.string().min(1), version: z.string().nullable().optional() }),
     output: FolderSizeSchema,
   },
   'install:checkPatches': {

@@ -4,17 +4,22 @@ import { ProgressBar } from '../../components/ProgressBar.tsx';
 import { formatBytes } from '../../format.ts';
 
 /**
- * Step 5: the installation running, phase by phase. Cancelling is in the bottom bar; only the
- * copy can be stopped, the other phases take seconds.
+ * Step 5: the installation running, phase by phase. Resource verification and copying can be
+ * cancelled from the bottom bar.
  */
-export function ProgressStep({ progress }: { readonly progress: InstallProgress | null }) {
+export function ProgressStep({ progress, useHardLinks }: {
+  readonly progress: InstallProgress | null;
+  readonly useHardLinks: boolean;
+}) {
   const { t } = useTranslation();
   const phase = progress?.phase ?? 'checking';
-  const current = INSTALL_PHASES.indexOf(phase);
-  const copying = phase === 'copying' && progress !== null;
+  const phases: readonly InstallProgress['phase'][] = useHardLinks ? INSTALL_PHASES : INSTALL_PHASES.filter((name) => name !== 'verifying');
+  const current = phases.indexOf(phase);
+  const tracking = (phase === 'copying' || phase === 'verifying') && progress !== null;
+  const caption = phase === 'verifying' ? 'progress.verified' : useHardLinks ? 'progress.prepared' : 'progress.copied';
   return (
     <>
-      {INSTALL_PHASES.map((name, position) => {
+      {phases.map((name, position) => {
         const state = position < current ? 'done' : position === current ? 'current' : 'pending';
         return (
           <div key={name} className={`phase phase-${state}`}>
@@ -23,10 +28,10 @@ export function ProgressStep({ progress }: { readonly progress: InstallProgress 
           </div>
         );
       })}
-      <ProgressBar value={copying ? progress.doneBytes : 0} max={copying ? progress.totalBytes : null} large />
-      {copying && (
+      <ProgressBar value={tracking ? progress.doneBytes : 0} max={tracking ? progress.totalBytes : null} large />
+      {tracking && (
         <div className="progress-caption">
-          {t('progress.copied', {
+          {t(caption, {
             done: formatBytes(progress.doneBytes),
             total: formatBytes(progress.totalBytes),
             doneFiles: progress.doneFiles.toLocaleString(),

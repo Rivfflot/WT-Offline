@@ -40,7 +40,7 @@ export function CopySummary({ record, supportedVersions, onShowFeatures, onError
         <span className={verified ? 'ok' : 'warn'}>{verified ? t('adaptation.verified') : t('adaptation.unverified')}</span>
       </Row>
       <Row label={t('copies.summary.location')}>{folder(record.copyPath)}</Row>
-      <Row label={t('copies.summary.method')}>{t(`copies.summary.methods.${record.method}`)}</Row>
+      <Row label={t('copies.summary.method')}>{t(`copies.summary.methods.${record.hardlinkedFiles?.length ? 'hardlink' : record.method}`)}</Row>
       {record.sourcePath && <Row label={t('copies.summary.source')}>{folder(record.sourcePath)}</Row>}
       <Row label={t('copies.summary.stock')} hint={t('copies.summary.stockHint')}>{folder(record.stockBackupPath)}</Row>
       <Row label={t('copies.summary.data')} hint={t('copies.summary.dataHint')}>{folder(record.dataPath)}</Row>

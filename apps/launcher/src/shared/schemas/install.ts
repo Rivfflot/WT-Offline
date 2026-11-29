@@ -38,6 +38,7 @@ export type TargetFolderInspection = z.output<typeof TargetFolderInspectionSchem
 export const FolderSizeSchema = z.object({
   bytes: z.number(),
   files: z.number(),
+  linkableBytes: z.number().nonnegative().optional(),
 });
 export type FolderSize = z.output<typeof FolderSizeSchema>;
 
@@ -94,6 +95,7 @@ const InstallChoicesSchema = z.object({
 export const InstallRequestSchema = z.discriminatedUnion('method', [
   InstallChoicesSchema.extend({
     method: z.literal('copy'),
+    useHardLinks: z.boolean().optional(),
     /** The War Thunder installation to copy; only read. */
     sourcePath: z.string().min(1),
     /** A new or empty folder for the game copy. */
@@ -107,7 +109,7 @@ export const InstallRequestSchema = z.discriminatedUnion('method', [
 ]);
 export type InstallRequest = z.output<typeof InstallRequestSchema>;
 
-export const INSTALL_PHASES = ['checking', 'measuring', 'copying', 'backing-up', 'recording'] as const;
+export const INSTALL_PHASES = ['checking', 'measuring', 'verifying', 'copying', 'backing-up', 'recording'] as const;
 
 export const InstallProgressSchema = z.object({
   phase: z.enum(INSTALL_PHASES),
@@ -137,6 +139,8 @@ export const InstallRecordSchema = z.object({
   currentSaveId: z.string().regex(/^\d+$/).optional(),
   /** Relative paths read from the installation source during the last copy or update. */
   sourceFiles: z.array(z.string().min(1)).optional(),
+  /** Relative resource paths linked to the source and detached on a version update. */
+  hardlinkedFiles: z.array(z.string().min(1)).optional(),
 });
 export type InstallRecord = z.output<typeof InstallRecordSchema>;
 

@@ -1,10 +1,13 @@
+import type { BigIntStats } from 'node:fs';
 import { access, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { AppError } from '@shared/errors.ts';
 import type { InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
 import { inspectGameFolder } from '../game-folder/inspect-game-folder.ts';
-import { inspectTargetFolder } from '../game-folder/inspect-target-folder.ts';
-import { copyPlannedFiles, planCopy, removeInterruptedCopy } from './copy-game.ts';
-import { requireAvailableCopy, writeInstallRecord } from './install-record.ts';
+import { freeBytes, inspectTargetFolder, sameVolume } from '../game-folder/inspect-target-folder.ts';
+import { copyPlannedFiles, planCopy, removeInterruptedCopy, type CopyPlan } from './copy-game.ts';
+import { hardlinkResource, hasHardlinkEvidence, verifyHardlinkResource } from './hardlink-files.ts';
+import { canonicalCopyPath, copyPathContains, requireAvailableCopy, writeInstallRecord } from './install-record.ts';
 import { checkPatches } from './patch-check.ts';
 import { backUpStockFiles, stockBackupPath } from './stock-backup.ts';
 
@@ -35,6 +38,9 @@ export async function installGame(request: InstallRequest, onProgress: (progress
   running = controller;
   try {
     return await install(request, controller.signal, throttled(onProgress));
+  } catch (error) {
+    if (controller.signal.aborted) throw new AppError('install_cancelled');
+    throw error;
   } finally {
     running = null;
   }
@@ -75,6 +81,13 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
 
   const target = request.method === 'copy' ? await inspectTargetFolder(copyPath, gameFolder) : null;
   if (target?.problem) throw new AppError('target_not_usable', { problem: target.problem });
+  const useHardLinks = request.method === 'copy' && request.useHardLinks === true;
+  if (useHardLinks) {
+    if (!target?.sameDriveAsStock || !hasHardlinkEvidence(game.version)) throw new AppError('hardlink_unavailable');
+    if (copyPathContains(await canonicalCopyPath(gameFolder), await canonicalCopyPath(request.dataPath))) {
+      throw new AppError('target_not_usable', { problem: 'overlaps_stock' });
+    }
+  }
   const inSteamLibrary = target ? target.inSteamLibrary : game.inSteamLibrary;
   if (inSteamLibrary && !request.steamLibraryConfirmed) throw new AppError('steam_library_not_confirmed');
 
@@ -86,8 +99,8 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
   if (check.unavailable.length && !request.missingFeaturesAccepted) throw new AppError('missing_features_not_accepted');
   signal.throwIfAborted();
 
-  const sourceFiles = request.method === 'copy'
-    ? await copyGame(request.sourcePath, copyPath, target!.freeBytes, signal, report)
+  const copied = request.method === 'copy'
+    ? await copyGame(request.sourcePath, copyPath, target!.freeBytes, useHardLinks ? game.version : null, signal, report)
     : undefined;
 
   report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
@@ -106,7 +119,7 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
     unavailablePatches: check.unavailable,
     installedAt: new Date().toISOString(),
     lastCheckedAt: new Date().toISOString(),
-    ...(sourceFiles ? { sourceFiles } : {}),
+    ...copied,
   };
   await writeInstallRecord(record);
   return record;
@@ -115,27 +128,68 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
 async function copyGame(
   source: string,
   target: string,
-  freeBytes: number | null,
+  initialFreeBytes: number | null,
+  hardlinkVersion: string | null,
   signal: AbortSignal,
   report: (progress: InstallProgress) => void,
-): Promise<string[]> {
+): Promise<Pick<InstallRecord, 'sourceFiles' | 'hardlinkedFiles'>> {
   report({ phase: 'measuring', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
   const plan = await planCopy(source);
-  if (freeBytes !== null && freeBytes < plan.totalBytes + SPARE_BYTES) {
-    throw new AppError('not_enough_space', { neededGb: gigabytes(plan.totalBytes + SPARE_BYTES), freeGb: gigabytes(freeBytes) });
+  const hardlinks = hardlinkVersion ? await confirmHardlinks(source, hardlinkVersion, plan, signal, report) : undefined;
+  const linkedBytes = hardlinks ? [...hardlinks.values()].reduce((total, file) => total + Number(file.size), 0) : 0;
+  const neededBytes = plan.totalBytes - linkedBytes + SPARE_BYTES;
+  if (hardlinks && (!await sameVolume(source, target) || (await inspectGameFolder(source)).version !== hardlinkVersion)) {
+    throw new AppError('hardlink_file_changed');
+  }
+  const available = hardlinks ? await freeBytes(target) : initialFreeBytes;
+  if (available !== null && available < neededBytes) {
+    throw new AppError('not_enough_space', { neededGb: gigabytes(neededBytes), freeGb: gigabytes(available) });
   }
   const targetExisted = await exists(target);
   const totals = { totalBytes: plan.totalBytes, totalFiles: plan.files.length };
   report({ phase: 'copying', doneBytes: 0, doneFiles: 0, ...totals });
   try {
-    await copyPlannedFiles(source, target, plan, signal, (done) => report({ phase: 'copying', ...done, ...totals }));
-    return plan.files.map((file) => file.relativePath);
+    await copyPlannedFiles(source, target, plan, signal,
+      (done) => report({ phase: 'copying', ...done, ...totals }), hardlinks);
+    if (hardlinks && (await inspectGameFolder(source)).version !== hardlinkVersion) throw new AppError('hardlink_file_changed');
+    return {
+      sourceFiles: plan.files.map((file) => file.relativePath),
+      ...(hardlinks ? { hardlinkedFiles: [...hardlinks.keys()] } : {}),
+    };
   } catch (error) {
     await removeInterruptedCopy(target, targetExisted).catch((cleanup) => console.error('[install] removing the interrupted copy failed:', cleanup));
     if (signal.aborted) throw new AppError('install_cancelled');
+    if (error instanceof AppError) throw error;
     console.error('[install] copying failed:', error);
     throw new AppError('copy_failed');
   }
+}
+
+async function confirmHardlinks(
+  source: string,
+  version: string,
+  plan: CopyPlan,
+  signal: AbortSignal,
+  report: (progress: InstallProgress) => void,
+): Promise<ReadonlyMap<string, BigIntStats>> {
+  const candidates = plan.files.flatMap((file) => {
+    const evidence = hardlinkResource(version, file.relativePath, file.bytes);
+    return evidence ? [{ path: file.relativePath, evidence }] : [];
+  });
+  const totalBytes = candidates.reduce((total, file) => total + file.evidence.bytes, 0);
+  const links = new Map<string, BigIntStats>();
+  let doneBytes = 0;
+  let doneFiles = 0;
+  report({ phase: 'verifying', doneBytes, totalBytes, doneFiles, totalFiles: candidates.length });
+  for (const { path, evidence } of candidates) {
+    const verified = await verifyHardlinkResource(join(source, path), evidence, signal);
+    if (verified) links.set(path, verified);
+    doneBytes += evidence.bytes;
+    doneFiles += 1;
+    report({ phase: 'verifying', doneBytes, totalBytes, doneFiles, totalFiles: candidates.length });
+  }
+  if (!links.size) throw new AppError('hardlink_no_match');
+  return links;
 }
 
 async function requireGameFolder(path: string) {

@@ -123,6 +123,11 @@
   "method": {
     "copy": "Copy installation (recommended)",
     "copyBody": "Copies the game to a new folder. Requires about {{size}} of free space.",
+    "spaceSaving": "Space-saving copy",
+    "spaceSavingBody": "Shares verified large resources on the same volume. Estimated space required is {{size}}. A Steam update in place can change shared files in the copy.",
+    "spaceSavingPending": "Calculating how much space can be saved.",
+    "spaceSavingUnavailable": "This installation has no large resources eligible for space-saving copying.",
+    "sameVolumeRequired": "Select a destination on the same volume as the original installation.",
     "targetTitle": "Select a folder for the copy",
     "inPlace": "In-place installation",
     "inPlaceBody": "Uses the selected game folder as the copy. Original files are backed up to wtoffline\\stock, and patches are applied on first launch.",
@@ -156,11 +161,14 @@
     "phase": {
       "checking": "Checking game files",
       "measuring": "Counting files",
+      "verifying": "Verifying resources to share",
       "copying": "Copying game files",
       "backing-up": "Backing up original files",
       "recording": "Finishing installation"
     },
     "copied": "Copied {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} files",
+    "verified": "Verified {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} files",
+    "prepared": "Prepared {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} files",
     "cancelHint": "Can be cancelled at any time; copied files will be deleted",
     "cancel": "Cancel installation",
     "cancelling": "Cancelling…"
@@ -179,8 +187,13 @@
       "update": "Update from official installation",
       "updateAction": "Update copy",
       "newVersion": "Version {{version}} is available from the installation source.",
+      "updateDetaches": "Version {{version}} is available. Updating copies shared resources into independent files and requires additional space.",
       "currentVersion": "Installation source version {{version}}",
       "noSource": "Installation source unavailable",
+      "spaceSaving": "Save space",
+      "spaceSavingHint": "Share identical verified resources with the source. A Steam update in place can change the shared files.",
+      "spaceSavingUnavailable": "Requires a copy and source installation of the same checked version on the same volume.",
+      "compactAction": "Convert",
       "check": "Recheck patches",
       "checkHint": "Check the original file backup.",
       "lastCheck": "Last checked {{date}}",
@@ -202,8 +215,9 @@
         "check": "Patch check complete.",
         "repair": "Original files restored.",
         "update": "Copy updated.",
+        "compact": "Space-saving conversion complete.",
         "delete": "Copy deleted.",
-        "cancelled": "Update cancelled."
+        "cancelled": "Maintenance cancelled."
       }
     },
     "summary": {
@@ -217,6 +231,7 @@
       "method": "Installation type",
       "methods": {
         "copy": "Copy installation",
+        "hardlink": "Space-saving copy",
         "in-place": "In-place installation"
       },
       "stock": "Original file backup",
@@ -602,6 +617,9 @@
     "missing_features_not_accepted": "Some patches do not apply. Confirm whether to continue without the affected features.",
     "patch_check_failed": "An error occurred while checking patches.",
     "copy_failed": "Copying the game files failed. The copied files have been deleted.",
+    "hardlink_unavailable": "Space-saving copying requires a verified game version and a destination on the same volume.",
+    "hardlink_no_match": "The files do not match the verified resources for space-saving copying.",
+    "hardlink_file_changed": "A resource changed during verification or copying. Finish any other file operation, then retry.",
     "install_cancelled": "Installation cancelled. The copied files have been deleted.",
     "install_busy": "An installation is already in progress.",
     "unknown": "An unknown error occurred."

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { CopyIdSchema } from './install.ts';
 
-export const MaintenanceOperationSchema = z.enum(['check', 'repair', 'update', 'delete']);
+export const MaintenanceOperationSchema = z.enum(['check', 'repair', 'update', 'compact', 'delete']);
 export const MaintenanceRequestSchema = z.object({
   id: CopyIdSchema,
   operation: MaintenanceOperationSchema,
@@ -10,6 +10,7 @@ export const MaintenanceRequestSchema = z.object({
 export const MaintenanceInfoSchema = z.object({
   sourceVersion: z.string().nullable(),
   updateAvailable: z.boolean(),
+  spaceSavingAvailable: z.boolean(),
 });
 export const MaintenanceProgressSchema = z.object({
   id: CopyIdSchema,

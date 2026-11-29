@@ -123,6 +123,11 @@
   "method": {
     "copy": "复制安装（推荐）",
     "copyBody": "将游戏复制到新文件夹。需要约 {{size}} 的可用空间。",
+    "spaceSaving": "节省空间的复制",
+    "spaceSavingBody": "与同一磁盘卷上的原版共用已核对的大资源，预计需要 {{size}}。Steam 就地更新可能改变副本中的共享文件。",
+    "spaceSavingPending": "正在估算可节省的空间。",
+    "spaceSavingUnavailable": "该安装目录没有可用于省空间复制的大型资源。",
+    "sameVolumeRequired": "请选择与原版位于同一磁盘卷的目标文件夹。",
     "targetTitle": "选择存放副本的文件夹",
     "inPlace": "原位安装",
     "inPlaceBody": "使用所选游戏文件夹作为副本。原版文件备份至 wtoffline\\stock，首次启动时将应用补丁。",
@@ -156,11 +161,14 @@
     "phase": {
       "checking": "检查游戏文件",
       "measuring": "统计文件",
+      "verifying": "核对可共用的资源",
       "copying": "复制游戏文件",
       "backing-up": "备份原版文件",
       "recording": "完成安装"
     },
     "copied": "已复制 {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} 个文件",
+    "verified": "已核对 {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} 个文件",
+    "prepared": "已处理 {{done}} / {{total}} · {{doneFiles}} / {{totalFiles}} 个文件",
     "cancelHint": "可随时取消，已复制的文件将被删除",
     "cancel": "取消安装",
     "cancelling": "正在取消…"
@@ -179,8 +187,13 @@
       "update": "从正版更新",
       "updateAction": "更新副本",
       "newVersion": "安装来源已更新至 {{version}}。",
+      "updateDetaches": "安装来源中有新版本 {{version}}。更新会把共享资源复制为独立文件，需要额外空间。",
       "currentVersion": "安装来源版本 {{version}}",
       "noSource": "安装来源不可用",
+      "spaceSaving": "节省空间",
+      "spaceSavingHint": "将内容一致且已核对的资源与原版共用。Steam 就地更新可能改变这些文件。",
+      "spaceSavingUnavailable": "副本和安装来源须位于同一磁盘卷，并且使用相同的已核对版本。",
+      "compactAction": "转换",
       "check": "重新检查补丁",
       "checkHint": "核对原版文件备份。",
       "lastCheck": "上次检查 {{date}}",
@@ -202,8 +215,9 @@
         "check": "补丁检查已完成。",
         "repair": "原版文件已还原。",
         "update": "副本已更新。",
+        "compact": "省空间转换已完成。",
         "delete": "副本已删除。",
-        "cancelled": "更新已取消。"
+        "cancelled": "维护已取消。"
       }
     },
     "summary": {
@@ -217,6 +231,7 @@
       "method": "安装方式",
       "methods": {
         "copy": "复制安装",
+        "hardlink": "节省空间的复制",
         "in-place": "原位安装"
       },
       "stock": "原版文件备份",
@@ -602,6 +617,9 @@
     "missing_features_not_accepted": "部分补丁不适用，请先确认是否在缺少相应功能的情况下继续。",
     "patch_check_failed": "检查补丁时出错。",
     "copy_failed": "复制游戏文件失败，已复制的文件已删除。",
+    "hardlink_unavailable": "省空间复制需要已核对的游戏版本，并且目标与原版位于同一磁盘卷。",
+    "hardlink_no_match": "文件内容与可共用的实测资源不一致。",
+    "hardlink_file_changed": "核对或复制过程中有资源文件发生变化。请等待其他文件操作完成后重试。",
     "install_cancelled": "安装已取消，已复制的文件已删除。",
     "install_busy": "已有安装正在进行。",
     "unknown": "发生未知错误。"

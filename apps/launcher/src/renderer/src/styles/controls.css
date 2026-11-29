@@ -353,6 +353,11 @@
   border-color: var(--line-strong);
 }
 
+.choice[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.7;
+}
+
 .choice-selected {
   border-color: var(--red);
   background: rgba(229, 57, 53, 0.08);

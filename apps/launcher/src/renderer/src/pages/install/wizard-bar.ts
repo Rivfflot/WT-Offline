@@ -10,12 +10,12 @@ export function wizardBar(wizard: InstallWizard, t: TFunction): BarModel {
 
   if (step === 'installing') {
     const phase = progress?.phase ?? 'checking';
-    const copying = phase === 'copying' && progress !== null;
+    const tracking = (phase === 'copying' || phase === 'verifying') && progress !== null;
     return {
       tone: 'busy',
       title: t(`progress.phase.${phase}`),
-      detail: copying ? t('progress.cancelHint') : stepOf,
-      progress: copying
+      detail: tracking ? t('progress.cancelHint') : stepOf,
+      progress: tracking
         ? {
           value: progress.doneBytes,
           max: progress.totalBytes,
@@ -24,7 +24,7 @@ export function wizardBar(wizard: InstallWizard, t: TFunction): BarModel {
         }
         : { value: 0, max: null },
       primary: { label: t('wizard.installing'), disabled: true },
-      ...(copying ? { secondary: { label: cancelling ? t('progress.cancelling') : t('progress.cancel'), disabled: cancelling, onClick: wizard.cancel } } : {}),
+      ...(tracking ? { secondary: { label: cancelling ? t('progress.cancelling') : t('progress.cancel'), disabled: cancelling, onClick: wizard.cancel } } : {}),
     };
   }
 

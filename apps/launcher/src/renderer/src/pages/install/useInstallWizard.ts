@@ -40,7 +40,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
     setSourceSize(null);
     if (!sourceUsable(source)) return;
     let current = true;
-    ipcInvoke('install:measureFolder', { path: source.path })
+    ipcInvoke('install:measureFolder', { path: source.path, version: source.version })
       .then((size) => current && setSourceSize(size))
       .catch((error: unknown) => current && report(error));
     return () => {
@@ -92,9 +92,9 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   const install = (): void => {
     if (!sourceUsable(source) || !draftId) return;
     const choices = { id: draftId, name, dataPath, steamLibraryConfirmed: choice.steamConfirmed, missingFeaturesAccepted: missingAccepted };
-    const request: InstallRequest = choice.method === 'copy'
-      ? { method: 'copy', sourcePath: source.path, copyPath: choice.target!.path, ...choices }
-      : { method: 'in-place', gamePath: source.path, ...choices };
+    const request: InstallRequest = choice.method === 'in-place'
+      ? { method: 'in-place', gamePath: source.path, ...choices }
+      : { method: 'copy', useHardLinks: choice.method === 'hardlink', sourcePath: source.path, copyPath: choice.target!.path, ...choices };
     clear();
     setProgress(null);
     setCancelling(false);

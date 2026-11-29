@@ -55,12 +55,19 @@ export function CopyMaintenance({ record, onError }: CopyMaintenanceProps) {
   return (
     <Sheet title={t('copies.sections.maintain')} aside={record.name}>
       <Row label={t('copies.maintenance.update')} hint={info?.sourceVersion
-        ? t(info.updateAvailable ? 'copies.maintenance.newVersion' : 'copies.maintenance.currentVersion', { version: info.sourceVersion })
+        ? t(info.updateAvailable
+          ? (record.hardlinkedFiles?.length ? 'copies.maintenance.updateDetaches' : 'copies.maintenance.newVersion')
+          : 'copies.maintenance.currentVersion', { version: info.sourceVersion })
         : t('copies.maintenance.noSource')}>
         <button type="button" className={info?.updateAvailable ? 'button button-primary' : 'button'}
           disabled={working !== null || !info?.updateAvailable} onClick={() => run('update')}>
           {t('copies.maintenance.updateAction')}
         </button>
+      </Row>
+      <Row label={t('copies.maintenance.spaceSaving')} hint={info?.spaceSavingAvailable
+        ? t('copies.maintenance.spaceSavingHint') : t('copies.maintenance.spaceSavingUnavailable')}>
+        <button type="button" className="button" disabled={working !== null || !info?.spaceSavingAvailable}
+          onClick={() => run('compact')}>{t('copies.maintenance.compactAction')}</button>
       </Row>
       <Row label={t('copies.maintenance.check')} hint={record.lastCheckedAt
         ? t('copies.maintenance.lastCheck', { date: new Date(record.lastCheckedAt).toLocaleString(i18n.language) })
@@ -100,7 +107,7 @@ export function CopyMaintenance({ record, onError }: CopyMaintenanceProps) {
           <p>{t(`copies.maintenance.phase.${progress?.phase ?? 'checking'}`)}</p>
           <ProgressBar value={progress?.doneBytes ?? 0} max={progress?.totalBytes || null} />
           {progress?.totalBytes ? <p className="small">{formatBytes(progress.doneBytes)} / {formatBytes(progress.totalBytes)}</p> : null}
-          {working === 'update' && progress?.phase !== 'applying' && (
+          {(working === 'update' || working === 'compact') && progress?.phase !== 'applying' && (
             <button type="button" className="button" onClick={() => ipcInvoke('copies:cancelMaintenance').catch(onError)}>
               {t('wizard.cancel')}
             </button>

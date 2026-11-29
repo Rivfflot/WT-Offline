@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FolderSize, GameFolderInspection, InstallMethod, TargetFolderInspection } from '@shared/schemas/install.ts';
 import { FolderField } from '../../components/FolderField.tsx';
@@ -9,34 +9,42 @@ import { ipcInvoke } from '../../ipc.ts';
 /** Room the copy needs beyond the game itself; the main process checks the same margin. */
 const SPARE_BYTES = 1024 ** 3;
 
+type Method = InstallMethod | 'hardlink';
+
 export interface MethodChoice {
-  readonly method: InstallMethod;
+  readonly method: Method;
   readonly target: TargetFolderInspection | null;
   readonly steamConfirmed: boolean;
 }
 
 interface MethodStepProps {
   readonly source: GameFolderInspection;
-  /** Size of the installation; null while it is being measured. */
   readonly sourceSize: FolderSize | null;
   readonly choice: MethodChoice;
-  readonly onChoice: (choice: MethodChoice) => void;
+  readonly onChoice: Dispatch<SetStateAction<MethodChoice>>;
   readonly onError: (error: unknown) => void;
 }
 
-/** Step 2: copy the game into a new folder, or install into the chosen folder itself. */
 export function MethodStep({ source, sourceSize, choice, onChoice, onError }: MethodStepProps) {
   const { t } = useTranslation();
-  const choose = (method: InstallMethod): void => onChoice({ method, target: choice.target, steamConfirmed: false });
+  const choose = (method: Method): void => onChoice({ method, target: choice.target, steamConfirmed: false });
   const inspectTarget = (path: string): void => {
-    onChoice({ ...choice, target: null, steamConfirmed: false });
+    onChoice((current) => ({ ...current, target: null, steamConfirmed: false }));
     ipcInvoke('install:inspectTargetFolder', { path, stockPath: source.path })
-      .then((target) => onChoice({ method: 'copy', target, steamConfirmed: false }))
+      .then((target) => onChoice((current) => ({ ...current, target, steamConfirmed: false })))
       .catch(onError);
   };
   const steamWarning = steamLibraryInvolved(source, choice)
     ? <SteamWarning method={choice.method} confirmed={choice.steamConfirmed} onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
     : null;
+  const targetPicker = (
+    <>
+      <FolderField path={choice.target?.path ?? null} dialogTitle={t('method.targetTitle')} onChosen={inspectTarget} onError={onError} />
+      {choice.target && <TargetVerdict target={choice.target} sourceSize={sourceSize} method={choice.method} />}
+      {steamWarning}
+    </>
+  );
+  const savingAvailable = (sourceSize?.linkableBytes ?? 0) > 0;
   return (
     <>
       <Choice
@@ -45,9 +53,20 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
         body={sourceSize ? t('method.copyBody', { size: formatBytes(sourceSize.bytes) }) : t('method.copyBodyPending')}
         onSelect={() => choose('copy')}
       >
-        <FolderField path={choice.target?.path ?? null} dialogTitle={t('method.targetTitle')} onChosen={inspectTarget} onError={onError} />
-        {choice.target && <TargetVerdict target={choice.target} sourceSize={sourceSize} />}
-        {steamWarning}
+        {targetPicker}
+      </Choice>
+      <Choice
+        selected={choice.method === 'hardlink'}
+        disabled={!savingAvailable}
+        title={t('method.spaceSaving')}
+        body={sourceSize
+          ? savingAvailable
+            ? t('method.spaceSavingBody', { size: formatBytes(bytesToCopy(sourceSize, 'hardlink')) })
+            : t('method.spaceSavingUnavailable')
+          : t('method.spaceSavingPending')}
+        onSelect={() => choose('hardlink')}
+      >
+        {targetPicker}
       </Choice>
       <Choice
         selected={choice.method === 'in-place'}
@@ -63,17 +82,18 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
 
 interface ChoiceProps {
   readonly selected: boolean;
+  readonly disabled?: boolean;
   readonly title: string;
   readonly body: string;
   readonly onSelect: () => void;
-  /** Shown under the description while the choice is selected. */
   readonly children: ReactNode;
 }
 
-function Choice({ selected, title, body, onSelect, children }: ChoiceProps) {
+function Choice({ selected, disabled, title, body, onSelect, children }: ChoiceProps) {
   return (
-    <div className={selected ? 'choice choice-selected' : 'choice'} onClick={selected ? undefined : onSelect}>
-      <input type="radio" name="method" checked={selected} onChange={onSelect} aria-label={title} />
+    <div className={selected ? 'choice choice-selected' : 'choice'} aria-disabled={disabled}
+      onClick={selected || disabled ? undefined : onSelect}>
+      <input type="radio" name="method" checked={selected} disabled={disabled} onChange={onSelect} aria-label={title} />
       <span className="choice-title">{title}</span>
       <div className="choice-body">{body}</div>
       {selected && <div className="choice-detail">{children}</div>}
@@ -81,16 +101,26 @@ function Choice({ selected, title, body, onSelect, children }: ChoiceProps) {
   );
 }
 
-function TargetVerdict({ target, sourceSize }: { readonly target: TargetFolderInspection; readonly sourceSize: FolderSize | null }) {
-  const { t } = useTranslation();
-  if (target.problem) return <Notice tone="error">{t(`method.problem.${target.problem}`)}</Notice>;
-  if (target.freeBytes !== null && sourceSize && target.freeBytes < sourceSize.bytes + SPARE_BYTES) {
-    return <Notice tone="error">{t('method.noRoom', { needed: formatBytes(sourceSize.bytes + SPARE_BYTES), free: formatBytes(target.freeBytes) })}</Notice>;
-  }
-  return target.freeBytes === null ? null : <Notice tone="info">{t('method.room', { free: formatBytes(target.freeBytes) })}</Notice>;
+function bytesToCopy(size: FolderSize, method: Method): number {
+  return size.bytes - (method === 'hardlink' ? (size.linkableBytes ?? 0) : 0);
 }
 
-function SteamWarning({ method, confirmed, onConfirmed }: { readonly method: InstallMethod; readonly confirmed: boolean; readonly onConfirmed: (confirmed: boolean) => void }) {
+function TargetVerdict({ target, sourceSize, method }: {
+  readonly target: TargetFolderInspection;
+  readonly sourceSize: FolderSize | null;
+  readonly method: Method;
+}) {
+  const { t } = useTranslation();
+  if (target.problem) return <Notice tone="error">{t(`method.problem.${target.problem}`)}</Notice>;
+  if (method === 'hardlink' && !target.sameDriveAsStock) return <Notice tone="error">{t('method.sameVolumeRequired')}</Notice>;
+  if (target.freeBytes === null || !sourceSize) return null;
+  const needed = bytesToCopy(sourceSize, method) + SPARE_BYTES;
+  return target.freeBytes < needed
+    ? <Notice tone="error">{t('method.noRoom', { needed: formatBytes(needed), free: formatBytes(target.freeBytes) })}</Notice>
+    : <Notice tone="info">{t('method.room', { free: formatBytes(target.freeBytes) })}</Notice>;
+}
+
+function SteamWarning({ method, confirmed, onConfirmed }: { readonly method: Method; readonly confirmed: boolean; readonly onConfirmed: (confirmed: boolean) => void }) {
   const { t } = useTranslation();
   return (
     <Notice tone="warning">
@@ -113,5 +143,6 @@ export function methodUsable(source: GameFolderInspection, sourceSize: FolderSiz
   if (choice.method === 'in-place') return true;
   const target = choice.target;
   if (!target || target.problem || !sourceSize) return false;
-  return target.freeBytes === null || target.freeBytes >= sourceSize.bytes + SPARE_BYTES;
+  if (choice.method === 'hardlink' && (!target.sameDriveAsStock || !sourceSize.linkableBytes)) return false;
+  return target.freeBytes === null || target.freeBytes >= bytesToCopy(sourceSize, choice.method) + SPARE_BYTES;
 }

@@ -1,8 +1,10 @@
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream, type BigIntStats } from 'node:fs';
 import { lstat, mkdir, readdir, rm, utimes } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { AppError } from '@shared/errors.ts';
+import { linkVerifiedResource, sameResource } from './hardlink-files.ts';
 
 /**
  * Copy a War Thunder installation into a new or empty folder (install method "copy"). The stock
@@ -72,9 +74,11 @@ export async function copyPlannedFiles(
   plan: CopyPlan,
   signal: AbortSignal,
   onProgress: (progress: CopyProgress) => void,
+  hardlinks?: ReadonlyMap<string, BigIntStats>,
 ): Promise<void> {
   await mkdir(target, { recursive: true });
   for (const folder of plan.folders) await mkdir(join(target, folder), { recursive: true });
+  const linkedTargets = hardlinks ? new Map<string, BigIntStats>() : undefined;
   let next = 0;
   let doneBytes = 0;
   let doneFiles = 0;
@@ -94,15 +98,24 @@ export async function copyPlannedFiles(
       while (next < plan.files.length) {
         stopSignal.throwIfAborted();
         const file = plan.files[next++]!;
-        await pipeline(
-          createReadStream(join(source, file.relativePath)),
-          countBytes(),
-          // 'wx': fail instead of overwriting a file that is already there.
-          createWriteStream(join(target, file.relativePath), { flags: 'wx' }),
-          { signal: stopSignal },
-        );
-        const modified = new Date(file.modifiedAt);
-        await utimes(join(target, file.relativePath), modified, modified);
+        const from = join(source, file.relativePath);
+        const to = join(target, file.relativePath);
+        const verified = hardlinks?.get(file.relativePath);
+        if (verified) {
+          const linked = await linkVerifiedResource(from, to, verified);
+          linkedTargets?.set(to, linked);
+          doneBytes += file.bytes;
+        } else {
+          await pipeline(
+            createReadStream(from),
+            countBytes(),
+            // 'wx': fail instead of overwriting a file that is already there.
+            createWriteStream(to, { flags: 'wx' }),
+            { signal: stopSignal },
+          );
+          const modified = new Date(file.modifiedAt);
+          await utimes(to, modified, modified);
+        }
         doneFiles += 1;
         onProgress({ doneBytes, doneFiles });
       }
@@ -114,6 +127,12 @@ export async function copyPlannedFiles(
   const results = await Promise.allSettled(Array.from({ length: PARALLEL_COPIES }, copyNext));
   const failed = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
   if (failed) throw failed.reason;
+  if (linkedTargets) {
+    for (const [path, stamp] of linkedTargets) {
+      signal.throwIfAborted();
+      if (!sameResource(stamp, await lstat(path, { bigint: true }))) throw new AppError('hardlink_file_changed');
+    }
+  }
 }
 
 /**

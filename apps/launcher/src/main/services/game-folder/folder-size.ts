@@ -1,26 +1,11 @@
-import { lstat, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
 import type { FolderSize } from '@shared/schemas/install.ts';
+import { planCopy } from '../install/copy-game.ts';
+import { hardlinkResource } from '../install/hardlink-files.ts';
 
-/**
- * The size of a folder tree, counted the way the copy will copy it: regular files only. Links
- * and junctions are not followed. Asynchronous, so the window stays responsive on a large
- * installation.
- */
-export async function measureFolder(root: string): Promise<FolderSize> {
-  let bytes = 0;
-  let files = 0;
-  const pending = [root];
-  while (pending.length) {
-    const folder = pending.pop()!;
-    for (const entry of await readdir(folder, { withFileTypes: true })) {
-      const path = join(folder, entry.name);
-      if (entry.isDirectory()) pending.push(path);
-      else if (entry.isFile()) {
-        bytes += (await lstat(path)).size;
-        files += 1;
-      }
-    }
-  }
-  return { bytes, files };
+/** Estimate the installation size and the bytes eligible for content verification. */
+export async function measureFolder(root: string, version?: string | null): Promise<FolderSize> {
+  const plan = await planCopy(root);
+  const linkableBytes = plan.files.reduce((total, file) =>
+    total + (hardlinkResource(version, file.relativePath, file.bytes)?.bytes ?? 0), 0);
+  return { bytes: plan.totalBytes, files: plan.files.length, linkableBytes };
 }

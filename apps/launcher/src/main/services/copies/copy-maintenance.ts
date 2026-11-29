@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { copyFile, mkdir, readdir, rm } from 'node:fs/promises';
+import type { BigIntStats } from 'node:fs';
+import { copyFile, lstat, mkdir, readdir, rm } from 'node:fs/promises';
 import { dirname, isAbsolute, join, normalize, parse, relative } from 'node:path';
 import { app } from 'electron';
 import { compareVersions, GAME_FILES, isInSteamLibrary } from '@wto/patcher';
@@ -8,7 +7,9 @@ import { AppError } from '@shared/errors.ts';
 import type { Copies, GameFolderInspection, InstallRecord } from '@shared/schemas/install.ts';
 import type { MaintenanceInfo, MaintenanceProgress, MaintenanceRequest } from '@shared/schemas/maintenance.ts';
 import { inspectGameFolder } from '../game-folder/inspect-game-folder.ts';
+import { sameVolume } from '../game-folder/inspect-target-folder.ts';
 import { copyPlannedFiles, planCopy, type CopyPlan } from '../install/copy-game.ts';
+import { fileHash, hardlinkResource, hasHardlinkEvidence, linkVerifiedResource, sameResource, verifyHardlinkResource } from '../install/hardlink-files.ts';
 import { installationInProgress } from '../install/install-game.ts';
 import { canonicalCopyPath, copyPathContains, listCopies, removeCopyRecord, updateCopyRecord } from '../install/install-record.ts';
 import { checkPatches } from '../install/patch-check.ts';
@@ -30,7 +31,11 @@ export function cancelMaintenance(): void {
 export async function maintenanceInfo(id: string): Promise<MaintenanceInfo> {
   const record = await requireCopy(id);
   const source = await readSource(record);
-  return { sourceVersion: source?.version ?? null, updateAvailable: isNewer(source, record.gameVersion) };
+  return {
+    sourceVersion: source?.version ?? null,
+    updateAvailable: isNewer(source, record.gameVersion),
+    spaceSavingAvailable: source !== null && await convertibleCopy(record, source, record.copyPath),
+  };
 }
 
 export async function maintainCopy(
@@ -38,7 +43,10 @@ export async function maintainCopy(
   publish: (progress: MaintenanceProgress) => void,
 ): Promise<Copies> {
   if (current || launchInProgress() || installationInProgress()) throw new AppError('maintenance_busy');
-  const job = { stop: new AbortController(), interruptible: request.operation === 'update' };
+  const job = {
+    stop: new AbortController(),
+    interruptible: request.operation === 'update' || request.operation === 'compact',
+  };
   current = job;
   const signal = job.stop.signal;
   const report = (phase: MaintenanceProgress['phase'], doneBytes = 0, totalBytes = 0): void => {
@@ -60,6 +68,8 @@ export async function maintainCopy(
         return await repair(record, root, () => report('applying'));
       case 'update':
         return await updateFromSource(record, root, signal, report);
+      case 'compact':
+        return await compactCopy(record, root, signal, report);
       case 'delete':
         report('applying');
         return await remove(record, root, request.deleteData);
@@ -154,13 +164,15 @@ async function updateFromSource(record: InstallRecord, root: string, signal: Abo
   const plan = await planCopy(game.path);
   const inventory = plan.files.map((entry) => entry.relativePath);
   const found = new Set(inventory.map(key));
-  const remove = (record.sourceFiles ?? []).filter((name) => !found.has(key(name)));
+  const linked = record.hardlinkedFiles ?? [];
+  const linkedPaths = new Set(linked.map(key));
+  const remove = [...new Set([...(record.sourceFiles ?? []), ...linked])].filter((name) => !found.has(key(name)));
   const changed: CopyPlan['files'][number][] = [];
   for (const file of plan.files) {
     signal.throwIfAborted();
     const target = await scopedInstallFile(dataPath, root, file.relativePath);
     const old = await fileInfo(target);
-    if (!old?.isFile() || old.size !== file.bytes) {
+    if (linkedPaths.has(key(file.relativePath)) || !old?.isFile() || old.size !== file.bytes) {
       changed.push(file);
     } else if (Math.trunc(old.mtimeMs) !== Math.trunc(file.modifiedAt)) {
       const [targetHash, sourceHash] = await Promise.all([
@@ -206,6 +218,7 @@ async function updateFromSource(record: InstallRecord, root: string, signal: Abo
   }, () => updateCopyRecord(record.id, (latest) => ({
     ...latest, gameVersion: game.version, unavailablePatches: check.unavailable,
     lastCheckedAt: new Date().toISOString(), sourceFiles: inventory,
+    ...(linked.length ? { hardlinkedFiles: [] } : {}),
   })));
 }
 
@@ -223,10 +236,68 @@ async function scopedInstallFile(dataPath: string, root: string, name: string): 
   return target;
 }
 
-async function fileHash(path: string, signal: AbortSignal): Promise<string> {
-  const hash = createHash('sha256');
-  for await (const bytes of createReadStream(path, { signal })) hash.update(bytes as Buffer);
-  return hash.digest('hex');
+async function convertibleCopy(record: InstallRecord, source: GameFolderInspection, root: string): Promise<boolean> {
+  return record.method === 'copy' && source.version === record.gameVersion &&
+    hasHardlinkEvidence(source.version) && await sameVolume(source.path, root);
+}
+
+async function compactCopy(record: InstallRecord, root: string, signal: AbortSignal, report: Report): Promise<Copies> {
+  const source = await readSource(record);
+  if (!source || !await convertibleCopy(record, source, root) ||
+      (await inspectGameFolder(root)).version !== source.version) {
+    throw new AppError('hardlink_unavailable');
+  }
+
+  const plan = await planCopy(source.path);
+  const candidates = plan.files.flatMap(({ relativePath, bytes }) => {
+    const evidence = hardlinkResource(source.version, relativePath, bytes);
+    return evidence ? [{ relativePath, evidence }] : [];
+  });
+  const total = candidates.reduce((bytes, file) => bytes + file.evidence.bytes, 0);
+  const dataPath = await canonicalCopyPath(record.dataPath);
+  const linked = new Map((record.hardlinkedFiles ?? []).map((path) => [key(path), path]));
+  return changeCopyFiles(root, async (incoming) => {
+    const replacements: string[] = [];
+    const unchanged = new Map<string, BigIntStats>();
+    let checked = 0;
+    let matches = 0;
+    let lastReport = 0;
+    report('checking', 0, total);
+    for (const { relativePath, evidence } of candidates) {
+      const target = await scopedInstallFile(dataPath, root, relativePath);
+      const original = join(source.path, relativePath);
+      const copyStamp = await verifyHardlinkResource(target, evidence, signal);
+      const sourceStamp = copyStamp ? await verifyHardlinkResource(original, evidence, signal) : null;
+      if (copyStamp && sourceStamp) {
+        if (!sameResource(copyStamp, sourceStamp)) {
+          const staged = join(incoming, relativePath);
+          await mkdir(dirname(staged), { recursive: true });
+          const stagedStamp = await linkVerifiedResource(original, staged, sourceStamp);
+          unchanged.set(target, copyStamp);
+          unchanged.set(staged, stagedStamp);
+          replacements.push(relativePath);
+        }
+        linked.set(key(relativePath), relativePath);
+        matches += 1;
+      }
+      checked += evidence.bytes;
+      if (checked === total || Date.now() - lastReport >= 250) {
+        lastReport = Date.now();
+        report('checking', checked, total);
+      }
+    }
+    if (!matches) throw new AppError('hardlink_no_match');
+
+    signal.throwIfAborted();
+    if ((await readSource(record))?.version !== source.version) throw new AppError('hardlink_file_changed');
+    for (const [path, stamp] of unchanged) {
+      signal.throwIfAborted();
+      if (!sameResource(stamp, await lstat(path, { bigint: true }))) throw new AppError('hardlink_file_changed');
+    }
+    signal.throwIfAborted();
+    report('applying', total, total);
+    return { replace: replacements, remove: [] };
+  }, () => updateCopyRecord(record.id, (latest) => ({ ...latest, hardlinkedFiles: [...linked.values()] })));
 }
 
 async function stageBackup(folder: string, file: string, target: string): Promise<void> {

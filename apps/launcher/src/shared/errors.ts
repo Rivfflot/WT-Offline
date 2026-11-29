@@ -68,6 +68,9 @@ export const APP_ERROR_CODES = [
   'patch_check_failed',
   /** Copying the game failed; what was copied has been removed. */
   'copy_failed',
+  'hardlink_unavailable',
+  'hardlink_no_match',
+  'hardlink_file_changed',
   /** The player stopped the installation; what was copied has been removed. */
   'install_cancelled',
   /** An installation is already running. */

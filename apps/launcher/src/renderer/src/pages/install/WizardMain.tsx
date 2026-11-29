@@ -27,7 +27,7 @@ export function WizardMain({ wizard, supportedVersions }: { readonly wizard: Ins
       )}
       {step === 'data' && <DataStep dataPath={wizard.dataPath} onDataPath={wizard.setDataPath} onError={wizard.report} />}
       {step === 'check' && <CheckStep check={wizard.check} missingAccepted={wizard.missingAccepted} onMissingAccepted={wizard.setMissingAccepted} />}
-      {step === 'installing' && <ProgressStep progress={wizard.progress} />}
+      {step === 'installing' && <ProgressStep progress={wizard.progress} useHardLinks={wizard.choice.method === 'hardlink'} />}
       {wizard.message && <p className="error-text" role="alert">{wizard.message}</p>}
     </Sheet>
   );
