@@ -3,7 +3,7 @@ import { app, dialog, utilityProcess, type BrowserWindow } from 'electron';
 import { compareVersions, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { InstallRecord } from '@shared/schemas/install.ts';
-import type { CurrencyEdits, OfficialImportOptions, OfficialPreview, SaveBackup, SaveDetails, SaveList, SaveRegistration, SaveTransfer } from '@shared/schemas/saves.ts';
+import type { CurrencyEdits, OfficialImportOptions, OfficialPreview, SaveBackup, SaveDetails, SaveList, SaveRegistration, SaveTransfer, ResearchBranch, ResearchOperation, SaveResearch } from '@shared/schemas/saves.ts';
 import type { SaveReply, SaveResult, SaveTask } from '../../workers/save-protocol.ts';
 import { maintenanceInProgress } from '../copies/copy-maintenance.ts';
 import { canonicalCopyPath, copyPathContains, listCopies, updateCopyRecord } from '../install/install-record.ts';
@@ -196,6 +196,18 @@ async function verifyBackupLocations(copy: InstallRecord, paths: readonly string
     }
     return selected;
   }));
+}
+
+export async function getSaveResearch(copyId: string, userId: string, branch: ResearchBranch | undefined): Promise<SaveResearch> {
+  const copy = await requireCopy(copyId);
+  return await run({ operation: 'readResearch', ...location(copy), userId, ...(branch ? { branch } : {}) }) as SaveResearch;
+}
+
+export async function changeSaveResearch(copyId: string, userId: string, branch: ResearchBranch, action: ResearchOperation): Promise<SaveResearch> {
+  return write(async () => {
+    const copy = await requireCopy(copyId);
+    return await run({ operation: 'editResearch', ...location(copy), userId, branch, action }) as SaveResearch;
+  });
 }
 
 async function validateProfile(archive: SaveArchive, copy: InstallRecord): Promise<void> {

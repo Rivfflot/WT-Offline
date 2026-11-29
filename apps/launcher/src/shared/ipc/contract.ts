@@ -15,7 +15,7 @@ import {
 } from '../schemas/install.ts';
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
-import { OfficialImportOptionsSchema, OfficialPreviewSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
+import { ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
 /**
@@ -187,6 +187,14 @@ export const ipcContract = {
   'saves:importOfficial': {
     input: SaveOfficialRequestSchema.extend({ options: OfficialImportOptionsSchema }),
     output: OfficialPreviewSchema,
+  },
+  'saves:research': {
+    input: SaveKeysSchema.extend({ branch: ResearchBranchSchema.optional() }),
+    output: SaveResearchSchema,
+  },
+  'saves:editResearch': {
+    input: SaveKeysSchema.extend({ branch: ResearchBranchSchema, action: ResearchOperationSchema }),
+    output: SaveResearchSchema,
   },
   'launch:getState': {
     input: z.void(),

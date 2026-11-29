@@ -261,6 +261,38 @@
       "official": "导入正版备份",
       "backup": "备份与还原"
     },
+    "tree": {
+      "branch": "国家与兵种",
+      "country": "国家",
+      "type": "兵种",
+      "actions": "批量操作",
+      "research": "全部研发",
+      "purchase": "获得常规载具",
+      "equipment": "解锁改装件",
+      "empty": "此副本没有可编辑的研发分支。",
+      "rank": "等级 {{rank}}",
+      "owned": "已拥有",
+      "points": "{{earned}} / {{needed}} 研发点",
+      "countries": {
+        "country_usa": "美国",
+        "country_germany": "德国",
+        "country_ussr": "苏联",
+        "country_britain": "英国",
+        "country_japan": "日本",
+        "country_china": "中国",
+        "country_italy": "意大利",
+        "country_france": "法国",
+        "country_sweden": "瑞典",
+        "country_israel": "以色列"
+      },
+      "types": {
+        "Aircraft": "空军",
+        "Tank": "陆军",
+        "Ship": "远洋舰队",
+        "Boat": "近岸舰队",
+        "Helicopter": "直升机"
+      }
+    },
     "official": {
       "files": "备份文件",
       "fileHint": "请选择复制备份的 global.blk、machine.blk 或 storage.blk。",

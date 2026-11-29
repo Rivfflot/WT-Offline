@@ -7,6 +7,7 @@ import { Sheet } from '../../components/Sheet.tsx';
 import { ipcInvoke } from '../../ipc.ts';
 import type { SaveSection } from '../../shell/navigation.ts';
 import { OfficialSaveImport } from './OfficialSaveImport.tsx';
+import { SaveResearch } from './SaveResearch.tsx';
 import { SaveBackups } from './SaveBackups.tsx';
 
 interface SavesPageProps {
@@ -239,12 +240,7 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
       )}
       {section === 'official' && <OfficialSaveImport key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} />}
       {section === 'backup' && <SaveBackups key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} onRestored={updateDetails} />}
-      {section === 'vehicles' && (
-        <>
-          <Row label={t('saves.owned')}>{details.owned.length ? details.owned.join(', ') : '—'}</Row>
-          <Row label={t('saves.research')}>{details.research.length ? details.research.map(({ name, points }) => `${name} · ${format.format(points)}`).join(', ') : '—'}</Row>
-        </>
-      )}
+      {section === 'vehicles' && <SaveResearch key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} />}
     </Sheet>
   );
 }

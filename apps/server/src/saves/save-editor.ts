@@ -41,7 +41,7 @@ function summary(account: Account, profile: BlkBlock | undefined) {
   };
 }
 
-function snapshot(dataFolder: string, userId: string): BlkBlock | undefined {
+export function readSaveSnapshot(dataFolder: string, userId: string): BlkBlock | undefined {
   if (!/^\d+$/.test(userId)) throw new Error('Invalid local account id.');
   try {
     return decodeBlk(readFileSync(join(dataFolder, 'saves', userId, 'profile.blk')));
@@ -72,13 +72,13 @@ function battleEntries(profile: BlkBlock) {
 }
 
 export function listSaveSummaries(dataFolder: string) {
-  return new AccountStore(dataFolder).all().map((account) => summary(account, snapshot(dataFolder, account.userId)));
+  return new AccountStore(dataFolder).all().map((account) => summary(account, readSaveSnapshot(dataFolder, account.userId)));
 }
 
 export function readSaveDetails(dataFolder: string, userId: string) {
   const account = new AccountStore(dataFolder).byUserId(userId);
   if (!account) return null;
-  const profile = snapshot(dataFolder, userId);
+  const profile = readSaveSnapshot(dataFolder, userId);
   const owned = profile ? [...ownedVehicles(profile)].sort() : [];
   const research = profile
     ? (findBlock(profile, 'unitResearch')?.blocks ?? []).map(({ name }) => ({ name, points: researchPointsOf(profile, name) }))

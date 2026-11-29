@@ -261,6 +261,38 @@
       "official": "Import official backup",
       "backup": "Backup and restore"
     },
+    "tree": {
+      "branch": "Country and vehicle type",
+      "country": "Country",
+      "type": "Vehicle type",
+      "actions": "Bulk actions",
+      "research": "Research all",
+      "purchase": "Grant regular vehicles",
+      "equipment": "Unlock modifications",
+      "empty": "This copy has no eligible research branches.",
+      "rank": "Rank {{rank}}",
+      "owned": "Owned",
+      "points": "{{earned}} / {{needed}} RP",
+      "countries": {
+        "country_usa": "United States",
+        "country_germany": "Germany",
+        "country_ussr": "USSR",
+        "country_britain": "Great Britain",
+        "country_japan": "Japan",
+        "country_china": "China",
+        "country_italy": "Italy",
+        "country_france": "France",
+        "country_sweden": "Sweden",
+        "country_israel": "Israel"
+      },
+      "types": {
+        "Aircraft": "Aircraft",
+        "Tank": "Ground vehicles",
+        "Ship": "Bluewater fleet",
+        "Boat": "Coastal fleet",
+        "Helicopter": "Helicopters"
+      }
+    },
     "official": {
       "files": "Backup files",
       "fileHint": "Select copies of global.blk, machine.blk or storage.blk.",

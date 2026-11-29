@@ -1,5 +1,5 @@
 import type { MessageEvent } from 'electron';
-import { AccountStore, editSaveCurrencies, importOfficialBackup, listSaveSummaries, prepareTransferredProfile, previewOfficialBackup, readSaveDetails } from '@wto/server';
+import { AccountStore, editSaveCurrencies, editSaveResearch, importOfficialBackup, listSaveSummaries, prepareTransferredProfile, previewOfficialBackup, readSaveDetails, readSaveResearch } from '@wto/server';
 import type { SaveTask, SaveReply } from './save-protocol.ts';
 
 function execute(task: SaveTask): SaveReply {
@@ -17,6 +17,14 @@ function execute(task: SaveTask): SaveReply {
       return { ok: true, result: previewOfficialBackup(task, task.paths, task.includeUsedVehicles) };
     case 'importOfficial':
       return { ok: true, result: importOfficialBackup(task, task.userId, task.paths, task.options) };
+    case 'readResearch': {
+      const result = readSaveResearch(task, task.userId, task.branch);
+      return result ? { ok: true, result } : { ok: false, error: 'save_not_found' };
+    }
+    case 'editResearch': {
+      const result = editSaveResearch(task, task.userId, task.branch, task.action);
+      return result ? { ok: true, result } : { ok: false, error: 'save_operation_failed' };
+    }
     case 'remove':
       return new AccountStore(task.dataFolder).remove(task.userId)
         ? { ok: true, result: null } : { ok: false, error: 'save_not_found' };
