@@ -9,7 +9,7 @@
   "id": "battle/count-bots-as-active-players",
   "title": "Count AI players as active players in LocalMP battles",
   "features": [
-    "K-击杀、助攻、占点计分"
+    "K-Kill, assist and capture scoring"
   ],
   "requires": [],
   "verified_on": [

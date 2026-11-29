@@ -6,9 +6,9 @@
   "title": "游戏内支付方式窗口增加「老福爷付过了」免 GJN 直接购买选项",
   "file": "scripts/onlineshop/onlinepurchase.nut",
   "features": [
-    "G-货币",
-    "G-高级账户",
-    "G-礼包商店"
+    "G-Currencies",
+    "G-Premium account",
+    "G-Store"
   ],
   "verified_on": [
     "2.61.0.37"

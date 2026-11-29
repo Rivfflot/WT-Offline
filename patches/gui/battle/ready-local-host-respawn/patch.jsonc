@@ -7,7 +7,7 @@
   "title": "Open the respawn screen on a LocalMP host",
   "file": "scripts/respawn/misloadingstate.nut",
   "features": [
-    "K-出生点数 / 重生"
+    "K-Spawn score and respawns"
   ],
   "verified_on": [
     "2.61.0.37"

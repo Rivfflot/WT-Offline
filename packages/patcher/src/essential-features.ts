@@ -11,11 +11,11 @@ import type { PatchFailure } from '@wto/exepatch';
 
 export const ESSENTIAL_FEATURES: ReadonlySet<string> = new Set([
   /** The game starts offline at all (e.g. the data pack signature check). */
-  'A-离线启动',
+  'A-Offline startup',
   /** Nothing of the online game's data or identity is touched. */
-  'A-与正版隔离',
+  'A-Isolation from the official game',
   /** Nothing connects to Gaijin. */
-  'A-不连 Gaijin',
+  'A-No Gaijin connections',
 ]);
 
 /** The failures that must stop an installation. */

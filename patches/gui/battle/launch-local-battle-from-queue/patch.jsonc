@@ -8,9 +8,9 @@
   "title": "Launch local authoritative multiplayer battle on queue notification",
   "file": "scripts/matching/servicenotifications/match.nut",
   "features": [
-    "J-陆战 街机 / 历史",
-    "J-空战 街机 / 历史",
-    "J-海战 街机 / 历史"
+    "J-Ground arcade and realistic",
+    "J-Air arcade and realistic",
+    "J-Naval arcade and realistic"
   ],
   "verified_on": [
     "2.61.0.37"

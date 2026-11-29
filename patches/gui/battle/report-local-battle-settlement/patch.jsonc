@@ -8,8 +8,8 @@
   "title": "Report LocalMP battle facts to local server and show the settled debriefing",
   "file": "scripts/debriefing/debriefingmodal.nut",
   "features": [
-    "L-结算页",
-    "L-战斗奖章"
+    "L-Debriefing",
+    "L-Battle awards"
   ],
   "verified_on": [
     "2.61.0.37"

@@ -5,7 +5,7 @@
   "id": "startup/skip-resource-archive-signature-check",
   "title": "让资源包签名校验直接返回通过",
   "features": [
-    "A-离线启动"
+    "A-Offline startup"
   ],
   "requires": [],
   "verified_on": [

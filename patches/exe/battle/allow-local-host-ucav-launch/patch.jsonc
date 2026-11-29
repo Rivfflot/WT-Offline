@@ -7,7 +7,7 @@
   "id": "battle/allow-local-host-ucav-launch",
   "title": "Let a LocalMP host launch UCAVs",
   "features": [
-    "K-侦察"
+    "K-Scouting"
   ],
   "requires": [],
   "verified_on": [

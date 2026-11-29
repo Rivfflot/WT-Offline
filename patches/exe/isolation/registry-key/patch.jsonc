@@ -5,7 +5,7 @@
   "id": "isolation/registry-key",
   "title": "把注册表位置从 Software\\Gaijin\\WarThunder 改成 Software\\WTOffline，不碰正版保存的登录信息",
   "features": [
-    "A-与正版隔离"
+    "A-Isolation from the official game"
   ],
   "requires": [],
   "verified_on": [

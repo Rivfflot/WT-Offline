@@ -8,7 +8,7 @@
   "title": "Use the local server's settled battle in the LocalMP debriefing",
   "file": "scripts/debriefing/debriefingfull.nut",
   "features": [
-    "L-结算页"
+    "L-Debriefing"
   ],
   "verified_on": [
     "2.61.0.37"

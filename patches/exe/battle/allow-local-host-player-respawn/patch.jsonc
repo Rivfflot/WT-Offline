@@ -7,7 +7,7 @@
   "id": "battle/allow-local-host-player-respawn",
   "title": "Let the LocalMP host's player spawn in versus modes",
   "features": [
-    "K-出生点数 / 重生"
+    "K-Spawn score and respawns"
   ],
   "requires": [],
   "verified_on": [

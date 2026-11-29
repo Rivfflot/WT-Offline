@@ -5,10 +5,10 @@
   "id": "online/network-hook-library",
   "title": "让游戏加载离线版的网络钩子库 wto_ws.dll（代替直接加载 WS2_32.dll），把所有联网都接到本地服务器",
   "features": [
-    "A-不连 Gaijin",
-    "A-与正版隔离",
-    "G-礼包商店",
-    "G-兑换码"
+    "A-No Gaijin connections",
+    "A-Isolation from the official game",
+    "G-Store",
+    "G-Redeem codes"
   ],
   "requires": [],
   "verified_on": [

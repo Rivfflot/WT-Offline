@@ -5,7 +5,7 @@
   "id": "isolation/user-data-folder-name",
   "title": "把游戏名从 WarThunder 改成 WTOffline，让离线版的用户数据目录和正版分开",
   "features": [
-    "A-与正版隔离"
+    "A-Isolation from the official game"
   ],
   "requires": [],
   "verified_on": [

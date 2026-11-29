@@ -7,7 +7,7 @@
   "file": "scripts/onlineshop/buypremiumhandler.nut",
   "features": [
     "G-Store",
-    "G-Premium Account"
+    "G-Premium account"
   ],
   "verified_on": [
     "2.61.0.37"

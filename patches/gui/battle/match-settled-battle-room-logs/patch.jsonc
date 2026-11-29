@@ -9,9 +9,9 @@
   "title": "Match the logs of a settled LocalMP battle by its room id",
   "file": "scripts/userlog/userlogutils.nut",
   "features": [
-    "L-结算页",
-    "G-加成道具",
-    "H-合同 / 赌注"
+    "L-Debriefing",
+    "G-Boosters",
+    "H-Contracts and wagers"
   ],
   "verified_on": [
     "2.61.0.37"

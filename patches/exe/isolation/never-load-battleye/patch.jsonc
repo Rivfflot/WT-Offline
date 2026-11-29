@@ -5,8 +5,8 @@
   "id": "isolation/never-load-battleye",
   "title": "反作弊 BattlEye 永远不加载，和带上原版启动参数 -nobeac 的效果相同",
   "features": [
-    "A-与正版隔离",
-    "A-不连 Gaijin"
+    "A-Isolation from the official game",
+    "A-No Gaijin connections"
   ],
   "requires": [],
   "verified_on": [

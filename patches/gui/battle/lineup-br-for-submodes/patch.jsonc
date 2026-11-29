@@ -7,7 +7,7 @@
   "title": "Decide extra game modes by the matching server's lineup battle rating",
   "file": "scripts/events/secondgamemodesutils.nut",
   "features": [
-    "J-附加子模式"
+    "J-Sub-modes"
   ],
   "verified_on": [
     "2.61.0.37"

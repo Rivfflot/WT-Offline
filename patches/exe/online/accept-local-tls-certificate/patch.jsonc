@@ -5,9 +5,9 @@
   "id": "online/accept-local-tls-certificate",
   "title": "让客户端的 HTTPS 连接接受本地服务器的自签证书",
   "features": [
-    "A-不连 Gaijin",
-    "G-礼包商店",
-    "G-兑换码"
+    "A-No Gaijin connections",
+    "G-Store",
+    "G-Redeem codes"
   ],
   "requires": [
     "online/network-hook-library"

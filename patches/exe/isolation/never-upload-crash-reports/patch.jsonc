@@ -5,7 +5,7 @@
   "id": "isolation/never-upload-crash-reports",
   "title": "崩溃报告永远不上传，和带上原版启动参数 -crashpad-disable-upload 的效果相同",
   "features": [
-    "A-不连 Gaijin"
+    "A-No Gaijin connections"
   ],
   "requires": [],
   "verified_on": [

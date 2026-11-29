@@ -7,7 +7,7 @@
   "file": "scripts/items/itemsclasses/itemexternal.nut",
   "features": [
     "G-Marketplace",
-    "H-External inventory"
+    "H-Coupons"
   ],
   "verified_on": [
     "2.61.0.37"

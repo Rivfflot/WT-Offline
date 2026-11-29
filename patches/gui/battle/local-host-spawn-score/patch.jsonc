@@ -8,7 +8,7 @@
   "title": "Register the LocalMP host's spawn score callbacks",
   "file": "scripts/respawn/respawnstate.nut",
   "features": [
-    "K-出生点数 / 重生"
+    "K-Spawn score and respawns"
   ],
   "verified_on": [
     "2.61.0.37"

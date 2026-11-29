@@ -7,7 +7,7 @@
   "title": "Quit a LocalMP battle from the respawn screen to the debriefing",
   "file": "scripts/hud/starthud.nut",
   "features": [
-    "L-结算页"
+    "L-Debriefing"
   ],
   "verified_on": [
     "2.61.0.37"

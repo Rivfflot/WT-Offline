@@ -6,7 +6,7 @@
   "title": "新手教程询问窗勾选「不再询问」后立即落盘保存",
   "file": "scripts/tutorials/nexttutorialhandler.nut",
   "features": [
-    "A-新手流程"
+    "A-Tutorials"
   ],
   "verified_on": [
     "2.61.0.37"

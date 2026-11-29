@@ -5,8 +5,8 @@
   "id": "online/matching-server-public-key",
   "title": "把程序里匹配服务器的公钥换成本地服务器的公钥，让本地服务器能解出匹配连接的会话密钥",
   "features": [
-    "J-对局模式",
-    "B-机库与载具"
+    "J-Game modes",
+    "B-Hangar and vehicles"
   ],
   "requires": [],
   "verified_on": [

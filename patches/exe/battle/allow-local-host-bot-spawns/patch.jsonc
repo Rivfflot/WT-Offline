@@ -7,7 +7,7 @@
   "id": "battle/allow-local-host-bot-spawns",
   "title": "Let BotSystem spawn AI vehicles on a LocalMP host",
   "features": [
-    "K-AI 对手与队友"
+    "K-AI opponents and teammates"
   ],
   "requires": [],
   "verified_on": [
