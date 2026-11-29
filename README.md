@@ -8,11 +8,7 @@
 
 WTOffline 是《战争雷霆》（War Thunder）Windows 客户端的单机离线项目。本地服务器模拟 Gaijin 的线上服务，客户端的所有请求都发到本机。客户端照常登录、读取档案、进入机库、提交玩家操作，游戏规则、存档和对局结算都在本地服务器上完成，对手和队友全部是 AI。
 
-仓库只包含源码和补丁定义，不包含任何游戏文件。构建时从玩家本机的原版安装读取文件，生成一份独立的游戏副本，原版安装不会被修改。
-
-<p align="center">
-  <img src="assets/screenshots/launcher-home-zh.png" width="49%" alt="启动器首页">
-</p>
+仓库只包含源码和补丁定义，不包含任何游戏文件。构建时从玩家本机的原版安装读取文件，生成一份独立的游戏副本。
 
 ## 状态
 
@@ -84,7 +80,7 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 | exe 补丁 | 作用 |
 |---|---|
 | `startup/skip-resource-archive-signature-check` | 跳过数据包签名校验，使修改过的 vromfs 能被加载 |
-| `isolation/user-data-folder-name` | 用户数据目录改为 `WTOffline`，与正版分开 |
+| `isolation/user-data-folder-name` | 用户数据目录改为 `WTOffline`，与线上版分开 |
 | `isolation/registry-key` | 注册表位置改为 `Software\WTOffline` |
 | `isolation/never-load-battleye` | 不加载 BattlEye |
 | `isolation/never-upload-crash-reports` | 不上传崩溃报告 |
@@ -105,9 +101,9 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 3. `native/wto-net` 中的 `local_mp_*` 模块补上被裁掉的服务端处理，包括选车与出生、击杀归属、计分、奖励事件、聊天主机和核弹胜负判定。它们需要的函数、全局变量和结构体偏移定义在 `patches/native/`，由构建按当前客户端解析后写入 `wto_ws.cfg`；某个模块无法解析时，安装器列出受影响的功能，DLL 只跳过该模块并写日志。
 4. 对局中的战斗事件实时上报本地服务器，用于判定嘉奖；对局结束后由服务器按游戏数据和配置结算收益，结算页显示服务器的结果。
 
-### 与正版隔离
+### 与线上版隔离
 
-离线副本和正版可以装在同一台电脑上。副本使用独立的游戏名，因此文档目录、AppData 和注册表都与正版分开；反作弊和崩溃上报由启动参数（`-nobeac`、`-crashpad-disable-upload`）和 exe 补丁同时禁用，直接运行 exe 也不会生效；所有网络连接都经过 `wto_ws.dll`，不会发往 Gaijin。
+离线副本和线上版可以装在同一台电脑上。副本使用独立的游戏名，因此文档目录、AppData 和注册表都与线上版分开；反作弊和崩溃上报由启动参数（`-nobeac`、`-crashpad-disable-upload`）和 exe 补丁同时禁用，直接运行 exe 也不会生效；所有网络连接都经过 `wto_ws.dll`。
 
 ## 补丁格式
 
@@ -116,7 +112,7 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 - **exe 补丁**：`patch.jsonc` 的 `variants` 列出一种或多种写法，每种写法针对一个客户端版本（`written_for`）。`locate` 给出特征码、所在节，以及要从代码中读出的值（`captures`，例如跳转目标）；`edit` 给出写入的字节和预期的原始字节（`expect_original`）。两者都可以用 `??`，写入字节中的 `??` 由 `fixups` 按读出的值填写。恰好一种写法命中时才写入，否则不写入该补丁。
 - **界面脚本补丁**：每种写法指定目标脚本和替换片段（如 `find.nut`、`replace.nut`）。片段原文必须在目标文件中唯一命中，同样恰好一种写法命中时才写入。
 
-每个补丁在 `features` 中列出依赖它的功能。`patches/versions/<版本>.jsonc` 是每个已适配客户端版本的核对记录（由 `scripts/record-game-version.ts` 生成），记下每个补丁命中的写法和位置。补丁不可用时，安装器列出受影响的功能。涉及离线启动、正版隔离或断开 Gaijin 连接的补丁不可用时，安装会被阻止（`packages/patcher/src/essential-features.ts`）。
+每个补丁在 `features` 中列出依赖它的功能。`patches/versions/<版本>.jsonc` 是每个已适配客户端版本的核对记录（由 `scripts/record-game-version.ts` 生成），记下每个补丁命中的写法和位置。补丁不可用时，安装器列出受影响的功能。涉及离线启动、线上版隔离或断开 Gaijin 连接的补丁不可用时，安装会被阻止（`packages/patcher/src/essential-features.ts`）。
 
 ## 数据目录
 
@@ -186,7 +182,7 @@ node apps/server/src/cli.ts --game "<副本目录>" --data "<数据目录>" --po
 
 | 参数 | 说明 |
 |---|---|
-| `--decal-cache <目录>` | 正版安装的 `cache/content`，复制到副本以显示真实贴花；不指定时使用占位贴图 |
+| `--decal-cache <目录>` | 线上版安装的 `cache/content`，复制到副本以显示真实贴花；不指定时使用占位贴图 |
 | `--skip-unavailable` | 非必需补丁不可用时继续构建 |
 | `--patches`、`--gui-patches`、`--native` | 替换默认的补丁目录和 `wto_ws.dll` 所在目录 |
 | `--verbose` | 输出每个补丁的定位结果 |
@@ -265,12 +261,7 @@ tools/               wtotools，补丁检查工具（Python）
 
 WTOffline is a single-player offline project for the Windows client of War Thunder. A local server emulates Gaijin's online services, and the client sends all of its requests to the local machine. The client logs in, loads its profile, enters the hangar, and submits player actions as usual. Game rules, saves, and battle settlement run on the local server, and all allies and opponents are AI.
 
-The repository contains source code and patch definitions only. It does not contain any game files. The build reads files from the player's own installation and produces a separate game copy. The original installation is never modified.
-
-<p align="center">
-  <img src="assets/screenshots/launcher-home-en.png" width="49%" alt="Launcher home page">
-  <img src="assets/screenshots/launcher-patch-check-en.png" width="49%" alt="Patch check in the install wizard">
-</p>
+The repository contains source code and patch definitions only. It does not contain any game files. The build reads files from the player's own installation and produces a separate game copy. 
 
 ## Status
 
@@ -365,7 +356,7 @@ When queueing, the client only ever connects to a remote battle server as a clie
 
 ### Isolation from the online game
 
-The offline copy and the online game can be installed on the same computer. The copy uses its own game name, so its documents folder, AppData, and registry settings are separate from the online game. Anti-cheat and crash reporting are disabled both by launch arguments (`-nobeac`, `-crashpad-disable-upload`) and by exe patches, so running the exe directly does not enable them. All network connections pass through `wto_ws.dll` and never reach Gaijin.
+The offline copy and the online game can be installed on the same computer. The copy uses its own game name, so its documents folder, AppData, and registry settings are separate from the online game. Anti-cheat and crash reporting are disabled both by launch arguments (`-nobeac`, `-crashpad-disable-upload`) and by exe patches, so running the exe directly does not enable them. All network connections pass through `wto_ws.dll`.
 
 ## Patch format
 
