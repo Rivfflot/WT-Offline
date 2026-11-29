@@ -183,7 +183,10 @@
       "unit_info_name": "2.61.0.37",
       "unit_mplayer": "2.61.0.37",
       "refl_stdmem": "2.61.0.37",
-      "mission_settings_load": "2.61.0.37"
+      "mission_settings_load": "2.61.0.37",
+      "mission_custom_bots": "2.61.0.37",
+      "scoreboard_rows": "2.61.0.37",
+      "mplayer_unit_eid": "2.61.0.37"
     },
     "local_mp_actions": {
       "mp_init_chat": "2.61.0.37",
@@ -248,12 +251,9 @@
       "mplayer_gui_state": "2.61.0.37",
       "mplayer_clear_before_lobby": "2.61.0.37",
       "mplayer_used_spares": "2.61.0.37",
-      "scoreboard_rows": "2.61.0.37",
-      "mplayer_unit_eid": "2.61.0.37",
       "mission_allies_country": "2.61.0.37",
       "mission_axis_country": "2.61.0.37",
-      "mission_arcade_country": "2.61.0.37",
-      "mission_custom_bots": "2.61.0.37"
+      "mission_arcade_country": "2.61.0.37"
     },
     "local_mp_loadout": {
       "sem_change_aircraft_send": "2.61.0.37",

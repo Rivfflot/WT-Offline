@@ -11,8 +11,8 @@
  *
  * The event is queued with the same call addScoreMessage uses, but without its
  * "hudShowAwardMessages" option gate, so the record does not depend on a HUD setting.
- * Every engine helper below is resolved from a call site inside addScoreMessage
- * (LMP_SIG_HUD_ADD_SCORE_MSG); see local_mp_offsets.h for the 2.61.0.37 addresses.
+ * Every engine helper below, and the queue's offset in GameSaveData, is captured from a call site
+ * inside addScoreMessage (patches/native/local_mp_awards.jsonc).
  */
 #include "hooks.h"
 #include "hook_config.h"
@@ -29,7 +29,6 @@ typedef void (__fastcall *BlkSetIntFn)(void *blk, const char *name, const int32_
 typedef void (__fastcall *HudNotifyScriptFn)(void *queue, const char *event_name, const void *blk);
 
 static uint8_t **g_game_save_data;
-static uint32_t g_hud_queue_off;
 static BlkCtorFn fn_blk_ctor;
 static BlkDtorFn fn_blk_dtor;
 static BlkToOwnedFn fn_blk_to_owned;
@@ -77,7 +76,7 @@ void local_mp_report_award_event(const LocalMpAwardEvent *ev)
     blk_set_int(blk, "victimIsPlayer", ev->victim_is_player ? 1 : 0);
     blk_set_int(blk, "friendly", ev->friendly ? 1 : 0);
     blk_set_int(blk, "damage", ev->damage);
-    fn_hud_notify_script(gsd + g_hud_queue_off, LMP_AWARD_EVENT_NAME, blk);
+    fn_hud_notify_script(gsd + LMP_GSD_OFF_HUD_QUEUE, LMP_AWARD_EVENT_NAME, blk);
     fn_blk_dtor(blk);
 }
 
@@ -92,44 +91,18 @@ void local_mp_report_nuclear_strike(void)
         return;
     memset(blk, 0, sizeof(blk));
     fn_blk_ctor(blk);
-    fn_hud_notify_script(gsd + g_hud_queue_off, LMP_NUCLEAR_STRIKE_EVENT_NAME, blk);
+    fn_hud_notify_script(gsd + LMP_GSD_OFF_HUD_QUEUE, LMP_NUCLEAR_STRIKE_EVENT_NAME, blk);
     fn_blk_dtor(blk);
 }
 
-static void *call_target(uint8_t *score_msg, size_t call_off)
+int install_local_mp_award_hooks(void)
 {
-    return local_mp_resolve_rip(score_msg + call_off, 1, 5);
-}
-
-int install_local_mp_award_hooks(const uint8_t *text, size_t text_size, uint8_t *p_ground_dead)
-{
-    uint8_t *p_score_msg = local_mp_scan_unique(text, text_size, "GameSaveData::addScoreMessage", LMP_SIG_HUD_ADD_SCORE_MSG);
-    static const size_t call_offs[] = {
-        LMP_SCORE_MSG_CALL_BLK_CTOR, LMP_SCORE_MSG_CALL_BLK_SET_STR, LMP_SCORE_MSG_CALL_BLK_TO_OWNED,
-        LMP_SCORE_MSG_CALL_BLK_SET_INT, LMP_SCORE_MSG_CALL_HUD_NOTIFY, LMP_SCORE_MSG_CALL_BLK_DTOR,
-    };
-    size_t i;
-
-    if (!p_ground_dead || !p_score_msg)
-        return 0;
-    if (p_ground_dead[0xa19] != 0x48 || p_ground_dead[0xa1a] != 0x8b || p_ground_dead[0xa1b] != 0x0d)
-        return 0;
-    for (i = 0; i < sizeof(call_offs) / sizeof(call_offs[0]); i++) {
-        if (p_score_msg[call_offs[i]] != 0xe8)
-            return 0;
-    }
-    if (p_score_msg[LMP_SCORE_MSG_ADD_HUD_QUEUE] != 0x48 ||
-        p_score_msg[LMP_SCORE_MSG_ADD_HUD_QUEUE + 1] != 0x81 ||
-        p_score_msg[LMP_SCORE_MSG_ADD_HUD_QUEUE + 2] != 0xc1)
-        return 0;
-
-    g_game_save_data = (uint8_t **)local_mp_resolve_rip(p_ground_dead + 0xa19, 3, 7);
-    memcpy(&g_hud_queue_off, p_score_msg + LMP_SCORE_MSG_ADD_HUD_QUEUE + 3, sizeof(g_hud_queue_off));
-    fn_blk_ctor = (BlkCtorFn)call_target(p_score_msg, LMP_SCORE_MSG_CALL_BLK_CTOR);
-    fn_blk_set_str = (BlkSetStrFn)call_target(p_score_msg, LMP_SCORE_MSG_CALL_BLK_SET_STR);
-    fn_blk_to_owned = (BlkToOwnedFn)call_target(p_score_msg, LMP_SCORE_MSG_CALL_BLK_TO_OWNED);
-    fn_blk_set_int = (BlkSetIntFn)call_target(p_score_msg, LMP_SCORE_MSG_CALL_BLK_SET_INT);
-    fn_hud_notify_script = (HudNotifyScriptFn)call_target(p_score_msg, LMP_SCORE_MSG_CALL_HUD_NOTIFY);
-    fn_blk_dtor = (BlkDtorFn)call_target(p_score_msg, LMP_SCORE_MSG_CALL_BLK_DTOR);
+    g_game_save_data = (uint8_t **)g_lmp.game_save_data;
+    fn_blk_ctor = (BlkCtorFn)g_lmp.blk_ctor;
+    fn_blk_set_str = (BlkSetStrFn)g_lmp.blk_set_str;
+    fn_blk_to_owned = (BlkToOwnedFn)g_lmp.blk_to_owned;
+    fn_blk_set_int = (BlkSetIntFn)g_lmp.blk_set_int;
+    fn_hud_notify_script = (HudNotifyScriptFn)g_lmp.hud_notify_script;
+    fn_blk_dtor = (BlkDtorFn)g_lmp.blk_dtor;
     return 1;
 }

@@ -190,17 +190,13 @@ static void __fastcall hook_on_unit_dead_once(uint8_t *victim)
     orig_on_unit_dead_once(victim);
 }
 
-int install_local_mp_kill_hooks(const uint8_t *text, size_t text_size, uint8_t *p_ground_dead)
+int install_local_mp_kill_hooks(void)
 {
-    uint8_t *p_add = local_mp_scan_unique(text, text_size, "MPlayer::addScore", LMP_SIG_MPLAYER_ADD_SCORE);
-    uint8_t *p_dirty = local_mp_scan_unique(text, text_size, "net_mark_dirty", LMP_SIG_NET_MARK_DIRTY);
-    uint8_t *p_dead = local_mp_scan_unique(text, text_size, "onUnitDeadOnce", LMP_SIG_ON_UNIT_DEAD_ONCE);
+    uint8_t *p_ground_dead = g_lmp.iground_on_dead;
+    uint8_t *p_dead = g_lmp.on_unit_dead_once;
 
-    if (!p_ground_dead || !p_add || !p_dirty || !p_dead)
-        return 0;
-
-    fn_mplayer_add_score = (MPlayerAddScoreFn)p_add;
-    fn_net_mark_dirty = (NetMarkDirtyFn)p_dirty;
+    fn_mplayer_add_score = (MPlayerAddScoreFn)g_lmp.mplayer_add_score;
+    fn_net_mark_dirty = (NetMarkDirtyFn)g_lmp.net_mark_dirty;
 
     if (MH_CreateHook(p_ground_dead, (void *)&hook_iground_on_became_dead, (void **)&orig_iground_on_dead) != MH_OK ||
         MH_EnableHook(p_ground_dead) != MH_OK ||

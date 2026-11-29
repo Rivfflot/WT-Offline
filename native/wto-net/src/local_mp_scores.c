@@ -55,9 +55,8 @@ float local_mp_event_score(const char *event, const uint8_t *unit, int victim_is
     return victim_is_player ? score : score * local_mp_score_param("wtoScore_aiMul");
 }
 
-int install_local_mp_score_reader(const uint8_t *text, size_t text_size)
+int install_local_mp_score_reader(void)
 {
-    fn_datablock_get_real = (DataBlockGetRealFn)local_mp_scan_unique(
-        text, text_size, "DataBlock::getReal", LMP_SIG_DATABLOCK_GET_REAL);
-    return fn_datablock_get_real != NULL;
+    fn_datablock_get_real = (DataBlockGetRealFn)g_lmp.datablock_get_real;
+    return 1;
 }

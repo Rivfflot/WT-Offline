@@ -1,7 +1,6 @@
 """Commands that work on the game executable.
 
     wtotools check-patches --exe <aces.exe> [--patches patches/exe]
-    wtotools check-offsets --exe <aces.exe> [--header native/wto-net/src/local_mp_offsets.h]
     wtotools patch-exe     --exe <aces.exe> --out <aces.exe> [--patches patches/exe] [--force]
 
 The input executable is only ever read. `patch-exe` refuses to write over its input and
@@ -16,22 +15,15 @@ from pathlib import Path
 
 from ..exepatch import apply_writes, changed_ranges, load_patches, plan_patches
 from ..exepatch.assemble import disagreement, needs_site
-from ..offset_check import parse_offset_header, verify_offsets
 from ..pe import PeImage
 
 DEFAULT_PATCHES = Path("patches/exe")
-DEFAULT_OFFSET_HEADER = Path("native/wto-net/src/local_mp_offsets.h")
 
 
 def register(commands: argparse._SubParsersAction) -> None:
     check = commands.add_parser("check-patches", help="locate and verify every patch, write nothing")
     _add_common(check)
     check.set_defaults(handler=_check_patches)
-
-    offsets = commands.add_parser("check-offsets", help="verify native LocalMP signatures and anchor strings")
-    offsets.add_argument("--exe", type=Path, required=True, help="the game executable to read")
-    offsets.add_argument("--header", type=Path, default=DEFAULT_OFFSET_HEADER, help="C header with LMP_SIG_* and @anchor tags")
-    offsets.set_defaults(handler=_check_offsets)
 
     patch = commands.add_parser("patch-exe", help="apply every patch to a copy of the executable")
     _add_common(patch)
@@ -73,14 +65,6 @@ def _source_problems(definitions, plan) -> list[str]:
             if problem:
                 problems.append(f"{definition.identifier} variant {variant.written_for}: {problem}")
     return problems
-
-
-def _check_offsets(args: argparse.Namespace) -> int:
-    spec = parse_offset_header(args.header)
-    ok, lines = verify_offsets(PeImage(args.exe.read_bytes()), spec)
-    for line in lines:
-        print(line)
-    return 0 if ok else 1
 
 
 def _patch_exe(args: argparse.Namespace) -> int:

@@ -89,44 +89,6 @@
         }
       ]
     },
-    // Scoreboard row writer (refers to "airSevereDamage").
-    // 2.61.0.37: 0x12929f0
-    "scoreboard_rows": {
-      "variants": [
-        {
-          "written_for": "2.61.0.37",
-          "locate": {
-            "method": "string_ref",
-            "string": "airSevereDamage",
-            "target": "function"
-          }
-        }
-      ]
-    },
-    // The controlled unit eid, falling back to the player's own unit eid.
-    // 2.61.0.37: 0x1292bfb (mov edx, dword ptr [rdi + 0x880]; lea r8, [rdi + 0x854]; test edx, edx; ...)
-    "mplayer_unit_eid": {
-      "variants": [
-        {
-          "written_for": "2.61.0.37",
-          "locate": {
-            "method": "within",
-            "in": "scoreboard_rows",
-            "pattern": "8b 97 ?? ?? ?? ?? 4c 8d 87 54 08 00 00 85 d2 4c 0f 45 c1 48 8d 8f 48 08 00 00 0f 44 97 ?? ?? ?? ??",
-            "captures": {
-              "controlled_eid": {
-                "offset": 2,
-                "type": "u32"
-              },
-              "unit_eid": {
-                "offset": 29,
-                "type": "u32"
-              }
-            }
-          }
-        }
-      ]
-    },
     // MissionSettings allies country.
     // 2.61.0.37: 0x1277500 (mov rcx, qword ptr [rcx + 0xd0]; jmp 0x127751f; xor r10d, r10d)
     "mission_allies_country": {
@@ -180,26 +142,6 @@
             "captures": {
               "arcade_country": {
                 "offset": 2,
-                "type": "u32"
-              }
-            }
-          }
-        }
-      ]
-    },
-    // MissionSettings customBots.
-    // 2.61.0.37: 0x126ef8d (lea rdi, [rsi + 0x718]; mov rcx, rdi; call 0x3093970)
-    "mission_custom_bots": {
-      "variants": [
-        {
-          "written_for": "2.61.0.37",
-          "locate": {
-            "method": "within",
-            "in": "mission_settings_load",
-            "pattern": "48 8d be ?? ?? ?? ?? 48 89 f9 e8 ?? ?? ?? ??",
-            "captures": {
-              "custom_bots": {
-                "offset": 3,
                 "type": "u32"
               }
             }

@@ -123,16 +123,12 @@ static uint8_t __fastcall hook_mp_construct_local(uint8_t *mp, void *mis, void *
     return ok;
 }
 
-int install_local_mp_action_hooks(const uint8_t *text, size_t text_size)
+int install_local_mp_action_hooks(void)
 {
-    uint8_t *p_construct = local_mp_scan_unique(text, text_size, "Multiplayer::constructLocalMP", LMP_SIG_MP_CONSTRUCT_LOCAL);
-    uint8_t *p_init_chat = local_mp_scan_unique(text, text_size, "Multiplayer::initMPChat", LMP_SIG_MP_INIT_CHAT);
-    uint8_t *p_set_from = local_mp_scan_unique(text, text_size, "DataBlock::setFrom", LMP_SIG_DATABLOCK_SET_FROM);
+    uint8_t *p_construct = g_lmp.mp_construct_local;
 
-    if (!p_construct || !p_init_chat || !p_set_from)
-        return 0;
-    fn_mp_init_chat = (MpInitChatFn)p_init_chat;
-    fn_dagmem_alloc = (DagmemAllocFn)local_mp_resolve_rip(p_set_from + 0x25, 1, 5);
+    fn_mp_init_chat = (MpInitChatFn)g_lmp.mp_init_chat;
+    fn_dagmem_alloc = (DagmemAllocFn)g_lmp.dagmem_alloc;
 
     if (MH_CreateHook(p_construct, (void *)&hook_mp_construct_local, (void **)&orig_mp_construct_local) != MH_OK ||
         MH_EnableHook(p_construct) != MH_OK) {

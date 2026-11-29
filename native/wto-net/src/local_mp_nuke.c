@@ -61,7 +61,7 @@ static void __fastcall hook_shell_launch(void **launch, void *a2, uint8_t *owner
     orig_shell_launch(launch, a2, owner, a4, a5, a6);
     if (launch == NULL || !local_mp_is_host())
         return;
-    record = (const uint8_t *)launch[LMP_SHELL_LAUNCH_IDX_RECORD];
+    record = *(const uint8_t *const *)((const uint8_t *)launch + LMP_SHELL_LAUNCH_OFF_RECORD);
     if (record == NULL || record[LMP_SHELL_REC_OFF_INSTANT_WIN] != 1)
         return;
     mp = owner_mplayer(owner);
@@ -127,14 +127,11 @@ static uint64_t __fastcall hook_cta_logic(uint8_t *ctx, void *a2, void *a3, void
     return orig_cta_logic(ctx, a2, a3, a4);
 }
 
-int install_local_mp_nuke_hooks(const uint8_t *text, size_t text_size)
+int install_local_mp_nuke_hooks(void)
 {
-    uint8_t *p_launch = local_mp_scan_unique(text, text_size, "shell launch (instant-win flag)", LMP_SIG_SHELL_LAUNCH);
-    uint8_t *p_explode = local_mp_scan_unique(text, text_size, "shell explosion", LMP_SIG_SHELL_EXPLODE);
-    uint8_t *p_cta = local_mp_scan_unique(text, text_size, "cta_logic_action", LMP_SIG_CTA_LOGIC_ACTION);
-
-    if (!p_launch || !p_explode || !p_cta)
-        return 0;
+    uint8_t *p_launch = g_lmp.shell_launch;
+    uint8_t *p_explode = g_lmp.shell_explode;
+    uint8_t *p_cta = g_lmp.cta_logic_action;
     if (MH_CreateHook(p_launch, (void *)&hook_shell_launch, (void **)&orig_shell_launch) != MH_OK ||
         MH_CreateHook(p_explode, (void *)&hook_shell_explode, (void **)&orig_shell_explode) != MH_OK ||
         MH_CreateHook(p_cta, (void *)&hook_cta_logic, (void **)&orig_cta_logic) != MH_OK ||

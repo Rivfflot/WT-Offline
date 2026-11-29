@@ -206,14 +206,12 @@ static uint8_t __fastcall hook_is_slot_ready_at_host(int32_t slot_id, const char
     return (*(uint32_t *)(mplayer + LMP_MP_OFF_BROKEN_SLOTS_MASK) & (1u << (uint32_t)slot_id)) == 0 ? 1 : 0;
 }
 
-int install_local_mp_player_hooks(const uint8_t *text, size_t text_size, uint8_t *p_do_respawn)
+int install_local_mp_player_hooks(void)
 {
-    uint8_t *p_gui_update = local_mp_scan_unique(text, text_size, "GuiState::update", LMP_SIG_GUI_STATE_UPDATE);
-    uint8_t *p_mp_init = local_mp_scan_unique(text, text_size, "MPlayer::initFromMatching", LMP_SIG_MPLAYER_INIT_MATCHING);
-    uint8_t *p_slot_ready = local_mp_scan_unique(text, text_size, "is_crew_slot_was_ready_at_host", LMP_SIG_IS_SLOT_READY_AT_HOST);
-
-    if (!p_gui_update || !p_mp_init || !p_do_respawn || !p_slot_ready)
-        return 0;
+    uint8_t *p_gui_update = g_lmp.gui_state_update;
+    uint8_t *p_mp_init = g_lmp.mplayer_init_matching;
+    uint8_t *p_do_respawn = g_lmp.do_respawn_player;
+    uint8_t *p_slot_ready = g_lmp.is_slot_ready_at_host;
 
     if (MH_CreateHook(p_gui_update, (void *)&hook_gui_state_update, (void **)&orig_gui_state_update) != MH_OK ||
         MH_EnableHook(p_gui_update) != MH_OK ||

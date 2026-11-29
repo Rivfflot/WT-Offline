@@ -224,25 +224,14 @@ static void __fastcall hook_dispatch_naval_damage(int64_t uid, uint8_t *victim, 
     orig_dispatch_naval_damage(uid, victim, offender, award_dmg);
 }
 
-int install_local_mp_event_hooks(const uint8_t *text, size_t text_size)
+int install_local_mp_event_hooks(void)
 {
-    uint8_t *p_igm_ass = local_mp_scan_unique(text, text_size, "IGroundModel::awardAssists", LMP_SIG_IGROUND_AWARD_ASSISTS);
-    uint8_t *p_assist = local_mp_scan_unique(text, text_size, "dispatchAssist", LMP_SIG_DISPATCH_ASSIST);
-    uint8_t *p_cap_c = local_mp_scan_unique(text, text_size, "caller_captureZone", LMP_SIG_CALLER_CAPTURE_ZONE);
-    uint8_t *p_hit_c = local_mp_scan_unique(text, text_size, "caller_hitCrit", LMP_SIG_CALLER_HIT_CRIT);
-    uint8_t *p_sev_c = local_mp_scan_unique(text, text_size, "caller_severeDmg", LMP_SIG_CALLER_SEVERE_DMG);
-    uint8_t *p_nav_c = local_mp_scan_unique(text, text_size, "caller_navalDmg", LMP_SIG_CALLER_NAVAL_DMG);
-    uint8_t *p_cap, *p_hit, *p_sev, *p_nav;
-
-    if (!p_igm_ass || !p_assist || !p_cap_c || !p_hit_c || !p_sev_c || !p_nav_c)
-        return 0;
-    if (p_cap_c[0x6b] != 0xe8 || p_hit_c[0x59] != 0xe8 || p_sev_c[0x2f] != 0xe8 || p_nav_c[0x67] != 0xe8)
-        return 0;
-
-    p_cap = (uint8_t *)local_mp_resolve_rip(p_cap_c + 0x6b, 1, 5);
-    p_hit = (uint8_t *)local_mp_resolve_rip(p_hit_c + 0x59, 1, 5);
-    p_sev = (uint8_t *)local_mp_resolve_rip(p_sev_c + 0x2f, 1, 5);
-    p_nav = (uint8_t *)local_mp_resolve_rip(p_nav_c + 0x67, 1, 5);
+    uint8_t *p_igm_ass = g_lmp.iground_award_assists;
+    uint8_t *p_assist = g_lmp.dispatch_assist;
+    uint8_t *p_cap = g_lmp.dispatch_capture_zone;
+    uint8_t *p_hit = g_lmp.dispatch_hit_crit;
+    uint8_t *p_sev = g_lmp.dispatch_severe_damage;
+    uint8_t *p_nav = g_lmp.dispatch_naval_damage;
 
     if (MH_CreateHook(p_igm_ass, (void *)&hook_iground_award_assists, (void **)&orig_iground_award_assists) != MH_OK ||
         MH_EnableHook(p_igm_ass) != MH_OK ||

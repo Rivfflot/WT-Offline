@@ -2,8 +2,8 @@
  * Shared internal state, resolved engine pointers, and subsystem interfaces
  * for the LocalMP in-process host bridge.
  *
- * All addresses are resolved dynamically from masked .text signatures in
- * local_mp_offsets.h and every detour is gated on local_mp_is_host().
+ * Addresses and structure offsets come from the build (local_mp_values.h); every detour is gated
+ * on local_mp_is_host().
  */
 #pragma once
 
@@ -48,8 +48,6 @@ extern LmpGetUnitByEidFn g_lmp_get_unit_by_eid;
 extern LmpSetOwningMPlayerFn g_lmp_set_owning_mplayer;
 extern LmpDataBlockGetStrFn g_lmp_datablock_get_str;
 
-uint8_t *local_mp_scan_unique(const uint8_t *base, size_t size, const char *name, const char *spec);
-void *local_mp_resolve_rip(const uint8_t *insn, size_t disp_off, size_t insn_len);
 int local_mp_is_host(void);
 int local_mp_is_local_mplayer(const uint8_t *mp);
 uint8_t *local_mp_econ_state(void);
@@ -84,13 +82,13 @@ void local_mp_add_mplayer_score(uint8_t *mp, float delta, uint32_t event_id);
 void local_mp_mark_mplayer_dirty(uint8_t *mp);
 void local_mp_inc_mplayer_stat(uint8_t *mp, size_t off);
 
-/* Subsystem hook installers invoked once from install_local_mp_hooks(). */
-int install_local_mp_player_hooks(const uint8_t *text, size_t text_size, uint8_t *p_do_respawn);
-int install_local_mp_loadout_hooks(const uint8_t *text, size_t text_size);
-int install_local_mp_action_hooks(const uint8_t *text, size_t text_size);
-int install_local_mp_award_hooks(const uint8_t *text, size_t text_size, uint8_t *p_ground_dead);
-int install_local_mp_kill_hooks(const uint8_t *text, size_t text_size, uint8_t *p_ground_dead);
-int install_local_mp_event_hooks(const uint8_t *text, size_t text_size);
-int install_local_mp_score_reader(const uint8_t *text, size_t text_size);
-int install_local_mp_nuke_hooks(const uint8_t *text, size_t text_size);
-int install_local_mp_support_hooks(const uint8_t *text, size_t text_size);
+/* Module hook installers, called by install_local_mp_hooks() once the module's values are loaded. */
+int install_local_mp_player_hooks(void);
+int install_local_mp_loadout_hooks(void);
+int install_local_mp_action_hooks(void);
+int install_local_mp_award_hooks(void);
+int install_local_mp_kill_hooks(void);
+int install_local_mp_event_hooks(void);
+int install_local_mp_score_reader(void);
+int install_local_mp_nuke_hooks(void);
+int install_local_mp_support_hooks(void);

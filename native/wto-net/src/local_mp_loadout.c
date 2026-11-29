@@ -200,36 +200,27 @@ static void __fastcall hook_sem_change_aircraft_send(
         unit_name ? unit_name : "", weapon_name ? weapon_name : "", (int)req_slot_id, is_silent);
 }
 
-int install_local_mp_loadout_hooks(const uint8_t *text, size_t text_size)
+int install_local_mp_loadout_hooks(void)
 {
-    uint8_t *p_sem_send = local_mp_scan_unique(text, text_size, "SemChangeAircraftRequest::send", LMP_SIG_SEM_CHANGE_AIRCRAFT_SEND);
-    uint8_t *p_refl_ctor = local_mp_scan_unique(text, text_size, "ChangeUnitReflection::ctor", LMP_SIG_REFL_CTOR);
-    uint8_t *p_refl_dtor = local_mp_scan_unique(text, text_size, "ChangeUnitReflection::dtor", LMP_SIG_REFL_DTOR);
-    uint8_t *p_change_air = local_mp_scan_unique(text, text_size, "Unit::changeAircraft", LMP_SIG_UNIT_CHANGE_AIRCRAFT);
-    uint8_t *p_blk_set = local_mp_scan_unique(text, text_size, "DataBlock::setFrom", LMP_SIG_DATABLOCK_SET_FROM);
-    uint8_t *p_blk_dtor = local_mp_scan_unique(text, text_size, "DataBlock::~DataBlock", LMP_SIG_DATABLOCK_DTOR);
-    uint8_t *p_bullets = local_mp_scan_unique(text, text_size, "BulletSetVec::assign", LMP_SIG_BULLET_VEC_ASSIGN);
-    uint8_t *p_decals = local_mp_scan_unique(text, text_size, "GameSaveData::getDecalsBlk", LMP_SIG_GET_DECALS_BLK);
-    uint8_t *p_attach = local_mp_scan_unique(text, text_size, "GameSaveData::getAttachablesBlk", LMP_SIG_GET_ATTACHABLES_BLK);
-    uint8_t *p_hash = local_mp_scan_unique(text, text_size, "str_hash_fnv1", LMP_SIG_STR_HASH_FNV1);
-    uint8_t *p_nm_add = local_mp_scan_unique(text, text_size, "OAHashNameMap::addNameId", LMP_SIG_NAMEMAP_ADD_NAME_ID);
-    uint8_t *p_crew = local_mp_scan_unique(text, text_size, "UnitCrewSkills::initFromSave", LMP_SIG_CREW_SKILLS_INIT);
+    uint8_t *p_sem_send = g_lmp.sem_change_aircraft_send;
 
-    if (!p_sem_send || !p_refl_ctor || !p_refl_dtor || !p_change_air || !p_blk_set || !p_blk_dtor ||
-        !p_bullets || !p_decals || !p_attach || !p_hash || !p_nm_add || !p_crew)
+    /* The reflection is built in a fixed stack buffer; its bullet sets vector is its last member. */
+    if (LMP_REFL_OFF_BULLETS_VEC + 0x20u > LMP_REFL_SIZE) {
+        log_line("local_mp: ChangeUnitReflection members reach +0x%zx, past the 0x%x-byte buffer",
+            LMP_REFL_OFF_BULLETS_VEC + 0x20u, LMP_REFL_SIZE);
         return 0;
-
-    fn_refl_ctor = (ReflCtorFn)p_refl_ctor;
-    fn_refl_dtor = (ReflDtorFn)p_refl_dtor;
-    fn_unit_change_aircraft = (UnitChangeAircraftFn)p_change_air;
-    fn_datablock_set_from = (DataBlockSetFromFn)p_blk_set;
-    fn_datablock_dtor = (DataBlockDtorFn)p_blk_dtor;
-    fn_bullet_vec_assign = (BulletSetVecAssignFn)p_bullets;
-    fn_get_decals_blk = (GetDecalsBlkFn)p_decals;
-    fn_get_attachables_blk = (GetAttachablesBlkFn)p_attach;
-    fn_str_hash = (StrHashFnv1Fn)p_hash;
-    fn_namemap_add = (NameMapAddNameIdFn)p_nm_add;
-    fn_crew_skills_init = (CrewSkillsInitFn)p_crew;
+    }
+    fn_refl_ctor = (ReflCtorFn)g_lmp.refl_ctor;
+    fn_refl_dtor = (ReflDtorFn)g_lmp.refl_dtor;
+    fn_unit_change_aircraft = (UnitChangeAircraftFn)g_lmp.unit_change_aircraft;
+    fn_datablock_set_from = (DataBlockSetFromFn)g_lmp.datablock_set_from;
+    fn_datablock_dtor = (DataBlockDtorFn)g_lmp.datablock_dtor;
+    fn_bullet_vec_assign = (BulletSetVecAssignFn)g_lmp.bullet_vec_assign;
+    fn_get_decals_blk = (GetDecalsBlkFn)g_lmp.get_decals_blk;
+    fn_get_attachables_blk = (GetAttachablesBlkFn)g_lmp.get_attachables_blk;
+    fn_str_hash = (StrHashFnv1Fn)g_lmp.str_hash_fnv1;
+    fn_namemap_add = (NameMapAddNameIdFn)g_lmp.namemap_add_name_id;
+    fn_crew_skills_init = (CrewSkillsInitFn)g_lmp.crew_skills_init;
 
     if (MH_CreateHook(p_sem_send, (void *)&hook_sem_change_aircraft_send, (void **)&orig_sem_send) != MH_OK ||
         MH_EnableHook(p_sem_send) != MH_OK) {
