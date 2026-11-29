@@ -1,6 +1,6 @@
 import { access, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { executableVersion, GAME_FILES, isInSteamLibrary, verifiedGameVersions } from '@wto/patcher';
+import { executableVersion, GAME_FILES, isInSteamLibrary, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { GameFolderInspection } from '@shared/schemas/install.ts';
 import { resourcePaths } from '../resources/resource-paths.ts';
@@ -21,7 +21,7 @@ export async function inspectGameFolder(path: string): Promise<GameFolderInspect
     path,
     missingFiles,
     version: missingFiles.includes(GAME_FILES.executable) ? null : await readVersion(join(path, GAME_FILES.executable)),
-    verifiedVersions: verifiedGameVersions(resources.exePatches, resources.guiPatches),
+    verifiedVersions: recordedGameVersions(resources.versionRecords),
     inSteamLibrary: isInSteamLibrary(path),
   };
 }

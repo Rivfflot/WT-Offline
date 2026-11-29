@@ -6,17 +6,19 @@
 {
   "id": "battle/quit-local-host-to-debriefing",
   "title": "Quit a LocalMP battle from the flight menu to the debriefing",
-  "file": "scripts/flightmenu/flightmenu.nut",
   "features": [
     "L-Debriefing"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/flightmenu/flightmenu.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

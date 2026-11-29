@@ -9,18 +9,20 @@
 {
   "id": "battle/record-local-battle-awards",
   "title": "Record LocalMP battle facts and show their reward and award banners",
-  "file": "scripts/hud/hudrewardmessage.nut",
   "features": [
     "K-Kill, assist and capture scoring",
     "L-Battle awards"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/hud/hudrewardmessage.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

@@ -1,17 +1,15 @@
-"""Patch definitions as they are stored on disk.
+"""Exe patch definitions as they are stored on disk (packages/exepatch/src/definition.ts).
 
-One directory per change to the program's behaviour, under patches/exe/<domain>/<name>/:
+One directory per change to the program's behaviour, patches/exe/<domain>/<name>/patch.jsonc:
 
-    patch.jsonc    id, title, features, required patches, the game versions it was verified
-                   on, and the bytes to write; comments explain the change and why the local
-                   server cannot provide it
-    locate.jsonc   how to find the site
+    id, title, features, requires   what the patch is; comments explain the change and why the
+                                    local server cannot provide it
+    variants                        ways to make the change, each written for one game build:
+                                    where it goes ("locate") and what to write ("edit")
 
-Unknown keys are rejected so that explanations stay in comments and in the patch notes.
-
-The engine reads these; it holds no knowledge about any particular patch. Keeping the
-definitions as data is what lets the installer report exactly which changes did not apply
-and which features are affected.
+The engine tries every variant and requires that exactly one applies. Which builds were checked
+is recorded per game version in patches/versions/, not here. Unknown keys are rejected so that
+explanations stay in comments and in the patch notes.
 """
 from __future__ import annotations
 
@@ -19,31 +17,43 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .. import jsonc
+from . import bytepattern, captures, fixups
+from .bytepattern import BytePattern
 from .errors import DefinitionError
+from .locate import signature
 
 PATCH_FILE = "patch.jsonc"
-LOCATE_FILE = "locate.jsonc"
-PATCH_KEYS = frozenset({"id", "title", "features", "requires", "verified_on", "edit"})
-EDIT_KEYS = frozenset({"offset", "asm", "data", "bytes", "expect_original"})
-LOCATE_KEYS = frozenset({"method", "section", "pattern"})
+PATCH_KEYS = frozenset({"id", "title", "features", "requires", "variants"})
+VARIANT_KEYS = frozenset({"written_for", "locate", "edit"})
+EDIT_KEYS = frozenset({"offset", "asm", "data", "bytes", "expect_original", "fixups"})
+LOCATE_KEYS = {signature.METHOD: frozenset({"method", "captures", "section", "pattern"})}
+
+
+@dataclass(frozen=True)
+class LocateSpec:
+    method: str
+    spec: dict  # the method's own keys (pattern, section)
+    captures: tuple[captures.CaptureSpec, ...]
 
 
 @dataclass(frozen=True)
 class PatchEdit:
     """Bytes to write, and the bytes that must already be there."""
     offset: int
-    payload: bytes
-    expect_original: bytes
+    payload: BytePattern
+    expect_original: BytePattern
+    fixups: tuple[fixups.FixupSpec, ...]
     asm: tuple[str, ...]
     # For edits to constant data (strings) instead of code: {"encoding": ..., "text": ...}.
     # The text, encoded and padded with zero bytes to the edit's length, must equal the payload.
     data: dict | None = None
 
-    def __post_init__(self) -> None:
-        if len(self.payload) != len(self.expect_original):
-            raise DefinitionError(
-                f"payload is {len(self.payload)} bytes but expect_original is "
-                f"{len(self.expect_original)}; they must cover the same bytes")
+
+@dataclass(frozen=True)
+class PatchVariant:
+    written_for: str
+    locate: LocateSpec
+    edit: PatchEdit
 
 
 @dataclass(frozen=True)
@@ -52,14 +62,8 @@ class PatchDefinition:
     title: str
     features: tuple[str, ...]
     requires: tuple[str, ...]
-    verified_on: tuple[str, ...]
-    edit: PatchEdit
-    locate: dict
+    variants: tuple[PatchVariant, ...]
     directory: Path | None = None
-
-    @property
-    def locate_method(self) -> str:
-        return str(self.locate.get("method", ""))
 
 
 def load_patches(root: Path) -> list[PatchDefinition]:
@@ -70,59 +74,80 @@ def load_patches(root: Path) -> list[PatchDefinition]:
     return sorted(definitions, key=lambda item: item.identifier)
 
 
-def _read(directory: Path) -> PatchDefinition:
-    patch = _read_json(directory / PATCH_FILE)
-    locate = _read_json(directory / LOCATE_FILE)
-    _reject_unknown_keys(patch, PATCH_KEYS, directory / PATCH_FILE)
-    _reject_unknown_keys(locate, LOCATE_KEYS, directory / LOCATE_FILE)
-    for key in ("id", "title", "edit"):
-        if key not in patch:
-            raise DefinitionError(f"{directory / PATCH_FILE}: missing key {key!r}")
-    if "method" not in locate:
-        raise DefinitionError(f"{directory / LOCATE_FILE}: missing key 'method'")
-    verified_on = tuple(str(item) for item in patch.get("verified_on", ()))
-    if not verified_on:
-        raise DefinitionError(f"{directory / PATCH_FILE}: 'verified_on' must name at least one game version")
-    return PatchDefinition(
-        identifier=str(patch["id"]),
-        title=str(patch["title"]),
-        features=tuple(str(item) for item in patch.get("features", ())),
-        requires=tuple(str(item) for item in patch.get("requires", ())),
-        verified_on=verified_on,
-        edit=_read_edit(directory, patch["edit"]),
-        locate=locate,
-        directory=directory,
-    )
+def read_locate(raw: object, where: str) -> LocateSpec:
+    if not isinstance(raw, dict):
+        raise DefinitionError(f"{where} must be an object")
+    method = raw.get("method")
+    if method not in LOCATE_KEYS:
+        raise DefinitionError(f"{where}: unknown locate method {method!r}; known: {', '.join(LOCATE_KEYS)}")
+    reject_unknown_keys(raw, LOCATE_KEYS[method], where)
+    spec = {key: value for key, value in raw.items() if key not in ("method", "captures")}
+    checked = signature.pattern_length(str(spec.get("pattern", "")))
+    return LocateSpec(method, spec, captures.read_specs(raw.get("captures"), checked, where))
 
 
-def _reject_unknown_keys(data: dict, allowed: frozenset[str], where: Path) -> None:
+def reject_unknown_keys(data: dict, allowed: frozenset[str], where: object) -> None:
     unknown = sorted(set(data) - allowed)
     if unknown:
         raise DefinitionError(f"{where}: unknown key(s) {', '.join(unknown)}; "
                               "explanations belong in comments or the patch notes")
 
 
-def _read_edit(directory: Path, raw: object) -> PatchEdit:
-    if not isinstance(raw, dict):
-        raise DefinitionError(f"{directory / PATCH_FILE}: 'edit' must be an object")
-    _reject_unknown_keys(raw, EDIT_KEYS, directory / PATCH_FILE)
-    for key in ("bytes", "expect_original"):
-        if not isinstance(raw.get(key), str):
-            raise DefinitionError(f"{directory / PATCH_FILE}: edit needs a hex string {key!r}")
-    return PatchEdit(
-        offset=int(raw.get("offset", 0)),
-        payload=_hex(directory, "bytes", raw["bytes"]),
-        expect_original=_hex(directory, "expect_original", raw["expect_original"]),
-        asm=tuple(str(line) for line in raw.get("asm", ())),
-        data=raw.get("data") if isinstance(raw.get("data"), dict) else None,
+def variant_objects(raw: object, where: object) -> list[dict]:
+    """The "variants" list of a definition, each entry an object, written_for names unique."""
+    if not isinstance(raw, list) or not raw:
+        raise DefinitionError(f"{where}: 'variants' must be a non-empty list")
+    names = []
+    for index, item in enumerate(raw):
+        if not isinstance(item, dict) or not isinstance(item.get("written_for"), str) or not item["written_for"]:
+            raise DefinitionError(f"{where}: variants[{index}] must be an object with a 'written_for' version")
+        if item["written_for"] in names:
+            raise DefinitionError(f"{where}: two variants are written for {item['written_for']}")
+        names.append(item["written_for"])
+    return raw
+
+
+def _read(directory: Path) -> PatchDefinition:
+    where = directory / PATCH_FILE
+    patch = _read_json(where)
+    reject_unknown_keys(patch, PATCH_KEYS, where)
+    for key in ("id", "title"):
+        if not isinstance(patch.get(key), str) or not patch[key]:
+            raise DefinitionError(f"{where}: {key!r} must be a non-empty string")
+    return PatchDefinition(
+        identifier=patch["id"],
+        title=patch["title"],
+        features=tuple(str(item) for item in patch.get("features", ())),
+        requires=tuple(str(item) for item in patch.get("requires", ())),
+        variants=tuple(_read_variant(item, f"{where} variant {item['written_for']}")
+                       for item in variant_objects(patch.get("variants"), where)),
+        directory=directory,
     )
 
 
-def _hex(directory: Path, key: str, text: str) -> bytes:
-    try:
-        return bytes.fromhex(text)
-    except ValueError as error:
-        raise DefinitionError(f"{directory / PATCH_FILE}: {key} is not valid hex: {text!r}") from error
+def _read_variant(raw: dict, where: str) -> PatchVariant:
+    reject_unknown_keys(raw, VARIANT_KEYS, where)
+    locate = read_locate(raw.get("locate"), f"{where} locate")
+    return PatchVariant(raw["written_for"], locate, _read_edit(raw.get("edit"), locate, f"{where} edit"))
+
+
+def _read_edit(raw: object, locate: LocateSpec, where: str) -> PatchEdit:
+    if not isinstance(raw, dict):
+        raise DefinitionError(f"{where} must be an object")
+    reject_unknown_keys(raw, EDIT_KEYS, where)
+    payload = bytepattern.parse(raw.get("bytes"), f"{where} bytes")
+    expect_original = bytepattern.parse(raw.get("expect_original"), f"{where} expect_original")
+    if len(payload) != len(expect_original):
+        raise DefinitionError(f"{where}: bytes is {len(payload)} bytes but expect_original is {len(expect_original)}")
+    names = {capture.name for capture in locate.captures}
+    return PatchEdit(
+        offset=int(raw.get("offset", 0)),
+        payload=payload,
+        expect_original=expect_original,
+        fixups=fixups.read_specs(raw.get("fixups"), payload, names, where),
+        asm=tuple(str(line) for line in raw.get("asm", ())),
+        data=raw.get("data") if isinstance(raw.get("data"), dict) else None,
+    )
 
 
 def _read_json(path: Path) -> dict:

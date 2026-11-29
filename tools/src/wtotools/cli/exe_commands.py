@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from ..exepatch import apply_writes, changed_ranges, load_patches, plan_patches
-from ..exepatch.assemble import disagreement
+from ..exepatch.assemble import disagreement, needs_site
 from ..offset_check import parse_offset_header, verify_offsets
 from ..pe import PeImage
 
@@ -48,19 +48,31 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
 def _check_patches(args: argparse.Namespace) -> int:
     definitions = load_patches(args.patches)
     print(f"{len(definitions)} patch definition(s) in {args.patches}")
-
-    mismatched = 0
-    for definition in definitions:
-        problem = disagreement(definition)
-        if problem:
-            mismatched += 1
-            print(f"  source disagrees with stored bytes: {definition.identifier}: {problem}")
-    if not mismatched:
-        print("  every patch's source (assembly or data text) encodes to its stored bytes")
-
     plan = plan_patches(PeImage(args.exe.read_bytes()), definitions)
+
+    problems = _source_problems(definitions, plan)
+    for problem in problems:
+        print(f"  source disagrees with bytes: {problem}")
+    if not problems:
+        print("  every variant's source (assembly or data text) encodes to its bytes "
+              "(variants naming captures: where they apply on this build)")
     print(plan.describe())
-    return 0 if plan.complete and not mismatched else 1
+    return 0 if plan.complete and not problems else 1
+
+
+def _source_problems(definitions, plan) -> list[str]:
+    """Variants whose assembly or data text does not encode to their bytes."""
+    planned = {(write.patch_id, write.variant.written_for): write for write in plan.writes}
+    problems = []
+    for definition in definitions:
+        for variant in definition.variants:
+            write = planned.get((definition.identifier, variant.written_for))
+            if needs_site(variant) and write is None:
+                continue
+            problem = disagreement(variant, write)
+            if problem:
+                problems.append(f"{definition.identifier} variant {variant.written_for}: {problem}")
+    return problems
 
 
 def _check_offsets(args: argparse.Namespace) -> int:

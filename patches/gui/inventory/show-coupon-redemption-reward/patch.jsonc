@@ -4,18 +4,20 @@
 {
   "id": "inventory/show-coupon-redemption-reward",
   "title": "Show the granted reward after manual coupon redemption",
-  "file": "scripts/items/itemsclasses/itemexternal.nut",
   "features": [
     "G-Marketplace",
     "H-Coupons"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/items/itemsclasses/itemexternal.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

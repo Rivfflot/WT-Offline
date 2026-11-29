@@ -6,22 +6,24 @@
 {
   "id": "battle/report-local-battle-settlement",
   "title": "Report LocalMP battle facts to local server and show the settled debriefing",
-  "file": "scripts/debriefing/debriefingmodal.nut",
   "features": [
     "L-Debriefing",
     "L-Battle awards"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
-    },
-    {
-      "find": "find-summary-layout.nut",
-      "replace": "replace-summary-layout.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/debriefing/debriefingmodal.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        },
+        {
+          "find": "find-summary-layout.nut",
+          "replace": "replace-summary-layout.nut"
+        }
+      ]
     }
   ]
 }

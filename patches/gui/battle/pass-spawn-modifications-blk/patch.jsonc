@@ -6,17 +6,19 @@
 {
   "id": "battle/pass-spawn-modifications-blk",
   "title": "Pass enabled modifications and extra-slot loadout on LocalMP spawn",
-  "file": "scripts/respawn/respawn.nut",
   "features": [
     "K-Spawn score and respawns"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/respawn/respawn.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

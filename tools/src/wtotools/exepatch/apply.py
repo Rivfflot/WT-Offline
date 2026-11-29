@@ -1,6 +1,6 @@
 """Write a verified plan into a copy of the executable's bytes.
 
-The expected original bytes are checked once more immediately before each write, so a plan
+The bytes seen when planning are checked once more immediately before each write, so a plan
 made against different bytes than it is applied to is refused instead of landing half
 applied. The input is never modified; the patched bytes are returned.
 """
@@ -14,10 +14,10 @@ def apply_writes(data: bytes, writes: list[PlannedWrite]) -> bytes:
     patched = bytearray(data)
     for write in sorted(writes, key=lambda item: item.file_offset):
         actual = bytes(patched[write.file_offset:write.end_offset])
-        if actual != write.expect_original:
+        if actual != write.original:
             raise VerifyError(
                 f"{write.patch_id}: bytes at file offset {write.file_offset:#x} are {actual.hex()}, "
-                f"expected {write.expect_original.hex()}; nothing was written")
+                f"expected {write.original.hex()}; nothing was written")
         patched[write.file_offset:write.end_offset] = write.payload
     return bytes(patched)
 

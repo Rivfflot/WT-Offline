@@ -6,25 +6,27 @@
 {
   "id": "battle/use-settled-debriefing-stats",
   "title": "Use the local server's settled battle in the LocalMP debriefing",
-  "file": "scripts/debriefing/debriefingfull.nut",
   "features": [
     "L-Debriefing"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find-gather.nut",
-      "replace": "replace-gather.nut"
-    },
-    {
-      "find": "find.nut",
-      "replace": "replace.nut"
-    },
-    {
-      "find": "find-after-exp.nut",
-      "replace": "replace-after-exp.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/debriefing/debriefingfull.nut",
+      "edits": [
+        {
+          "find": "find-gather.nut",
+          "replace": "replace-gather.nut"
+        },
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        },
+        {
+          "find": "find-after-exp.nut",
+          "replace": "replace-after-exp.nut"
+        }
+      ]
     }
   ]
 }

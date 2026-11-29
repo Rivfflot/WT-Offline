@@ -1,5 +1,5 @@
 import { app, BrowserWindow, dialog, shell } from 'electron';
-import { patchFeatures, verifiedGameVersions } from '@wto/patcher';
+import { patchFeatures, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
@@ -20,7 +20,7 @@ export function registerIpcHandlers(): void {
       electron: process.versions.electron,
       systemLocale: app.getLocale(),
       userDataPath: app.getPath('userData'),
-      supportedGameVersions: verifiedGameVersions(resources.exePatches, resources.guiPatches),
+      supportedGameVersions: recordedGameVersions(resources.versionRecords),
     };
   });
   handle('app:listBackgrounds', async () => {

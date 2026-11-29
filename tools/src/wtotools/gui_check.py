@@ -15,7 +15,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .guipatch import apply, load_gui_patches
+from .exepatch.errors import PatchError
+from .guipatch import GuiVariant, load_gui_patches, select
 from .vromfs import Archive, read_archive
 
 MOUNT_PREFIXES: tuple[tuple[str, str], ...] = (
@@ -120,19 +121,18 @@ def verify_gui_patches(
     touched_files: list[str] = []
     errors: list[str] = []
 
+    chosen: dict[str, GuiVariant] = {}
     for patch in patches:
-        target = patch.file.lower()
-        if target not in archive.files:
-            errors.append(f"{patch.identifier}: missing file {target} in gui.vromfs.bin")
-            continue
-        if any("`" in edit.replace for edit in patch.edits):
-            errors.append(f"{patch.identifier}: backtick string syntax is unsupported by 2.61.0.37 Quirrel VM; use $\"...\" or +")
-            continue
         try:
-            updated = apply(archive.files[target].decode("utf-8"), patch, endpoint)
-        except ValueError as error:
+            variant, updated = select(archive.files, patch, endpoint)
+        except PatchError as error:
             errors.append(str(error))
             continue
+        if any("`" in edit.replace for edit in variant.edits):
+            errors.append(f"{patch.identifier}: backtick string syntax is unsupported by the game's Quirrel VM; use $\"...\" or +")
+            continue
+        target = variant.file.lower()
+        chosen[patch.identifier] = variant
         archive.put(target, updated.encode("utf-8"))
         if target not in touched_files:
             touched_files.append(target)
@@ -145,12 +145,13 @@ def verify_gui_patches(
     stock_archive = read_archive(gui_pack_path.read_bytes())
 
     for patch in patches:
-        target = patch.file.lower()
+        variant = chosen[patch.identifier]
+        target = variant.file.lower()
         stock_src = stock_archive.files[target].decode("utf-8")
         imp_names, imp_classes = _resolve_file_bindings(stock_src, stock_archive, export_cache, native_syms)
         reserved = (imp_names | imp_classes) - set(MODULE_BUILTINS)
         new_locals: set[str] = set()
-        for edit in patch.edits:
+        for edit in variant.edits:
             new_locals |= _declared_locals(edit.replace) - _declared_locals(edit.find)
         collisions = sorted(new_locals & reserved)
         if collisions:

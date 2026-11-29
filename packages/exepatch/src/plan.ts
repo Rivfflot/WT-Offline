@@ -1,22 +1,29 @@
 /**
  * Work out every write first; nothing is written here.
  *
- * Per patch: find the site, require exactly one match, check the bytes there are the ones the
- * definition expects. A patch failing any of these gets a reason instead of a write, and so
- * does every patch that depends on it, so a game update yields a list of unavailable patches
- * and the features they cover rather than a broken executable.
+ * Per patch: choose the variant that fits (variants.ts); for it, find the site, require exactly
+ * one match, check the bytes there against the expected original, and fill the holes of the
+ * bytes to write from the site's captures. A patch failing any of these gets a reason instead
+ * of a write, and so does every patch that depends on it, so a game update yields a list of
+ * unavailable patches and the features they cover rather than a broken executable.
  */
-import type { PatchDefinition } from './definition.ts';
-import { DefinitionError, LocateError, PatchError, VerifyError } from './errors.ts';
-import { locatorFor } from './locate/index.ts';
+import { formatBytePattern, formatBytes, patternMatches } from './byte-pattern.ts';
+import type { PatchDefinition, PatchVariant } from './definition.ts';
+import { DefinitionError, PatchError, VerifyError } from './errors.ts';
+import { resolvePayload } from './fixups.ts';
 import type { PeImage } from './pe-image.ts';
+import { findSite, hex } from './site.ts';
+import { chooseVariant } from './variants.ts';
 
 export interface PlannedWrite {
   readonly patchId: string;
+  /** written_for of the variant that applies. */
+  readonly variant: string;
   readonly rva: number;
   readonly fileOffset: number;
   readonly payload: Uint8Array;
-  readonly expectOriginal: Uint8Array;
+  /** The bytes found at the site when planning; writing requires they are still there. */
+  readonly original: Uint8Array;
 }
 
 export interface PatchFailure {
@@ -35,7 +42,8 @@ export function planPatches(image: PeImage, definitions: readonly PatchDefinitio
   const failed = new Map<string, string>();
   for (const definition of definitions) {
     try {
-      planned.set(definition.id, planOne(image, definition));
+      const chosen = chooseVariant(definition.variants, (variant) => planVariant(image, variant));
+      planned.set(definition.id, { patchId: definition.id, variant: chosen.variant.writtenFor, ...chosen.value });
     } catch (error) {
       if (!(error instanceof PatchError)) throw error;
       failed.set(definition.id, error.message);
@@ -52,25 +60,24 @@ export function planPatches(image: PeImage, definitions: readonly PatchDefinitio
 
 export function describePlan(plan: PatchPlan): string {
   const lines = [`${plan.writes.length} patch(es) ready, ${plan.failures.length} unavailable`];
-  for (const write of plan.writes) lines.push(`  ready   ${write.patchId} at 0x${write.rva.toString(16)}`);
+  for (const write of plan.writes) lines.push(`  ready   ${write.patchId} at ${hex(write.rva)} (variant ${write.variant})`);
   for (const failure of plan.failures) lines.push(`  FAILED  ${failure.patchId}: ${failure.reason}`);
   const features = [...new Set(plan.failures.flatMap((failure) => failure.features))].sort();
   if (plan.failures.length) lines.push(`  features affected: ${features.join(', ') || 'none recorded'}`);
   return lines.join('\n');
 }
 
-function planOne(image: PeImage, definition: PatchDefinition): PlannedWrite {
-  const hits = locatorFor(definition.locate.method)(image, definition.locate);
-  if (!hits.length) throw new LocateError('site not found: this game build differs from the verified ones, or the executable is already patched');
-  if (hits.length > 1) throw new LocateError(`site found in ${hits.length} places, so it is ambiguous: ${hits.map(hex).join(', ')}`);
+type VariantWrite = Omit<PlannedWrite, 'patchId' | 'variant'>;
 
-  const rva = hits[0]! + definition.edit.offset;
-  const actual = image.read(rva, definition.edit.expectOriginal.length);
-  if (!Buffer.from(actual).equals(definition.edit.expectOriginal)) {
-    throw new VerifyError(`bytes at ${hex(rva)} are ${Buffer.from(actual).toString('hex')}, expected ` +
-      `${Buffer.from(definition.edit.expectOriginal).toString('hex')} (different game build, or already patched)`);
+function planVariant(image: PeImage, variant: PatchVariant): VariantWrite {
+  const site = findSite(image, variant.locate);
+  const { edit } = variant;
+  const rva = site.rva + edit.offset;
+  const original = Uint8Array.from(image.read(rva, edit.expectOriginal.bytes.length));
+  if (!patternMatches(edit.expectOriginal, original)) {
+    throw new VerifyError(`bytes at ${hex(rva)} are ${formatBytes(original)}, expected ${formatBytePattern(edit.expectOriginal)} (different game build, or already patched)`);
   }
-  return { patchId: definition.id, rva, fileOffset: image.fileOffset(rva), payload: definition.edit.payload, expectOriginal: definition.edit.expectOriginal };
+  return { rva, fileOffset: image.fileOffset(rva), payload: resolvePayload(edit.payload, edit.fixups, rva, site.captures), original };
 }
 
 /** A patch whose prerequisite is unavailable cannot be applied either. */
@@ -97,8 +104,4 @@ function rejectOverlaps(writes: readonly PlannedWrite[]): void {
       throw new DefinitionError(`${earlier.patchId} and ${later.patchId} write overlapping bytes at ${hex(earlier.rva)} and ${hex(later.rva)}`);
     }
   }
-}
-
-function hex(value: number): string {
-  return `0x${value.toString(16)}`;
 }

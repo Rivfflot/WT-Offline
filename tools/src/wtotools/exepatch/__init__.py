@@ -10,22 +10,28 @@ than a broken executable.
 assembler, and are imported explicitly rather than from here.
 """
 from .apply import apply_writes, changed_ranges
-from .definition import PatchDefinition, PatchEdit, load_patches
+from .definition import LocateSpec, PatchDefinition, PatchEdit, PatchVariant, load_patches, read_locate
 from .errors import DefinitionError, LocateError, PatchError, VerifyError
-from .plan import PatchFailure, PatchPlan, PlannedWrite, plan_patches
+from .plan import PatchFailure, PatchPlan, PlannedWrite, find_site, plan_patches
+from .variants import choose_variant
 
 __all__ = [
     "DefinitionError",
     "LocateError",
+    "LocateSpec",
     "PatchDefinition",
     "PatchEdit",
     "PatchError",
     "PatchFailure",
     "PatchPlan",
+    "PatchVariant",
     "PlannedWrite",
     "VerifyError",
     "apply_writes",
     "changed_ranges",
+    "choose_variant",
+    "find_site",
     "load_patches",
     "plan_patches",
+    "read_locate",
 ]

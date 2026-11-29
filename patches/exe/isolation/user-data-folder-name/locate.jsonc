@@ -1,8 +1,0 @@
-// "WarThunder" with the preceding string terminator and the following "War Thunder", 24 bytes,
-// so the hit is the copy referenced by the game identity table.
-// 2.61.0.37: unique hit at 0x777eb96, string at 0x777eb97.
-{
-  "method": "signature",
-  "section": ".rdata",
-  "pattern": "00 57 61 72 54 68 75 6e 64 65 72 00 57 61 72 20 54 68 75 6e 64 65 72 00"
-}

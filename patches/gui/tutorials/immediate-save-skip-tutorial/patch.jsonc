@@ -4,17 +4,19 @@
 {
   "id": "tutorials/immediate-save-skip-tutorial",
   "title": "新手教程询问窗勾选「不再询问」后立即落盘保存",
-  "file": "scripts/tutorials/nexttutorialhandler.nut",
   "features": [
     "A-Tutorials"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/tutorials/nexttutorialhandler.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

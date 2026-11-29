@@ -4,19 +4,21 @@
 {
   "id": "online-shop/bypass-external-sso-for-local-urls",
   "title": "本地服务器地址打开网页时跳过 Gaijin 外网单点登录跳转",
-  "file": "scripts/onlineshop/url.nut",
   "features": [
     "A-No Gaijin connections",
     "G-Store",
     "G-Marketplace"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/onlineshop/url.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

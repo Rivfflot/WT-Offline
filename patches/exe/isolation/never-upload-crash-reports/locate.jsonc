@@ -1,7 +1,0 @@
-// Command line switch lookup that sets dl and calls the crashpad setter, 45 bytes; call targets are wildcards.
-// 2.61.0.37: unique hit at 0x40f5930, edited sete dl at +0x1a (0x40f594a).
-{
-  "method": "signature",
-  "section": ".text",
-  "pattern": "48 8d 0d ?? ?? ?? ?? 48 8d 94 24 f0 00 00 00 45 31 c0 e8 ?? ?? ?? ?? 48 85 c0 0f 94 c2 48 89 d9 e8 ?? ?? ?? ?? 48 89 f9 ba 01 00 00 00"
-}

@@ -5,17 +5,19 @@
 {
   "id": "battle/ready-local-host-respawn",
   "title": "Open the respawn screen on a LocalMP host",
-  "file": "scripts/respawn/misloadingstate.nut",
   "features": [
     "K-Spawn score and respawns"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/respawn/misloadingstate.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

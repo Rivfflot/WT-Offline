@@ -4,17 +4,19 @@
 {
   "id": "online-shop/localize-vehicle-pack-titles",
   "title": "Display localized titles for offline vehicle packs",
-  "file": "scripts/onlineshop/entitlements.nut",
   "features": [
     "G-Store"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/onlineshop/entitlements.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

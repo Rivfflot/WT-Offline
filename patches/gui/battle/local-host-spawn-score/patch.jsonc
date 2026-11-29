@@ -6,17 +6,19 @@
 {
   "id": "battle/local-host-spawn-score",
   "title": "Register the LocalMP host's spawn score callbacks",
-  "file": "scripts/respawn/respawnstate.nut",
   "features": [
     "K-Spawn score and respawns"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/respawn/respawnstate.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

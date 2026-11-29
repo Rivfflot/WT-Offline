@@ -4,18 +4,20 @@
 {
   "id": "online-shop/show-entitlement-purchase-rewards",
   "title": "Read each saved entitlement purchase",
-  "file": "scripts/userlog/userlogdata.nut",
   "features": [
     "G-Store",
     "G-Premium account"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/userlog/userlogdata.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

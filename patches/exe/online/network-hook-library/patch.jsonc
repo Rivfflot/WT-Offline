@@ -11,16 +11,25 @@
     "G-Redeem codes"
   ],
   "requires": [],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edit": {
-    "offset": 0,
-    "data": {
-      "encoding": "ascii",
-      "text": "wto_ws.dll"
-    },
-    "bytes": "77746f5f77732e646c6c00",
-    "expect_original": "5753325f33322e646c6c00"
-  }
+  "variants": [
+    // The import name "WS2_32.dll" with its terminating zero, 11 bytes.
+    // 2.61.0.37: unique hit at 0x7a4b090 (referenced by the import descriptor Name field).
+    {
+      "written_for": "2.61.0.37",
+      "locate": {
+        "method": "signature",
+        "section": ".rdata",
+        "pattern": "57 53 32 5f 33 32 2e 64 6c 6c 00"
+      },
+      "edit": {
+        "offset": 0,
+        "data": {
+          "encoding": "ascii",
+          "text": "wto_ws.dll"
+        },
+        "bytes": "77 74 6f 5f 77 73 2e 64 6c 6c 00",
+        "expect_original": "57 53 32 5f 33 32 2e 64 6c 6c 00"
+      }
+    }
+  ]
 }

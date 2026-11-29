@@ -8,16 +8,25 @@
     "A-No Gaijin connections"
   ],
   "requires": [],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edit": {
-    "offset": 26,
-    "asm": [
-      "xor dl, dl",
-      "nop"
-    ],
-    "bytes": "30d290",
-    "expect_original": "0f94c2"
-  }
+  "variants": [
+    // Command line switch lookup that sets dl and calls the crashpad setter, 45 bytes; call targets are wildcards.
+    // 2.61.0.37: unique hit at 0x40f5930, edited sete dl at +0x1a (0x40f594a).
+    {
+      "written_for": "2.61.0.37",
+      "locate": {
+        "method": "signature",
+        "section": ".text",
+        "pattern": "48 8d 0d ?? ?? ?? ?? 48 8d 94 24 f0 00 00 00 45 31 c0 e8 ?? ?? ?? ?? 48 85 c0 0f 94 c2 48 89 d9 e8 ?? ?? ?? ?? 48 89 f9 ba 01 00 00 00"
+      },
+      "edit": {
+        "offset": 26,
+        "asm": [
+          "xor dl, dl",
+          "nop"
+        ],
+        "bytes": "30 d2 90",
+        "expect_original": "0f 94 c2"
+      }
+    }
+  ]
 }

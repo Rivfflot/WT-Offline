@@ -99,7 +99,7 @@ export function buildGameCopy(inputs: GameCopyInputs): GameCopyBuild {
     files,
     endpoint,
     exePatches: { applied: executable.plan.writes.map((write) => ({ patchId: write.patchId, rva: write.rva })), failures: executable.plan.failures },
-    guiPatches: { applied: guiPack.applied.map((patch) => patch.id), failures: guiPack.failures },
+    guiPatches: { applied: guiPack.applied.map((item) => item.patch.id), failures: guiPack.failures },
     blocking: blockingFailures(failures),
     charPack: charReport,
     engineAddresses: mainPack.addresses,

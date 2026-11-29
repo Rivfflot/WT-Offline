@@ -1,12 +1,11 @@
 /**
- * The game version of a stock folder, and the versions the patches were verified on
- * (a version that differs is only pointed out, never refused).
+ * The game version of a stock folder (a version without a record in patches/versions/ is only
+ * pointed out, never refused; version-record.ts).
  *
  * The version is the file version of win64/aces.exe: the VS_FIXEDFILEINFO block in its version
  * resource, which Windows shows as "File version" (2.61.0.37 for the target build).
  */
-import { loadPatches, PeImage } from '@wto/exepatch';
-import { loadGuiPatches } from './gui-patch-definition.ts';
+import { PeImage } from '@wto/exepatch';
 
 /** VS_FIXEDFILEINFO.dwSignature, little-endian. */
 const FIXED_FILE_INFO_SIGNATURE = 0xfeef04bd;
@@ -28,15 +27,4 @@ export function executableVersion(executable: Uint8Array): string | null {
     return [high >>> 16, high & 0xffff, low >>> 16, low & 0xffff].join('.');
   }
   return null;
-}
-
-/** The game versions every exe patch and every GUI patch names in `verified_on`. */
-export function verifiedGameVersions(exePatches: string, guiPatches: string): string[] {
-  const lists = [
-    ...loadPatches(exePatches).map((patch) => patch.verifiedOn),
-    ...loadGuiPatches(guiPatches).map((patch) => patch.verifiedOn),
-  ];
-  const [first, ...rest] = lists;
-  if (!first) return [];
-  return first.filter((version) => rest.every((list) => list.includes(version))).sort();
 }

@@ -8,16 +8,26 @@
     "A-Isolation from the official game"
   ],
   "requires": [],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edit": {
-    "offset": 1,
-    "data": {
-      "encoding": "ascii",
-      "text": "WTOffline"
-    },
-    "bytes": "57544f66666c696e6500",
-    "expect_original": "5761725468756e646572"
-  }
+  "variants": [
+    // "WarThunder" with the preceding string terminator and the following "War Thunder", 24 bytes,
+    // so the hit is the copy referenced by the game identity table.
+    // 2.61.0.37: unique hit at 0x777eb96, string at 0x777eb97.
+    {
+      "written_for": "2.61.0.37",
+      "locate": {
+        "method": "signature",
+        "section": ".rdata",
+        "pattern": "00 57 61 72 54 68 75 6e 64 65 72 00 57 61 72 20 54 68 75 6e 64 65 72 00"
+      },
+      "edit": {
+        "offset": 1,
+        "data": {
+          "encoding": "ascii",
+          "text": "WTOffline"
+        },
+        "bytes": "57 54 4f 66 66 6c 69 6e 65 00",
+        "expect_original": "57 61 72 54 68 75 6e 64 65 72"
+      }
+    }
+  ]
 }

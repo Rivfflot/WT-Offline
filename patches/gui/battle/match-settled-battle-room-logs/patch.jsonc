@@ -7,23 +7,25 @@
 {
   "id": "battle/match-settled-battle-room-logs",
   "title": "Match the logs of a settled LocalMP battle by its room id",
-  "file": "scripts/userlog/userlogutils.nut",
   "features": [
     "L-Debriefing",
     "G-Boosters",
     "H-Contracts and wagers"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
-    },
-    {
-      "find": "find-room-check.nut",
-      "replace": "replace-room-check.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/userlog/userlogutils.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        },
+        {
+          "find": "find-room-check.nut",
+          "replace": "replace-room-check.nut"
+        }
+      ]
     }
   ]
 }

@@ -5,17 +5,19 @@
 {
   "id": "battle/quit-local-host-spectator-to-debriefing",
   "title": "Quit a LocalMP battle from the respawn screen to the debriefing",
-  "file": "scripts/hud/starthud.nut",
   "features": [
     "L-Debriefing"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/hud/starthud.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

@@ -4,18 +4,20 @@
 {
   "id": "online-shop/refresh-profile-after-premium-shop-close",
   "title": "Refresh the current profile after the Premium Account shop closes",
-  "file": "scripts/onlineshop/buypremiumhandler.nut",
   "features": [
     "G-Store",
     "G-Premium account"
   ],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edits": [
+  "variants": [
     {
-      "find": "find.nut",
-      "replace": "replace.nut"
+      "written_for": "2.61.0.37",
+      "file": "scripts/onlineshop/buypremiumhandler.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
     }
   ]
 }

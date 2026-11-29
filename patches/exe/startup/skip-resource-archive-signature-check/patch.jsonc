@@ -8,16 +8,27 @@
     "A-Offline startup"
   ],
   "requires": [],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edit": {
-    "offset": 0,
-    "asm": [
-      "mov al, 1",
-      "ret"
-    ],
-    "bytes": "b001c3",
-    "expect_original": "415741"
-  }
+  "variants": [
+    // First 0x60 bytes of the function, masked; a shorter prologue matches dozens of functions.
+    // Contains the "VRFx" archive magic comparison (56 52 46 78), a stable semantic anchor.
+    // Fallback: the first 0x40 bytes are also unique on 2.61.0.37; try them first if this pattern stops matching.
+    // 2.61.0.37: unique hit at 0x4073d30 (function 0x4073d30-0x407497d).
+    {
+      "written_for": "2.61.0.37",
+      "locate": {
+        "method": "signature",
+        "section": ".text",
+        "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 68 01 00 00 0f 29 b4 24 50 01 00 00 48 8b 7a 40 48 85 ff 74 ?? 8b 5a 48 85 db 74 ?? 8b 42 08 83 f8 10 73 ?? 31 c0 0f 28 b4 24 50 01 00 00 48 81 c4 68 01 00 00 5b 5d 5f 5e 41 5c 41 5d 41 5e 41 5f c3 48 89 ce 4c 8b 32 41 81 3e 56 52 46 78 75 ??"
+      },
+      "edit": {
+        "offset": 0,
+        "asm": [
+          "mov al, 1",
+          "ret"
+        ],
+        "bytes": "b0 01 c3",
+        "expect_original": "41 57 41"
+      }
+    }
+  ]
 }

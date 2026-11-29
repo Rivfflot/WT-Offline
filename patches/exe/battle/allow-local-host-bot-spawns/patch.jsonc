@@ -10,24 +10,49 @@
     "K-AI opponents and teammates"
   ],
   "requires": [],
-  "verified_on": [
-    "2.61.0.37"
-  ],
-  "edit": {
-    "offset": 38,
-    "asm": [
-      "jmp 0x514",
-      "nop",
-      "nop",
-      "nop",
-      "nop",
-      "nop",
-      "nop",
-      "nop",
-      "nop",
-      "nop"
-    ],
-    "bytes": "e90f050000909090909090909090",
-    "expect_original": "48833d6e109d06000f8406050000"
-  }
+  "variants": [
+    // Masked signature of BotSystem::changeUnit from the spawn point check (call 0x111a010)
+    // to the g_multiplayer null guard, 0x3c bytes; rip-relative and branch targets are wildcards.
+    // 2.61.0.37: unique hit at 0x11b2c14, edited instruction at +38 (0x11b2c3a).
+    // spawn_call: where the null guard's jz goes (the Unit::changeAircraft call); the edit jumps there
+    // unconditionally. The guard's rip displacement differs between builds, so it is a wildcard.
+    {
+      "written_for": "2.61.0.37",
+      "locate": {
+        "method": "signature",
+        "section": ".text",
+        "pattern": "48 8b 05 ?? ?? ?? ?? 48 8b 88 e0 03 00 00 48 8b 5c 24 20 48 89 da 4d 89 f0 e8 ?? ?? ?? ?? 84 c0 0f 84 ?? ?? ?? ?? 48 83 3d ?? ?? ?? ?? 00 0f 84 ?? ?? ?? ?? 48 8b 54 24 20",
+        "captures": {
+          "spawn_call": {
+            "offset": 48,
+            "type": "rel32"
+          }
+        }
+      },
+      "edit": {
+        "offset": 38,
+        "asm": [
+          "jmp {spawn_call}",
+          "nop",
+          "nop",
+          "nop",
+          "nop",
+          "nop",
+          "nop",
+          "nop",
+          "nop",
+          "nop"
+        ],
+        "bytes": "e9 ?? ?? ?? ?? 90 90 90 90 90 90 90 90 90",
+        "expect_original": "48 83 3d ?? ?? ?? ?? 00 0f 84 ?? ?? ?? ??",
+        "fixups": [
+          {
+            "at": 1,
+            "type": "rel32",
+            "target": "spawn_call"
+          }
+        ]
+      }
+    }
+  ]
 }

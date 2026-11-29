@@ -1,9 +1,0 @@
-// PEM header plus the DER prefix shared by every 2048-bit RSA key with exponent 65537;
-// Gaijin's key bytes are not part of the pattern, so a rotated key is still found and expect_original checks it.
-// The 1024-bit PEM at 0x7a3543d has a different prefix and does not match.
-// 2.61.0.37: unique hit at 0x73422b0.
-{
-  "method": "signature",
-  "section": ".rdata",
-  "pattern": "2d 2d 2d 2d 2d 42 45 47 49 4e 20 50 55 42 4c 49 43 20 4b 45 59 2d 2d 2d 2d 2d 0a 4d 49 49 42 49 6a 41 4e 42 67 6b 71 68 6b 69 47 39 77 30 42 41 51 45 46 41 41 4f 43 41 51 38 41 4d 49 49 42 43 67 4b 43 41 51 45 41"
-}
