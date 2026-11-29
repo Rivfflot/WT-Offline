@@ -9,7 +9,7 @@ export type PageId = (typeof PAGES)[number];
 export const COPY_SECTIONS = ['summary', 'features'] as const;
 export type CopySection = (typeof COPY_SECTIONS)[number];
 
-export const SETTINGS_SECTIONS = ['general'] as const;
+export const SETTINGS_SECTIONS = ['general', 'diag'] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 export interface Route {

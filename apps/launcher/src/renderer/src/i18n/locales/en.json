@@ -198,7 +198,17 @@
   },
   "settings": {
     "sections": {
-      "general": "General"
+      "general": "General",
+      "diag": "Diagnostics"
+    },
+    "diagnostics": {
+      "logs": "Logs",
+      "logsHint": "Logs recorded by the launcher",
+      "openLogs": "Open log folder",
+      "export": "Export diagnostics",
+      "exportHint": "Save logs, settings and the installation record to a ZIP file",
+      "save": "Export…",
+      "saved": "Diagnostics saved to {{path}}."
     },
     "language": "Language",
     "languageHint": "Display language of the launcher"
@@ -269,6 +279,8 @@
   },
   "errors": {
     "internal_error": "An internal launcher error occurred.",
+    "logs_folder_open_failed": "The launcher log folder could not be opened.",
+    "diagnostics_export_failed": "The diagnostics archive could not be saved.",
     "settings_write_failed": "The settings could not be saved.",
     "folder_unreadable": "The folder cannot be read: {{path}}",
     "not_a_game_folder": "The selected folder is not a War Thunder installation: {{path}}",

@@ -3,6 +3,7 @@ import { patchFeatures, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
+import { exportDiagnostics, openLogsFolder } from '../services/diagnostics/diagnostics.ts';
 import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
 import { inspectTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
@@ -32,6 +33,9 @@ export function registerIpcHandlers(): void {
     const failure = await shell.openPath(path);
     if (failure) console.warn('[app] opening the folder failed:', path, failure);
   });
+
+  handle('app:openLogsFolder', () => openLogsFolder());
+  handle('app:exportDiagnostics', (_input, sender) => exportDiagnostics(BrowserWindow.fromWebContents(sender)));
 
   handle('window:minimize', (_input, sender) => {
     BrowserWindow.fromWebContents(sender)?.minimize();

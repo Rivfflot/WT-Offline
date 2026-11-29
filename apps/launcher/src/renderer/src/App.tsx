@@ -17,6 +17,7 @@ import { useInstallWizard } from './pages/install/useInstallWizard.ts';
 import { WizardMain } from './pages/install/WizardMain.tsx';
 import { WizardSide } from './pages/install/WizardSide.tsx';
 import { wizardBar } from './pages/install/wizard-bar.ts';
+import { DiagnosticsSettings } from './pages/settings/DiagnosticsSettings.tsx';
 import { GeneralSettings } from './pages/settings/GeneralSettings.tsx';
 import { Background } from './shell/Background.tsx';
 import { BottomBar } from './shell/BottomBar.tsx';
@@ -92,7 +93,9 @@ export function App({ info, initialSettings, initialRecord, defaultDataPath }: A
       case 'settings':
         return {
           side: <SubNav sections={SETTINGS_SECTIONS} active={route.settings} label={(section) => t(`settings.sections.${section}`)} onSelect={(section) => go({ page: 'settings', section })} />,
-          main: <GeneralSettings settings={settings} pictures={backgrounds.pictures} onError={report} />,
+          main: route.settings === 'diag'
+            ? <DiagnosticsSettings onError={report} />
+            : <GeneralSettings settings={settings} pictures={backgrounds.pictures} onError={report} />,
           bar: home,
         };
       case 'copies': {

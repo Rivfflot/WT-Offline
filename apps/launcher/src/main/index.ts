@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import { registerIpcHandlers } from './ipc/handlers.ts';
 import { handleArtProtocol, registerArtScheme } from './services/background-art/art-protocol.ts';
+import { startLauncherLogging } from './services/diagnostics/launcher-log.ts';
 import { createMainWindow, showMainWindow } from './services/main-window.ts';
 
 /**
@@ -22,6 +23,7 @@ registerArtScheme();
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  startLauncherLogging();
   app.on('second-instance', () => showMainWindow());
   app.on('window-all-closed', () => app.quit());
   // A top-level await on whenReady deadlocks an ESM main entry on Windows.

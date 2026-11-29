@@ -42,6 +42,15 @@ export const ipcContract = {
     input: z.object({ path: z.string().min(1) }),
     output: z.void(),
   },
+  'app:openLogsFolder': {
+    input: z.void(),
+    output: z.void(),
+  },
+  'app:exportDiagnostics': {
+    input: z.void(),
+    /** The saved archive, or null when the player cancelled. */
+    output: z.object({ path: z.string().nullable() }),
+  },
   'dialog:pickFolder': {
     /** The dialog title, already translated by the window. */
     input: z.object({ title: z.string().optional() }),

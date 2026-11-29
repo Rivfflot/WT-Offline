@@ -1,0 +1,55 @@
+import { Console } from 'node:console';
+import { appendFileSync, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Writable } from 'node:stream';
+import { app } from 'electron';
+
+export const LAUNCHER_LOG_FILES = [
+  'launcher.log',
+  'launcher.1.log',
+  'launcher.2.log',
+  'launcher.3.log',
+  'launcher.4.log',
+] as const;
+
+export function launcherLogFolder(): string {
+  return join(app.getPath('userData'), 'logs');
+}
+
+/** Rotate after taking the single-instance lock and keep the original console destinations. */
+export function startLauncherLogging(): void {
+  const originalConsole = console;
+  const folder = launcherLogFolder();
+  const active = join(folder, LAUNCHER_LOG_FILES[0]);
+  try {
+    mkdirSync(folder, { recursive: true });
+    for (let index = LAUNCHER_LOG_FILES.length - 1; index > 0; index -= 1) {
+      const previous = join(folder, LAUNCHER_LOG_FILES[index - 1]!);
+      if (existsSync(previous)) renameSync(previous, join(folder, LAUNCHER_LOG_FILES[index]!));
+    }
+    writeFileSync(active, '', { flag: 'wx' });
+  } catch (error) {
+    originalConsole.error('[logs] opening the launcher log failed:', error);
+    return;
+  }
+
+  let fileFailed = false;
+  const mirror = (destination: NodeJS.WriteStream, stream: string): Writable => new Writable({
+    write(chunk: Buffer, _encoding, done) {
+      if (!fileFailed) {
+        try {
+          appendFileSync(active, `${new Date().toISOString()} [${stream}] ${chunk.toString('utf8')}`);
+        } catch (error) {
+          fileFailed = true;
+          originalConsole.error('[logs] writing the launcher log failed:', error);
+        }
+      }
+      destination.write(chunk, done);
+    },
+  });
+  globalThis.console = new Console({
+    stdout: mirror(process.stdout, 'stdout'),
+    stderr: mirror(process.stderr, 'stderr'),
+  });
+  console.info(`WTOffline Launcher ${app.getVersion()} started.`);
+}
