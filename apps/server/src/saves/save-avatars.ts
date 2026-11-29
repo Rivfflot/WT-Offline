@@ -3,9 +3,8 @@ import type { Dataset } from '../game-data/datasets/dataset.ts';
 import { parseLocalizedCsvMap, type LocalizedCsvText } from '../game-data/datasets/lang-csv.ts';
 import { GameFiles } from '../game-data/game-files.ts';
 import { stringField } from '../profile/blk-fields.ts';
+import { DEFAULT_PILOT_ICON } from '../profile/profile-appearance.ts';
 import type { SaveLocation } from './save-editor.ts';
-
-export const DEFAULT_SAVE_AVATAR = 'cardicon_default';
 
 const IMAGE_PACK = 'ui/images.vromfs.bin';
 const LANGUAGE_PACK = 'lang.vromfs.bin';
@@ -28,7 +27,7 @@ const saveAvatarImages: Dataset<AvatarImages> = {
     const ids = new Set(unlocks.blocks
       .filter((entry) => stringField(entry, 'type') === 'pilot')
       .map((entry) => stringField(entry, 'id')));
-    ids.add(DEFAULT_SAVE_AVATAR);
+    ids.add(DEFAULT_PILOT_ICON);
 
     const labels = new Map<string, LocalizedCsvText>();
     const languagePaths = source.listFiles(LANGUAGE_PACK);

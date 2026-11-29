@@ -11,6 +11,7 @@ import { ensureBlock, findBlock, findParam, setParam, type BlkBlock } from '@wto
 
 const TITLE = 'title';
 const APPEARANCE = 'pilotAppearance';
+export const DEFAULT_PILOT_ICON = 'cardicon_default';
 export const APPEARANCE_FIELDS = ['pilotIcon', 'background', 'frame'] as const;
 export type AppearanceField = (typeof APPEARANCE_FIELDS)[number];
 

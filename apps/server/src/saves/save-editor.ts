@@ -7,7 +7,7 @@ import { DatasetCache } from '../game-data/datasets/dataset-cache.ts';
 import { playerRankThresholds } from '../game-data/datasets/rank-settings.ts';
 import { GameFiles } from '../game-data/game-files.ts';
 import { intField, stringField } from '../profile/blk-fields.ts';
-import { appearance, setAppearance } from '../profile/profile-appearance.ts';
+import { appearance, DEFAULT_PILOT_ICON, setAppearance } from '../profile/profile-appearance.ts';
 import { balanceOf, setGjnCents, setGoldenEagles, setSilverLions } from '../profile/profile-currency.ts';
 import { remainingPremiumDays, setPremiumDays } from '../profile/profile-entitlements.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
@@ -17,7 +17,7 @@ import { researchPointsOf } from '../profile/profile-vehicle-research.ts';
 import { serverTimeNow } from '../profile/server-time.ts';
 import { setUpProfiles } from '../profiles-setup.ts';
 import { loadTuning } from '../tuning/tuning.ts';
-import { DEFAULT_SAVE_AVATAR, readSaveAvatar } from './save-avatars.ts';
+import { readSaveAvatar } from './save-avatars.ts';
 
 export interface SaveLocation {
   readonly gameFolder: string;
@@ -37,7 +37,7 @@ function summary(account: Account, profile: BlkBlock | undefined, thresholds: re
   const xp = profile ? playerExperience(profile) : 0n;
   return {
     userId, login, nick, created,
-    avatar: (profile && appearance(profile).pilotIcon) || DEFAULT_SAVE_AVATAR,
+    avatar: (profile && appearance(profile).pilotIcon) || DEFAULT_PILOT_ICON,
     level: thresholds.length ? thresholds.filter((threshold) => xp >= BigInt(threshold)).length : null,
     currencies: profile ? { ...balanceOf(profile), freeRp: freeResearchPoints(profile) } : null,
     vehicleCount: profile ? ownedVehicles(profile).size : 0,
