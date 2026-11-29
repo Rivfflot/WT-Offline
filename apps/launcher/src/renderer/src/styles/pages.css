@@ -285,6 +285,24 @@
   min-height: 84px;
 }
 
+.maintenance-confirm,
+.maintenance-progress {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.maintenance-confirm p,
+.maintenance-progress p {
+  margin: 0 0 8px;
+}
+
+.maintenance-confirm .copy-list-actions,
+.maintenance-progress button {
+  margin-top: 10px;
+}
+
 /* ===== About ===== */
 .about-head {
   display: flex;

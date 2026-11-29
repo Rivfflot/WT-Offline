@@ -25,6 +25,10 @@ const PROGRESS_INTERVAL_MS = 250;
 
 let running: AbortController | null = null;
 
+export function installationInProgress(): boolean {
+  return running !== null;
+}
+
 export async function installGame(request: InstallRequest, onProgress: (progress: InstallProgress) => void): Promise<InstallRecord> {
   if (running) throw new AppError('install_busy');
   const controller = new AbortController();
@@ -82,7 +86,9 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
   if (check.unavailable.length && !request.missingFeaturesAccepted) throw new AppError('missing_features_not_accepted');
   signal.throwIfAborted();
 
-  if (request.method === 'copy') await copyGame(request.sourcePath, copyPath, target!.freeBytes, signal, report);
+  const sourceFiles = request.method === 'copy'
+    ? await copyGame(request.sourcePath, copyPath, target!.freeBytes, signal, report)
+    : undefined;
 
   report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
   const stockBackup = await backUpStockFiles(copyPath);
@@ -99,6 +105,8 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
     gameVersion: game.version,
     unavailablePatches: check.unavailable,
     installedAt: new Date().toISOString(),
+    lastCheckedAt: new Date().toISOString(),
+    ...(sourceFiles ? { sourceFiles } : {}),
   };
   await writeInstallRecord(record);
   return record;
@@ -110,7 +118,7 @@ async function copyGame(
   freeBytes: number | null,
   signal: AbortSignal,
   report: (progress: InstallProgress) => void,
-): Promise<void> {
+): Promise<string[]> {
   report({ phase: 'measuring', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
   const plan = await planCopy(source);
   if (freeBytes !== null && freeBytes < plan.totalBytes + SPARE_BYTES) {
@@ -121,6 +129,7 @@ async function copyGame(
   report({ phase: 'copying', doneBytes: 0, doneFiles: 0, ...totals });
   try {
     await copyPlannedFiles(source, target, plan, signal, (done) => report({ phase: 'copying', ...done, ...totals }));
+    return plan.files.map((file) => file.relativePath);
   } catch (error) {
     await removeInterruptedCopy(target, targetExisted).catch((cleanup) => console.error('[install] removing the interrupted copy failed:', cleanup));
     if (signal.aborted) throw new AppError('install_cancelled');

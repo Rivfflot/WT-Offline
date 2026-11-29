@@ -1,5 +1,5 @@
 import { createReadStream, createWriteStream } from 'node:fs';
-import { lstat, mkdir, readdir, rm } from 'node:fs/promises';
+import { lstat, mkdir, readdir, rm, utimes } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -20,6 +20,7 @@ const PLAYER_DATA_FOLDERS = new Set(['.game_logs', 'cache', 'replays', 'screensh
 interface CopyEntry {
   readonly relativePath: string;
   readonly bytes: number;
+  readonly modifiedAt: number;
 }
 
 export interface CopyPlan {
@@ -48,9 +49,9 @@ export async function planCopy(source: string): Promise<CopyPlan> {
         folders.push(relative(source, path));
         pending.push(path);
       } else if (entry.isFile()) {
-        const bytes = (await lstat(path)).size;
-        files.push({ relativePath: relative(source, path), bytes });
-        totalBytes += bytes;
+        const { size, mtimeMs } = await lstat(path);
+        files.push({ relativePath: relative(source, path), bytes: size, modifiedAt: mtimeMs });
+        totalBytes += size;
       }
     }
   }
@@ -100,6 +101,8 @@ export async function copyPlannedFiles(
           createWriteStream(join(target, file.relativePath), { flags: 'wx' }),
           { signal: stopSignal },
         );
+        const modified = new Date(file.modifiedAt);
+        await utimes(join(target, file.relativePath), modified, modified);
         doneFiles += 1;
         onProgress({ doneBytes, doneFiles });
       }

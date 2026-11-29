@@ -166,11 +166,43 @@
     "sections": {
       "list": "全部副本",
       "summary": "副本详情",
-      "features": "功能状态"
+      "features": "功能状态",
+      "maintain": "维护"
     },
     "add": "添加副本",
     "list": { "current": "当前", "select": "设为当前" },
     "none": "尚未安装离线版。",
+    "maintenance": {
+      "update": "从正版更新",
+      "updateAction": "更新副本",
+      "newVersion": "安装来源已更新至 {{version}}。",
+      "currentVersion": "安装来源版本 {{version}}",
+      "noSource": "安装来源不可用",
+      "check": "重新检查补丁",
+      "checkHint": "核对原版文件备份。",
+      "lastCheck": "上次检查 {{date}}",
+      "repair": "修复副本",
+      "repairAction": "修复",
+      "repairHint": "从原版文件备份还原文件。下次启动时重新生成游戏文件。",
+      "delete": "删除副本",
+      "deleteAction": "删除…",
+      "deleteHint": "默认保留数据目录。",
+      "deleteLocation": "确认删除 {{path}} 中的游戏副本？",
+      "deleteData": "同时删除 {{path}} 中的数据",
+      "confirm": "确认删除",
+      "phase": {
+        "checking": "正在检查副本",
+        "copying": "正在复制有变化的文件",
+        "applying": "正在应用更改"
+      },
+      "result": {
+        "check": "补丁检查已完成。",
+        "repair": "原版文件已还原。",
+        "update": "副本已更新。",
+        "delete": "副本已删除。",
+        "cancelled": "更新已取消。"
+      }
+    },
     "summary": {
       "name": "副本名称",
       "rename": "重命名",
@@ -334,6 +366,12 @@
     "copy_not_found": "所选副本已不可用。",
     "copies_write_failed": "无法保存副本记录。",
     "copy_location_in_use": "副本位置或数据目录与已有副本重叠。",
+    "maintenance_busy": "维护前需结束游戏、本地服务器和其他副本操作。",
+    "maintenance_location": "操作会影响登记的副本或数据目录之外的文件。",
+    "maintenance_no_update": "安装来源没有可用的新版本。",
+    "maintenance_cancelled": "副本更新已取消。",
+    "maintenance_failed": "副本维护失败。请查看启动器日志。",
+    "maintenance_source_changed": "安装来源在更新过程中发生变化。请在正版更新完成后重试。",
     "launch_no_copy": "启动前需要安装游戏副本。",
     "launch_busy": "启动流程正在运行。",
     "launch_lab_required": "请启用开发模式以通过隔离实验副本启动。",

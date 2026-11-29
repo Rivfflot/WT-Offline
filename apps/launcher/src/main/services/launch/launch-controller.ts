@@ -25,6 +25,16 @@ interface LaunchJob {
 let active: LaunchJob | null = null;
 let state: LaunchState = { phase: 'ready' };
 
+export function launchInProgress(): boolean {
+  return active !== null;
+}
+
+export async function gameProcessRunning(signal: AbortSignal): Promise<boolean> {
+  if (process.platform !== 'win32') return false;
+  const games = await execute('tasklist.exe', ['/FI', 'IMAGENAME eq aces.exe', '/FO', 'CSV', '/NH'], { windowsHide: true, signal });
+  return /^"aces\.exe",/im.test(games.stdout);
+}
+
 export function getLaunchState(): LaunchState {
   return state;
 }
@@ -107,11 +117,11 @@ async function launch(job: LaunchJob): Promise<void> {
   const [labVersion, stockVersion, games] = await Promise.all([
     readVersion(lab.copyPath, signal),
     readVersion(stockPath, signal),
-    execute('tasklist.exe', ['/FI', 'IMAGENAME eq aces.exe', '/FO', 'CSV', '/NH'], { windowsHide: true, signal }),
+    gameProcessRunning(signal),
   ]);
   signal.throwIfAborted();
   if (!labVersion || labVersion !== stockVersion) throw new AppError('launch_lab_version');
-  if (/^"aces\.exe",/im.test(games.stdout)) throw new AppError('launch_game_running');
+  if (games) throw new AppError('launch_game_running');
   await checkPort(lab.port);
   signal.throwIfAborted();
   update(job, { phase: 'building', port: lab.port });

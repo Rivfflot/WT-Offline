@@ -166,11 +166,43 @@
     "sections": {
       "list": "All copies",
       "summary": "Copy details",
-      "features": "Feature status"
+      "features": "Feature status",
+      "maintain": "Maintenance"
     },
     "add": "Add a copy",
     "list": { "current": "Current", "select": "Set as current" },
     "none": "The offline edition is not installed yet.",
+    "maintenance": {
+      "update": "Update from official installation",
+      "updateAction": "Update copy",
+      "newVersion": "Version {{version}} is available from the installation source.",
+      "currentVersion": "Installation source version {{version}}",
+      "noSource": "Installation source unavailable",
+      "check": "Recheck patches",
+      "checkHint": "Check the original file backup.",
+      "lastCheck": "Last checked {{date}}",
+      "repair": "Repair copy",
+      "repairAction": "Repair",
+      "repairHint": "Restore the original files from the backup. Game files will be generated again at launch.",
+      "delete": "Delete copy",
+      "deleteAction": "Delete…",
+      "deleteHint": "The data folder is kept by default.",
+      "deleteLocation": "Delete the game copy at {{path}}?",
+      "deleteData": "Also delete the data folder at {{path}}",
+      "confirm": "Confirm deletion",
+      "phase": {
+        "checking": "Checking the copy",
+        "copying": "Copying changed files",
+        "applying": "Applying changes"
+      },
+      "result": {
+        "check": "Patch check complete.",
+        "repair": "Original files restored.",
+        "update": "Copy updated.",
+        "delete": "Copy deleted.",
+        "cancelled": "Update cancelled."
+      }
+    },
     "summary": {
       "name": "Copy name",
       "rename": "Rename",
@@ -334,6 +366,12 @@
     "copy_not_found": "The selected copy is no longer available.",
     "copies_write_failed": "The copy registry could not be saved.",
     "copy_location_in_use": "The copy or data location overlaps an existing copy.",
+    "maintenance_busy": "Maintenance requires the game, local server and other copy operations to be stopped.",
+    "maintenance_location": "The operation would affect files outside the registered copy or data folder.",
+    "maintenance_no_update": "A newer version is unavailable at the installation source.",
+    "maintenance_cancelled": "The copy update was cancelled.",
+    "maintenance_failed": "Copy maintenance failed. See the launcher log.",
+    "maintenance_source_changed": "The installation source changed during the update. Retry once its update is complete.",
     "launch_no_copy": "A game copy must be installed before launching.",
     "launch_busy": "A launch is already in progress.",
     "launch_lab_required": "Enable developer mode to launch through the isolated lab.",

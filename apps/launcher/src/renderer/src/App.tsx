@@ -8,6 +8,7 @@ import { Sheet } from './components/Sheet.tsx';
 import { applyLanguage, resolveLanguage } from './i18n/index.ts';
 import { ipcInvoke, ipcOn } from './ipc.ts';
 import { AboutPage } from './pages/about/AboutPage.tsx';
+import { CopyMaintenance } from './pages/copies/CopyMaintenance.tsx';
 import { CopyList } from './pages/copies/CopyList.tsx';
 import { CopySummary } from './pages/copies/CopySummary.tsx';
 import { FeatureStatus } from './pages/copies/FeatureStatus.tsx';
@@ -144,6 +145,9 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
             ),
             bar: home,
           };
+        }
+        if (route.copies === 'maintain') {
+          return { side, main: <CopyMaintenance key={record.id} record={record} onError={report} />, bar: home };
         }
         const main = route.copies === 'features'
           ? <FeatureStatus record={record} supportedVersions={supported} onError={report} />

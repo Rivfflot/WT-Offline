@@ -56,11 +56,22 @@ export function setCurrentCopy(id: string): Promise<Copies> {
   });
 }
 
-export function renameCopy(id: string, name: string): Promise<Copies> {
+export function updateCopyRecord(id: string, change: (record: InstallRecord) => InstallRecord): Promise<Copies> {
   return changeRegistry((registry) => {
-    if (!registry.copies.some((copy) => copy.id === id)) throw new AppError('copy_not_found');
-    return { ...registry, copies: registry.copies.map((copy) => copy.id === id ? { ...copy, name } : copy) };
+    if (!registry.copies.some((record) => record.id === id)) throw new AppError('copy_not_found');
+    return { ...registry, copies: registry.copies.map((record) => record.id === id ? change(record) : record) };
   });
+}
+
+export function removeCopyRecord(id: string): Promise<Copies> {
+  return changeRegistry((registry) => {
+    const copies = registry.copies.filter((record) => record.id !== id);
+    return { ...registry, copies, current: registry.current === id ? copies[0]?.id ?? null : registry.current };
+  });
+}
+
+export function renameCopy(id: string, name: string): Promise<Copies> {
+  return updateCopyRecord(id, (record) => ({ ...record, name }));
 }
 
 /** Serialize writes so switching, renaming and completing an installation preserve each other. */
@@ -81,30 +92,31 @@ function changeRegistry(change: (registry: Copies) => Promise<Copies> | Copies):
 }
 
 async function requireUniquePaths(registry: Copies, id: string, copyPath: string, dataPath: string): Promise<void> {
-  const paths = await Promise.all([canonical(copyPath), canonical(dataPath)]);
+  const paths = await Promise.all([canonicalCopyPath(copyPath), canonicalCopyPath(dataPath)]);
   for (const existing of registry.copies) {
-    const used = await Promise.all([canonical(existing.copyPath), canonical(existing.dataPath)]);
+    const used = await Promise.all([canonicalCopyPath(existing.copyPath), canonicalCopyPath(existing.dataPath)]);
     if (id === existing.id || paths.some((path) => used.some((other) => overlaps(path, other)))) {
       throw new AppError('copy_location_in_use');
     }
   }
 }
 
+export function copyPathContains(parent: string, child: string): boolean {
+  const remainder = relative(parent, child);
+  return !isAbsolute(remainder) && remainder !== '..' && !remainder.startsWith('..' + sep);
+}
+
 function overlaps(left: string, right: string): boolean {
-  function contains(parent: string, child: string): boolean {
-    const remainder = relative(parent, child);
-    return !isAbsolute(remainder) && remainder !== '..' && !remainder.startsWith('..' + sep);
-  }
-  return contains(left, right) || contains(right, left);
+  return copyPathContains(left, right) || copyPathContains(right, left);
 }
 
 /** Resolve junctions in a path even when its final folders have yet to be made. */
-async function canonical(path: string): Promise<string> {
+export async function canonicalCopyPath(path: string): Promise<string> {
   const absolute = resolve(path);
   try {
     return await realpath(absolute);
   } catch {
     const parent = dirname(absolute);
-    return parent === absolute ? absolute : join(await canonical(parent), relative(parent, absolute));
+    return parent === absolute ? absolute : join(await canonicalCopyPath(parent), relative(parent, absolute));
   }
 }

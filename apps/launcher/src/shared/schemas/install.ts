@@ -133,6 +133,9 @@ export const InstallRecordSchema = z.object({
   /** Patches that did not fit when the copy was installed; their features are missing. */
   unavailablePatches: z.array(UnavailablePatchSchema),
   installedAt: z.string(),
+  lastCheckedAt: z.string().optional(),
+  /** Relative paths read from the installation source during the last copy or update. */
+  sourceFiles: z.array(z.string().min(1)).optional(),
 });
 export type InstallRecord = z.output<typeof InstallRecordSchema>;
 

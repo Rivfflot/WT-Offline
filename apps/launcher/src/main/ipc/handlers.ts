@@ -3,6 +3,7 @@ import { patchFeatures, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
+import { cancelMaintenance, maintainCopy, maintenanceInfo, maintenanceInProgress } from '../services/copies/copy-maintenance.ts';
 import { exportDiagnostics, openLogsFolder } from '../services/diagnostics/diagnostics.ts';
 import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
@@ -69,6 +70,7 @@ export function registerIpcHandlers(): void {
 
   handle('install:checkPatches', ({ gamePath, dataPath }) => checkGameFolder(gamePath, dataPath));
   handle('install:start', async (request) => {
+    if (maintenanceInProgress()) throw new AppError('maintenance_busy');
     const record = await installGame(request, (progress) => broadcast('event:install-progress', progress));
     broadcast('event:copies-changed', await listCopies());
     return record;
@@ -92,9 +94,20 @@ export function registerIpcHandlers(): void {
     return registry;
   });
 
+  handle('copies:maintenanceInfo', ({ id }) => maintenanceInfo(id));
+  handle('copies:maintain', async (request) => {
+    const updated = await maintainCopy(request, (progress) => broadcast('event:copy-maintenance', progress));
+    broadcast('event:copies-changed', updated);
+    return updated;
+  });
+  handle('copies:cancelMaintenance', () => cancelMaintenance());
+
   handle('launch:getState', () => getLaunchState());
   handle('launch:getLabInfo', () => readInstalledLab().catch(() => null));
-  handle('launch:start', () => startLaunch((state) => broadcast('event:launch-state', state)));
+  handle('launch:start', () => {
+    if (maintenanceInProgress()) throw new AppError('maintenance_busy');
+    return startLaunch((state) => broadcast('event:launch-state', state));
+  });
   handle('launch:stop', async () => { await stopLaunch(); });
   handle('launch:openServerStatus', () => openServerStatus());
 

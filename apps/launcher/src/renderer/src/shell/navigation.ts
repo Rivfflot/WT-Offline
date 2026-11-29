@@ -6,7 +6,7 @@
 export const PAGES = ['home', 'copies', 'settings', 'about'] as const;
 export type PageId = (typeof PAGES)[number];
 
-export const COPY_SECTIONS = ['list', 'summary', 'features'] as const;
+export const COPY_SECTIONS = ['list', 'summary', 'features', 'maintain'] as const;
 export type CopySection = (typeof COPY_SECTIONS)[number];
 
 export const SETTINGS_SECTIONS = ['general', 'launch', 'diag', 'dev'] as const;
