@@ -1,7 +1,6 @@
 /**
  * Dataset: squadron creation, edit, member-limit upgrade, battalion-to-normal upgrade prices,
- * and free tag decorators from char.vromfs.bin config/warpoints.blk (implementation notes;
- * aces.exe 0x906fe0..0x907070; scripts/clans/clanType.nut).
+ * and free tag decorators from char.vromfs.bin config/warpoints.blk (aces.exe 0x906fe0..0x907070; scripts/clans/clanType.nut).
  */
 import { findBlock, type BlkBlock } from '@wto/blk';
 import { numberField } from './blk-fields.ts';

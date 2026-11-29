@@ -13,7 +13,7 @@
  *
  * PaymentMethods: lets scripts/onlineShop/onlinePurchase.nut offer GJN payment directly
  * inside the Golden Eagles and Premium Account windows (stock game_settings.blk restricts it
- * with PS4Access; implementation notes).
+ * with PS4Access).
  */
 import { ensureBlock, setParam, type BlkBlock } from '@wto/blk';
 

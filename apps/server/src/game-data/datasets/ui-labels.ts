@@ -1,6 +1,5 @@
 /**
- * Dataset: the game's own names for countries and vehicle types, from lang.vromfs.bin
- *:
+ * Dataset: the game's own names for countries and vehicle types, from lang.vromfs.bin:
  *   lang/_common_languages.csv: country_usa, country_germany, ...      country names
  *   lang/menu.csv:              mainmenu/type_aircraft, type_tank, ... vehicle type names
  */

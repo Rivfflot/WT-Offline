@@ -1,6 +1,5 @@
 /**
- * Char actions for `online_storage` / `generalBlk` cloud settings sync (implementation notes;
- * aces.exe 2.61.0.37: `cln_get_meta_blk` 0x4662b3f, `cln_get_general_blk` 0x46677df,
+ * Char actions for `online_storage` / `generalBlk` cloud settings sync (aces.exe 2.61.0.37: `cln_get_meta_blk` 0x4662b3f, `cln_get_general_blk` 0x46677df,
  * `cln_set_general_blk` 0x4666c51, `cln_bulk_set_gblk` 0x4663cfd).
  */
 import { emptyBlock } from '@wto/blk';

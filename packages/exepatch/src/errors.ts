@@ -10,8 +10,7 @@ export class DefinitionError extends PatchError {
 
 /**
  * A patch site could not be found, or was found in more than one place. The caller reports
- * which patches and features are affected; it never falls back to a guessed address
- *.
+ * which patches and features are affected; it never falls back to a guessed address.
  */
 export class LocateError extends PatchError {
   override name = 'LocateError';

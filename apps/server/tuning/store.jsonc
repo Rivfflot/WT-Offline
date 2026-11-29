@@ -1,5 +1,5 @@
 // Local store products and prices.
-// The stock store receives prices from the server. The offline price sources are documented in implementation notes.
+// The client receives these prices from the local server.
 {
   // GJN prices use the official USD prices at 1 GJN per USD.
 
@@ -186,7 +186,7 @@
       { "upToRank": 99, "gjn": 79.99, "goldenEagles": 3000, "premiumDays": 30 }
     ],
     // Per-vehicle overrides use vehicle IDs from config/wpcost.blk in char.vromfs.bin.
-    // GJN prices use the official USD prices in implementation notes.
+    // GJN prices use the numeric USD list prices of the corresponding packs.
     // Golden Eagle and premium time bonuses match the listed pack contents.
     "byVehicle": {
       "a-26c-45-dt": {"gjn": 19.99, "goldenEagles": 2000, "premiumDays": 15},

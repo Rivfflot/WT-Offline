@@ -8,8 +8,7 @@
  *   hangar/<vehicle>/tierNumber   the highest open tier
  *   modsResearch                  the status of every modification not owned yet; locked ones
  *                                 only keep an entry while they hold research points
- *   hangar/<vehicle>/investMode   cleared when that modification is no longer researchable
- *. After a modification finished
+ *   hangar/<vehicle>/investMode   cleared when that modification is no longer researchable. After a modification finished
  *                                 (investModePrev set) a new one is picked while some remain, so
  *                                 the stock prompt opens WeaponsModalHandler in researchMode
  *                                 (or reports isResearchLast with investMode "" when the vehicle

@@ -1,7 +1,7 @@
 /**
  * Shared static-asset server, JSON helpers, and explicit account resolution for the local web
  * pages (`/store`, `/trade.gaijin.net` and the shared `/_wto/ui/` files). The game opens them in
- * its built-in browser (Chromium 100; implementation notes).
+ * its built-in browser (Chromium 100).
  */
 import { readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';

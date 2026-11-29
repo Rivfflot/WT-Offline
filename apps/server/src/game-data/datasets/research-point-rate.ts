@@ -1,6 +1,6 @@
 /**
  * Dataset: how many free research points one golden eagle converts into a vehicle's research
- * points (implementation notes, cln_convert_exp).
+ * points (cln_convert_exp).
  *
  * char.vromfs.bin config/warpoints.blk playerExpToCountryFor1Gold:i (2.61.0.37: 45). The
  * client reads it in wp_get_exp_convert_exp_for_gold_rate (aces.exe 0x1052af0 -> 0x916eb0),

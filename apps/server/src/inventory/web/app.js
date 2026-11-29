@@ -1,5 +1,4 @@
-// Local marketplace page (implementation notes; layout after the official Gaijin Market,
-// implementation notes), shown in the game's built-in browser.
+// Local marketplace page (layout after the official Gaijin Market), shown in the game's built-in browser.
 // The game opens it as <marketplaceURL>?a=<app id>[&viewitem&n=<market_hash_name>] (inventoryClient.nut);
 // with `n` the page opens that item's card directly.
 'use strict';

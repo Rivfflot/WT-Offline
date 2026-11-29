@@ -11,7 +11,7 @@
  *   per-difficulty "mission" sub-block) are also kept as written, with their BLK types, for
  *   the mission settings the local server sends when a battle starts.
  *
- * 2.61.0.37: 1315 missions, each name matching exactly one mission file (docs/implementation notes).
+ * 2.61.0.37: 1315 missions, each name matching exactly one mission file.
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { Dataset, DatasetSource } from './dataset.ts';

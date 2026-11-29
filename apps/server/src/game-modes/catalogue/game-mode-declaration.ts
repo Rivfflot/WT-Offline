@@ -1,6 +1,5 @@
 /**
- * What the offline game-mode catalogue declares about one mode (docs/implementation notes,
- * 3.3). Everything else in a mode definition is derived from the game's own files.
+ * What the offline game-mode catalogue declares about one mode (3.3). Everything else in a mode definition is derived from the game's own files.
  */
 
 /** Vehicle classes, named as the stock UI names unit types in event craft rules (scripts/unit/baseUnitTypes.nut). */
@@ -29,7 +28,7 @@ export interface MissionSelection {
 export interface GameModeDeclaration {
   /** Fixed forever: the client remembers modes by it. */
   readonly gameModeId: number;
-  /** The stock name where the game has one (docs/implementation notes). */
+  /** The stock name where the game has one. */
   readonly name: string;
   /**
    * Sub-mode tag prefix recognized by `scripts/matching/matchinggamemodes.nut:28-42`

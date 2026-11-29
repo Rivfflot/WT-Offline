@@ -1,4 +1,4 @@
-/** Char action names mapped to their protocol handlers (full list of names: implementation notes). */
+/** Maps each supported char action to its protocol handler. */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';
 import type { CloudSettingsStore } from '../../cloud-settings/cloud-settings-store.ts';

@@ -1,5 +1,5 @@
 /**
- * Dataset: the battle reward factors the game files carry (implementation notes "3d").
+ * Dataset: the battle reward factors the game files carry.
  *
  * char.vromfs.bin config/wpcost.blk, per vehicle:
  *   unitClass, expMul, rewardMul<Arcade|Historical|Simulation>, battleTimeAward<...>, timedAward<...>

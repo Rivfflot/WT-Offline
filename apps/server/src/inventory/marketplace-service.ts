@@ -1,6 +1,5 @@
 /**
- * Local GJN Marketplace web service (`/trade.gaijin.net` and `trade.gaijin.net` host;
- * implementation notes). Lets players browse and buy all 466 stock marketplace coupons
+ * Local GJN Marketplace web service (`/trade.gaijin.net` and `trade.gaijin.net` host). Lets players browse and buy all 466 stock marketplace coupons
  * (vehicles, skins, decals, attachables, pilot/unlocks) with GJN, depositing coupons into
  * `extInventory` and pushing `mrpc.generic_notify` (`inventory.changed`) to active game clients.
  */

@@ -3,7 +3,6 @@
  *   common.css, common.js           layout and helpers both pages load
  *   official-images.json            official image paths (static-ggc.gaijin.net) per vehicle /
  *                                   decor / item key, from the official market snapshot
- *
  *   labels.json                     the game's country and vehicle type names (ui-labels dataset)
  *   vehicle/<vehicle>.svg           the game's silhouette icon of a vehicle (web-icons dataset)
  *   flag/<country>.svg              the game's country flag (web-icons dataset)

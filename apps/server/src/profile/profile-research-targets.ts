@@ -1,6 +1,6 @@
 /**
  * Current research target, just-finished research vehicle, and banked excess RP per country
- * and vehicle type (implementation notes; `aces.exe` `0x930150`):
+ * and vehicle type (`aces.exe` `0x930150`):
  *
  *   researchUnits{
  *     country_usa{

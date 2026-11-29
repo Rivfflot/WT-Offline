@@ -1,4 +1,4 @@
-/** The offline version's game modes (docs/implementation notes; implementation notes J). */
+/** Offline game-mode declarations used by the matching service. */
 import type { GameModeDeclaration } from './game-mode-declaration.ts';
 import { PVE_BATTLES } from './pve-battles.ts';
 import { RANDOM_BATTLES } from './random-battles.ts';

@@ -1,6 +1,5 @@
 /**
- * Matching-server RPC handlers for hangar battle-rating display and battle queueing
- *:
+ * Matching-server RPC handlers for hangar battle-rating display and battle queueing:
  * - `wtmm_static.calc_ranks` (scripts/battlerating.nut:179)
  * - `match.enqueue` (scripts/matching/servicenotifications/match.nut:75)
  * - `match.leave_queue` (scripts/queue/queuestate.nut:28)

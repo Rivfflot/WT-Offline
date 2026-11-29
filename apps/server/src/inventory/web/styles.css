@@ -1,5 +1,4 @@
-/* Local marketplace page, laid out like the official Gaijin Market (implementation notes
-   section 4; Chromium 100: no :has(), container queries or CSS nesting). Fonts fall back to system fonts. */
+/* The in-game marketplace runs in Chromium 100. Use compatible CSS and system font fallbacks. */
 :root {
   --bg: #1c1f23; --surface: #272a2e; --lift: #2e3238; --cyan: #31e3ee; --red: #bf2d36; --green: #2a826d;
   --text: #cbd7dc; --muted: #ffffff80; --hair: #ffffff0d; --disabled: #ffffff24;

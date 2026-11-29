@@ -1,5 +1,5 @@
 /**
- * Read BLK documents out of one of the player's game data packs (implementation notes: the
+ * Read BLK documents out of one of the player's game data packs (the
  * game's own files are the source of every static fact; nothing is shipped with us).
  */
 import { createHash } from 'node:crypto';

@@ -1,6 +1,5 @@
 /**
- * Char actions of the online initialisation after sign-in, up to the profile
- *.
+ * Char actions of the online initialisation after sign-in, up to the profile.
  */
 import { emptyBlock, setParam } from '@wto/blk';
 import type { AccountStore } from '../../accounts/account-store.ts';
@@ -14,8 +13,7 @@ import { withAccount } from './account-context.ts';
  * cln_get_initial_meta: server-side metadata the client reads in GameSaveData's initial-meta
  * handling (aces.exe 0xeb5f60). binaryDataMetainfo lists server-side binary files the client
  * must fetch and compare by hash; the local server has none, so the list is empty and no
- * downloads follow. generalBlkMeta carries the cloud-settings schema and saved versions/hashes
- *.
+ * downloads follow. generalBlkMeta carries the cloud-settings schema and saved versions/hashes.
  */
 export function initialMeta(accounts?: AccountStore, cloudSettings?: CloudSettingsStore): CharActionHandler {
   return (context) => {

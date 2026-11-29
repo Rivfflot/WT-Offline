@@ -1,6 +1,5 @@
 /**
- * Char actions for external inventory, item recycling, and classic trophies
- *:
+ * Char actions for external inventory, item recycling, and classic trophies:
  * - cln_consume_inventory_item             itemId:i quantity:i -> full profile
  * - cln_multi_consume_inventory_item_json  text BLK items{ item{ itemId:i quantity:i } } -> JSON {"revertedItems":[]}
  * - cln_inventory_purchase_item            key:t itemDefId:i wpCost:i goldCost:i [amount:i] -> full profile

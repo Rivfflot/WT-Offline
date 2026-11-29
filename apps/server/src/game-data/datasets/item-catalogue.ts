@@ -106,7 +106,7 @@ export interface ItemDefinition {
   readonly booster?: BoosterDefinition;
   readonly wager?: WagerDefinition;
   readonly discount?: DiscountDefinition;
-  /** External inventory craft-part itemdef id granted on recycling (299000..299004; implementation notes). */
+  /** External inventory craft-part itemdef id granted on recycling (299000..299004). */
   readonly recycleItemResult?: number;
 }
 

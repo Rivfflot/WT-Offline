@@ -1,8 +1,6 @@
 /**
- * All tuning values of the offline version, read once at start-up (implementation notes; user
- * quote 119): values the offline version decides itself (prices, rewards, drop weights,
- * limits, preset content). Values the game data already has are read from the game files
- * instead, and protocol constants stay in the code next to their source.
+ * Reads offline prices, rewards, drop weights, limits, and preset content at server startup.
+ * Values defined by the game come from its data files. Protocol constants live with their handlers.
  */
 import { readBattleEconomyTuning, type BattleEconomyTuning } from '../battle/battle-economy-tuning.ts';
 import { readBattleTuning, type BattleTuning } from '../battle/battle-tuning.ts';

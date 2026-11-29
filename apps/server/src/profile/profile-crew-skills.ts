@@ -1,6 +1,5 @@
 /**
- * Crew skills, skill points, specializations, and Expert-to-Ace RP inside a crew block
- *:
+ * Crew skills, skill points, specializations, and Expert-to-Ace RP inside a crew block:
  *
  *   crews{
  *     c0{

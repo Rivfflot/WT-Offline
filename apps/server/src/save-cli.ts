@@ -1,6 +1,5 @@
 /**
- * Development entry point for editing a save (the save editor of docs/implementation notes
- * section A; the launcher will call the same profile functions).
+ * Command-line editor for local server saves.
  *
  *   node apps/server/src/save-cli.ts --game <game folder> --data <data folder>
  *        --player <login or user id> [--silver <n>] [--gold <n>] [--gjn <n>] [--free-rp <n>]

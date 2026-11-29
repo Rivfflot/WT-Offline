@@ -3,7 +3,7 @@
  *
  * The client names the action in the request header "action" (request headers assembled at
  * aces.exe 0x336c590). Requests carry no "userid" header; the player is identified by
- * "uidhint", the user id from the sign-in answer (implementation notes; added by
+ * "uidhint", the user id from the sign-in answer (added by
  * EconomicSerializeJob::doJob, 0x2968a5). The local server trusts uidhint as it is: there
  * is nothing to protect on a single-player machine.
  *

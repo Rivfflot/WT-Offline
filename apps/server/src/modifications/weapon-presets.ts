@@ -1,6 +1,6 @@
 /**
  * Saving, renaming and deleting custom secondary weapon presets (`cln_save_weapon_presets`,
- * scripts/unit/unitWeaponryCustomPresets.nut `savePresetInProfile`; implementation notes).
+ * scripts/unit/unitWeaponryCustomPresets.nut `savePresetInProfile`).
  *
  * Sent via `charSendBlk` (job type 13 -> full profile update). Request payload:
  *   <vehicle>{ <presetId>{ name:t="..." Weapon{ preset:t="..." slot:i=... } ... } }

@@ -3,7 +3,6 @@
 // Why the client: the flight menu tests is_mplayer_host before GM_DOMINATION, and the native
 // leave_mp_session (0x17909a0) returns at once on a host.
 // Without it: Esc -> Return to hangar shows the host warning and cannot leave the battle.
-// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/quit-local-host-to-debriefing",
   "title": "Quit a LocalMP battle from the flight menu to the debriefing",

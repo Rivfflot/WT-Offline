@@ -1,5 +1,5 @@
 /**
- * Dataset: the battle awards ("streaks") of char.vromfs.bin config/unlocks.blk (implementation notes "3e").
+ * Dataset: the battle awards ("streaks") of char.vromfs.bin config/unlocks.blk.
  *
  *   unlockable{ id:t type:t="streak" hidden:b isAfterFlight:b isMultiStage:b
  *     amount_warpoints:i|ip3 amount_exp:i|ip3            reward of a single-stage award

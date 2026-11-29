@@ -90,7 +90,7 @@ export function asRequest(message: MatchingMessage): MatchingRequest | undefined
  * message's "data" to the request's completion wrapper (0x44f1c00, set by the request sender
  * 0x44e9bc0), which logs "got response on …" and hands that object's own "data" to the
  * caller; for script requests (matching_call, 0x46e1e70) that is the table the UI script
- * receives, with "error" added (0x46e5ee0). local verification: a result placed directly in "data"
+ * receives, with "error" added (0x46e5ee0). A result placed directly in "data"
  * reached the script as an empty table.
  */
 export function answerTo(request: MatchingRequest, result: Record<string, unknown>): MatchingMessage {

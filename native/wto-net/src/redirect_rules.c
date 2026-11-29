@@ -1,4 +1,4 @@
-/* Where a connection may go (redirect_rules.h, implementation notes). */
+/* Where a connection may go (redirect_rules.h). */
 #include "redirect_rules.h"
 
 #include <string.h>

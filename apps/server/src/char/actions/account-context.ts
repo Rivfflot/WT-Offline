@@ -1,4 +1,4 @@
-/** Resolving the player a char request is for (the uidhint header, implementation notes). */
+/** Resolving the player a char request is for (the uidhint header). */
 import type { Account, AccountStore } from '../../accounts/account-store.ts';
 import type { CharAnswer } from '../char-answers.ts';
 import type { CharActionContext } from '../char-action.ts';

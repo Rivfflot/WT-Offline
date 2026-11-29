@@ -1,6 +1,6 @@
 /**
  * Squadron vehicle (`researchType:t="clanVehicle"`) research and Golden-Eagle early purchase
- * rules (implementation notes; aces.exe 0xec0b70..0xec0c6f; scripts/unit/unitActions.nut).
+ * rules (aces.exe 0xec0b70..0xec0c6f; scripts/unit/unitActions.nut).
  */
 import type { BlkBlock } from '@wto/blk';
 import { canAfford, pay, type Price } from '../profile/profile-currency.ts';

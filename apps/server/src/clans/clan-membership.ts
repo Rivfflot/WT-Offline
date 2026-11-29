@@ -1,6 +1,5 @@
 /**
- * Squadron membership, candidate moderation, role changes, blacklist, and event-log helpers
- *.
+ * Squadron membership, candidate moderation, role changes, blacklist, and event-log helpers.
  */
 import type { ClanTuning } from './clan-tuning.ts';
 import type { Account } from '../accounts/account-store.ts';

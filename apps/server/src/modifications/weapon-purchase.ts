@@ -1,6 +1,6 @@
 /**
  * Buying weapon presets (cln_buy_weapon: aircraft:t weapon:t count:i cost:i costGold:i, scripts
- * weaponry/weaponsPurchase.nut sendPurchaseWeaponRequest; implementation notes).
+ * weaponry/weaponsPurchase.nut sendPurchaseWeaponRequest).
  *
  * Paid presets (bombs, rockets) are bought by the piece: the price is the wpcost.blk value times
  * the amount, and the player holds at most maxCount pieces (wp_get_weapon_max_count; the client

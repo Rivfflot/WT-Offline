@@ -1,7 +1,6 @@
 /**
- * The preset squadron directory written on first creation of `<data>/clans.json`
- * (implementation notes section I; implementation notes), and the activity periods a member
- * starts with. Both are tuning (tuning/clans.jsonc).
+ * Seeds the squadron directory and new members' activity periods from tuning/clans.jsonc.
+ * The directory is written when the server first creates `<data>/clans.json`.
  */
 import type { ClanTuning, PresetClan, PresetMember } from './clan-tuning.ts';
 import type { ClanActivityPeriodEntry, ClanMemberRecord, ClanRecord } from './clan-types.ts';

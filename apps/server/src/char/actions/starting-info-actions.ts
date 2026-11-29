@@ -1,5 +1,5 @@
 /**
- * The new player's first choice (implementation notes, step 6).
+ * The new player's first choice (step 6).
  *
  * The stock "first choice" window (gui.vromfs.bin scripts/firstChoice/unitTypeChoiceHandler.nut,
  * clnSetStartingInfo) sends cln_set_starting_info with:

@@ -7,7 +7,7 @@ import { ESSENTIAL_FEATURES } from './essential-features.ts';
 import { loadGuiPatches } from './gui-patch-definition.ts';
 
 export interface PatchFeature {
-  /** The feature tag, e.g. "K-侦察"; the letter before the dash is the inventory section. */
+  /** Feature tag with a prefix identifying its feature group. */
   readonly tag: string;
   /** A copy cannot run, or cannot stay apart from the online game, without it. */
   readonly essential: boolean;

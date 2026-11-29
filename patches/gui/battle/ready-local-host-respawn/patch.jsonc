@@ -2,7 +2,6 @@
 // Why the client: misloadingstate.nut waits for on_update_es_from_host, which only the battle server's sync
 // packet raises; a LocalMP host sends no such packet to itself.
 // Without it: the battle stays on "Waiting for the server..." and the crew list never appears.
-// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/ready-local-host-respawn",
   "title": "Open the respawn screen on a LocalMP host",

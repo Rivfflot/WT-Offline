@@ -1,8 +1,7 @@
 /**
  * Rebuild a data pack with some of its BLK documents edited and, optionally, new files added.
  * Every other file of the pack is kept byte for byte. Edited documents are stored self-contained (they no longer depend on
- * the pack's shared name map), which the game accepts in every loading mode
- *.
+ * the pack's shared name map), which the game accepts in every loading mode.
  */
 import { decodeBlk, encodeBlk, parseSharedNameMap, type BlkBlock } from '@wto/blk';
 import { getFile, NAME_MAP_PATH, putFile, readArchive, writeArchive, type Archive } from '@wto/vromfs';

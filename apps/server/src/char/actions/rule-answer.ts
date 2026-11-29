@@ -1,6 +1,6 @@
 /**
  * Actions that run one rule on the player's profile and answer the whole updated profile
- * (job types the client applies as profile updates, implementation notes). A refused
+ * (job types the client applies as profile updates). A refused
  * rule changes nothing and answers "!ERROR:<refusal>".
  */
 import type { BlkBlock } from '@wto/blk';

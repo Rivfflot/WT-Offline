@@ -1,10 +1,9 @@
 /**
  * Rebuild gui.vromfs.bin by applying the script patch definitions in the GUI patch folder
- * (implementation notes, format in gui-patch-definition.ts).
+ * (format in gui-patch-definition.ts).
  *
  * Every edit must find its stock text exactly once in the current script. A patch with an edit
- * that does not is left out whole, never half applied, and listed with the features it covers
- *, the same way an unavailable exe patch is; the other patches are applied.
+ * that does not is left out whole, never half applied, and listed with the features it covers, the same way an unavailable exe patch is; the other patches are applied.
  */
 import type { PatchFailure } from '@wto/exepatch';
 import { getFile, putFile, readArchive, writeArchive, type Archive } from '@wto/vromfs';

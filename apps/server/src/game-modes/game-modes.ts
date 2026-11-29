@@ -3,7 +3,7 @@
  * from the game's own files at start-up. A mode none of whose missions are in the player's
  * game files is left out (and reported), since it could not be played.
  *
- * The same object will serve the battle flow later (docs/implementation notes): which missions
+ * The same object will serve the battle flow later: which missions
  * and team rules a chosen mode has.
  */
 import type { MissionHeader, MultiplayerMissions } from '../game-data/datasets/multiplayer-missions.ts';

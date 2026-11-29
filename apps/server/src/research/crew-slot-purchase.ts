@@ -1,5 +1,5 @@
 /**
- * Buying a crew slot (cln_buy_slot, implementation notes).
+ * Buying a crew slot (cln_buy_slot).
  *
  * The price of a country's next slot is config/rank.blk crew_slots slot<N>, N being the
  * number of crews the country has, as the client shows it (get_crew_slot_cost, aces.exe

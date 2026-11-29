@@ -9,7 +9,7 @@
 
   // Vehicle coupons use vehicles with a marketplaceItemdefId in shop.blk.
   "vehicleCoupons": {
-    // Per-vehicle GJN prices use implementation notes.
+    // Per-vehicle GJN prices are stored in cents and based on public market listings.
     // Use the lowest sell listing or the highest buy order when no sell listing exists. Keep the 2026-11-02 reference price for unmatched vehicles.
     "byVehicle": {
       "a6m6c": 27.96,

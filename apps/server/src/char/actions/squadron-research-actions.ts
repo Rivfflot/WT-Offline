@@ -1,7 +1,6 @@
 /**
  * Char action handlers for squadron (clan) vehicle research and Golden-Eagle buyout
- * (`cln_set_research_clan_unit`, `cln_flush_clan_exp_to_unit`, `cln_buy_not_researched_clans_unit`;
- * implementation notes).
+ * (`cln_set_research_clan_unit`, `cln_flush_clan_exp_to_unit`, `cln_buy_not_researched_clans_unit`).
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';

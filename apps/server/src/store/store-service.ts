@@ -1,5 +1,5 @@
 /**
- * Store service (implementation notes; implementation notes): routes the game's
+ * Store service: routes the game's
  * yuplay2 store requests (yuplay-store-api.ts) and the local store page (/store: its files
  * from web/, its JSON requests in store-web-api.ts).
  */

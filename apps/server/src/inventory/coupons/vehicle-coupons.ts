@@ -1,6 +1,6 @@
 /**
  * Marketplace vehicle coupon definitions (`shop.blk` `marketplaceItemdefId`, 233 vehicles in
- * 2.61.0.37; implementation notes).
+ * 2.61.0.37).
  */
 import type { LocalizedText } from '../../game-data/datasets/unit-names.ts';
 import type { CatalogueVehicle } from '../../game-data/datasets/vehicle-catalogue.ts';

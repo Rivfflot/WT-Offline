@@ -1,13 +1,12 @@
 /**
- * The player's money in the profile (implementation notes; read by aces.exe 2.61.0.37
+ * The player's money in the profile (read by aces.exe 2.61.0.37
  * 0x919060):
  *
  *   warpointsPos:i64   silver lions earned in total
  *   warpointsNeg:i64   silver lions spent in total
  *   goldBalance:i      golden eagles (read and written as a 32-bit integer, 0x91b570 / 0x91b5cb)
  *   gjnBalanceCents:i64  GJN balance in hundredths (GJN prices have two decimals, like the USD
- *                        price they equal); offline store and market only (implementation notes section
- *                        5.1), the client ignores it
+ *                        price they equal); offline store and market only, the client ignores it
  *
  * The silver lion balance is warpointsPos - warpointsNeg; setting it keeps the amount spent
  * and adjusts the amount earned.

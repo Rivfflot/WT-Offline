@@ -1,6 +1,6 @@
 /**
  * Squadron (clan) membership and squadron vehicle research fields in `profile.blk`
- * (implementation notes; aces.exe 0x91fa31..0x91fd00 and 0x906790..0x906ac5).
+ * (aces.exe 0x91fa31..0x91fd00 and 0x906790..0x906ac5).
  */
 import { ensureBlock, findBlock, setParam, type BlkBlock } from '@wto/blk';
 import { int64Field, intField, removeParam, stringField } from './blk-fields.ts';

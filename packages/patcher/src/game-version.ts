@@ -1,6 +1,6 @@
 /**
  * The game version of a stock folder, and the versions the patches were verified on
- * (implementation notes: a version that differs is only pointed out, never refused).
+ * (a version that differs is only pointed out, never refused).
  *
  * The version is the file version of win64/aces.exe: the VS_FIXEDFILEINFO block in its version
  * resource, which Windows shows as "File version" (2.61.0.37 for the target build).

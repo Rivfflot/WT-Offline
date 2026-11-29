@@ -5,7 +5,7 @@ import { missingFeatures } from '../copies/missing-features.ts';
 
 /**
  * The bottom bar outside the wizard: install before the first installation, launch after it.
- * Launching (local verification) is not built yet, so the button stays disabled and the detail says so.
+ * The launch action is disabled until the launcher can start a copy.
  */
 export function homeBar(record: InstallRecord | null, t: TFunction, onInstall: () => void): BarModel {
   if (!record) {

@@ -1,5 +1,5 @@
 /**
- * Dataset: how a battle's Research Points reach the researched vehicle (implementation notes "3e").
+ * Dataset: how a battle's Research Points reach the researched vehicle.
  *
  * char.vromfs.bin config/rank.blk:
  *   expBonusPercentForChildForMode<N>   bonus when the vehicle played precedes the researched one;

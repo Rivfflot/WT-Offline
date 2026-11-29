@@ -1,5 +1,5 @@
 /**
- * Entitlements and Premium Account in the profile (implementation notes; read by aces.exe
+ * Entitlements and Premium Account in the profile (read by aces.exe
  * 2.61.0.37 0x91daf0..0x91e474, has_entitlement 0x179ec70, entitlement_expires_in 0x179ed60):
  *
  *   entitlementsInfo{

@@ -1,6 +1,5 @@
 /**
- * The price table the char server sends for cln_get_price_ex (implementation notes,
- * implementation notes).
+ * The price table the char server sends for cln_get_price_ex.
  *
  * The client keeps the answer whole as its price table (aces.exe 2.61.0.37 0xeb7a88, job type
  * 0x21; stored in the save-data object at +0x3f5c0, which warpoints::init makes the price
@@ -27,7 +26,7 @@
  *     skills{ <pack>{ costGold:i } }                     skill point packs (0x916380)
  *     unlocks{ <unlock>{ cost:i costGold:i } }           unlocks for sale (0x9170c0)
  *     items{ <item>{ cost:i costGold:i } }               classic items for sale, price per piece
- *                                                        (wp_get_item_cost, 0x10531e0; implementation notes)
+ *                                                        (wp_get_item_cost, 0x10531e0)
  *     trophy{ <id>{ cost:i costGold:i } }                classic trophy prices
  *   }
  *   trophy{ <id>{ ... } }                                classic trophy definitions & drop weights

@@ -1,6 +1,6 @@
 /**
  * Classic trophies (`cln_get_price_ex` top-level `trophy{}` + `Common/trophy/<id>` prices)
- * and `cln_buy_trophy` rules (implementation notes; scripts/items/itemsClasses/itemTrophy.nut):
+ * and `cln_buy_trophy` rules (scripts/items/itemsClasses/itemTrophy.nut):
  * 1. Silver-Lion supply chests with native drop-chance display (`showChances:b=yes`, calculated
  *    by `calcTrophiesDropChance` at 0x1554dc0), using deterministic rank-and-country selection;
  * 2. Golden-Eagle direct-purchase prize-pool vehicles (`numTotal:i=1`, single `i{ unit:t }` prize,

@@ -1,6 +1,5 @@
 /**
- * Choosing what to research and putting research points into a vehicle (implementation notes
- * sections 1.2, 4.3 and 5).
+ * Choosing what to research and putting research points into a vehicle.
  *
  * - Choosing a research target (cln_set_researchable) makes a researchable vehicle the
  *   target of its country and type and closes the "research finished" prompt.

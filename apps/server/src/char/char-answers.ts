@@ -1,5 +1,5 @@
 /**
- * The char service's answer shapes (implementation notes; aces.exe 2.61.0.37,
+ * The char service's answer shapes (aces.exe 2.61.0.37,
  * CharServerClient::handleReqResult at 0x336d590):
  * - data: HTTP 200, a compression marker ('i') and a binary BLK (`loadBlkFromAnswer`, 0x336fd60);
  * - raw-blk: HTTP 200, a bare binary BLK with no compression marker, for `online_storage`

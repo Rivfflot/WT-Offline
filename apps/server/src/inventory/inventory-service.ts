@@ -1,5 +1,5 @@
 /**
- * External inventory HTTP service (`inventory-proxy-0{1,2}.gaijin.net/char`; implementation notes).
+ * External inventory HTTP service (`inventory-proxy-0{1,2}.gaijin.net/char`).
  *
  * Unlike CharService (which prepends the `0x69` uncompressed marker to binary BLK answers),
  * `charsq` (`0x459cac0 -> 0x459e020`) parses the raw HTTP body directly as UTF-8 JSON unless

@@ -1,6 +1,6 @@
 /**
  * A game mode in the form the stock UI reads from the matching server
- * (match.fetch_game_modes_info, docs/implementation notes):
+ * (match.fetch_game_modes_info):
  *
  * - difficulty: the matching name (scripts/difficulty.nut matchingName: arcade, realistic,
  *   simulation); mission_decl.difficulty: the mission name of the same difficulty
@@ -13,11 +13,11 @@
  * - mission_decl.missions_list: mission name -> {} (a value may carry "enableIf" rank
  *   limits, scripts/missions/mapPreferencesParams.nut; none are set).
  * - tag: required, the script reads it unguarded (scripts/matching/matchingGameModes.nut,
- *   onGameModesUpdated; local verification stopped there without it). Tag prefixes mark sub-modes
+ *   onGameModesUpdated). Tag prefixes mark sub-modes
  *   (night battles, small teams, bullet hell, nuclear escalation, naval EC;
  *   SUB_GAME_MODE_TAG_PREFIXES in matchingGameModes.nut:28-42).
  * - rankCalcMode: required, read unguarded when the slotbar computes the lineup's battle
- *   rating (scripts/slotbar/slotbarPresets/calcRanks.nut calculateBR; local verification).
+ *   rating (scripts/slotbar/slotbarPresets/calcRanks.nut calculateBR).
  *   "average" or "maximum" (lang: multiplayer/battleRatingCalcHint/*); random battles
  *   take the highest battle rating of the lineup.
  *

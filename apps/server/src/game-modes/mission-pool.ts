@@ -1,4 +1,4 @@
-/** Choose a mode's missions from the game's multiplayer missions (docs/implementation notes). */
+/** Choose a mode's missions from the game's multiplayer missions. */
 import type { MissionHeader, MultiplayerMissions } from '../game-data/datasets/multiplayer-missions.ts';
 import type { MissionSelection, UnitClass } from './catalogue/game-mode-declaration.ts';
 

@@ -1,6 +1,5 @@
 /**
- * Dataset: stock game references to external inventory itemdef IDs outside shop.blk vehicles
- *:
+ * Dataset: stock game references to external inventory itemdef IDs outside shop.blk vehicles:
  * - Decorator marketplace coupons in char.vromfs.bin config/{skins,decals,attachable}.blk;
  * - Unlock/pilot-icon marketplace coupons in char.vromfs.bin config/unlocks.blk;
  * - Workshop referenced itemdef IDs in aces.vromfs.bin config/workshop.blk.

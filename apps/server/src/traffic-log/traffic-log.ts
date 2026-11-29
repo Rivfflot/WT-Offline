@@ -1,12 +1,7 @@
 /**
- * Record of everything the game sent to the local server, so that what the client actually
- * asks for can be read off instead of guessed (implementation notes, milestone 1 steps 3 and 4).
- *
- *   <data>/logs/<start time>/requests.jsonl   one JSON line per HTTP exchange or raw connection
- *   <data>/logs/<start time>/bodies/          request and response bodies, plus readable text
- *                                             (decoded BLK) next to them
- *
- * Each exchange also prints one line to the console.
+ * Records local server traffic under `<data>/logs/<start time>/`.
+ * `requests.jsonl` stores one record per HTTP exchange or raw connection. `bodies/` holds the
+ * payloads and readable versions of decoded BLK bodies. Each exchange also produces a console line.
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import type { IncomingHttpHeaders } from 'node:http';

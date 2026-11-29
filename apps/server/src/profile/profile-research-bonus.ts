@@ -1,6 +1,5 @@
 /**
- * Vehicle Research Bonus battles used today, per country and vehicle type (research/
- * research-efficiency.ts). Kept in a block of the local server's own; the client's profile
+ * Vehicle Research Bonus battles used today, per country and vehicle type (research/research-efficiency.ts). Kept in a block of the local server's own; the client's profile
  * parser ignores it:
  *
  *   wtoResearchBonus{ day:i=<days since 1970-01-01 UTC> country_usa{ Tank:i=2 } }

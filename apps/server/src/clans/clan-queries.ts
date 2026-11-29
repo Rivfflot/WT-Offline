@@ -1,6 +1,5 @@
 /**
- * Read-only search and leaderboard queries over the local squadron directory
- *.
+ * Read-only search and leaderboard queries over the local squadron directory.
  */
 import type { ClanTuning } from './clan-tuning.ts';
 import { stripClanDecorators } from './clan-lifecycle.ts';

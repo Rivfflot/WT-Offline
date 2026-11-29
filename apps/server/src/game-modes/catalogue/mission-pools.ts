@@ -4,7 +4,7 @@
  * missions that say the class is allowed.
  *
  * Exclude missions whose names contain "newbie" from the standard offline mission pools.
- * See docs/implementation notes.
+ *
  */
 import type { MissionSelection } from './game-mode-declaration.ts';
 

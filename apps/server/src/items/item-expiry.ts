@@ -1,6 +1,5 @@
 /**
- * Removing classic items whose time is up (items/<uid>/expiredTimeH, implementation notes section
- * 4.2), together with their place in the active lists. Run whenever a profile is handed out
+ * Removing classic items whose time is up (items/<uid>/expiredTimeH), together with their place in the active lists. Run whenever a profile is handed out
  * or changed, so the client never gets an expired item.
  */
 import type { BlkBlock } from '@wto/blk';

@@ -1,7 +1,6 @@
 /**
  * Pure domain rules for external inventory coupon consumption, item recycling, generator
- * exchanges (chest opening and workshop/recycle crafting), and GJN marketplace coupon purchases
- *. Wire JSON formatting lives in `inventory-wire.ts`.
+ * exchanges (chest opening and workshop/recycle crafting), and GJN marketplace coupon purchases. Wire JSON formatting lives in `inventory-wire.ts`.
  */
 import type { BlkBlock, BlkParam } from '@wto/blk';
 import type { ItemCatalogue } from '../items/item-catalogue.ts';

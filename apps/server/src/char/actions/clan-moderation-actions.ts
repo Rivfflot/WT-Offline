@@ -1,6 +1,6 @@
 /**
  * Char action handlers for squadron officer moderation, blacklist, and best-rewards metadata
- * (`ano_clan_*`, `cln_set_clan_best_rewards`; implementation notes; aces.exe 0x29d150, 0x29d540).
+ * (`ano_clan_*`, `cln_set_clan_best_rewards`; aces.exe 0x29d150, 0x29d540).
  */
 import type { AccountStore } from '../../accounts/account-store.ts';
 import type { ClanStore } from '../../clans/clan-store.ts';

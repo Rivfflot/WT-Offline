@@ -5,7 +5,7 @@
  * cln_set_researchable (shop_set_researchable_unit, aces.exe 2.61.0.37 0x17a3e80):
  *   unit:t   the vehicle to research
  *   type:i   its vehicle type number
- * or, for a modification (shop_set_researchable_unit_module, 0x17a3e00; implementation notes):
+ * or, for a modification (shop_set_researchable_unit_module, 0x17a3e00):
  *   unit:t   the owned vehicle
  *   mod:t    the modification to research
  * cln_reset_researchable (shop_reset_researchable_unit, 0x17a3f00): the player closed the

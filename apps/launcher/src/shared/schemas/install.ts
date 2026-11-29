@@ -53,7 +53,7 @@ export type UnavailablePatch = z.output<typeof UnavailablePatchSchema>;
 
 /** A feature inventory row the patches cover, with the patches behind it. */
 export const PatchFeatureSchema = z.object({
-  /** The feature tag, e.g. "K-侦察"; the letter before the dash is the inventory section. */
+  /** Feature tag with a prefix identifying its feature group. */
   tag: z.string(),
   /** A copy cannot run, or cannot stay apart from the online game, without it. */
   essential: z.boolean(),

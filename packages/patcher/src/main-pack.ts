@@ -23,8 +23,7 @@ const NETWORK_BLOCK = 'network';
 
 /**
  * GUIDs added to config/gui.blk bundles/guid so scripts/onlineShop/entitlementsInfo.nut
- * requests GJN prices for GJN-priced Premium Account tiers alongside the stock eagles* packs
- *.
+ * requests GJN prices for GJN-priced Premium Account tiers alongside the stock eagles* packs.
  */
 export const EXTRA_STORE_BUNDLE_GUIDS: ReadonlyArray<readonly [entitlement: string, guid: string]> = [
   ['wto_prem_20d', 'A1E00020-5754-4F46-8F00-000000000020'],

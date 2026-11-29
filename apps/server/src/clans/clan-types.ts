@@ -1,6 +1,5 @@
 /**
- * Types, binary enum constants, and shared squadron domain constants
- *.
+ * Types, binary enum constants, and shared squadron domain constants.
  */
 import type { ClanTuning } from './clan-tuning.ts';
 import type { BlkBlock } from '@wto/blk';

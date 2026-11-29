@@ -1,12 +1,12 @@
 /**
  * The game-mode requests of the matching server (gui.vromfs.bin
- * scripts/matching/matchingGameModes.nut, docs/implementation notes):
+ * scripts/matching/matchingGameModes.nut):
  *
  * - wtmm_static.fetch_game_modes_digest {timeout}: answered with "modes", the list of
  *   game-mode ids. After login the script asks for it, then fetches the modes it names.
  * - match.fetch_game_modes_info {byId: [ids], asString: true, timeout}: the script asks for
  *   at most 5 ids at a time and reads "modes_str", a JSON array of mode definitions
- *   (game-modes/mode-definition.ts). local verification logged exactly these parameters.
+ *   (game-modes/mode-definition.ts).
  *
  * Five failed digest fetches sign the player out, so both answers must always be well formed.
  */

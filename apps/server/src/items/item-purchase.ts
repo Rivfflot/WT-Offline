@@ -1,5 +1,5 @@
 /**
- * Buying classic items (cln_buy_item, implementation notes; scripts items/itemsBase.nut
+ * Buying classic items (cln_buy_item; scripts items/itemsBase.nut
  * _requestBuy): name:t count:i cost:i costGold:i.
  *
  * The client prices a purchase as the price-table price of one piece times the pieces it buys

@@ -1,6 +1,6 @@
 /**
  * Dataset: the game's own SVG icons that the local web pages (store and marketplace, shown in
- * the in-game browser; implementation notes) display, taken from the player's
+ * the in-game browser) display, taken from the player's
  * ui/atlases.vromfs.bin at runtime. The dataset uses these entries.
  *   gameuiskin/<vehicle>_ico.svg   the tech-tree silhouette of a vehicle
  *   gameuiskin/<country>.svg       a country flag (country_usa, ...)

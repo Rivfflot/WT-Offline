@@ -3,7 +3,6 @@
 // Why the exe: the build drops the dedicated server's script spawn permission, so with a multiplayer
 // session the function only logs "spawn denied by scripts"; non-host sessions already return at its start.
 // Without it: no AI vehicle ever spawns in a LocalMP battle.
-// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/allow-local-host-bot-spawns",
   "title": "Let BotSystem spawn AI vehicles on a LocalMP host",

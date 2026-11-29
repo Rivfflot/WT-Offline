@@ -1,5 +1,5 @@
 /**
- * The profile showcase (implementation notes; scripts user/profileShowcase.nut and
+ * The profile showcase (scripts user/profileShowcase.nut and
  * user/showcase/*.nut).
  *
  * cln_save_profile_showcase carries showcaseType:t and that type's choices under the names its

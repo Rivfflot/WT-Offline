@@ -1,6 +1,5 @@
 /**
- * A dataset: a set of static facts extracted from the player's game files (implementation notes
- * 3.4). Each dataset declares what it produces and reads its inputs only through the source
+ * A dataset: a set of static facts extracted from the player's game files. Each dataset declares what it produces and reads its inputs only through the source
  * it is given, so the cache knows exactly which files the result depends on.
  *
  * A dataset only records what the game files say; deciding what the facts mean for a game

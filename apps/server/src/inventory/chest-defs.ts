@@ -1,6 +1,5 @@
 /**
- * External Silver-Lion supply chests and their keyless open generators (implementation notes sections
- * 6-8). Which chests exist, their prices and prizes are tuning (tuning/supply-chests.jsonc);
+ * External Silver-Lion supply chests and their keyless open generators. Which chests exist, their prices and prizes are tuning (tuning/supply-chests.jsonc);
  * prize groups resolve deterministically against the game data.
  */
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';

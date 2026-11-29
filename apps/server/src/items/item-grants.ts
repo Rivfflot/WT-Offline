@@ -49,7 +49,7 @@ function newItem(item: ItemDefinition, count: number, now: ServerTime): NewItem 
   };
 }
 
-/** Per-type fields a new item starts with (the client's readers: implementation notes). */
+/** Default fields included when creating each item type. */
 function typeFields(item: ItemDefinition): { params?: BlkParam[]; blocks?: BlkBlock[] } {
   if (item.type === 'wager') return { params: [intParam('numWins', 0), intParam('numBattles', 0), intParam('wager', 0)] };
   if (item.type === 'personalDiscounts' && item.discount) {

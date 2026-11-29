@@ -1,6 +1,6 @@
 /**
  * Dataset: entitlement-to-GUID mappings from aces.vromfs.bin config/gui.blk bundles/guid
- * (gui.vromfs.bin scripts/onlineShop/onlineBundles.nut, implementation notes).
+ * (gui.vromfs.bin scripts/onlineShop/onlineBundles.nut).
  */
 import { findBlock } from '@wto/blk';
 import type { Dataset } from './dataset.ts';

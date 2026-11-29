@@ -31,7 +31,7 @@ export interface ModificationFacts {
   readonly researchPoints: number;
   readonly silverLions: number;
   readonly goldenEagles: number;
-  /** openCostGold: golden eagles to get it without the research (scaled by progress, implementation notes). */
+  /** openCostGold: golden eagles to get it without the research (scaled by progress). */
   readonly openGoldenEagles: number;
   /** reqModification, repeated: modifications that must be bought first. */
   readonly requires: readonly string[];

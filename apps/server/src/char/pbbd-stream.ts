@@ -1,6 +1,6 @@
 /**
  * Protocol-layer wire codecs for `online_storage` (`cln_set_general_blk` and `PBBD` batch
- * streams on `cln_bulk_set_gblk`; implementation notes; aces.exe 0x4662a70..0x466b2ec,
+ * streams on `cln_bulk_set_gblk`; aces.exe 0x4662a70..0x466b2ec,
  * 0x41537d0..0x4154020).
  */
 import { createHash } from 'node:crypto';

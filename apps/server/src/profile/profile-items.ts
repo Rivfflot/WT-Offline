@@ -1,5 +1,5 @@
 /**
- * The player's classic items in the profile (implementation notes; ItemStorage, aces.exe
+ * The player's classic items in the profile (ItemStorage, aces.exe
  * 2.61.0.37 0x8f2de0):
  *
  *   items{

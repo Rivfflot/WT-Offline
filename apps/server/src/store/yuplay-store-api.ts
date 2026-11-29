@@ -1,5 +1,5 @@
 /**
- * The game's own store requests (yuplay2, implementation notes), sent to api.gaijinent.com
+ * The game's own store requests (yuplay2), sent to api.gaijinent.com
  * and routed here by wto_ws.dll:
  *   POST /item_info.php       GJN prices of the bundle GUIDs (scripts/onlineShop/entitlementsInfo.nut)
  *   POST /item_purchase.php   pay=gjn purchase from the in-game payment window

@@ -3,7 +3,6 @@
 // Why the exe: the client keeps the spawn path only for GM_SINGLE_MISSION and GM_DYNAMIC; the versus modes'
 // branch belongs to the dedicated server, which the build drops, and nothing outside the function decides it.
 // Without it: after the "To Battle!" countdown the player falls back to vehicle selection.
-// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/allow-local-host-player-respawn",
   "title": "Let the LocalMP host's player spawn in versus modes",

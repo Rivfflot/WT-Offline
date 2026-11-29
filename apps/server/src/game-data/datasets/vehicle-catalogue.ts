@@ -2,10 +2,9 @@
  * Dataset: every vehicle's research and purchase facts.
  *
  * The client takes a vehicle's economy from char.vromfs.bin config/wpcost.blk (gui.vromfs.bin
- * scripts/unit/unit.nut initOnce; the native status function reads the same file,
- * implementation notes): one block per vehicle with
+ * scripts/unit/unit.nut initOnce; the native status function reads the same file): one block per vehicle with
  *   country:t       the country whose tech tree and ranks it belongs to
- *   unitClass:t     exp_fighter, exp_tank, ... (the vehicle type, implementation notes)
+ *   unitClass:t     exp_fighter, exp_tank, ... (the vehicle type)
  *   rank:i
  *   reqAir:t        the vehicle that has to be researched before it
  *   reqExp:i        research points needed
@@ -54,11 +53,11 @@ export interface CatalogueVehicle {
   readonly parts: readonly string[];
   /** shop.blk showOnlyWhenBought. */
   readonly onlyShownWhenOwned: boolean;
-  /** shop.blk marketplaceItemdefId (vehicles traded as coupons on the market, implementation notes). */
+  /** shop.blk marketplaceItemdefId (vehicles traded as coupons on the market). */
   readonly marketplaceItemdefId?: number;
-  /** wpcost.blk openCostGold (early GE buyout price for squadron vehicles, implementation notes). */
+  /** wpcost.blk openCostGold (early GE buyout price for squadron vehicles). */
   readonly openCostGold: number;
-  /** wpcost.blk minOpenCostGold (minimum GE buyout floor for squadron vehicles, implementation notes). */
+  /** wpcost.blk minOpenCostGold (minimum GE buyout floor for squadron vehicles). */
   readonly minOpenCostGold: number;
   /** wpcost.blk economicRank and per-difficulty matchmaking ranks. */
   readonly economicRank: number;

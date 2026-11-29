@@ -1,6 +1,5 @@
 /**
- * Extract datasets once and reuse the result while the game files stay the same
- *:
+ * Extract datasets once and reuse the result while the game files stay the same:
  *
  * 1. every pack the dataset read has the same size and modification time as when it was
  *    extracted: use the cached result;

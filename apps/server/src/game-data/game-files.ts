@@ -15,7 +15,7 @@ export type GamePackName =
   | 'lang.vromfs.bin'
   | 'ui/atlases.vromfs.bin';
 
-/** What identifies one version of a pack file cheaply (implementation notes, first check). */
+/** Size and modification time provide a quick preliminary check of a pack file. */
 export interface PackStamp {
   readonly size: number;
   readonly mtimeMs: number;

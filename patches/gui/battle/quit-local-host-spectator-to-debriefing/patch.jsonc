@@ -2,7 +2,6 @@
 // Why the client: quitMission calls leave_mp_session for every multiplayer session, and the native
 // leave_mp_session (0x17909a0) returns at once on a host.
 // Without it: "Return to hangar" on the respawn or spectator screen does nothing.
-// Kept from the baseline; not re-reviewed in the LocalMP rework.
 {
   "id": "battle/quit-local-host-spectator-to-debriefing",
   "title": "Quit a LocalMP battle from the respawn screen to the debriefing",

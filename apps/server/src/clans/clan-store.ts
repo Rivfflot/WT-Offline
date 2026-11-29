@@ -1,7 +1,7 @@
 /**
  * Persistent local squadron (clan) directory & state store (`<data>/clans.json`),
  * delegating queries, lifecycle, and membership rules to `clan-queries.ts`,
- * `clan-lifecycle.ts`, and `clan-membership.ts` (implementation notes; implementation notes I).
+ * `clan-lifecycle.ts`, and `clan-membership.ts`.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
