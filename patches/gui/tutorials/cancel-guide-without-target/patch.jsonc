@@ -1,0 +1,20 @@
+// An opted-in object-click step can close safely when there is nothing to click.
+{
+  "id": "tutorials/cancel-guide-without-target",
+  "title": "Dismiss opted-in guide steps when their UI target disappears",
+  "features": [
+    "A-Tutorials"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/guitutorial.nut",
+      "edits": [
+        {
+          "find": "find-missing-target.nut",
+          "replace": "replace-missing-target.nut"
+        }
+      ]
+    }
+  ]
+}
