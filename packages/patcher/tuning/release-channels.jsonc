@@ -1,0 +1,14 @@
+// GitHub release checks for the launcher and adaptation packs, including the pack size limits.
+{
+  // Both channels share this repository. Launcher tags use `v<version>` and pack tags use `patches-<version>`.
+  "repository": "N0VAN0M4LY/WT-Offline",
+  // Entries per request (GitHub allows up to 100) and pages per shared check.
+  "release_page_size": 30,
+  "max_release_pages": 5,
+  // Largest pack (zip) the launcher downloads, and the most its files may add up to unpacked.
+  // The whole patch set is about 0.2 MB today.
+  "max_pack_bytes": 16777216,
+  "max_unpacked_bytes": 67108864,
+  // A request to GitHub that takes longer is given up.
+  "request_timeout_ms": 20000
+}

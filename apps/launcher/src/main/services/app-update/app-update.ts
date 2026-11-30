@@ -8,35 +8,18 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { app } from 'electron';
 import { compareAppVersions, packSigningPublicKey, PatchPackError, patchPackTuning, verifyEd25519 } from '@wto/patcher';
-import { z } from 'zod';
 import { AppError } from '@shared/errors.ts';
 import {
-  AppReleaseVersionSchema, launcherReleaseFiles, LauncherReleaseManifest,
+  LauncherReleaseManifest,
   type AppUpdateCheck, type AppUpdateProgress,
 } from '@shared/schemas/app-update.ts';
 import { gameProcessRunning } from '../launch/game-process.ts';
-import { FeedUnreachableError, listProjectReleases } from '../patch-pack/release-feed.ts';
+import { FeedUnreachableError, newestProjectRelease, ReleasePageLimitError, type LauncherRelease } from '../patch-pack/release-feed.ts';
 import { readGithubAsset, requestGithubAsset } from './github-assets.ts';
 import { installerDigest, launcherSignaturePayload } from './installer-integrity.ts';
 
-const ReleaseEntry = z.object({
-  tag_name: z.string().startsWith('v'),
-  draft: z.literal(false),
-  prerelease: z.literal(false),
-  assets: z.array(z.object({ name: z.string() })),
-  body: z.string().nullable().optional(),
-});
-
-interface Release {
-  readonly version: string;
-  readonly notes: string;
-  readonly installer: URL;
-  readonly manifest: URL;
-  readonly signature: URL;
-}
-
 interface OfferedUpdate {
-  readonly release: Release;
+  readonly release: LauncherRelease;
   readonly manifest: LauncherReleaseManifest;
 }
 
@@ -46,25 +29,6 @@ let updating = false;
 
 export function appUpdatesSupported(): boolean {
   return app.isPackaged && process.platform === 'win32' && process.arch === 'x64';
-}
-
-function releaseFromEntry(entry: unknown): Release | null {
-  const parsed = ReleaseEntry.safeParse(entry);
-  if (!parsed.success) return null;
-  const { tag_name: tag, assets, body } = parsed.data;
-  const version = AppReleaseVersionSchema.safeParse(tag.slice(1));
-  if (!version.success) return null;
-  const names = launcherReleaseFiles(version.data);
-  const present = new Set(assets.map(({ name }) => name));
-  if (!Object.values(names).every((name) => present.has(name))) return null;
-  const directory = `https://github.com/${patchPackTuning().repository}/releases/download/${tag}/`;
-  return {
-    version: version.data,
-    notes: body?.trim().slice(0, 1600) ?? '',
-    installer: new URL(names.installer, directory),
-    manifest: new URL(names.manifest, directory),
-    signature: new URL(names.signature, directory),
-  };
 }
 
 async function exclusively<T>(action: () => Promise<T>): Promise<T> {
@@ -112,10 +76,9 @@ export function checkAppUpdate(): Promise<AppUpdateCheck> {
     try {
       const key = packSigningPublicKey();
       if (!key) return { status: 'failed', problem: 'no_signing_key' };
-      const candidates = (await listProjectReleases()).map(releaseFromEntry).filter((entry) => entry !== null);
-      candidates.sort((a, b) => compareAppVersions(b.version, a.version));
-      const latest = candidates[0];
-      if (!latest || compareAppVersions(latest.version, app.getVersion()) <= 0) return { status: 'current' };
+      const installedVersion = app.getVersion();
+      const latest = await newestProjectRelease('launcher', installedVersion);
+      if (!latest || compareAppVersions(latest.version, installedVersion) <= 0) return { status: 'current' };
 
       const deadline = AbortSignal.timeout(patchPackTuning().requestTimeoutMs);
       const [bytes, signature] = await Promise.all([
@@ -132,6 +95,7 @@ export function checkAppUpdate(): Promise<AppUpdateCheck> {
       return offerResult(offered, await matchesInstaller(stagedInstaller(), manifest));
     } catch (error) {
       console.warn('[app-update] checking the release failed:', error);
+      if (error instanceof ReleasePageLimitError) return { status: 'failed', problem: 'page_limit' };
       if (error instanceof ManifestSignatureError) return { status: 'failed', problem: 'signature' };
       if (error instanceof FeedUnreachableError || (error instanceof Error && error.name === 'TimeoutError')) {
         return { status: 'failed', problem: 'network' };

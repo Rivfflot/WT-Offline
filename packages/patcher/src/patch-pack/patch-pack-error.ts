@@ -1,6 +1,6 @@
 /** Why an adaptation pack cannot be built, read or used. */
 export type PatchPackProblem =
-  /** tuning/patch-pack.jsonc is invalid. */
+  /** tuning/release-channels.jsonc is invalid. */
   | 'tuning'
   /** No signing key, or a key of the wrong kind. */
   | 'key'

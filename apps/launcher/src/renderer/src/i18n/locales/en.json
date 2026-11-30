@@ -552,6 +552,7 @@
       "checkFailed": {
         "no_signing_key": "This launcher has no signing key built in, so it accepts no adaptation pack.",
         "network": "GitHub could not be reached. Try again later.",
+        "page_limit": "Could not confirm whether a newer adaptation pack is available.",
         "contents": "The released adaptation pack is incomplete or malformed.",
         "signature": "The adaptation pack's signature is wrong. It was refused.",
         "size": "The adaptation pack is larger than allowed. It was refused."
@@ -559,6 +560,7 @@
       "applyFailed": {
         "no_signing_key": "This launcher has no signing key built in, so it accepts no adaptation pack.",
         "network": "The download failed: GitHub could not be reached. Try again later.",
+        "page_limit": "Could not confirm whether a newer adaptation pack is available.",
         "contents": "The adaptation pack is incomplete or malformed. It is not in use.",
         "signature": "The adaptation pack's signature is wrong. It was refused and is not in use.",
         "size": "The adaptation pack is larger than allowed. It was refused.",
@@ -578,6 +580,7 @@
       "installing": "Opening the installer…",
       "errors": {
         "network": "GitHub Releases could not be reached.",
+        "page_limit": "Could not confirm whether a newer version is available.",
         "contents": "The launcher release information is invalid.",
         "signature": "The launcher update signature could not be verified.",
         "no_signing_key": "The launcher update verification key is unavailable."

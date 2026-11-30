@@ -39,6 +39,8 @@ export const PackProblemSchema = z.enum([
   'no_signing_key',
   /** GitHub could not be reached or answered with an error. */
   'network',
+  /** The scan reached the page limit before confirming a newer pack release. */
+  'page_limit',
   /** The release or the pack is malformed. */
   'contents',
   /** The signature does not match. */

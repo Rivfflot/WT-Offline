@@ -24,7 +24,7 @@ const AppUpdateReleaseSchema = z.object({
   size: z.number().int().positive().max(MAX_INSTALLER_BYTES),
   notes: z.string(),
 });
-const AppUpdateProblemSchema = z.enum(['network', 'contents', 'signature', 'no_signing_key']);
+const AppUpdateProblemSchema = z.enum(['network', 'contents', 'signature', 'no_signing_key', 'page_limit']);
 
 export const AppUpdateCheckSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('current') }),

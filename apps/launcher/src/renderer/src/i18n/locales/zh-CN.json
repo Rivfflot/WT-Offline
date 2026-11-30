@@ -552,6 +552,7 @@
       "checkFailed": {
         "no_signing_key": "这个启动器没有内置签名公钥，不接受适配包。",
         "network": "连不上 GitHub，请稍后再试。",
+        "page_limit": "无法确认是否有新的适配包。",
         "contents": "发布的适配包信息不完整或格式不对。",
         "signature": "适配包的签名不对，已拒绝。",
         "size": "适配包超出大小上限，已拒绝。"
@@ -559,6 +560,7 @@
       "applyFailed": {
         "no_signing_key": "这个启动器没有内置签名公钥，不接受适配包。",
         "network": "下载失败：连不上 GitHub，请稍后再试。",
+        "page_limit": "无法确认是否有新的适配包。",
         "contents": "适配包内容不完整或格式不对，没有启用。",
         "signature": "适配包的签名不对，已拒绝，没有启用。",
         "size": "适配包超出大小上限，已拒绝。",
@@ -578,6 +580,7 @@
       "installing": "正在打开安装包…",
       "errors": {
         "network": "暂时无法访问 GitHub 发布页。",
+        "page_limit": "无法确认是否有新版本。",
         "contents": "本体更新的发布信息无效。",
         "signature": "本体更新签名校验失败。",
         "no_signing_key": "本体更新公钥不可用。"
