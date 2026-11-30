@@ -644,7 +644,7 @@
     "launch_no_copy": "启动前需要安装游戏副本。",
     "launch_busy": "启动流程正在运行。",
     "launch_failed": "启动失败。请查看启动器日志。",
-    "launch_disabled": "普通启动待隔离验收。",
+    "launch_platform_unsupported": "启动游戏需要 Windows。",
     "launch_lab_required": "请启用开发模式以通过隔离实验副本启动。",
     "launch_lab_missing": "无法读取隔离实验自动化配置。",
     "launch_lab_version": "实验副本和原版文件备份必须使用同一游戏版本。",

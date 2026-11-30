@@ -5,7 +5,6 @@ import type { BarModel } from '../../shell/bar-model.ts';
 import { missingFeatures } from '../copies/missing-features.ts';
 
 interface LaunchActions {
-  readonly canStart: boolean;
   readonly start: () => void;
   readonly stop: () => void;
   readonly checkVersion: () => void;
@@ -19,8 +18,8 @@ export function homeBar(
   onInstall: () => void,
   actions: LaunchActions,
 ): BarModel {
-  const launch = { label: t('bar.launch'), onClick: actions.start, disabled: !actions.canStart };
-  const retry = { label: t('launch.retry'), onClick: actions.start, disabled: !actions.canStart };
+  const launch = { label: t('bar.launch'), onClick: actions.start };
+  const retry = { label: t('launch.retry'), onClick: actions.start };
   const starting = { label: t('launch.starting'), disabled: true };
   const progress = { value: state.filesWritten ?? 0, max: state.filesTotal || null };
   switch (state.phase) {
@@ -84,9 +83,6 @@ export function homeBar(
       detail: t('bar.notInstalledDetail'),
       primary: { label: t('bar.install'), onClick: onInstall },
     };
-  }
-  if (!actions.canStart) {
-    return { tone: 'warn', title: t('errors.launch_disabled'), primary: launch };
   }
   const missing = missingFeatures(record).length;
   return {

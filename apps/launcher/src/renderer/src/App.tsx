@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IpcOutput } from '@shared/ipc/contract.ts';
 import type { Copies } from '@shared/schemas/install.ts';
-import { ORDINARY_LAUNCH_ENABLED, type LaunchState } from '@shared/schemas/launch.ts';
+import type { LaunchState } from '@shared/schemas/launch.ts';
 import type { Settings } from '@shared/schemas/settings.ts';
 import { Sheet } from './components/Sheet.tsx';
 import { applyLanguage, resolveLanguage } from './i18n/index.ts';
@@ -98,7 +98,6 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
   const perCopyStatus = ['version-changed', 'failed', 'port-busy', 'server-exited'].includes(launch.phase);
   const launchStatus: LaunchState = perCopyStatus && launch.copyId && launch.copyId !== record?.id ? { phase: 'ready' } : launch;
   const home = homeBar(record, launchStatus, t, wizard.start, {
-    canStart: ORDINARY_LAUNCH_ENABLED || (info.development && settings.developerMode),
     start: () => { ipcInvoke('launch:start').catch(report); },
     stop: () => { ipcInvoke('launch:stop').catch(report); },
     checkVersion: () => go({ page: 'copies', section: 'features' }),

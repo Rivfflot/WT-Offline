@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IpcOutput } from '@shared/ipc/contract.ts';
 import { parseLaunchArguments } from '@shared/launch-arguments.ts';
-import { ORDINARY_LAUNCH_ENABLED } from '@shared/schemas/launch.ts';
 import { LAUNCH_ARGUMENTS_LIMIT, type Settings, type SettingsPatch } from '@shared/schemas/settings.ts';
 import { Row } from '../../components/Row.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
@@ -36,9 +35,6 @@ export function LaunchSettings({ settings, development, onError }: LaunchSetting
         <Row label={t('settings.launch.exit')} hint={t('settings.launch.exitHint')}>{t('settings.launch.automatic')}</Row>
       </Sheet>
     );
-  }
-  if (!ORDINARY_LAUNCH_ENABLED) {
-    return <Sheet title={title}><p className="lead">{t('errors.launch_disabled')}</p></Sheet>;
   }
 
   return (

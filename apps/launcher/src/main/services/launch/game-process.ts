@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { GAME_FILES } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
-import { ORDINARY_LAUNCH_ENABLED } from '@shared/schemas/launch.ts';
 
 const execute = promisify(execFile);
 const OFFLINE_ARGUMENTS = ['-forcestart', '-nobeac', '-crashpad-disable-upload'];
@@ -17,7 +16,6 @@ export async function gameProcessRunning(signal: AbortSignal): Promise<boolean> 
 export async function runGameProcess(
   copyPath: string, additionalArguments: readonly string[], signal: AbortSignal, onStart: () => void,
 ): Promise<void> {
-  if (!ORDINARY_LAUNCH_ENABLED || process.platform !== 'win32') throw new AppError('launch_disabled');
   if (await gameProcessRunning(signal)) throw new AppError('launch_game_running');
   signal.throwIfAborted();
   const child = spawn(join(copyPath, GAME_FILES.executable), [...OFFLINE_ARGUMENTS, ...additionalArguments], {

@@ -3,7 +3,6 @@ import { isAbsolute, join, relative } from 'node:path';
 import { GAME_FILES, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { parseLaunchArguments } from '@shared/launch-arguments.ts';
-import { ORDINARY_LAUNCH_ENABLED } from '@shared/schemas/launch.ts';
 import type { InstallRecord } from '@shared/schemas/install.ts';
 import type { Settings } from '@shared/schemas/settings.ts';
 import { canonicalCopyPath, copyPathContains } from '../install/install-record.ts';
@@ -35,7 +34,6 @@ export async function runOrdinaryLaunch(
   copyPath: string, dataPath: string, port: number, settings: Settings, signal: AbortSignal,
   publish: (phase: OrdinaryPhase) => void,
 ): Promise<void> {
-  if (!ORDINARY_LAUNCH_ENABLED) throw new AppError('launch_disabled');
   const args = parseLaunchArguments(settings.launchArguments);
   if (!args) throw new AppError('launch_game_failed');
   publish('starting-server');

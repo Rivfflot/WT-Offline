@@ -49,7 +49,7 @@ export const APP_ERROR_CODES = [
   'launch_no_copy',
   'launch_busy',
   'launch_failed',
-  'launch_disabled',
+  'launch_platform_unsupported',
   'launch_lab_required',
   'launch_lab_missing',
   'launch_lab_version',

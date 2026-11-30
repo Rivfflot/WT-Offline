@@ -5,7 +5,7 @@ import { app, BrowserWindow, shell } from 'electron';
 import { AccountStore, LOOPBACK } from '@wto/server';
 import { executableVersion, GAME_FILES, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
-import { ORDINARY_LAUNCH_ENABLED, type LaunchState } from '@shared/schemas/launch.ts';
+import type { LaunchState } from '@shared/schemas/launch.ts';
 import { getSettings } from '../config/settings-store.ts';
 import { decalCachePath } from '../install/decals.ts';
 import { copyPathContains, readInstallRecord } from '../install/install-record.ts';
@@ -99,14 +99,12 @@ function update(job: LaunchJob, next: LaunchState): void {
 }
 
 async function launch(job: LaunchJob): Promise<void> {
+  if (process.platform !== 'win32') throw new AppError('launch_platform_unsupported');
   const signal = job.stop.signal;
   const [record, settings] = await Promise.all([readInstallRecord(), getSettings()]);
   if (!record) throw new AppError('launch_no_copy');
   job.copyId = record.id;
   const useLab = !app.isPackaged && settings.developerMode;
-  if (!useLab && !ORDINARY_LAUNCH_ENABLED) {
-    throw new AppError(app.isPackaged ? 'launch_disabled' : 'launch_lab_required');
-  }
   if (isInSteamLibrary(record.copyPath)) throw new AppError('launch_copy_in_steam');
   const currentVersion = await readVersion(record.copyPath, signal);
   if (!currentVersion || currentVersion !== record.gameVersion) {

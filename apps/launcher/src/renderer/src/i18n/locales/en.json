@@ -644,7 +644,7 @@
     "launch_no_copy": "A game copy must be installed before launching.",
     "launch_busy": "A launch is already in progress.",
     "launch_failed": "Launch failed. See the launcher log.",
-    "launch_disabled": "Standard launch is pending isolation verification.",
+    "launch_platform_unsupported": "Game launch requires Windows.",
     "launch_lab_required": "Enable developer mode to launch through the isolated lab.",
     "launch_lab_missing": "The isolated lab automation could not be loaded.",
     "launch_lab_version": "The lab copy and the stock backup must use the same game version.",
