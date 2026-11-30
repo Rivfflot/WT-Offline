@@ -44,7 +44,7 @@
   "side": {
     "requirements": "Installation requirements",
     "game": "Game",
-    "gameValue": "War Thunder (official client)",
+    "gameValue": "War Thunder (online client)",
     "versions": "Verified versions",
     "space": "Disk space",
     "spaceValue": "About 97 GB (copy installation)",
@@ -62,7 +62,7 @@
   },
   "bar": {
     "notInstalled": "Not installed",
-    "notInstalledDetail": "Requires an installed copy of War Thunder",
+    "notInstalledDetail": "Requires an installed online client of War Thunder",
     "install": "Install",
     "ready": "Ready",
     "readyMissing": "Ready · {{count}} features unavailable",
@@ -95,7 +95,7 @@
   },
   "decals": {
     "source": "Decal source",
-    "hint": "Import the game's cache/content folder. The copy uses placeholder decals when no cache is available.",
+    "hint": "Import the online game's cache/content folder. The copy uses placeholder decals when no cache is available.",
     "choose": "Choose decal cache…",
     "useDefault": "Use placeholder decals",
     "importing": "Importing decal cache",
@@ -151,13 +151,13 @@
     "noRoom": "Not enough free space: {{needed}} required, {{free}} available on the target drive.",
     "problem": {
       "not_empty": "The selected folder is not empty. Select an empty or new folder.",
-      "overlaps_stock": "The folder cannot be the original installation folder, or a folder inside or above it.",
+      "overlaps_stock": "The folder cannot be the online installation folder, or a folder inside or above it.",
       "not_a_folder": "The selected path is not a folder."
     },
     "copyBodyPending": "Copies the game to a new folder. Calculating the required space."
   },
   "steam": {
-    "inPlaceWarning": "Launching offline will modify the game files in this Steam installation. Steam updates or file verification may overwrite the changes. Launching the official game online with modified files may result in an account ban.",
+    "inPlaceWarning": "Launching offline will modify the game files in this Steam installation. Steam updates or file verification may overwrite the changes. Launching the online game with modified files may result in an account ban.",
     "copyWarning": "The destination is in a Steam library. Choose a folder outside the library to keep the offline copy separate.",
     "confirm": "Confirm this folder",
     "dataWarning": "Steam may remove saves, caches, and logs stored under the game folder when uninstalling the game.",
@@ -204,7 +204,7 @@
     "list": { "current": "Current", "select": "Set as current" },
     "none": "The offline edition is not installed yet.",
     "maintenance": {
-      "update": "Update from official installation",
+      "update": "Update from online installation",
       "updateAction": "Update copy",
       "newVersion": "Version {{version}} is available from the installation source.",
       "updateDetaches": "Version {{version}} is available. Updating copies shared resources into independent files and requires additional space.",
@@ -301,7 +301,7 @@
       "overview": "Overview",
       "battles": "Battle history",
       "vehicles": "Vehicles and research",
-      "official": "Import official backup",
+      "official": "Import online data",
       "backup": "Backup and restore"
     },
     "tree": {
@@ -337,22 +337,31 @@
       }
     },
     "official": {
-      "files": "Backup files",
-      "fileHint": "Select copies of global.blk, machine.blk or storage.blk.",
+      "auto": "Automatic import",
+      "autoHint": "Locates local online data read-only, copies it into the offline folder, and imports from the copy without modifying the online files.",
+      "oneClick": "Find and import",
+      "discover": "Find and preview",
+      "notFound": "No online data was found in the default Documents folder. Use manual file selection below.",
+      "account": "Online account",
+      "multipleAccounts": "{{count}} online account folders were found. Select the account to import.",
+      "accountOption": "Account {{id}} ({{files}} · updated {{time}})",
+      "files": "Manual selection",
+      "fileHint": "Or select copied global.blk, machine.blk or storage.blk files manually.",
       "choose": "Choose files…",
       "content": "Import contents",
-      "settings": "Game settings",
+      "settings": "Game settings and controls",
       "unlock": "Unlock vehicles from presets",
       "equipment": "Modifications",
+      "equipmentHint": "All equipment unlocks regular modifications and ammunition only, without talismans.",
       "full": "All equipment",
       "basic": "Essential equipment",
       "stock": "Stock configuration",
-      "includeUsed": "Include other vehicles found in the backup",
+      "includeUsed": "Include additional vehicles from per-unit settings (without prerequisite lines)",
       "preview": "Preview",
       "import": "Import",
       "summary": "{{files}} file(s) · {{presets}} preset(s) · {{vehicles}} available vehicle(s)",
       "omitted": "Unavailable vehicles to skip · {{names}}",
-      "done": "Backup imported. The previous save is available in Backup and restore."
+      "done": "Online data imported. The previous save is available in Backup and restore."
     },
     "archive": {
       "fromCopy": "Copy from another copy",
@@ -592,7 +601,7 @@
   "features": {
     "A-Offline startup": "Offline startup",
     "A-Local accounts": "Local accounts",
-    "A-Isolation from the official game": "Isolation from the official game",
+    "A-Isolation from the official game": "Isolation from the online game",
     "A-No Gaijin connections": "Gaijin connections blocked",
     "A-Tutorials": "Tutorial",
     "B-Hangar and vehicles": "Hangar and vehicles",
@@ -632,8 +641,8 @@
     "internal_error": "An internal launcher error occurred.",
     "logs_folder_open_failed": "The launcher log folder could not be opened.",
     "diagnostics_export_failed": "The diagnostics archive could not be saved.",
-    "save_official_invalid": "The selected files are not supported official backup files.",
-    "save_official_location": "Choose backup files copied outside the official game's folders.",
+    "save_official_invalid": "The selected files are not supported online data files.",
+    "save_official_location": "Choose data files copied outside the online game's folders.",
     "save_archive_invalid": "The selected file is not a supported WTOffline save archive.",
     "save_not_found": "The selected save could not be found.",
     "save_read_only": "Saves are read-only while the game or local server is running.",

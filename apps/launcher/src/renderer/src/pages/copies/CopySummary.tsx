@@ -36,7 +36,7 @@ export function CopySummary({ record, supportedVersions, onShowFeatures, onError
   };
   const folder = (path: string) => (
     <>
-      <span className="folder-path" title={path}>{path}</span>
+      <span className="folder-path" data-ellipsis-tip={path}>{path}</span>
       <button type="button" className="button" onClick={() => ipcInvoke('app:openFolder', { path }).catch(onError)}>{t('copies.summary.open')}</button>
     </>
   );

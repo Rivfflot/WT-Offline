@@ -11,8 +11,10 @@ export function BottomBar({ model }: { readonly model: BarModel }) {
       <div className="status" role="status">
         <span className={`status-icon status-icon-${tone}`} aria-hidden="true">{TONE_MARKS[tone]}</span>
         <div className="status-text">
-          <div className="status-title">{title}</div>
-          {detail !== undefined && <div className="status-detail" title={typeof detail === 'string' ? detail : undefined}>{detail}</div>}
+          <div className="status-title" data-ellipsis-tip={title}>{title}</div>
+          {detail !== undefined && (
+            <div className="status-detail" data-ellipsis-tip={typeof detail === 'string' ? detail : undefined}>{detail}</div>
+          )}
         </div>
       </div>
       {secondary && (

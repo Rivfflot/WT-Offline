@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { LanguageChoice } from '@shared/languages.ts';
+import { Wordmark } from '../components/Wordmark.tsx';
 import { ipcInvoke } from '../ipc.ts';
 import { LanguageMenu } from './LanguageMenu.tsx';
 import { PAGES, type PageId } from './navigation.ts';
@@ -19,7 +20,7 @@ export function TitleBar({ page, navigationEnabled, language, onNavigate, onErro
   return (
     <header className="titlebar">
       <div className="logo">
-        <div className="logo-word">WT<span>OFFLINE</span></div>
+        <Wordmark className="logo-mark" />
         <div className="logo-sub">{t('app.subtitle')}</div>
       </div>
       <nav className="nav">

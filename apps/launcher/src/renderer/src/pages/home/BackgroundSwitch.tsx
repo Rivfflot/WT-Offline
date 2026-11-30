@@ -20,7 +20,9 @@ export function BackgroundSwitch({ pictures, shown, onError }: BackgroundSwitchP
   };
   return (
     <div className="background-switch">
-      <span className="background-switch-label" title={backgroundLabel(t, shown)}>{t('background.current', { name: backgroundLabel(t, shown) })}</span>
+      <span className="background-switch-label" data-ellipsis-tip={t('background.current', { name: backgroundLabel(t, shown) })}>
+        {t('background.current', { name: backgroundLabel(t, shown) })}
+      </span>
       <button type="button" title={t('background.previous')} onClick={() => step(-1)}>‹</button>
       <button type="button" title={t('background.next')} onClick={() => step(1)}>›</button>
     </div>

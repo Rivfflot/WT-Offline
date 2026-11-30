@@ -2,19 +2,30 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppIpcError } from './ipc.ts';
 
+export interface ActiveError {
+  readonly id: number;
+  readonly message: string;
+}
+
 /** Turns a failed call into the translated message of its error code. */
-export function useErrorMessage(): { message: string | null; report: (error: unknown) => void; clear: () => void } {
+export function useErrorMessage(): {
+  message: string | null;
+  error: ActiveError | null;
+  report: (error: unknown) => void;
+  clear: () => void;
+} {
   const { t } = useTranslation();
-  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<ActiveError | null>(null);
 
   const report = useCallback(
-    (error: unknown) => {
-      console.error(error);
-      setMessage(error instanceof AppIpcError ? t(`errors.${error.code}`, error.params) : t('errors.unknown'));
+    (failure: unknown) => {
+      console.error(failure);
+      const message = failure instanceof AppIpcError ? t(`errors.${failure.code}`, failure.params) : t('errors.unknown');
+      setError((previous) => ({ id: (previous?.id ?? 0) + 1, message }));
     },
     [t],
   );
-  const clear = useCallback(() => setMessage(null), []);
+  const clear = useCallback(() => setError(null), []);
 
-  return { message, report, clear };
+  return { message: error?.message ?? null, error, report, clear };
 }

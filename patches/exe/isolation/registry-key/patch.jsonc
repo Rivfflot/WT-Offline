@@ -3,7 +3,7 @@
 // Without it: the offline login reads and overwrites the retail client's saved credentials.
 {
   "id": "isolation/registry-key",
-  "title": "把注册表位置从 Software\\Gaijin\\WarThunder 改成 Software\\WTOffline，不碰正版保存的登录信息",
+  "title": "把注册表位置从 Software\\Gaijin\\WarThunder 改成 Software\\WTOffline，不碰在线版保存的登录信息",
   "features": [
     "A-Isolation from the official game"
   ],

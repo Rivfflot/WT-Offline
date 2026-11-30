@@ -3,7 +3,7 @@
 // Without it: the offline client reads and rewrites the retail client's settings.
 {
   "id": "isolation/user-data-folder-name",
-  "title": "把游戏名从 WarThunder 改成 WTOffline，让离线版的用户数据目录和正版分开",
+  "title": "把游戏名从 WarThunder 改成 WTOffline，让离线版的用户数据目录和在线版分开",
   "features": [
     "A-Isolation from the official game"
   ],

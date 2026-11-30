@@ -35,7 +35,7 @@ export function CopyList({ registry, supportedVersions, onSelect, onAdd }: CopyL
                     : <span className="warn">{t('adaptation.unverified')}</span>}
                 </dd>
                 <dt>{t('copies.summary.location')}</dt>
-                <dd className="folder-path" title={copy.copyPath}>{copy.copyPath}</dd>
+                <dd className="folder-path" data-ellipsis-tip={copy.copyPath}>{copy.copyPath}</dd>
               </dl>
               <div className="copy-list-actions">
                 {!current && <button type="button" className="button button-primary" onClick={() => onSelect(copy.id)}>{t('copies.list.select')}</button>}

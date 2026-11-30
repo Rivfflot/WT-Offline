@@ -44,7 +44,7 @@
   "side": {
     "requirements": "安装要求",
     "game": "游戏",
-    "gameValue": "战争雷霆正版客户端",
+    "gameValue": "战争雷霆在线版客户端",
     "versions": "已验证版本",
     "space": "磁盘空间",
     "spaceValue": "约 97 GB（复制安装）",
@@ -62,7 +62,7 @@
   },
   "bar": {
     "notInstalled": "未安装",
-    "notInstalledDetail": "需要已安装的战争雷霆正版客户端",
+    "notInstalledDetail": "需要已安装的战争雷霆在线版客户端",
     "install": "安装",
     "ready": "就绪",
     "readyMissing": "就绪 · {{count}} 项功能不可用",
@@ -95,7 +95,7 @@
   },
   "decals": {
     "source": "贴花来源",
-    "hint": "可导入正版游戏的 cache/content。未导入时使用占位贴花。",
+    "hint": "可导入在线版游戏的 cache/content。未导入时使用占位贴花。",
     "choose": "选择贴花缓存…",
     "useDefault": "使用占位贴花",
     "importing": "正在导入贴花缓存",
@@ -151,13 +151,13 @@
     "noRoom": "可用空间不足：需要 {{needed}}，目标磁盘仅剩 {{free}}。",
     "problem": {
       "not_empty": "所选文件夹不为空。请选择空文件夹或新建文件夹。",
-      "overlaps_stock": "不能选择正版安装文件夹本身，或其上级、下级文件夹。",
+      "overlaps_stock": "不能选择在线版安装文件夹本身，或其上级、下级文件夹。",
       "not_a_folder": "所选路径不是文件夹。"
     },
     "copyBodyPending": "将游戏复制到新文件夹。正在统计所需空间。"
   },
   "steam": {
-    "inPlaceWarning": "离线启动会修改此 Steam 安装中的游戏文件。Steam 更新或文件校验可能覆盖改动。使用修改后的文件联网启动正版可能导致账号封禁。",
+    "inPlaceWarning": "离线启动会修改此 Steam 安装中的游戏文件。Steam 更新或文件校验可能覆盖改动。使用修改后的文件联网启动在线版可能导致账号封禁。",
     "copyWarning": "目标文件夹位于 Steam 游戏库。建议将副本放在游戏库之外。",
     "confirm": "确认使用此文件夹",
     "dataWarning": "数据目录放在 Steam 游戏文件夹内时，在 Steam 中卸载游戏可能一并删除存档、缓存和日志。",
@@ -204,7 +204,7 @@
     "list": { "current": "当前", "select": "设为当前" },
     "none": "尚未安装离线版。",
     "maintenance": {
-      "update": "从正版更新",
+      "update": "从在线版更新",
       "updateAction": "更新副本",
       "newVersion": "安装来源已更新至 {{version}}。",
       "updateDetaches": "安装来源中有新版本 {{version}}。更新会把共享资源复制为独立文件，需要额外空间。",
@@ -301,7 +301,7 @@
       "overview": "概览",
       "battles": "战绩",
       "vehicles": "载具与研发",
-      "official": "导入正版备份",
+      "official": "导入在线版数据",
       "backup": "备份与还原"
     },
     "tree": {
@@ -337,22 +337,31 @@
       }
     },
     "official": {
-      "files": "备份文件",
-      "fileHint": "请选择复制备份的 global.blk、machine.blk 或 storage.blk。",
+      "auto": "自动导入",
+      "autoHint": "只读查找本机在线版数据并复制到离线目录后再导入，不修改在线版原文件。",
+      "oneClick": "一键查找并导入",
+      "discover": "仅查找并预览",
+      "notFound": "未在默认文档目录中找到在线版数据，请使用下方手动选择。",
+      "account": "在线版账号",
+      "multipleAccounts": "检测到 {{count}} 个在线版账号目录，请选择要导入的账号。",
+      "accountOption": "账号 {{id}}（{{files}} · 更新于 {{time}}）",
+      "files": "手动选择文件",
+      "fileHint": "也可手动选择复制备份的 global.blk、machine.blk 或 storage.blk。",
       "choose": "选择文件…",
       "content": "导入内容",
-      "settings": "游戏设置",
+      "settings": "游戏设置与键位",
       "unlock": "解锁预设中的载具",
       "equipment": "改装件",
+      "equipmentHint": "完全体仅解锁常规改装件与弹药，不包含护身符。",
       "full": "完全体",
       "basic": "基础生存配件",
       "stock": "白板状态",
-      "includeUsed": "包含备份中的其他已用载具",
+      "includeUsed": "额外包含其他单车配置中的载具（不连带解锁前置科技树）",
       "preview": "预览",
       "import": "导入",
       "summary": "{{files}} 个文件 · {{presets}} 套预设 · {{vehicles}} 辆可用载具",
       "omitted": "将跳过的不可用载具 · {{names}}",
-      "done": "备份已导入。原存档可在「备份与还原」中恢复。"
+      "done": "在线版数据已导入。原存档可在「备份与还原」中恢复。"
     },
     "archive": {
       "fromCopy": "从其他副本复制",
@@ -592,7 +601,7 @@
   "features": {
     "A-Offline startup": "离线启动",
     "A-Local accounts": "本地账号",
-    "A-Isolation from the official game": "与正版隔离",
+    "A-Isolation from the official game": "与在线版隔离",
     "A-No Gaijin connections": "阻断 Gaijin 连接",
     "A-Tutorials": "新手教程",
     "B-Hangar and vehicles": "机库与载具",
@@ -632,8 +641,8 @@
     "internal_error": "启动器内部错误。",
     "logs_folder_open_failed": "无法打开启动器日志文件夹。",
     "diagnostics_export_failed": "无法保存诊断信息。",
-    "save_official_invalid": "所选文件不是受支持的正版备份。",
-    "save_official_location": "请选择复制到正版目录以外的备份文件。",
+    "save_official_invalid": "所选文件不是受支持的在线版数据文件。",
+    "save_official_location": "请选择复制到在线版目录以外的数据文件。",
     "save_archive_invalid": "所选文件不是受支持的 WTOffline 存档归档。",
     "save_not_found": "找不到所选存档。",
     "save_read_only": "游戏或本地服务器运行期间存档为只读。",
@@ -655,7 +664,7 @@
     "maintenance_no_update": "安装来源没有可用的新版本。",
     "maintenance_cancelled": "副本更新已取消。",
     "maintenance_failed": "副本维护失败。请查看启动器日志。",
-    "maintenance_source_changed": "安装来源在更新过程中发生变化。请在正版更新完成后重试。",
+    "maintenance_source_changed": "安装来源在更新过程中发生变化。请在在线版更新完成后重试。",
     "launch_no_copy": "启动前需要安装游戏副本。",
     "launch_busy": "启动流程正在运行。",
     "launch_failed": "启动失败。请查看启动器日志。",

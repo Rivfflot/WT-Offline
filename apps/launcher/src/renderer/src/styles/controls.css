@@ -88,14 +88,64 @@
   left: 16px;
   right: 16px;
   bottom: 14px;
-  z-index: 2;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px 10px 8px 14px;
   font-size: 13px;
   color: #f6cfcc;
-  background: rgba(60, 16, 14, 0.92);
+  background: rgba(60, 16, 14, 0.94);
   border: 1px solid rgba(255, 110, 102, 0.45);
   border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.app-error-text {
+  min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.app-error-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: rgba(246, 207, 204, 0.8);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app-error-close:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Floating tooltip for truncated ellipsis text across the window. */
+.ellipsis-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: min(480px, calc(100vw - 24px));
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--white);
+  background: rgba(14, 19, 23, 0.96);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
 }
 
 /* ===== Label / control rows ===== */

@@ -83,30 +83,30 @@
   width: 300px;
   flex: none;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 22px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
   background: linear-gradient(180deg, #a00000 0%, rgba(120, 0, 0, 0.55) 55%, rgba(18, 23, 29, 0.2) 100%);
   border-right: 1px solid var(--line);
 }
 
-.logo-word {
-  font: 700 26px/1 var(--font-display);
+.logo-mark {
+  height: 42px;
+  width: auto;
+  flex: none;
   color: var(--white);
-  letter-spacing: 0.04em;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
-}
-
-.logo-word span {
-  color: #ffd7d3;
-  font-weight: 400;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
 }
 
 .logo-sub {
-  font: 400 11px/1 var(--font-body);
-  color: rgba(255, 255, 255, 0.72);
-  margin-top: 5px;
-  letter-spacing: 0.05em;
+  font: 500 13px/1.2 var(--font-body);
+  color: rgba(255, 255, 255, 0.84);
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav {

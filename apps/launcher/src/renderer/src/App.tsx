@@ -4,6 +4,7 @@ import type { IpcOutput } from '@shared/ipc/contract.ts';
 import type { Copies } from '@shared/schemas/install.ts';
 import type { LaunchState } from '@shared/schemas/launch.ts';
 import type { Settings } from '@shared/schemas/settings.ts';
+import { EllipsisTooltipHost } from './components/EllipsisTooltipHost.tsx';
 import { Sheet } from './components/Sheet.tsx';
 import { applyLanguage, resolveLanguage } from './i18n/index.ts';
 import { ipcInvoke, ipcOn } from './ipc.ts';
@@ -57,7 +58,8 @@ interface View {
  */
 export function App({ info, initialSettings, initialCopies }: AppProps) {
   const { t } = useTranslation();
-  const { message, report } = useErrorMessage();
+  const { error, report, clear: clearError } = useErrorMessage();
+  const [errorPaused, setErrorPaused] = useState(false);
   const [settings, setSettings] = useState(initialSettings);
   const [registry, setRegistry] = useState(initialCopies);
   const record = registry.copies.find((copy) => copy.id === registry.current) ?? null;
@@ -89,7 +91,16 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
     return () => { mounted = false; dispose(); };
   }, [report]);
 
-  const go = (to: Destination): void => setRoute((current) => navigate(current, to));
+  useEffect(() => {
+    if (!error || errorPaused) return;
+    const timer = window.setTimeout(clearError, 6000);
+    return () => window.clearTimeout(timer);
+  }, [error, errorPaused, clearError]);
+
+  const go = (to: Destination): void => {
+    clearError();
+    setRoute((current) => navigate(current, to));
+  };
   const selectCopy = (id: string, details = false): void => {
     ipcInvoke('copies:setCurrent', { id }).then(() => {
       if (details) go({ page: 'copies', section: 'summary' });
@@ -188,7 +199,26 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
       <aside className="side">{view.side}</aside>
       <main className="main">
         {view.main}
-        {message && <p className="app-error" role="alert">{message}</p>}
+        {error && (
+          <div
+            key={error.id}
+            className="app-error"
+            role="alert"
+            onMouseEnter={() => setErrorPaused(true)}
+            onMouseLeave={() => setErrorPaused(false)}
+          >
+            <span className="app-error-text">{error.message}</span>
+            <button
+              type="button"
+              className="app-error-close"
+              aria-label={t('window.close')}
+              title={t('window.close')}
+              onClick={clearError}
+            >
+              ×
+            </button>
+          </div>
+        )}
       </main>
       <BottomBar model={view.bar} />
       <Footer
@@ -199,6 +229,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
         appUpdate={appUpdate.check?.status === 'available' ? appUpdate.check.release.version : null}
         onOpenUpdates={() => go({ page: 'about' })}
       />
+      <EllipsisTooltipHost />
     </div>
   );
 }

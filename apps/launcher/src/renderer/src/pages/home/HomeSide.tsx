@@ -40,7 +40,9 @@ export function HomeSide({ record, copies, supportedVersions, onNavigate, onSele
       <h3 className="side-heading">{t('side.currentCopy')}</h3>
       <button type="button" className="copy-card copy-card-button" aria-expanded={choosingCopy} onClick={() => setChoosingCopy(!choosingCopy)}>
         <span className="copy-card-name">{record.name}</span>
-        <span className="copy-card-meta" title={record.copyPath}>{record.gameVersion ?? t('source.versionUnknown')} · {record.copyPath}</span>
+        <span className="copy-card-meta" data-ellipsis-tip={`${record.gameVersion ?? t('source.versionUnknown')} · ${record.copyPath}`}>
+          {record.gameVersion ?? t('source.versionUnknown')} · {record.copyPath}
+        </span>
       </button>
       {choosingCopy && (
         <div className="copy-picker">
