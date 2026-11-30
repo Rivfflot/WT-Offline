@@ -8,7 +8,14 @@ export class EquipmentCatalogue {
   readonly #byVehicle: ReadonlyMap<string, VehicleEquipment>;
 
   constructor(equipment: readonly VehicleEquipment[]) {
-    this.#byVehicle = new Map(equipment.map((entry) => [entry.vehicle, entry]));
+    this.#byVehicle = new Map(equipment.map((entry) => [
+      entry.vehicle,
+      {
+        ...entry,
+        modifications: [...entry.modifications].sort((a, b) => a.name.localeCompare(b.name)),
+        weapons: [...entry.weapons].sort((a, b) => a.name.localeCompare(b.name)),
+      },
+    ]));
   }
 
   vehicle(name: string): VehicleEquipment | undefined {

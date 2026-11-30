@@ -11,9 +11,9 @@
  * plane's loadout box is empty. The player never owns these units, so online the server has to
  * provide the records (inferred; not observed).
  */
-import type { BlkBlock } from '@wto/blk';
+import { ensureBlock, findBlock, type BlkBlock } from '@wto/blk';
 import type { BattleSpawnRulesData } from '../game-data/datasets/battle-spawn-rules.ts';
-import { ownsModification, writeModificationRecord } from '../profile/profile-modifications.ts';
+import { recordName } from '../profile/profile-modifications.ts';
 import type { EquipmentCatalogue } from './equipment-catalogue.ts';
 
 export interface SupportPlaneModification {
@@ -43,8 +43,14 @@ export function supportPlaneModifications(
 }
 
 export function grantSupportPlaneModifications(profile: BlkBlock, grants: readonly SupportPlaneModification[]): void {
+  if (grants.length === 0) return;
+  let modsBlock = findBlock(profile, 'modifications');
+  const existing = new Set((modsBlock?.blocks ?? []).map((entry) => entry.name));
   for (const { vehicle, modification } of grants) {
-    if (ownsModification(profile, vehicle, modification)) continue;
-    writeModificationRecord(profile, vehicle, modification, { silverLionsSpent: 0, goldenEaglesSpent: 0, enabled: true, count: 1 });
+    const key = recordName(vehicle, modification);
+    if (existing.has(key)) continue;
+    modsBlock ??= ensureBlock(profile, 'modifications');
+    modsBlock.blocks.push({ name: key, params: [{ name: 'count', value: { type: 'int64', value: 1n } }], blocks: [] });
+    existing.add(key);
   }
 }

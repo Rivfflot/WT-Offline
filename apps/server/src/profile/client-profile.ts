@@ -15,7 +15,12 @@ import { clearStoreCart } from './profile-store-cart.ts';
 import { serverTimeNow } from './server-time.ts';
 
 export function clientProfile(saved: BlkBlock, account: Account): BlkBlock {
-  const profile = structuredClone(saved);
+  // Shallow-copy only the top-level lists; child blocks are never mutated here.
+  const profile: BlkBlock = {
+    name: saved.name,
+    params: [...saved.params],
+    blocks: [...saved.blocks],
+  };
   clearStoreCart(profile);
   const pilotIcon = appearance(profile).pilotIcon || DEFAULT_PILOT_ICON;
   setParam(profile, 'pilotIcon', { type: 'string', value: pilotIcon });

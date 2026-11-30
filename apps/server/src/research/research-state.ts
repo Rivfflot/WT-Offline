@@ -3,21 +3,8 @@
  * server keeps it current online; the local server does it whenever a profile is handed out
  * or changed (profile/player-profiles.ts), so the state always follows from the facts:
  * owned vehicles, research points, earned unlocks, banked excess research points.
- *
- * 1. Open ranks and earn unlocks until neither changes anything (an unlock can give a vehicle,
- *    a vehicle can open a rank, a rank can earn an unlock).
- * 2. Write every vehicle's status into unitResearch: owned vehicles have no entry, locked
- *    vehicles only keep one while they hold research points.
- * 3. Keep every branch researching while it can: a target that is no
- *    longer researchable (bought, researched, ...) is cleared, and a new one is picked by
- *    auto-research-target.ts when the branch has just finished a vehicle (prevUnit set: the
- *    stock scripts then open the "choose the next research" window, ShopCheckResearch, from
- *    scripts/researches/researchActions.nut checkNonApprovedResearches) or has no banked
- *    exp<Branch>. With banked RP and nothing just finished it stays empty, so the player chooses
- *    where the RP goes (cln_move_exp_to_unit). A branch with nothing left to research has its
- *    banked RP cleared.
  */
-import type { BlkBlock } from '@wto/blk';
+import { ensureBlock, findBlock, findParam, setParam, type BlkBlock } from '@wto/blk';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
 import {
   branchExcessRp,
@@ -27,7 +14,6 @@ import {
   setResearchTarget,
 } from '../profile/profile-research-targets.ts';
 import { earnedUnlocks } from '../profile/profile-unlocks.ts';
-import { removeVehicleResearch, researchPointsOf, setVehicleStatus } from '../profile/profile-vehicle-research.ts';
 import { pickResearchTarget } from './auto-research-target.ts';
 import { openEarnedRanks } from './era-progress.ts';
 import type { ResearchRules } from './research-rules.ts';
@@ -47,13 +33,38 @@ export function refreshResearchState(profile: BlkBlock, rules: ResearchRules): v
   }
 
   const statuses = vehicleStatuses({ profile, owned, earnedUnlocks: earned, techTree: rules.techTree });
+  let researchBlock = findBlock(profile, 'unitResearch');
+  const researchEntries = new Map<string, BlkBlock>();
+  if (researchBlock) {
+    for (const entry of researchBlock.blocks) researchEntries.set(entry.name, entry);
+  }
+  const removed = new Set<string>();
+
   for (const vehicle of rules.techTree.all()) {
     const status = statuses.get(vehicle.name);
-    if (status === undefined || (status === VehicleStatus.LOCKED && researchPointsOf(profile, vehicle.name) === 0)) {
-      removeVehicleResearch(profile, vehicle.name);
+    const entry = researchEntries.get(vehicle.name);
+    const expParam = entry && findParam(entry, 'exp')?.value;
+    const rp = expParam?.type === 'int64' ? Number(expParam.value) : (expParam?.type === 'int' ? expParam.value : 0);
+
+    if (status === undefined || (status === VehicleStatus.LOCKED && rp === 0)) {
+      if (entry) {
+        removed.add(vehicle.name);
+        researchEntries.delete(vehicle.name);
+      }
     } else {
-      setVehicleStatus(profile, vehicle.name, status);
+      let target = entry;
+      if (!target) {
+        researchBlock ??= ensureBlock(profile, 'unitResearch');
+        target = { name: vehicle.name, params: [], blocks: [] };
+        researchBlock.blocks.push(target);
+        researchEntries.set(vehicle.name, target);
+      }
+      setParam(target, 'unitStatus', { type: 'int', value: status });
     }
+  }
+
+  if (removed.size > 0 && researchBlock) {
+    researchBlock.blocks = researchBlock.blocks.filter((entry) => !removed.has(entry.name));
   }
 
   const candidates = researchCandidates(rules, statuses);

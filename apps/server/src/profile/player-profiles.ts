@@ -29,7 +29,8 @@ export class PlayerProfiles {
   }
 
   profileOf(userId: string): BlkBlock {
-    const profile = this.#saves.loadProfile(userId) ?? newProfile(this.#gameFiles.newAccountTemplate(), this.#startingContent);
+    const loaded = this.#saves.loadProfile(userId);
+    const profile = loaded ?? newProfile(this.#gameFiles.newAccountTemplate(), this.#startingContent);
     this.#refresh(profile, userId);
     this.#saves.saveProfile(userId, profile);
     return profile;
@@ -46,10 +47,20 @@ export class PlayerProfiles {
   /**
    * Change the player's profile if `change` accepts (returns true); the change must not touch
    * the profile when it refuses. Returns the saved profile, or undefined when refused.
+   *
+   * Runs one pre-change refresh in memory (without an extra disk write) so handlers see current
+   * derived state, then refreshes and persists once when the change succeeds.
    */
   updateWhen(userId: string, change: (profile: BlkBlock) => boolean): BlkBlock | undefined {
-    const profile = this.profileOf(userId);
-    if (!change(profile)) return undefined;
+    const loaded = this.#saves.loadProfile(userId);
+    const profile = loaded ?? newProfile(this.#gameFiles.newAccountTemplate(), this.#startingContent);
+    if (!loaded) {
+      this.#refresh(profile, userId);
+    }
+    if (!change(profile)) {
+      if (!loaded) this.#saves.saveProfile(userId, profile);
+      return undefined;
+    }
     this.#refresh(profile, userId);
     this.#saves.saveProfile(userId, profile);
     return profile;

@@ -8,72 +8,66 @@
  *   hangar/<vehicle>/tierNumber   the highest open tier
  *   modsResearch                  the status of every modification not owned yet; locked ones
  *                                 only keep an entry while they hold research points
- *   hangar/<vehicle>/investMode   cleared when that modification is no longer researchable. After a modification finished
- *                                 (investModePrev set) a new one is picked while some remain, so
- *                                 the stock prompt opens WeaponsModalHandler in researchMode
- *                                 (or reports isResearchLast with investMode "" when the vehicle
- *                                 has nothing left); with banked hangar/<vehicle>/excessExp and
- *                                 nothing just finished it stays empty for the player to choose.
+ *   hangar/<vehicle>/investMode   cleared when that modification is no longer researchable.
  */
 import type { BlkBlock } from '@wto/blk';
 import type { VehicleEquipment } from '../game-data/datasets/vehicle-equipment.ts';
 import { isAutoRefillWeaponsEnabled } from '../profile/profile-client-settings.ts';
 import { ownedVehicles } from '../profile/profile-hangar.ts';
-import { moduleResearchPoints, removeModuleResearch, setModuleStatus } from '../profile/profile-module-research.ts';
-import {
-  finishedModuleResearch,
-  moduleResearchTarget,
-  setModuleResearchTarget,
-  setOpenTier,
-  setVehicleExcessRp,
-  vehicleExcessRp,
-} from '../profile/profile-vehicle-state.ts';
 import { stockAndRefillEquipment } from './ammo-refill.ts';
 import { isResearchable, type EquipmentCatalogue } from './equipment-catalogue.ts';
 import { isModuleResearched, ModuleStatus, vehicleModuleState, type VehicleModuleState } from './module-status.ts';
+import { ProfileEquipmentIndex } from './profile-equipment-index.ts';
 
 export function refreshModuleState(profile: BlkBlock, catalogue: EquipmentCatalogue): void {
   const autoRefill = isAutoRefillWeaponsEnabled(profile);
   const owned = [...ownedVehicles(profile)].sort((a, b) => a.localeCompare(b));
+  const index = new ProfileEquipmentIndex(profile);
   for (const vehicle of owned) {
     const equipment = catalogue.vehicle(vehicle);
     if (!equipment) continue;
-    stockAndRefillEquipment(profile, equipment, autoRefill);
-    const state = vehicleModuleState(profile, equipment);
-    setOpenTier(profile, vehicle, state.openTier);
+    stockAndRefillEquipment(profile, equipment, autoRefill, index);
+    const state = vehicleModuleState(profile, equipment, index);
+    index.setOpenTier(vehicle, state.openTier);
     for (const modification of equipment.modifications) {
       const status = state.statuses.get(modification.name);
-      if (status === undefined || (status === ModuleStatus.LOCKED && moduleResearchPoints(profile, vehicle, modification.name) === 0)) {
-        removeModuleResearch(profile, vehicle, modification.name);
+      if (status === undefined || (status === ModuleStatus.LOCKED && index.moduleResearchPoints(vehicle, modification.name) === 0)) {
+        index.removeModuleResearch(vehicle, modification.name);
       } else {
-        setModuleStatus(profile, vehicle, modification.name, status);
+        index.setModuleStatus(vehicle, modification.name, status);
       }
     }
-    syncVehicleInvestMode(profile, equipment, state);
+    syncVehicleInvestMode(profile, equipment, state, index);
   }
+  index.flush();
 }
 
-function syncVehicleInvestMode(profile: BlkBlock, equipment: VehicleEquipment, state: VehicleModuleState): void {
+function syncVehicleInvestMode(
+  profile: BlkBlock,
+  equipment: VehicleEquipment,
+  state: VehicleModuleState,
+  index: ProfileEquipmentIndex,
+): void {
   const vehicle = equipment.vehicle;
-  const target = moduleResearchTarget(profile, vehicle);
+  const target = index.moduleResearchTarget(vehicle);
   if (target && state.statuses.get(target) === ModuleStatus.CAN_RESEARCH) return;
 
   const hasAnyUnresearched = equipment.modifications.some(
-    (mod) => isResearchable(mod) && !isModuleResearched(profile, vehicle, mod),
+    (mod) => isResearchable(mod) && !isModuleResearched(profile, vehicle, mod, index),
   );
   if (!hasAnyUnresearched) {
-    setModuleResearchTarget(profile, vehicle, '');
-    setVehicleExcessRp(profile, vehicle, 0);
+    index.setModuleResearchTarget(vehicle, '');
+    index.setVehicleExcessRp(vehicle, 0);
     return;
   }
 
   const nextMod = pickDefaultResearchableModule(equipment, state);
-  const prevMod = finishedModuleResearch(profile, vehicle);
-  const excess = vehicleExcessRp(profile, vehicle);
+  const prevMod = index.finishedModuleResearch(vehicle);
+  const excess = index.vehicleExcessRp(vehicle);
   if (prevMod !== '' || excess === 0) {
-    setModuleResearchTarget(profile, vehicle, nextMod);
+    index.setModuleResearchTarget(vehicle, nextMod);
   } else {
-    setModuleResearchTarget(profile, vehicle, '');
+    index.setModuleResearchTarget(vehicle, '');
   }
 }
 
