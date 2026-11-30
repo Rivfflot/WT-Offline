@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { GAME_FILES } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
+import type { GameExit } from '@shared/schemas/launch.ts';
 
 const execute = promisify(execFile);
 const OFFLINE_ARGUMENTS = ['-forcestart', '-nobeac', '-crashpad-disable-upload'];
@@ -15,7 +16,7 @@ export async function gameProcessRunning(signal: AbortSignal): Promise<boolean> 
 
 export async function runGameProcess(
   copyPath: string, additionalArguments: readonly string[], signal: AbortSignal, onStart: () => void,
-): Promise<void> {
+): Promise<GameExit> {
   if (await gameProcessRunning(signal)) throw new AppError('launch_game_running');
   signal.throwIfAborted();
   const child = spawn(join(copyPath, GAME_FILES.executable), [...OFFLINE_ARGUMENTS, ...additionalArguments], {
@@ -24,7 +25,7 @@ export async function runGameProcess(
   const stop = (): void => { child.kill(); };
 
   try {
-    await new Promise<void>((resolve, reject) => {
+    return await new Promise<GameExit>((resolve, reject) => {
       child.once('spawn', () => {
         if (signal.aborted) stop();
         else onStart();
@@ -34,11 +35,11 @@ export async function runGameProcess(
         reject(new AppError('launch_game_failed'));
       });
       child.once('close', (code, reason) => {
-        if (code === 0 || signal.aborted) resolve();
-        else {
-          console.error('[game] process exited:', code ?? reason);
-          reject(new AppError('launch_game_failed'));
+        const logFolder = join(copyPath, '.game_logs');
+        if (code !== 0 && !signal.aborted) {
+          console.warn('[game] process exited:', code ?? reason, logFolder);
         }
+        resolve({ code, signal: reason, logFolder });
       });
       signal.addEventListener('abort', stop, { once: true });
     });

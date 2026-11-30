@@ -4,6 +4,7 @@ import { GAME_FILES, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { parseLaunchArguments } from '@shared/launch-arguments.ts';
 import type { InstallRecord } from '@shared/schemas/install.ts';
+import type { GameExit } from '@shared/schemas/launch.ts';
 import type { Settings } from '@shared/schemas/settings.ts';
 import { canonicalCopyPath, copyPathContains } from '../install/install-record.ts';
 import { STOCK_BACKUP_FOLDER } from '../install/stock-backup.ts';
@@ -32,8 +33,8 @@ type OrdinaryPhase = 'starting-server' | 'starting-game' | 'running' | 'server-r
 
 export async function runOrdinaryLaunch(
   copyPath: string, dataPath: string, port: number, settings: Settings, signal: AbortSignal,
-  publish: (phase: OrdinaryPhase) => void,
-): Promise<void> {
+  publish: (phase: OrdinaryPhase, gameExit?: GameExit) => void,
+): Promise<GameExit> {
   const args = parseLaunchArguments(settings.launchArguments);
   if (!args) throw new AppError('launch_game_failed');
   publish('starting-server');
@@ -44,12 +45,12 @@ export async function runOrdinaryLaunch(
   publish('starting-game');
   const game = runGameProcess(copyPath, args, runSignal, () => publish('running'));
   try {
-    await Promise.race([game, serverExited]);
-    runSignal.throwIfAborted();
-    if (!settings.closeServerOnGameExit) {
-      publish('server-running');
+    const gameExit = await Promise.race([game, serverExited]);
+    if (!runSignal.aborted && !settings.closeServerOnGameExit) {
+      publish('server-running', gameExit);
       if (!runSignal.aborted) await Promise.race([once(runSignal, 'abort'), serverExited]);
     }
+    return gameExit;
   } finally {
     stop.abort();
     await game.catch(() => undefined);

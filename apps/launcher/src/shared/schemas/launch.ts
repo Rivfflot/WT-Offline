@@ -1,10 +1,18 @@
 import { z } from 'zod';
 import { APP_ERROR_CODES } from '../errors.ts';
 
+const GameExitSchema = z.object({
+  code: z.number().int().nullable(),
+  signal: z.string().nullable(),
+  logFolder: z.string(),
+});
+
+export type GameExit = z.output<typeof GameExitSchema>;
+
 export const LaunchStateSchema = z.object({
   phase: z.enum([
     'ready', 'checking', 'building', 'starting-server', 'starting-game', 'running',
-    'server-running', 'stopping', 'port-busy', 'version-changed', 'server-exited', 'failed',
+    'server-running', 'game-exited', 'stopping', 'port-busy', 'version-changed', 'server-exited', 'failed',
   ]),
   copyId: z.uuid().optional(),
   port: z.number().int().min(1).max(65535).optional(),
@@ -12,6 +20,7 @@ export const LaunchStateSchema = z.object({
   filesTotal: z.number().int().nonnegative().optional(),
   file: z.string().optional(),
   actualVersion: z.string().nullable().optional(),
+  gameExit: GameExitSchema.optional(),
   error: z.enum(APP_ERROR_CODES).optional(),
 });
 

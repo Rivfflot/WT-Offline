@@ -95,7 +95,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
       if (details) go({ page: 'copies', section: 'summary' });
     }).catch(report);
   };
-  const perCopyStatus = ['version-changed', 'failed', 'port-busy', 'server-exited'].includes(launch.phase);
+  const perCopyStatus = ['version-changed', 'failed', 'port-busy', 'server-exited', 'game-exited'].includes(launch.phase);
   const launchStatus: LaunchState = perCopyStatus && launch.copyId && launch.copyId !== record?.id ? { phase: 'ready' } : launch;
   const home = homeBar(record, launchStatus, t, wizard.start, {
     start: () => { ipcInvoke('launch:start').catch(report); },

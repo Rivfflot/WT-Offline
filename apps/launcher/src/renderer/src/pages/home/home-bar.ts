@@ -22,6 +22,10 @@ export function homeBar(
   const retry = { label: t('launch.retry'), onClick: actions.start };
   const starting = { label: t('launch.starting'), disabled: true };
   const progress = { value: state.filesWritten ?? 0, max: state.filesTotal || null };
+  const { gameExit } = state;
+  const exitDetail = gameExit && gameExit.code !== 0
+    ? t('launch.exitDetail', { code: gameExit.code ?? gameExit.signal ?? t('launch.exitCodeUnknown'), path: gameExit.logFolder })
+    : undefined;
   switch (state.phase) {
     case 'checking':
     case 'building':
@@ -53,12 +57,14 @@ export function homeBar(
       };
     case 'server-running':
       return {
-        tone: 'ok',
-        title: t('launch.server-running'),
-        detail: t('launch.runningDetail', { port: state.port }),
+        tone: exitDetail ? 'warn' : 'ok',
+        title: t('launch.gameExitedServerRunning'),
+        detail: exitDetail ?? t('launch.runningDetail', { port: state.port }),
         primary: launch,
         secondary: { label: t('launch.stopServer'), onClick: actions.stop },
       };
+    case 'game-exited':
+      return { tone: exitDetail ? 'warn' : 'ok', title: t('launch.game-exited'), detail: exitDetail, primary: launch };
     case 'port-busy':
       return { tone: 'bad', title: t('launch.port-busy', { port: state.port }), primary: retry };
     case 'server-exited':
