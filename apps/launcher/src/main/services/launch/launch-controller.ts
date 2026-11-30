@@ -7,6 +7,7 @@ import { executableVersion, GAME_FILES, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { ORDINARY_LAUNCH_ENABLED, type LaunchState } from '@shared/schemas/launch.ts';
 import { getSettings } from '../config/settings-store.ts';
+import { decalCachePath } from '../install/decals.ts';
 import { copyPathContains, readInstallRecord } from '../install/install-record.ts';
 import { resourcePaths } from '../resources/resource-paths.ts';
 import { saveBackup } from '../saves/save-archive.ts';
@@ -153,6 +154,7 @@ async function launch(job: LaunchJob): Promise<void> {
     dataPath,
     port,
     ...resourcePaths(),
+    ...(record.decalCacheId ? { decalCache: decalCachePath(record.dataPath, record.decalCacheId) } : {}),
     acceptedUnavailable: record.unavailablePatches.map(({ patchId }) => patchId),
   }, signal, (filesWritten, filesTotal, file) => {
     if (!signal.aborted) update(job, {

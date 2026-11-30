@@ -8,6 +8,7 @@ export interface BuildRequest {
   readonly port: number;
   readonly patches: string;
   readonly networkHookLibrary: string;
+  readonly decalCache?: string;
   readonly acceptedUnavailable: readonly string[];
 }
 

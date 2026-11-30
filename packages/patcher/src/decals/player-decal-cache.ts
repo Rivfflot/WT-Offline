@@ -19,8 +19,8 @@
  * With a player source the build leaves the vromfs index (offline-decal-index.ts) out of
  * char.vromfs.bin, because the client takes the vromfs index first and then skips the web cache.
  */
-import { cpSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { cpSync, existsSync, lstatSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 
 export const WEB_CACHE_FOLDER = join('cache', 'content');
 const INDEX_LIST_FILE = 'dldata_s.info';
@@ -34,21 +34,44 @@ export interface PlayerDecalCache {
 /** Check that the folder looks like an online client's web cache; returns the problem or undefined. */
 export function playerDecalCacheProblem(source: string): string | undefined {
   if (!existsSync(source) || !statSync(source).isDirectory()) return `${source} is not a folder`;
-  if (!existsSync(join(source, INDEX_LIST_FILE))) return `${source} has no ${INDEX_LIST_FILE} (expected the cache/content folder of an online installation)`;
+  if (!statSync(join(source, INDEX_LIST_FILE), { throwIfNoEntry: false })?.isFile()) return `${source} has no ${INDEX_LIST_FILE} (expected the cache/content folder of an online installation)`;
   if (decalIndexes(source).length === 0) return `${source} has no downloadable_decals.<hash>.blk`;
   return undefined;
 }
 
 /** Copy the player's web cache folder into <copy>/cache/content; the source is only read. */
 export function copyPlayerDecalCache(source: string, copyFolder: string): PlayerDecalCache {
-  const target = join(copyFolder, WEB_CACHE_FOLDER);
-  const from = resolve(source);
-  const to = resolve(target);
-  if (from === to || !relative(from, to).startsWith('..')) throw new Error(`the decal source ${source} contains the game copy's web cache`);
-  cpSync(from, to, { recursive: true, force: true });
-  return { copiedTo: target, decalIndexes: decalIndexes(source) };
+  const from = realpathSync(source);
+  const target = join(realpathSync(copyFolder), WEB_CACHE_FOLDER);
+  if (contains(from, target) || contains(target, from)) {
+    throw new Error('The decal source and game copy cache overlap.');
+  }
+  if (lstatSync(dirname(target), { throwIfNoEntry: false })?.isSymbolicLink()) {
+    throw new Error('The game cache folder is redirected.');
+  }
+  cpSync(from, target, {
+    recursive: true,
+    force: true,
+    filter: (input, output) => {
+      const entry = lstatSync(input);
+      const existing = lstatSync(output, { throwIfNoEntry: false });
+      if ((!entry.isFile() && !entry.isDirectory()) || existing?.isSymbolicLink() ||
+          (existing?.isFile() && existing.nlink > 1)) {
+        throw new Error('The decal cache contains a redirected or shared entry.');
+      }
+      return true;
+    },
+  });
+  return { copiedTo: target, decalIndexes: decalIndexes(from) };
+}
+
+function contains(parent: string, child: string): boolean {
+  const path = relative(parent, child);
+  return path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path);
 }
 
 function decalIndexes(folder: string): string[] {
-  return readdirSync(folder).filter((name) => DECALS_INDEX_FILE.test(name));
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && DECALS_INDEX_FILE.test(entry.name))
+    .map((entry) => entry.name);
 }

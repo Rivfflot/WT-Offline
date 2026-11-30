@@ -9,10 +9,11 @@ import { exportDiagnostics, openLogsFolder } from '../services/diagnostics/diagn
 import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
 import { inspectTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
-import { cancelInstall, checkGameFolder, installGame } from '../services/install/install-game.ts';
+import { changeDecalSource, decalImportInProgress } from '../services/install/decals.ts';
+import { cancelInstall, checkGameFolder, installGame, installationInProgress } from '../services/install/install-game.ts';
 import { createCopyDraft, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
 import { readInstalledLab } from '../services/launch/lab-handoff.ts';
-import { getLaunchState, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
+import { getLaunchState, launchInProgress, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
 import { activePatchSet, applyPackUpdate, checkPackUpdate, revertToBundledPatchSet } from '../services/patch-pack/pack-update.ts';
 import { resourcePaths } from '../services/resources/resource-paths.ts';
 import { changeSaveAccount, changeSaveResearch, createSave, exportSave, getSaveAvatarChoices, getSaveAvatarPreview, getSaveDetails, getSaveList, getSaveResearch, importSelectedBackups, listSaveBackups, pickOfficialBackups, pickSaveArchive, previewSelectedBackups, removeSave, restoreSaveBackup, saveWriteInProgress, selectSave, setSaveCurrencies, takeSaveBackup, transferSave } from '../services/saves/manage-saves.ts';
@@ -97,9 +98,15 @@ export function registerIpcHandlers(): void {
     return registry;
   });
 
+  handle('copies:setDecalSource', async ({ id, path }) => {
+    if (launchInProgress() || maintenanceInProgress() || installationInProgress()) throw new AppError('maintenance_busy');
+    const updated = await changeDecalSource(id, path);
+    broadcast('event:copies-changed', updated);
+    return updated;
+  });
   handle('copies:maintenanceInfo', ({ id }) => maintenanceInfo(id));
   handle('copies:maintain', async (request) => {
-    if (saveWriteInProgress()) throw new AppError('maintenance_busy');
+    if (saveWriteInProgress() || decalImportInProgress()) throw new AppError('maintenance_busy');
     const updated = await maintainCopy(request, (progress) => broadcast('event:copy-maintenance', progress));
     broadcast('event:copies-changed', updated);
     return updated;
@@ -138,7 +145,7 @@ export function registerIpcHandlers(): void {
   handle('launch:getState', () => getLaunchState());
   handle('launch:getLabInfo', () => readInstalledLab().catch(() => null));
   handle('launch:start', () => {
-    if (maintenanceInProgress() || saveWriteInProgress()) throw new AppError('maintenance_busy');
+    if (maintenanceInProgress() || saveWriteInProgress() || decalImportInProgress()) throw new AppError('maintenance_busy');
     return startLaunch((state) => broadcast('event:launch-state', state));
   });
   handle('launch:stop', async () => { await stopLaunch(); });

@@ -88,6 +88,15 @@
     "port-busy": "端口 {{port}} 已被占用",
     "server-exited": "本地服务器意外退出"
   },
+  "decals": {
+    "source": "贴花来源",
+    "hint": "可导入正版游戏的 cache/content。未导入时使用占位贴花。",
+    "choose": "选择贴花缓存…",
+    "useDefault": "使用占位贴花",
+    "importing": "正在导入贴花缓存",
+    "imported": "已导入缓存",
+    "default": "占位贴花"
+  },
   "folder": {
     "none": "未选择",
     "choose": "浏览…",
@@ -165,6 +174,7 @@
       "measuring": "统计文件",
       "verifying": "核对可共用的资源",
       "copying": "复制游戏文件",
+      "importing-decals": "正在导入贴花缓存",
       "backing-up": "备份原版文件",
       "recording": "完成安装"
     },
@@ -597,6 +607,8 @@
     "copy_not_found": "所选副本已不可用。",
     "copies_write_failed": "无法保存副本记录。",
     "copy_location_in_use": "副本位置或数据目录与已有副本重叠。",
+    "decal_source_invalid": "选定的目录缺少有效的贴花缓存。",
+    "decal_import_failed": "无法把贴花缓存导入副本数据目录。请查看启动器日志。",
     "maintenance_busy": "维护前需结束游戏、本地服务器和其他副本操作。",
     "maintenance_location": "操作会影响登记的副本或数据目录之外的文件。",
     "maintenance_no_update": "安装来源没有可用的新版本。",

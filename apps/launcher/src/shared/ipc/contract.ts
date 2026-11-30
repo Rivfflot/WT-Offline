@@ -118,6 +118,10 @@ export const ipcContract = {
     input: z.object({ id: CopyIdSchema, name: CopyNameSchema }),
     output: CopiesSchema,
   },
+  'copies:setDecalSource': {
+    input: z.object({ id: CopyIdSchema, path: z.string().min(1).nullable() }),
+    output: CopiesSchema,
+  },
   'copies:maintenanceInfo': {
     input: z.object({ id: CopyIdSchema }),
     output: MaintenanceInfoSchema,

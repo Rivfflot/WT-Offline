@@ -18,9 +18,22 @@ interface CopySummaryProps {
 export function CopySummary({ record, supportedVersions, onShowFeatures, onError }: CopySummaryProps) {
   const { t, i18n } = useTranslation();
   const [name, setName] = useState(record.name);
+  const [importing, setImporting] = useState(false);
   useEffect(() => setName(record.name), [record.id, record.name]);
   const missing = missingFeatures(record).length;
   const verified = isVerified(record.gameVersion, supportedVersions);
+  const applyDecals = async (chooseFolder: boolean): Promise<void> => {
+    setImporting(true);
+    try {
+      const path = chooseFolder ? (await ipcInvoke('dialog:pickFolder', { title: t('decals.choose') })).path : null;
+      if (chooseFolder && path === null) return;
+      await ipcInvoke('copies:setDecalSource', { id: record.id, path });
+    } catch (error) {
+      onError(error);
+    } finally {
+      setImporting(false);
+    }
+  };
   const folder = (path: string) => (
     <>
       <span className="folder-path" title={path}>{path}</span>
@@ -44,6 +57,17 @@ export function CopySummary({ record, supportedVersions, onShowFeatures, onError
       {record.sourcePath && <Row label={t('copies.summary.source')}>{folder(record.sourcePath)}</Row>}
       <Row label={t('copies.summary.stock')} hint={t('copies.summary.stockHint')}>{folder(record.stockBackupPath)}</Row>
       <Row label={t('copies.summary.data')} hint={t('copies.summary.dataHint')}>{folder(record.dataPath)}</Row>
+      <Row label={t('decals.source')} hint={t('decals.hint')}>
+        <span>{t(importing ? 'decals.importing' : record.decalCacheId ? 'decals.imported' : 'decals.default')}</span>
+        <button type="button" className="button" disabled={importing} onClick={() => { void applyDecals(true); }}>
+          {t('decals.choose')}
+        </button>
+        {record.decalCacheId && (
+          <button type="button" className="button" disabled={importing} onClick={() => { void applyDecals(false); }}>
+            {t('decals.useDefault')}
+          </button>
+        )}
+      </Row>
       <Row label={t('copies.summary.installedAt')}>{new Date(record.installedAt).toLocaleString(i18n.language)}</Row>
       <Row label={t('copies.summary.features')}>
         {missing === 0 ? (

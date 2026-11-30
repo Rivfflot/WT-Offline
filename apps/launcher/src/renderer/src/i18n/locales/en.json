@@ -88,6 +88,15 @@
     "port-busy": "Port {{port}} is already in use",
     "server-exited": "The local server exited unexpectedly"
   },
+  "decals": {
+    "source": "Decal source",
+    "hint": "Import the game's cache/content folder. The copy uses placeholder decals when no cache is available.",
+    "choose": "Choose decal cache…",
+    "useDefault": "Use placeholder decals",
+    "importing": "Importing decal cache",
+    "imported": "Imported cache",
+    "default": "Placeholder decals"
+  },
   "folder": {
     "none": "Not selected",
     "choose": "Browse…",
@@ -165,6 +174,7 @@
       "measuring": "Counting files",
       "verifying": "Verifying resources to share",
       "copying": "Copying game files",
+      "importing-decals": "Importing decal cache",
       "backing-up": "Backing up original files",
       "recording": "Finishing installation"
     },
@@ -597,6 +607,8 @@
     "copy_not_found": "The selected copy is no longer available.",
     "copies_write_failed": "The copy registry could not be saved.",
     "copy_location_in_use": "The copy or data location overlaps an existing copy.",
+    "decal_source_invalid": "The selected folder does not contain a usable decal cache.",
+    "decal_import_failed": "The decal cache could not be imported into the copy's data folder. See the launcher log.",
     "maintenance_busy": "Maintenance requires the game, local server and other copy operations to be stopped.",
     "maintenance_location": "The operation would affect files outside the registered copy or data folder.",
     "maintenance_no_update": "A newer version is unavailable at the installation source.",

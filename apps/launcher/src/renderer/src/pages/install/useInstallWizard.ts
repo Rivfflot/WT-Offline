@@ -30,6 +30,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [dataPath, setDataPath] = useState('');
+  const [decalSource, setDecalSource] = useState<string | null>(null);
   const [check, setCheck] = useState<PatchCheck | null>(null);
   const [missingAccepted, setMissingAccepted] = useState(false);
   const [progress, setProgress] = useState<InstallProgress | null>(null);
@@ -76,6 +77,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
     setName('');
     setDraftId(null);
     setDataPath('');
+    setDecalSource(null);
     setActive(true);
     ipcInvoke('install:prepareCopy').then(({ id, dataPath: folder }) => {
       setDraftId(id);
@@ -91,7 +93,11 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
 
   const install = (): void => {
     if (!sourceUsable(source) || !draftId) return;
-    const choices = { id: draftId, name, dataPath, steamLibraryConfirmed: choice.steamConfirmed, missingFeaturesAccepted: missingAccepted };
+    const choices = {
+      id: draftId, name, dataPath,
+      steamLibraryConfirmed: choice.steamConfirmed, missingFeaturesAccepted: missingAccepted,
+      ...(decalSource ? { decalSourcePath: decalSource } : {}),
+    };
     const request: InstallRequest = choice.method === 'in-place'
       ? { method: 'in-place', gamePath: source.path, ...choices }
       : { method: 'copy', useHardLinks: choice.method === 'hardlink', sourcePath: source.path, copyPath: choice.target!.path, ...choices };
@@ -141,8 +147,8 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   };
 
   return {
-    active, step, index, source, sourceSize, choice, name, dataPath, check, missingAccepted, progress, cancelling, message, canGoOn,
-    start, back, next, cancel, report, chooseSource, setChoice, setName, setDataPath, setMissingAccepted,
+    active, step, index, source, sourceSize, choice, name, dataPath, decalSource, check, missingAccepted, progress, cancelling, message, canGoOn,
+    start, back, next, cancel, report, chooseSource, setChoice, setName, setDataPath, setDecalSource, setMissingAccepted,
   };
 }
 

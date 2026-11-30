@@ -25,9 +25,17 @@ export function WizardMain({ wizard, supportedVersions }: { readonly wizard: Ins
           <MethodStep source={source} sourceSize={wizard.sourceSize} choice={wizard.choice} onChoice={wizard.setChoice} onError={wizard.report} />
         </>
       )}
-      {step === 'data' && <DataStep dataPath={wizard.dataPath} onDataPath={wizard.setDataPath} onError={wizard.report} />}
+      {step === 'data' && (
+        <DataStep
+          dataPath={wizard.dataPath}
+          decalSource={wizard.decalSource}
+          onDataPath={wizard.setDataPath}
+          onDecalSource={wizard.setDecalSource}
+          onError={wizard.report}
+        />
+      )}
       {step === 'check' && <CheckStep check={wizard.check} missingAccepted={wizard.missingAccepted} onMissingAccepted={wizard.setMissingAccepted} />}
-      {step === 'installing' && <ProgressStep progress={wizard.progress} useHardLinks={wizard.choice.method === 'hardlink'} />}
+      {step === 'installing' && <ProgressStep progress={wizard.progress} useHardLinks={wizard.choice.method === 'hardlink'} importDecals={wizard.decalSource !== null} />}
       {wizard.message && <p className="error-text" role="alert">{wizard.message}</p>}
     </Sheet>
   );

@@ -38,6 +38,8 @@ export const APP_ERROR_CODES = [
   'maintenance_failed',
   'maintenance_source_changed',
   'copy_location_in_use',
+  'decal_source_invalid',
+  'decal_import_failed',
   'launch_no_copy',
   'launch_busy',
   'launch_failed',

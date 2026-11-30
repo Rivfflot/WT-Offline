@@ -86,6 +86,7 @@ const InstallChoicesSchema = z.object({
   name: CopyNameSchema,
   /** Where the local server keeps saves, caches and logs. */
   dataPath: z.string().min(1),
+  decalSourcePath: z.string().min(1).optional(),
   /** The player confirmed installing into a Steam library after the warning. */
   steamLibraryConfirmed: z.boolean(),
   /** The player chose to go on without the features of the unavailable patches. */
@@ -109,7 +110,7 @@ export const InstallRequestSchema = z.discriminatedUnion('method', [
 ]);
 export type InstallRequest = z.output<typeof InstallRequestSchema>;
 
-export const INSTALL_PHASES = ['checking', 'measuring', 'verifying', 'copying', 'backing-up', 'recording'] as const;
+export const INSTALL_PHASES = ['checking', 'importing-decals', 'measuring', 'verifying', 'copying', 'backing-up', 'recording'] as const;
 
 export const InstallProgressSchema = z.object({
   phase: z.enum(INSTALL_PHASES),
@@ -137,6 +138,7 @@ export const InstallRecordSchema = z.object({
   installedAt: z.string(),
   lastCheckedAt: z.string().optional(),
   currentSaveId: z.string().regex(/^\d+$/).optional(),
+  decalCacheId: z.uuid().optional(),
   /** Relative paths read from the installation source during the last copy or update. */
   sourceFiles: z.array(z.string().min(1)).optional(),
   /** Relative resource paths linked to the source and detached on a version update. */

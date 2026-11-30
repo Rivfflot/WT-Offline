@@ -1,11 +1,13 @@
 import type { BigIntStats } from 'node:fs';
 import { access, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
 import { inspectGameFolder } from '../game-folder/inspect-game-folder.ts';
 import { freeBytes, inspectTargetFolder, sameVolume } from '../game-folder/inspect-target-folder.ts';
 import { copyPlannedFiles, planCopy, removeInterruptedCopy, type CopyPlan } from './copy-game.ts';
+import { discardDecalCache, importDecalCache } from './decals.ts';
 import { hardlinkResource, hasHardlinkEvidence, verifyHardlinkResource } from './hardlink-files.ts';
 import { canonicalCopyPath, copyPathContains, requireAvailableCopy, writeInstallRecord } from './install-record.ts';
 import { checkPatches } from './patch-check.ts';
@@ -91,6 +93,14 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
   const inSteamLibrary = target ? target.inSteamLibrary : game.inSteamLibrary;
   if (inSteamLibrary && !request.steamLibraryConfirmed) throw new AppError('steam_library_not_confirmed');
 
+  if (request.decalSourcePath) {
+    const dataPath = await canonicalCopyPath(request.dataPath);
+    if (isInSteamLibrary(dataPath) ||
+      (request.method === 'copy' && copyPathContains(await canonicalCopyPath(gameFolder), dataPath))) {
+      throw new AppError('decal_import_failed');
+    }
+  }
+
   report({ phase: 'checking', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
   await mkdir(request.dataPath, { recursive: true });
   const check = await checkPatches(await stockFolderOf(gameFolder), request.dataPath);
@@ -99,30 +109,41 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
   if (check.unavailable.length && !request.missingFeaturesAccepted) throw new AppError('missing_features_not_accepted');
   signal.throwIfAborted();
 
-  const copied = request.method === 'copy'
-    ? await copyGame(request.sourcePath, copyPath, target!.freeBytes, useHardLinks ? game.version : null, signal, report)
-    : undefined;
+  let decalCacheId: string | undefined;
+  if (request.decalSourcePath) {
+    report({ phase: 'importing-decals', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
+    decalCacheId = await importDecalCache(request.dataPath, request.decalSourcePath, signal);
+  }
+  try {
+    const copied = request.method === 'copy'
+      ? await copyGame(request.sourcePath, copyPath, target!.freeBytes, useHardLinks ? game.version : null, signal, report)
+      : undefined;
 
-  report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
-  const stockBackup = await backUpStockFiles(copyPath);
+    report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
+    const stockBackup = await backUpStockFiles(copyPath);
 
-  report({ phase: 'recording', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
-  const record: InstallRecord = {
-    id: request.id,
-    name: request.name,
-    sourcePath: request.method === 'copy' ? request.sourcePath : null,
-    method: request.method,
-    copyPath,
-    dataPath: request.dataPath,
-    stockBackupPath: stockBackup,
-    gameVersion: game.version,
-    unavailablePatches: check.unavailable,
-    installedAt: new Date().toISOString(),
-    lastCheckedAt: new Date().toISOString(),
-    ...copied,
-  };
-  await writeInstallRecord(record);
-  return record;
+    report({ phase: 'recording', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
+    const record: InstallRecord = {
+      id: request.id,
+      name: request.name,
+      sourcePath: request.method === 'copy' ? request.sourcePath : null,
+      method: request.method,
+      copyPath,
+      dataPath: request.dataPath,
+      stockBackupPath: stockBackup,
+      gameVersion: game.version,
+      unavailablePatches: check.unavailable,
+      installedAt: new Date().toISOString(),
+      lastCheckedAt: new Date().toISOString(),
+      ...(decalCacheId ? { decalCacheId } : {}),
+      ...copied,
+    };
+    await writeInstallRecord(record);
+    return record;
+  } catch (error) {
+    if (decalCacheId) await discardDecalCache(request.dataPath, decalCacheId);
+    throw error;
+  }
 }
 
 async function copyGame(

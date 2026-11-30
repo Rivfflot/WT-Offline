@@ -7,13 +7,15 @@ import { formatBytes } from '../../format.ts';
  * Step 5: the installation running, phase by phase. Resource verification and copying can be
  * cancelled from the bottom bar.
  */
-export function ProgressStep({ progress, useHardLinks }: {
+export function ProgressStep({ progress, useHardLinks, importDecals }: {
   readonly progress: InstallProgress | null;
   readonly useHardLinks: boolean;
+  readonly importDecals: boolean;
 }) {
   const { t } = useTranslation();
   const phase = progress?.phase ?? 'checking';
-  const phases: readonly InstallProgress['phase'][] = useHardLinks ? INSTALL_PHASES : INSTALL_PHASES.filter((name) => name !== 'verifying');
+  const phases = INSTALL_PHASES.filter((name) =>
+    (useHardLinks || name !== 'verifying') && (importDecals || name !== 'importing-decals'));
   const current = phases.indexOf(phase);
   const tracking = (phase === 'copying' || phase === 'verifying') && progress !== null;
   const caption = phase === 'verifying' ? 'progress.verified' : useHardLinks ? 'progress.prepared' : 'progress.copied';
