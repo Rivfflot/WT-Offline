@@ -3,10 +3,10 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { GAME_FILES } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
+import offlineGameArguments from '@shared/offline-game-arguments.json';
 import type { GameExit } from '@shared/schemas/launch.ts';
 
 const execute = promisify(execFile);
-const OFFLINE_ARGUMENTS = ['-forcestart', '-nobeac', '-crashpad-disable-upload'];
 
 export async function gameProcessRunning(signal: AbortSignal): Promise<boolean> {
   if (process.platform !== 'win32') return false;
@@ -19,7 +19,7 @@ export async function runGameProcess(
 ): Promise<GameExit> {
   if (await gameProcessRunning(signal)) throw new AppError('launch_game_running');
   signal.throwIfAborted();
-  const child = spawn(join(copyPath, GAME_FILES.executable), [...OFFLINE_ARGUMENTS, ...additionalArguments], {
+  const child = spawn(join(copyPath, GAME_FILES.executable), [...offlineGameArguments, ...additionalArguments], {
     cwd: copyPath, shell: false, stdio: 'ignore',
   });
   const stop = (): void => { child.kill(); };

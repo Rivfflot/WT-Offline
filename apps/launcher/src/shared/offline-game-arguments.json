@@ -1,0 +1,6 @@
+[
+  "-forcestart",
+  "-nobeac",
+  "-crashpad-disable-upload",
+  "--nosteam"
+]

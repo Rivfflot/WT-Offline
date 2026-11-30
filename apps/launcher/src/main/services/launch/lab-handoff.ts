@@ -4,6 +4,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { app } from 'electron';
 import { z } from 'zod';
 import { AppError } from '@shared/errors.ts';
+import offlineGameArguments from '@shared/offline-game-arguments.json';
 import { localServerReady } from './local-server.ts';
 import { forwardProcessOutput } from './process-output.ts';
 
@@ -12,6 +13,7 @@ const Configuration = z.object({
   copy: z.string().min(1),
   port: z.number().int().min(1).max(65535),
   labUser: z.literal('wto-lab'),
+  gameArguments: z.array(z.string()),
 });
 const Status = z.object({
   state: z.string(),
@@ -33,6 +35,10 @@ export async function readInstalledLab(): Promise<Lab> {
   const installPath = join(programData, 'WTOffline-lab');
   try {
     const config = Configuration.parse(JSON.parse(await readFile(join(installPath, 'lab.json'), 'utf8')));
+    if (config.gameArguments.length !== offlineGameArguments.length ||
+        offlineGameArguments.some((argument, index) => config.gameArguments[index] !== argument)) {
+      throw new Error('The installed lab launch arguments are out of date.');
+    }
     const root = await realpath(config.lab);
     const copyPath = await realpath(resolve(root, config.copy));
     const relation = relative(root, copyPath);
