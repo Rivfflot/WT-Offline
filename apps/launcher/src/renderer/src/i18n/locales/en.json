@@ -552,7 +552,7 @@
       }
     },
     "statement": "Project information",
-    "statementBody": "WTOffline is an independent, unofficial project with no affiliation to Gaijin Entertainment. An installed copy of the official War Thunder client is required."
+    "statementBody": "WTOffline is a noncommercial hobby project independent of Gaijin. Running it requires your own War Thunder base game files."
   },
   "features": {
     "A-Offline startup": "Offline startup",

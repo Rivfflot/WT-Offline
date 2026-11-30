@@ -1,0 +1,44 @@
+// Keep the stock agreement window and account acceptance, with WTOffline's own text and version.
+{
+  "id": "agreement/show-offline-terms",
+  "title": "Show the WTOffline statement and agreement",
+  "features": [
+    "A-Local accounts"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/eulawnd.nut",
+      "edits": [
+        {
+          "find": "find-language.nut",
+          "replace": "replace-language.nut"
+        },
+        {
+          "find": "find-imports.nut",
+          "replace": "replace-imports.nut"
+        },
+        {
+          "find": "find-terms.nut",
+          "replace": "replace-terms.nut"
+        },
+        {
+          "find": "find-read.nut",
+          "replace": "replace-read.nut"
+        },
+        {
+          "find": "find-loader.nut",
+          "replace": "replace-loader.nut"
+        },
+        {
+          "find": "find-display.nut",
+          "replace": "replace-display.nut"
+        },
+        {
+          "find": "find-title.nut",
+          "replace": "replace-title.nut"
+        }
+      ]
+    }
+  ]
+}

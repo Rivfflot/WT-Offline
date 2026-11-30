@@ -1,0 +1,36 @@
+// Show the agreement whenever the account has yet to accept its current version.
+{
+  "id": "agreement/require-explicit-acceptance",
+  "title": "Require explicit agreement acceptance",
+  "features": [
+    "A-Local accounts"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/login/loginpseudothreadsconfig.nut",
+      "edits": [
+        {
+          "find": "find-platform.nut",
+          "replace": "replace-platform.nut"
+        },
+        {
+          "find": "find-agreement-import.nut",
+          "replace": "replace-agreement-import.nut"
+        },
+        {
+          "find": "find-telemetry.nut",
+          "replace": "replace-telemetry.nut"
+        },
+        {
+          "find": "find-acceptance-import.nut",
+          "replace": "replace-acceptance-import.nut"
+        },
+        {
+          "find": "find-login.nut",
+          "replace": "replace-login.nut"
+        }
+      ]
+    }
+  ]
+}
