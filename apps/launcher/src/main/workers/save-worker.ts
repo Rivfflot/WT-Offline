@@ -28,7 +28,7 @@ function execute(task: SaveTask): SaveReply {
     case 'previewOfficial':
       return { ok: true, result: previewOfficialBackup(task, task.paths, task.includeUsedVehicles) };
     case 'importOfficial':
-      return { ok: true, result: importOfficialBackup(task, task.userId, task.paths, task.options) };
+      return { ok: true, result: importOfficialBackup(task, task.userId, task.paths, task.options, task.offlineClientCacheFolder) };
     case 'readResearch': {
       const result = readSaveResearch(task, task.userId, task.branch);
       return result ? { ok: true, result } : { ok: false, error: 'save_not_found' };

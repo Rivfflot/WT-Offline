@@ -66,6 +66,13 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
     setList((current) => current && { ...current, saves: current.saves.map((save) => save.userId === updated.save.userId ? updated.save : save) });
   };
 
+  const refreshSave = (): void => {
+    ipcInvoke('saves:list', { copyId: copy.id }).then(setList).catch(onError);
+    if (userId) {
+      ipcInvoke('saves:details', { copyId: copy.id, userId }).then(updateDetails).catch(onError);
+    }
+  };
+
   const submitNew = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -278,7 +285,9 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
           </Row>
         ))
       )}
-      {section === 'official' && <OfficialSaveImport key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} />}
+      {section === 'official' && (
+        <OfficialSaveImport key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} onImported={refreshSave} />
+      )}
       {section === 'backup' && <SaveBackups key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} onRestored={updateDetails} />}
       {section === 'vehicles' && <SaveResearch key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} />}
     </Sheet>

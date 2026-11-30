@@ -69,6 +69,13 @@ export const SaveBackupSchema = z.object({
   name: SaveBackupNameSchema, createdAt: z.string(), type: z.enum(['manual', 'launch', 'restore', 'import']), size: z.number().int().nonnegative(),
 });
 
+export const OnlineDataFileNameSchema = z.enum(['global.blk', 'machine.blk', 'storage.blk']);
+export const OnlineDataSourceSchema = z.object({
+  accountId: z.string().regex(/^\d+$/),
+  folder: z.string().min(1),
+  files: z.array(OnlineDataFileNameSchema).min(1),
+  updatedAt: z.string(),
+});
 export const SaveOfficialRequestSchema = SaveKeysSchema.extend({
   paths: z.array(z.string().min(1)).min(1).max(3),
 });
@@ -95,6 +102,7 @@ export type ResearchBranch = z.output<typeof ResearchBranchSchema>;
 export type ResearchOperation = z.output<typeof ResearchOperationSchema>;
 export type SaveResearch = z.output<typeof SaveResearchSchema>;
 
+export type OnlineDataSource = z.output<typeof OnlineDataSourceSchema>;
 export type OfficialPreview = z.output<typeof OfficialPreviewSchema>;
 export type OfficialImportOptions = z.output<typeof OfficialImportOptionsSchema>;
 

@@ -17,7 +17,7 @@ import { readInstalledLab } from '../services/launch/lab-handoff.ts';
 import { getLaunchState, launchInProgress, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
 import { activePatchSet, applyPackUpdate, checkPackUpdate, revertToBundledPatchSet } from '../services/patch-pack/pack-update.ts';
 import { resourcePaths } from '../services/resources/resource-paths.ts';
-import { changeSaveAccount, changeSaveResearch, createSave, exportSave, getSaveAvatarChoices, getSaveAvatarPreview, getSaveDetails, getSaveList, getSaveResearch, importSelectedBackups, listSaveBackups, pickOfficialBackups, pickSaveArchive, previewSelectedBackups, removeSave, restoreSaveBackup, saveWriteInProgress, selectSave, setSaveCurrencies, takeSaveBackup, transferSave } from '../services/saves/manage-saves.ts';
+import { changeSaveAccount, changeSaveResearch, copyOnlineData, createSave, discoverOnlineData, exportSave, getSaveAvatarChoices, getSaveAvatarPreview, getSaveDetails, getSaveList, getSaveResearch, importSelectedBackups, listSaveBackups, pickOfficialBackups, pickSaveArchive, previewSelectedBackups, removeSave, restoreSaveBackup, saveWriteInProgress, selectSave, setSaveCurrencies, takeSaveBackup, transferSave } from '../services/saves/manage-saves.ts';
 import { broadcast, handle } from './register.ts';
 
 /** Registers the handler of every contract channel. One line per channel; the work is in services/. */
@@ -136,6 +136,8 @@ export function registerIpcHandlers(): void {
   handle('saves:takeBackup', ({ copyId, userId }) => takeSaveBackup(copyId, userId));
   handle('saves:restoreBackup', ({ copyId, userId, name }) => restoreSaveBackup(copyId, userId, name));
 
+  handle('saves:discoverOnlineData', () => discoverOnlineData());
+  handle('saves:copyOnlineData', ({ copyId, userId, accountId }) => copyOnlineData(copyId, userId, accountId));
   handle('saves:pickOfficialBackups', (_input, sender) => pickOfficialBackups(BrowserWindow.fromWebContents(sender)));
   handle('saves:previewOfficial', ({ copyId, userId, paths, includeUsedVehicles }) =>
     previewSelectedBackups(copyId, userId, paths, includeUsedVehicles));

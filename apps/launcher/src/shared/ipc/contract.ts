@@ -17,7 +17,7 @@ import {
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
 import { ActivePatchSetSchema, PackApplyResultSchema, PackCheckSchema } from '../schemas/patch-pack.ts';
-import { AccountEditsSchema, SaveAvatarChoicesSchema, SaveAvatarIdSchema, ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
+import { AccountEditsSchema, SaveAvatarChoicesSchema, SaveAvatarIdSchema, ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, OnlineDataSourceSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { TuningPatchSchema, TuningViewSchema } from '../schemas/tuning.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
 
@@ -199,6 +199,14 @@ export const ipcContract = {
   'saves:restoreBackup': {
     input: SaveKeysSchema.extend({ name: SaveBackupNameSchema }),
     output: SaveDetailsSchema,
+  },
+  'saves:discoverOnlineData': {
+    input: z.void(),
+    output: z.array(OnlineDataSourceSchema),
+  },
+  'saves:copyOnlineData': {
+    input: SaveKeysSchema.extend({ accountId: z.string().regex(/^\d+$/) }),
+    output: z.array(z.string()),
   },
   'saves:pickOfficialBackups': {
     input: z.void(),
