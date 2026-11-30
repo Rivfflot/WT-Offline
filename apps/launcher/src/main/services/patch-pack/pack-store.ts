@@ -11,12 +11,13 @@
  * Only the active pack is kept.
  */
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { app } from 'electron';
 import {
   checkPatchSet,
+  comparePackVersions,
   formatManifest,
   isPackVersion,
   manifestIncompatibility,
@@ -44,17 +45,31 @@ function activeFile(): string {
   return join(storeFolder(), 'active.json');
 }
 
+/** The version of a bundled set that carries a manifest (a packaged launcher's), else null. */
+export function bundledPatchVersion(bundledRoot: string): string | null {
+  const path = join(bundledRoot, MANIFEST_FILE);
+  if (!existsSync(path)) return null;
+  try {
+    return parseManifest(readFileSync(path, 'utf8')).version;
+  } catch (error) {
+    console.warn('[patch-pack] the bundled manifest is unreadable:', error);
+    return null;
+  }
+}
+
 /**
- * The active downloaded pack, when there is one this launcher can use. Synchronous, because the
- * resource paths are; it reads two small files.
+ * The active downloaded pack, when there is one this launcher can use and it is newer than the
+ * bundled patch set. Synchronous, because the resource paths are; it reads two small files.
  */
-export function activeDownloadedPack(): DownloadedPack | null {
+export function activeDownloadedPack(bundledRoot?: string): DownloadedPack | null {
   try {
     const active = JSON.parse(readFileSync(activeFile(), 'utf8')) as { version?: unknown };
     if (typeof active.version !== 'string' || !isPackVersion(active.version)) return null;
     const root = join(storeFolder(), active.version);
     const manifest = parseManifest(readFileSync(join(root, MANIFEST_FILE), 'utf8'));
     if (manifest.version !== active.version || manifestIncompatibility(manifest, app.getVersion())) return null;
+    const bundled = bundledRoot ? bundledPatchVersion(bundledRoot) : null;
+    if (bundled && comparePackVersions(manifest.version, bundled) <= 0) return null;
     return { root, manifest };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn('[patch-pack] the active pack is unusable:', error);

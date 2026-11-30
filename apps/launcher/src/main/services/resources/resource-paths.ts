@@ -19,7 +19,7 @@ export interface ResourcePaths {
 
 export function resourcePaths(): ResourcePaths {
   const bundled = bundledResourcePaths();
-  const pack = usesDownloadedPacks() ? activeDownloadedPack() : null;
+  const pack = usesDownloadedPacks() ? activeDownloadedPack(bundled.patches) : null;
   return pack ? { ...bundled, patches: pack.root } : bundled;
 }
 
