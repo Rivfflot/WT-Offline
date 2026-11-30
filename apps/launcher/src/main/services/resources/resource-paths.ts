@@ -15,6 +15,8 @@ export interface ResourcePaths {
   readonly patches: string;
   /** wto_ws.dll, built by native/wto-net/build.ps1. */
   readonly networkHookLibrary: string;
+  /** Multi-resolution Windows icon for the window and system tray. */
+  readonly appIcon: string;
 }
 
 export function resourcePaths(): ResourcePaths {
@@ -29,6 +31,7 @@ export function bundledResourcePaths(): ResourcePaths {
     return {
       patches: join(process.resourcesPath, 'patches'),
       networkHookLibrary: join(process.resourcesPath, 'native', 'wto_ws.dll'),
+      appIcon: join(process.resourcesPath, 'icon.ico'),
     };
   }
   // The app path is apps/launcher; the repository is two levels up.
@@ -36,6 +39,7 @@ export function bundledResourcePaths(): ResourcePaths {
   return {
     patches: join(repository, 'patches'),
     networkHookLibrary: join(repository, 'build', 'native', 'wto_ws.dll'),
+    appIcon: join(repository, 'apps', 'launcher', 'resources', 'icon.ico'),
   };
 }
 

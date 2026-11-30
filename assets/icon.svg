@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title description">
+  <title id="title">WTOffline</title>
+  <desc id="description">Square WTOffline application icon with red WT monogram above light OFFLINE wordmark on a chamfered charcoal plate.</desc>
+
+  <path fill="#13191b" d="M40 10h178l28 28v180l-28 28H10V40z"/>
+  <path fill="#20282c" d="M10 156h202l34-34v96l-28 28H10z"/>
+  <path fill="none" stroke="#48545a" stroke-width="4" d="M40 10h178l28 28v180l-28 28H10V40z"/>
+  <path fill="#e53935" d="M40 10h86l-10 9H44L19 44v68l-9 10V40z"/>
+
+  <g fill="#ef4942" transform="translate(-31.5 34) scale(0.76 1.08)">
+    <path d="M79 27h26l13 50 17-36h21l17 36 13-50h27l-23 78h-25l-20-35-21 35h-24z"/>
+    <path d="M226 27h115l-8 21h-37v57h-27V48h-51z"/>
+  </g>
+
+  <g fill="#e8eef1" transform="translate(30.5 174) scale(0.60)">
+    <path fill-rule="evenodd" d="M6 0h29l6 6v30l-6 6H6l-6-6V6zm5 10v22h19V10z"/>
+    <path transform="translate(52)" d="M0 0h39l-5 10H11v7h20v10H11v15H0z"/>
+    <path transform="translate(102)" d="M0 0h39l-5 10H11v7h20v10H11v15H0z"/>
+    <path transform="translate(152)" d="M0 0h11v32h26l-5 10H0z"/>
+    <path transform="translate(200)" d="M0 0h21v9h-5v24h5v9H0v-9h5V9H0z"/>
+    <path transform="translate(232)" d="M0 0h10l22 24V0h11v42H33L11 18v24H0z"/>
+    <path transform="translate(286)" d="M0 0h39v10H11v6h20v10H11v6h28v10H0z"/>
+  </g>
+</svg>

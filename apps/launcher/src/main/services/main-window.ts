@@ -1,6 +1,7 @@
 import { join } from 'node:path';
-import { app, BrowserWindow, Menu, shell, Tray } from 'electron';
+import { app, BrowserWindow, Menu, nativeImage, shell, Tray } from 'electron';
 import { getSettings } from './config/settings-store.ts';
+import { bundledResourcePaths } from './resources/resource-paths.ts';
 
 /**
  * The launcher's single window: a fixed size without the system frame, like the game's own
@@ -25,7 +26,9 @@ export function beginWindowQuit(): void {
 
 async function hideToTray(window: BrowserWindow): Promise<void> {
   if (!tray) {
-    tray = new Tray(await app.getFileIcon(process.execPath, { size: 'small' }));
+    const customIcon = nativeImage.createFromPath(bundledResourcePaths().appIcon);
+    const icon = customIcon.isEmpty() ? await app.getFileIcon(process.execPath, { size: 'small' }) : customIcon;
+    tray = new Tray(icon);
     tray.setToolTip(app.getName());
     tray.setContextMenu(Menu.buildFromTemplate([{ role: 'quit' }]));
     tray.on('click', () => showMainWindow());
@@ -34,6 +37,7 @@ async function hideToTray(window: BrowserWindow): Promise<void> {
 }
 
 export function createMainWindow(): BrowserWindow {
+  const appIcon = nativeImage.createFromPath(bundledResourcePaths().appIcon);
   const window = new BrowserWindow({
     width: CONTENT_WIDTH,
     height: CONTENT_HEIGHT,
@@ -44,6 +48,7 @@ export function createMainWindow(): BrowserWindow {
     frame: false,
     backgroundColor: BACKGROUND,
     show: false,
+    ...(!appIcon.isEmpty() ? { icon: appIcon } : {}),
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       sandbox: true,
