@@ -15,9 +15,18 @@ export function WizardMain({ wizard, supportedVersions }: { readonly wizard: Ins
   return (
     <Sheet title={t(`wizard.steps.${step}`)} aside={t('wizard.stepOf', { index: wizard.index + 1, total: WIZARD_STEPS.length })}>
       {step === 'source' && (
-        <SourceStep mode={wizard.mode} source={source} sourceSize={wizard.sourceSize} supportedVersions={supportedVersions} onSource={wizard.chooseSource} onError={wizard.report} />
+        <SourceStep
+          mode={wizard.mode}
+          source={source}
+          stockSource={wizard.stockSource}
+          sourceSize={wizard.sourceSize}
+          supportedVersions={supportedVersions}
+          onSource={wizard.chooseSource}
+          onStockSource={wizard.setStockSource}
+          onError={wizard.report}
+        />
       )}
-      {step === 'method' && sourceUsable(source) && (
+      {step === 'method' && sourceUsable(source, wizard.stockSource) && (
         <>
           <Row label={t('copies.summary.name')}>
             <input className="input" aria-label={t('copies.summary.name')} value={wizard.name} onChange={(event) => wizard.setName(event.target.value)} />

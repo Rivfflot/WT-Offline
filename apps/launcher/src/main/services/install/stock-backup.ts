@@ -32,12 +32,20 @@ export async function requireStockBackupLocation(copyFolder: string): Promise<st
  * a backed-up file is never replaced, because the copy's own file may be a patched one by then.
  */
 export async function backUpStockFiles(copyFolder: string): Promise<string> {
+  return backUpStockFilesFrom(copyFolder, copyFolder);
+}
+
+/**
+ * Copies the four stock files from `sourceFolder` (read-only) into `<copyFolder>/wtoffline/stock`,
+ * keeping any file that is already backed up.
+ */
+export async function backUpStockFilesFrom(copyFolder: string, sourceFolder: string): Promise<string> {
   const backup = await requireStockBackupLocation(copyFolder);
   for (const file of Object.values(GAME_FILES)) {
     const kept = join(backup, file);
     if (await exists(kept)) continue;
     await mkdir(dirname(kept), { recursive: true });
-    await copyFile(join(copyFolder, file), kept, constants.COPYFILE_EXCL);
+    await copyFile(join(sourceFolder, file), kept, constants.COPYFILE_EXCL);
   }
   return backup;
 }

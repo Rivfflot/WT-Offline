@@ -47,12 +47,19 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
       {steamWarning}
     </>
   );
-  const savingAvailable = (sourceSize?.linkableBytes ?? 0) > 0;
+  const savingAvailable = !source.needsStockSource && (sourceSize?.linkableBytes ?? 0) > 0;
+  const preferExisting = source.hasOfflineBackup || source.needsStockSource;
   const existingChoice = (
     <Choice
       selected={choice.method === 'existing'}
       title={t('method.existing')}
-      body={t(source.hasOfflineBackup ? 'method.existingBodyWithBackup' : 'method.existingBody')}
+      body={t(
+        source.needsStockSource
+          ? 'method.existingBodyWithStockSource'
+          : source.hasOfflineBackup
+            ? 'method.existingBodyWithBackup'
+            : 'method.existingBody',
+      )}
       onSelect={() => choose('existing')}
     >
       {steamWarning}
@@ -60,9 +67,10 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
   );
   return (
     <>
-      {source.hasOfflineBackup && existingChoice}
+      {preferExisting && existingChoice}
       <Choice
         selected={choice.method === 'copy'}
+        disabled={source.needsStockSource}
         title={t('method.copy')}
         body={sourceSize ? t('method.copyBody', { size: formatBytes(sourceSize.bytes) }) : t('method.copyBodyPending')}
         onSelect={() => choose('copy')}
@@ -90,7 +98,7 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
       >
         {steamWarning}
       </Choice>
-      {!source.hasOfflineBackup && existingChoice}
+      {!preferExisting && existingChoice}
     </>
   );
 }

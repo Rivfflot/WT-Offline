@@ -89,8 +89,12 @@ export const ipcContract = {
     output: FolderSizeSchema,
   },
   'install:checkPatches': {
-    /** The game folder to install from, and the data folder whose store tuning the build uses. */
-    input: z.object({ gamePath: z.string().min(1), dataPath: z.string().min(1) }),
+    /** The game folder to install from, optional stock source folder, and the data folder whose store tuning the build uses. */
+    input: z.object({
+      gamePath: z.string().min(1),
+      dataPath: z.string().min(1),
+      stockSourcePath: z.string().min(1).optional(),
+    }),
     output: PatchCheckSchema,
   },
   'install:start': {

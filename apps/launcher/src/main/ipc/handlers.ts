@@ -78,7 +78,8 @@ export function registerIpcHandlers(): void {
     }
   });
 
-  handle('install:checkPatches', ({ gamePath, dataPath }) => checkGameFolder(gamePath, dataPath));
+  handle('install:checkPatches', ({ gamePath, dataPath, stockSourcePath }) =>
+    checkGameFolder(gamePath, dataPath, stockSourcePath));
   handle('install:start', async (request) => {
     if (maintenanceInProgress()) throw new AppError('maintenance_busy');
     const record = await installGame(request, (progress) => broadcast('event:install-progress', progress));

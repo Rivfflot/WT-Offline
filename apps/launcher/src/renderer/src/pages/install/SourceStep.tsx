@@ -11,19 +11,25 @@ import type { WizardMode } from './useInstallWizard.ts';
 interface SourceStepProps {
   readonly mode: WizardMode;
   readonly source: GameFolderInspection | null;
+  readonly stockSource: GameFolderInspection | null;
   /** Null while the folder is measured. */
   readonly sourceSize: FolderSize | null;
   readonly supportedVersions: readonly string[];
   readonly onSource: (source: GameFolderInspection | null) => void;
+  readonly onStockSource: (source: GameFolderInspection | null) => void;
   readonly onError: (error: unknown) => void;
 }
 
 /** Step 1: the player's War Thunder installation, its version and the adaptation used for it. */
-export function SourceStep({ mode, source, sourceSize, supportedVersions, onSource, onError }: SourceStepProps) {
+export function SourceStep({ mode, source, stockSource, sourceSize, supportedVersions, onSource, onStockSource, onError }: SourceStepProps) {
   const { t } = useTranslation();
   const inspect = (path: string): void => {
     onSource(null);
     ipcInvoke('install:inspectGameFolder', { path }).then(onSource).catch(onError);
+  };
+  const inspectStock = (path: string): void => {
+    onStockSource(null);
+    ipcInvoke('install:inspectGameFolder', { path }).then(onStockSource).catch(onError);
   };
   return (
     <>
@@ -35,6 +41,18 @@ export function SourceStep({ mode, source, sourceSize, supportedVersions, onSour
         onError={onError}
       />
       {source && <SourceVerdict source={source} sourceSize={sourceSize} supportedVersions={supportedVersions} />}
+      {source?.needsStockSource && (
+        <div className="maintenance-confirm">
+          <p className="lead">{t('source.patchedNeedsStock')}</p>
+          <FolderField
+            path={stockSource?.path ?? null}
+            dialogTitle={t('source.stockSourceTitle')}
+            onChosen={inspectStock}
+            onError={onError}
+          />
+          {stockSource && <StockSourceVerdict source={source} stockSource={stockSource} />}
+        </div>
+      )}
     </>
   );
 }
@@ -66,7 +84,27 @@ function SourceVerdict({ source, sourceSize, supportedVersions }: { readonly sou
   );
 }
 
+function StockSourceVerdict({ source, stockSource }: { readonly source: GameFolderInspection; readonly stockSource: GameFolderInspection }) {
+  const { t } = useTranslation();
+  if (stockSource.missingFiles.length) {
+    return <Notice tone="error">{t('source.notAGame', { files: stockSource.missingFiles.join(', ') })}</Notice>;
+  }
+  if (stockSource.needsStockSource) {
+    return <Notice tone="error">{t('source.stockSourcePatched')}</Notice>;
+  }
+  if (source.version !== null && stockSource.version !== null && source.version !== stockSource.version) {
+    return <Notice tone="error">{t('source.stockSourceVersionMismatch', { expected: source.version, actual: stockSource.version })}</Notice>;
+  }
+  return <Notice tone="info">{t('source.stockSourceReady', { version: stockSource.version ?? t('source.versionUnknown') })}</Notice>;
+}
+
 /** Whether the wizard may go past step 1. */
-export function sourceUsable(source: GameFolderInspection | null): source is GameFolderInspection {
-  return source !== null && source.missingFiles.length === 0;
+export function sourceUsable(
+  source: GameFolderInspection | null,
+  stockSource: GameFolderInspection | null = null,
+): source is GameFolderInspection {
+  if (source === null || source.missingFiles.length > 0) return false;
+  if (!source.needsStockSource) return true;
+  if (stockSource === null || stockSource.missingFiles.length > 0 || stockSource.needsStockSource) return false;
+  return source.version === null || stockSource.version === null || source.version === stockSource.version;
 }

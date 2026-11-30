@@ -14,6 +14,8 @@ export const GameFolderInspectionSchema = z.object({
   inSteamLibrary: z.boolean(),
   /** True when the folder already holds a complete wtoffline/stock backup from an offline setup. */
   hasOfflineBackup: z.boolean(),
+  /** True when the folder is already patched for offline use but lacks a wtoffline/stock backup. */
+  needsStockSource: z.boolean(),
 });
 export type GameFolderInspection = z.output<typeof GameFolderInspectionSchema>;
 
@@ -111,11 +113,15 @@ export const InstallRequestSchema = z.discriminatedUnion('method', [
     method: z.literal('in-place'),
     /** The player's prepared game folder, used as the game copy. */
     gamePath: z.string().min(1),
+    /** Optional unpatched game folder to supply the 4 stock files when the folder is already patched. */
+    stockSourcePath: z.string().min(1).optional(),
   }),
   InstallChoicesSchema.extend({
     method: z.literal('existing'),
     /** An already prepared offline client folder registered directly without copying. */
     gamePath: z.string().min(1),
+    /** Optional unpatched game folder to supply the 4 stock files when wtoffline/stock is missing. */
+    stockSourcePath: z.string().min(1).optional(),
   }),
 ]);
 export type InstallRequest = z.output<typeof InstallRequestSchema>;
