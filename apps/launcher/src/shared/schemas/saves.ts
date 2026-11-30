@@ -80,7 +80,7 @@ export const SaveOfficialRequestSchema = SaveKeysSchema.extend({
   paths: z.array(z.string().min(1)).min(1).max(3),
 });
 export const OfficialImportOptionsSchema = z.object({
-  importSettings: z.boolean(), unlockVehicles: z.boolean(), includeUsedVehicles: z.boolean(),
+  importSettings: z.boolean(), unlockVehicles: z.boolean(),
   equipment: z.enum(['full', 'basic', 'stock']),
 });
 export const OfficialPreviewSchema = z.object({

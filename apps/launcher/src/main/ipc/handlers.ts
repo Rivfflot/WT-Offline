@@ -139,8 +139,8 @@ export function registerIpcHandlers(): void {
   handle('saves:discoverOnlineData', () => discoverOnlineData());
   handle('saves:copyOnlineData', ({ copyId, userId, accountId }) => copyOnlineData(copyId, userId, accountId));
   handle('saves:pickOfficialBackups', (_input, sender) => pickOfficialBackups(BrowserWindow.fromWebContents(sender)));
-  handle('saves:previewOfficial', ({ copyId, userId, paths, includeUsedVehicles }) =>
-    previewSelectedBackups(copyId, userId, paths, includeUsedVehicles));
+  handle('saves:previewOfficial', ({ copyId, userId, paths }) =>
+    previewSelectedBackups(copyId, userId, paths));
   handle('saves:importOfficial', ({ copyId, userId, paths, options }) =>
     importSelectedBackups(copyId, userId, paths, options));
 

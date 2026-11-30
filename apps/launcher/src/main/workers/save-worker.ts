@@ -26,9 +26,9 @@ function execute(task: SaveTask): SaveReply {
       return editSaveCurrencies(task, task.userId, task.values)
         ? { ok: true, result: null } : { ok: false, error: 'save_not_found' };
     case 'previewOfficial':
-      return { ok: true, result: previewOfficialBackup(task, task.paths, task.includeUsedVehicles) };
+      return { ok: true, result: previewOfficialBackup(task, task.paths) };
     case 'importOfficial':
-      return { ok: true, result: importOfficialBackup(task, task.userId, task.paths, task.options, task.offlineClientCacheFolder) };
+      return { ok: true, result: importOfficialBackup(task, task.userId, task.paths, task.options, task.offlineClientCacheFolders) };
     case 'readResearch': {
       const result = readSaveResearch(task, task.userId, task.branch);
       return result ? { ok: true, result } : { ok: false, error: 'save_not_found' };

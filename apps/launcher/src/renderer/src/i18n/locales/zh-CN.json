@@ -356,7 +356,6 @@
       "full": "完全体",
       "basic": "基础生存配件",
       "stock": "白板状态",
-      "includeUsed": "额外包含其他单车配置中的载具（不连带解锁前置科技树）",
       "preview": "预览",
       "import": "导入",
       "summary": "{{files}} 个文件 · {{presets}} 套预设 · {{vehicles}} 辆可用载具",

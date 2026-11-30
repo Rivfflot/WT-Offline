@@ -13,13 +13,13 @@ export type SaveTask = Location & (
   | { readonly operation: 'avatarPreview'; readonly avatar: string }
   | { readonly operation: 'editAccount'; readonly userId: string; readonly edits: AccountEdits }
   | { readonly operation: 'edit'; readonly userId: string; readonly values: CurrencyEdits }
-  | { readonly operation: 'previewOfficial'; readonly paths: readonly string[]; readonly includeUsedVehicles: boolean }
+  | { readonly operation: 'previewOfficial'; readonly paths: readonly string[] }
   | {
     readonly operation: 'importOfficial';
     readonly paths: readonly string[];
     readonly userId: string;
     readonly options: OfficialImportOptions;
-    readonly offlineClientCacheFolder?: string;
+    readonly offlineClientCacheFolders?: readonly string[];
   }
   | { readonly operation: 'readResearch'; readonly userId: string; readonly branch?: ResearchBranch }
   | { readonly operation: 'editResearch'; readonly userId: string; readonly branch: ResearchBranch; readonly action: ResearchOperation }

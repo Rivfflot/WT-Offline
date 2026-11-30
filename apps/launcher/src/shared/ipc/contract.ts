@@ -213,7 +213,7 @@ export const ipcContract = {
     output: z.array(z.string()),
   },
   'saves:previewOfficial': {
-    input: SaveOfficialRequestSchema.extend({ includeUsedVehicles: z.boolean() }),
+    input: SaveOfficialRequestSchema,
     output: OfficialPreviewSchema,
   },
   'saves:importOfficial': {

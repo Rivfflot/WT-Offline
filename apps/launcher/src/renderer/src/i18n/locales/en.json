@@ -356,7 +356,6 @@
       "full": "All equipment",
       "basic": "Essential equipment",
       "stock": "Stock configuration",
-      "includeUsed": "Include additional vehicles from per-unit settings (without prerequisite lines)",
       "preview": "Preview",
       "import": "Import",
       "summary": "{{files}} file(s) · {{presets}} preset(s) · {{vehicles}} available vehicle(s)",
