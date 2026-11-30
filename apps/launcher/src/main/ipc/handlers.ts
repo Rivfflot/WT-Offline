@@ -9,7 +9,7 @@ import { cancelMaintenance, maintainCopy, maintenanceInfo, maintenanceInProgress
 import { exportDiagnostics, openLogsFolder } from '../services/diagnostics/diagnostics.ts';
 import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
-import { inspectTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
+import { inspectPickedTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
 import { changeDecalSource, decalImportInProgress } from '../services/install/decals.ts';
 import { cancelInstall, checkGameFolder, installGame, installationInProgress } from '../services/install/install-game.ts';
 import { canonicalCopyPath, createCopyDraft, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
@@ -63,7 +63,8 @@ export function registerIpcHandlers(): void {
 
   handle('install:prepareCopy', () => createCopyDraft());
   handle('install:inspectGameFolder', ({ path }) => inspectGameFolder(path));
-  handle('install:inspectTargetFolder', ({ path, stockPath }) => inspectTargetFolder(path, stockPath));
+  handle('install:inspectTargetFolder', ({ path, stockPath, version }) =>
+    inspectPickedTargetFolder(path, stockPath, version ?? null));
   handle('install:inspectDataFolder', async ({ path }) => {
     const resolved = await canonicalCopyPath(path);
     return { path: resolved, inSteam: isInSteamLibrary(path) || isInSteamLibrary(resolved) };

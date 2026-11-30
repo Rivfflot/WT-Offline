@@ -119,9 +119,20 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   const chooseSource = (found: GameFolderInspection | null): void => {
     setSource(found);
     setStockSource(null);
-    const defaultMethod = mode === 'existing' || found?.hasOfflineBackup || found?.needsStockSource ? 'existing' : 'copy';
+    const isExisting = mode === 'existing' || found?.hasOfflineBackup || found?.needsStockSource;
+    const defaultMethod = isExisting ? 'existing' : 'copy';
     setChoice({ method: defaultMethod, target: null, steamConfirmed: false });
-    setName(found?.path.split(/[\\/]/).filter(Boolean).at(-1) ?? '');
+    if (!found) {
+      setName('');
+      return;
+    }
+    const folderName = found.path.split(/[\\/]/).filter(Boolean).at(-1) ?? '';
+    const genericName = /^(war thunder|wtoffline)$/i.test(folderName);
+    if (!isExisting || genericName || !folderName) {
+      setName(found.version ? `WTOffline ${found.version}` : 'WTOffline');
+    } else {
+      setName(folderName);
+    }
   };
 
   const install = (): void => {

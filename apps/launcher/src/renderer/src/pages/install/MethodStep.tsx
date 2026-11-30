@@ -30,7 +30,7 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
   const choose = (method: Method): void => onChoice({ method, target: choice.target, steamConfirmed: false });
   const inspectTarget = (path: string): void => {
     onChoice((current) => ({ ...current, target: null, steamConfirmed: false }));
-    ipcInvoke('install:inspectTargetFolder', { path, stockPath: source.path })
+    ipcInvoke('install:inspectTargetFolder', { path, stockPath: source.path, version: source.version })
       .then((target) => onChoice((current) => ({ ...current, target, steamConfirmed: false })))
       .catch(onError);
   };
@@ -43,6 +43,7 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
   const targetPicker = (
     <>
       <FolderField path={choice.target?.path ?? null} dialogTitle={t('method.targetTitle')} onChosen={inspectTarget} onError={onError} />
+      <p className="small">{t('method.targetSubfolderHint')}</p>
       {choice.target && <TargetVerdict target={choice.target} sourceSize={sourceSize} method={choice.method} />}
       {steamWarning}
     </>

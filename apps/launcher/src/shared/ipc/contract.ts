@@ -77,7 +77,11 @@ export const ipcContract = {
     output: GameFolderInspectionSchema,
   },
   'install:inspectTargetFolder': {
-    input: z.object({ path: z.string().min(1), stockPath: z.string().min(1) }),
+    input: z.object({
+      path: z.string().min(1),
+      stockPath: z.string().min(1),
+      version: z.string().nullable().optional(),
+    }),
     output: TargetFolderInspectionSchema,
   },
   'install:inspectDataFolder': {
