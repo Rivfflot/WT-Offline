@@ -69,7 +69,7 @@ function grantUnlockedFreeWeapons(index: ProfileEquipmentIndex, vehicle: string,
   for (const weapon of weapons) {
     if (!isFreeWeapon(weapon) || index.weaponRecord(vehicle, weapon.name)) continue;
     if (!prerequisitesOwned(index, vehicle, weapon.requires)) continue;
-    index.writeWeaponRecord(vehicle, weapon.name, { silverLionsSpent: 0, goldenEaglesSpent: 0, count: 1 });
+    index.writeWeaponRecord(vehicle, weapon.name, { silverLionsSpent: 0, goldenEaglesSpent: 0, count: Math.max(1, weapon.maxCount) });
   }
 }
 

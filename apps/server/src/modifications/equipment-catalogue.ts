@@ -31,9 +31,9 @@ export class EquipmentCatalogue {
   }
 }
 
-/** Bought by the piece (bombs, rockets): has a price and a maxCount. */
+/** Bought by the piece (bombs, rockets): has a price and a maxCount, excluding custom-slot containers. */
 export function isPaidWeapon(weapon: WeaponFacts): boolean {
-  return (weapon.silverLions > 0 || weapon.goldenEagles > 0) && weapon.maxCount > 0;
+  return !weapon.forCustomSlot && (weapon.silverLions > 0 || weapon.goldenEagles > 0) && weapon.maxCount > 0;
 }
 
 /**
