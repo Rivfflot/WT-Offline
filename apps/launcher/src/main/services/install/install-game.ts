@@ -1,17 +1,18 @@
 import type { BigIntStats } from 'node:fs';
 import { access, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
 import { inspectGameFolder } from '../game-folder/inspect-game-folder.ts';
 import { freeBytes, inspectTargetFolder, sameVolume } from '../game-folder/inspect-target-folder.ts';
 import { copyPlannedFiles, planCopy, removeInterruptedCopy, type CopyPlan } from './copy-game.ts';
+import { requireUnredirectedData } from './data-location.ts';
 import { discardDecalCache, importDecalCache } from './decals.ts';
 import { hardlinkResource, hasHardlinkEvidence, verifyHardlinkResource } from './hardlink-files.ts';
 import { canonicalCopyPath, copyPathContains, requireAvailableCopy, writeInstallRecord } from './install-record.ts';
 import { checkPatches } from './patch-check.ts';
-import { backUpStockFiles, stockBackupPath } from './stock-backup.ts';
+import { backUpStockFiles, installStockSource, refreshStockBackup, requireStockBackupLocation, stockBackupPath } from './stock-backup.ts';
 
 /**
  * Install the offline version: check the patches against the player's game,
@@ -55,55 +56,22 @@ export function cancelInstall(): boolean {
   return true;
 }
 
-/**
- * The stock files a check of `gameFolder` starts from: its backup folder when it already has one
- * (a folder installed before, whose own files may be patched), otherwise its own files.
- */
-export async function stockFolderOf(gameFolder: string): Promise<string> {
-  const backup = stockBackupPath(gameFolder);
-  try {
-    await access(backup);
-    return backup;
-  } catch {
-    return gameFolder;
-  }
-}
-
 /** Which patches fit the game in `gameFolder`, for the window to show before installing. */
 export async function checkGameFolder(gameFolder: string, dataPath: string): Promise<PatchCheck> {
-  await requireGameFolder(gameFolder);
-  return checkPatches(await stockFolderOf(gameFolder), dataPath);
+  const { resolvedPath, version } = await requireGameFolder(gameFolder);
+  const stock = await installStockSource(resolvedPath, version);
+  const data = await canonicalCopyPath(dataPath);
+  await requireUnredirectedData(data);
+  return checkPatches(stock.path, data);
 }
 
 async function install(request: InstallRequest, signal: AbortSignal, report: (progress: InstallProgress) => void): Promise<InstallRecord> {
-  const gameFolder = request.method === 'copy' ? request.sourcePath : request.gamePath;
-  const game = await requireGameFolder(gameFolder);
-  const copyPath = request.method === 'copy' ? request.copyPath : request.gamePath;
-  await requireAvailableCopy(request.id, copyPath, request.dataPath);
-
-  const target = request.method === 'copy' ? await inspectTargetFolder(copyPath, gameFolder) : null;
-  if (target?.problem) throw new AppError('target_not_usable', { problem: target.problem });
-  const useHardLinks = request.method === 'copy' && request.useHardLinks === true;
-  if (useHardLinks) {
-    if (!target?.sameDriveAsStock || !hasHardlinkEvidence(game.version)) throw new AppError('hardlink_unavailable');
-    if (copyPathContains(await canonicalCopyPath(gameFolder), await canonicalCopyPath(request.dataPath))) {
-      throw new AppError('target_not_usable', { problem: 'overlaps_stock' });
-    }
-  }
-  const inSteamLibrary = target ? target.inSteamLibrary : game.inSteamLibrary;
-  if (inSteamLibrary && !request.steamLibraryConfirmed) throw new AppError('steam_library_not_confirmed');
-
-  if (request.decalSourcePath) {
-    const dataPath = await canonicalCopyPath(request.dataPath);
-    if (isInSteamLibrary(dataPath) ||
-      (request.method === 'copy' && copyPathContains(await canonicalCopyPath(gameFolder), dataPath))) {
-      throw new AppError('decal_import_failed');
-    }
-  }
-
+  const { version, requestedCopyPath, copyPath, dataPath, sourcePath, target, useHardLinks, copyInSteam, dataInSteam } =
+    await inspectInstallation(request);
   report({ phase: 'checking', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
-  await mkdir(request.dataPath, { recursive: true });
-  const check = await checkPatches(await stockFolderOf(gameFolder), request.dataPath);
+  const stock = await installStockSource(sourcePath, version);
+  await mkdir(dataPath, { recursive: true });
+  const check = await checkPatches(stock.path, dataPath);
   const essential = check.unavailable.filter((patch) => patch.essential);
   if (essential.length) throw new AppError('essential_patches_unavailable', { patches: essential.map((patch) => patch.patchId).join(', ') });
   if (check.unavailable.length && !request.missingFeaturesAccepted) throw new AppError('missing_features_not_accepted');
@@ -112,26 +80,29 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
   let decalCacheId: string | undefined;
   if (request.decalSourcePath) {
     report({ phase: 'importing-decals', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
-    decalCacheId = await importDecalCache(request.dataPath, request.decalSourcePath, signal);
+    decalCacheId = await importDecalCache(dataPath, request.decalSourcePath, signal, dataInSteam);
   }
   try {
     const copied = request.method === 'copy'
-      ? await copyGame(request.sourcePath, copyPath, target!.freeBytes, useHardLinks ? game.version : null, signal, report)
+      ? await copyGame(sourcePath, copyPath, target!.freeBytes, useHardLinks ? version : null, signal, report)
       : undefined;
 
     report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
-    const stockBackup = await backUpStockFiles(copyPath);
+    const stockBackup = request.method === 'in-place' && stock.refresh
+      ? await refreshStockBackup(copyPath)
+      : await backUpStockFiles(copyPath);
 
     report({ phase: 'recording', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
     const record: InstallRecord = {
       id: request.id,
       name: request.name,
-      sourcePath: request.method === 'copy' ? request.sourcePath : null,
+      sourcePath: request.method === 'copy' ? sourcePath : null,
       method: request.method,
-      copyPath,
+      copyPath: requestedCopyPath,
       dataPath: request.dataPath,
+      ...(copyInSteam || dataInSteam ? { steamLibraryConfirmation: { copyPath, dataPath } } : {}),
       stockBackupPath: stockBackup,
-      gameVersion: game.version,
+      gameVersion: version,
       unavailablePatches: check.unavailable,
       installedAt: new Date().toISOString(),
       lastCheckedAt: new Date().toISOString(),
@@ -141,9 +112,40 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
     await writeInstallRecord(record);
     return record;
   } catch (error) {
-    if (decalCacheId) await discardDecalCache(request.dataPath, decalCacheId);
+    if (decalCacheId) await discardDecalCache(dataPath, decalCacheId, dataInSteam);
     throw error;
   }
+}
+
+async function inspectInstallation(request: InstallRequest) {
+  const gameFolder = request.method === 'copy' ? request.sourcePath : request.gamePath;
+  const game = await requireGameFolder(gameFolder);
+  const requestedCopyPath = request.method === 'copy' ? request.copyPath : request.gamePath;
+  const [copyPath, dataPath, sourcePath] = await Promise.all([
+    canonicalCopyPath(requestedCopyPath), canonicalCopyPath(request.dataPath), canonicalCopyPath(gameFolder),
+  ]);
+  await requireAvailableCopy(request.id, copyPath, dataPath);
+  if (!isAbsolute(request.dataPath) || copyPathContains(stockBackupPath(copyPath), dataPath) ||
+      (request.method === 'copy' && copyPathContains(sourcePath, dataPath))) {
+    throw new AppError('target_not_usable', { problem: 'overlaps_stock' });
+  }
+
+  const target = request.method === 'copy' ? await inspectTargetFolder(copyPath, sourcePath) : null;
+  if (target?.problem) throw new AppError('target_not_usable', { problem: target.problem });
+  const useHardLinks = request.method === 'copy' && request.useHardLinks === true;
+  if (useHardLinks && (!target?.sameDriveAsStock || !hasHardlinkEvidence(game.version))) {
+    throw new AppError('hardlink_unavailable');
+  }
+  const copyInSteam = isInSteamLibrary(requestedCopyPath) || isInSteamLibrary(copyPath);
+  const dataInSteam = isInSteamLibrary(request.dataPath) || isInSteamLibrary(dataPath);
+  const { confirmedSteamCopyPath, confirmedSteamDataPath } = request;
+  const copyConfirmed = confirmedSteamCopyPath !== undefined && relative(copyPath, confirmedSteamCopyPath) === '';
+  const dataConfirmed = confirmedSteamDataPath !== undefined && relative(dataPath, confirmedSteamDataPath) === '';
+  if ((copyInSteam && !copyConfirmed) || (dataInSteam && !dataConfirmed)) {
+    throw new AppError('steam_library_not_confirmed');
+  }
+  await Promise.all([requireStockBackupLocation(copyPath), requireUnredirectedData(dataPath)]);
+  return { version: game.version, requestedCopyPath, copyPath, dataPath, sourcePath, target, useHardLinks, copyInSteam, dataInSteam };
 }
 
 async function copyGame(

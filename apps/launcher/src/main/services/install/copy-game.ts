@@ -17,7 +17,7 @@ import { linkVerifiedResource, sameResource } from './hardlink-files.ts';
  * own missions. The offline copy does not take the online game's data (working rules 18); the
  * game creates these folders again when it needs them.
  */
-const PLAYER_DATA_FOLDERS = new Set(['.game_logs', 'cache', 'replays', 'screenshots', 'usermissions']);
+export const PLAYER_DATA_FOLDERS = new Set(['.game_logs', 'cache', 'replays', 'screenshots', 'usermissions']);
 
 interface CopyEntry {
   readonly relativePath: string;

@@ -6,8 +6,10 @@ import { parseLaunchArguments } from '@shared/launch-arguments.ts';
 import type { InstallRecord } from '@shared/schemas/install.ts';
 import type { GameExit } from '@shared/schemas/launch.ts';
 import type { Settings } from '@shared/schemas/settings.ts';
-import { canonicalCopyPath, copyPathContains } from '../install/install-record.ts';
-import { STOCK_BACKUP_FOLDER } from '../install/stock-backup.ts';
+import { requireUnredirectedData } from '../install/data-location.ts';
+import { PLAYER_DATA_FOLDERS } from '../install/copy-game.ts';
+import { canonicalCopyPath, copyPathContains, steamLibraryNeedsConfirmation } from '../install/install-record.ts';
+import { requireStockBackupLocation, stockBackupPath } from '../install/stock-backup.ts';
 import { runGameProcess } from './game-process.ts';
 import { startLocalServer } from './local-server.ts';
 
@@ -17,16 +19,25 @@ export async function ordinaryLaunchPaths(record: InstallRecord) {
   const [copyPath, stockPath, dataPath] = await Promise.all([
     canonicalCopyPath(record.copyPath), canonicalCopyPath(record.stockBackupPath), canonicalCopyPath(record.dataPath),
   ]);
-  const executable = await canonicalCopyPath(join(copyPath, GAME_FILES.executable));
-  const source = record.sourcePath;
-  if (relative(copyPath, stockPath).toLowerCase() !== STOCK_BACKUP_FOLDER.toLowerCase() ||
-      relative(copyPath, executable).toLowerCase() !== GAME_FILES.executable.toLowerCase() ||
+  const source = record.sourcePath === null ? null : await canonicalCopyPath(record.sourcePath);
+  if (relative(stockBackupPath(copyPath), stockPath) !== '' ||
       copyPathContains(stockPath, dataPath) ||
       (source !== null && [copyPath, dataPath].some((path) => copyPathContains(source, path)))) {
     throw new AppError('launch_location');
   }
-  if (isInSteamLibrary(copyPath) || isInSteamLibrary(dataPath)) throw new AppError('launch_copy_in_steam');
-  return { copyPath: copyPath, stockPath: stockPath, dataPath: dataPath };
+  await Promise.all([requireUnredirectedGamePaths(copyPath), requireStockBackupLocation(copyPath), requireUnredirectedData(dataPath)]);
+  if (steamLibraryNeedsConfirmation(record, copyPath, dataPath)) throw new AppError('launch_steam_confirmation_required');
+  return { copyPath, stockPath, dataPath, steamLibraryConfirmed: isInSteamLibrary(record.copyPath) || isInSteamLibrary(copyPath) };
+}
+
+/** The game and build write to these copy-relative locations. */
+async function requireUnredirectedGamePaths(copyPath: string): Promise<void> {
+  const paths = ['config.blk', join('cache', 'content'), ...PLAYER_DATA_FOLDERS, ...Object.values(GAME_FILES)];
+  const checks = await Promise.all(paths.map(async (name) => {
+    const intended = join(copyPath, name);
+    return relative(intended, await canonicalCopyPath(intended)) === '';
+  }));
+  if (checks.includes(false)) throw new AppError('launch_location');
 }
 
 type OrdinaryPhase = 'starting-server' | 'starting-game' | 'running' | 'server-running';

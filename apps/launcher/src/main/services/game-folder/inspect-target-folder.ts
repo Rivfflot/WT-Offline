@@ -1,19 +1,20 @@
-import { readdir, realpath, stat, statfs } from 'node:fs/promises';
+import { readdir, stat, statfs } from 'node:fs/promises';
 import { dirname, relative, resolve, isAbsolute } from 'node:path';
 import { isInSteamLibrary } from '@wto/patcher';
 import type { TargetFolderInspection } from '@shared/schemas/install.ts';
+import { canonicalCopyPath } from '../install/install-record.ts';
 
 /**
  * Look at the folder the player chose for the game copy (install by copying): it must be new or
  * empty, must not overlap the stock installation, and the drive must have room. Only reads.
  */
 export async function inspectTargetFolder(path: string, stockPath: string): Promise<TargetFolderInspection> {
-  const target = await canonical(path);
-  const stock = await canonical(stockPath);
+  const [target, stock] = await Promise.all([canonicalCopyPath(path), canonicalCopyPath(stockPath)]);
   return {
     path,
+    resolvedPath: target,
     problem: await targetProblem(target, stock),
-    inSteamLibrary: isInSteamLibrary(target),
+    inSteamLibrary: isInSteamLibrary(path) || isInSteamLibrary(target),
     freeBytes: await freeBytes(target),
     sameDriveAsStock: await sameVolume(target, stock),
   };
@@ -63,17 +64,5 @@ export async function freeBytes(path: string): Promise<number | null> {
     } catch {
       if (dirname(folder) === folder) return null;
     }
-  }
-}
-
-/** The real path of the nearest existing part, with the rest appended as given. */
-async function canonical(path: string): Promise<string> {
-  const absolute = resolve(path);
-  try {
-    return await realpath(absolute);
-  } catch {
-    const parent = dirname(absolute);
-    if (parent === absolute) return absolute;
-    return resolve(await canonical(parent), relative(parent, absolute));
   }
 }

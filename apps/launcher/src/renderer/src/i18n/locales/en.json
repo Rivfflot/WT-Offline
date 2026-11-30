@@ -159,7 +159,10 @@
   "steam": {
     "inPlaceWarning": "Launching offline will modify the game files in this Steam installation. Steam updates or file verification may overwrite the changes. Launching the official game online with modified files may result in an account ban.",
     "copyWarning": "The destination is in a Steam library. Choose a folder outside the library to keep the offline copy separate.",
-    "confirm": "Confirm this folder"
+    "confirm": "Confirm this folder",
+    "dataWarning": "Steam may remove saves, caches, and logs stored under the game folder when uninstalling the game.",
+    "maintenanceWarning": "This copy or its data folder is in a Steam library. Offline play can change game files in the library. Steam can replace them during an update or file verification. Using modified files online may result in an account ban. Uninstalling the game through Steam may also remove any saves stored under its folder.",
+    "confirmLocations": "Confirm these locations"
   },
   "data": {
     "body": "Select a folder for saves, caches, and logs.",
@@ -220,6 +223,10 @@
       "delete": "Delete copy",
       "deleteAction": "Delete…",
       "deleteHint": "The data folder is kept by default.",
+      "unlink": "Remove registration",
+      "unlinkAction": "Remove…",
+      "unlinkHint": "The launcher keeps the Steam game files and data folder in place.",
+      "unlinkLocation": "Remove the launcher's registration for {{path}}? Steam game files and data will stay in place.",
       "deleteLocation": "Delete the game copy at {{path}}?",
       "deleteData": "Also delete the data folder at {{path}}",
       "confirm": "Confirm deletion",
@@ -229,6 +236,7 @@
         "applying": "Applying changes"
       },
       "result": {
+        "confirm-steam": "Steam locations confirmed.",
         "check": "Patch check complete.",
         "repair": "Original files restored.",
         "update": "Copy updated.",
@@ -654,7 +662,8 @@
     "launch_lab_version": "The lab copy and the stock backup must use the same game version.",
     "launch_lab_failed": "The isolated launch failed. See the launcher log.",
     "launch_game_running": "Another game process is running.",
-    "launch_copy_in_steam": "The launch requires a separate copy and data folder outside Steam.",
+    "launch_copy_in_steam": "The development lab requires a copy and data folder outside Steam.",
+    "launch_steam_confirmation_required": "Confirm the Steam locations in Copy Maintenance before launching.",
     "launch_location": "The game copy, stock backup, or data folder location is invalid.",
     "launch_stock_version": "The stock backup and game copy versions do not match.",
     "launch_build_failed": "The game files could not be generated.",
@@ -667,7 +676,7 @@
     "folder_unreadable": "The folder cannot be read: {{path}}",
     "not_a_game_folder": "The selected folder is not a War Thunder installation: {{path}}",
     "target_not_usable": "The selected folder cannot be used for installation.",
-    "steam_library_not_confirmed": "The installation folder is in a Steam library. Confirm the risk notice first.",
+    "steam_library_not_confirmed": "The copy or data folder is in a Steam library. Confirm the risk notice first.",
     "not_enough_space": "Not enough disk space: {{neededGb}} GB required, {{freeGb}} GB available.",
     "essential_patches_unavailable": "Patches required by the offline edition do not apply to this game version. Installation is not possible: {{patches}}",
     "missing_features_not_accepted": "Some patches do not apply. Confirm whether to continue without the affected features.",

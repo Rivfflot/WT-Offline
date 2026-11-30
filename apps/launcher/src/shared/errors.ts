@@ -56,6 +56,7 @@ export const APP_ERROR_CODES = [
   'launch_lab_failed',
   'launch_game_running',
   'launch_copy_in_steam',
+  'launch_steam_confirmation_required',
   'launch_location',
   'launch_stock_version',
   'launch_build_failed',
@@ -70,7 +71,7 @@ export const APP_ERROR_CODES = [
   'not_a_game_folder',
   /** The folder chosen for the copy cannot take it (params: problem, one of TARGET_PROBLEMS). */
   'target_not_usable',
-  /** The game copy would go into a Steam library and the player has not confirmed the warning. */
+  /** A copy or data folder is inside a Steam library and the player has not confirmed the warning. */
   'steam_library_not_confirmed',
   /** The target drive has too little room (params: neededGb, freeGb). */
   'not_enough_space',

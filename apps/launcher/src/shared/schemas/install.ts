@@ -3,6 +3,7 @@ import { z } from 'zod';
 /** What the launcher found in a folder the player chose as their War Thunder installation. */
 export const GameFolderInspectionSchema = z.object({
   path: z.string(),
+  resolvedPath: z.string(),
   /** Files a game folder must have that this one lacks; empty for a game folder. */
   missingFiles: z.array(z.string()),
   /** The file version of win64/aces.exe, or null when it has none or is missing. */
@@ -26,6 +27,7 @@ export const TARGET_PROBLEMS = [
 
 export const TargetFolderInspectionSchema = z.object({
   path: z.string(),
+  resolvedPath: z.string(),
   problem: z.enum(TARGET_PROBLEMS).nullable(),
   inSteamLibrary: z.boolean(),
   /** Bytes free on the drive the folder is on; null when the drive cannot be read. */
@@ -87,8 +89,9 @@ const InstallChoicesSchema = z.object({
   /** Where the local server keeps saves, caches and logs. */
   dataPath: z.string().min(1),
   decalSourcePath: z.string().min(1).optional(),
-  /** The player confirmed installing into a Steam library after the warning. */
-  steamLibraryConfirmed: z.boolean(),
+  /** Resolved Steam locations shown in the risk prompts the player confirmed. */
+  confirmedSteamCopyPath: z.string().min(1).optional(),
+  confirmedSteamDataPath: z.string().min(1).optional(),
   /** The player chose to go on without the features of the unavailable patches. */
   missingFeaturesAccepted: z.boolean(),
 });
@@ -132,6 +135,11 @@ export const InstallRecordSchema = z.object({
   dataPath: z.string(),
   /** The stock files every build starts from, inside the copy. */
   stockBackupPath: z.string(),
+  /** Confirmation applies only to these resolved copy and data paths. */
+  steamLibraryConfirmation: z.object({
+    copyPath: z.string(),
+    dataPath: z.string(),
+  }).optional(),
   gameVersion: z.string().nullable(),
   /** Patches that did not fit when the copy was installed; their features are missing. */
   unavailablePatches: z.array(UnavailablePatchSchema),

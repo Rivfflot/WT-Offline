@@ -1,4 +1,4 @@
-import { access, readFile, stat } from 'node:fs/promises';
+import { access, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { executableVersion, GAME_FILES, isInSteamLibrary, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
@@ -11,18 +11,20 @@ import { resourcePaths } from '../resources/resource-paths.ts';
  */
 export async function inspectGameFolder(path: string): Promise<GameFolderInspection> {
   await requireFolder(path);
+  const resolved = await realpath(path);
   const required = Object.values(GAME_FILES);
   const missingFiles: string[] = [];
   for (const file of required) {
-    if (!(await exists(join(path, file)))) missingFiles.push(file);
+    if (!(await exists(join(resolved, file)))) missingFiles.push(file);
   }
   const resources = resourcePaths();
   return {
     path,
+    resolvedPath: resolved,
     missingFiles,
-    version: missingFiles.includes(GAME_FILES.executable) ? null : await readVersion(join(path, GAME_FILES.executable)),
+    version: missingFiles.includes(GAME_FILES.executable) ? null : await readVersion(join(resolved, GAME_FILES.executable)),
     verifiedVersions: recordedGameVersions(resources.patches),
-    inSteamLibrary: isInSteamLibrary(path),
+    inSteamLibrary: isInSteamLibrary(path) || isInSteamLibrary(resolved),
   };
 }
 

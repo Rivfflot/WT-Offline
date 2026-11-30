@@ -28,6 +28,9 @@ export function WizardMain({ wizard, supportedVersions }: { readonly wizard: Ins
       {step === 'data' && (
         <DataStep
           dataPath={wizard.dataPath}
+          steamDataPath={wizard.steamDataPath}
+          steamDataConfirmed={wizard.steamDataConfirmed}
+          onSteamDataConfirmed={wizard.setSteamDataConfirmed}
           decalSource={wizard.decalSource}
           onDataPath={wizard.setDataPath}
           onDecalSource={wizard.setDecalSource}

@@ -1,7 +1,10 @@
 import { constants } from 'node:fs';
-import { access, copyFile, mkdir } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-import { GAME_FILES } from '@wto/patcher';
+import { access, copyFile, mkdir, readFile } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
+import { executableVersion, GAME_FILES } from '@wto/patcher';
+import { AppError } from '@shared/errors.ts';
+import { changeCopyFiles } from '../copies/change-copy-files.ts';
+import { canonicalCopyPath } from './install-record.ts';
 
 /**
  * The stock files every build starts from, kept inside the game copy: the three data packs and
@@ -15,12 +18,21 @@ export function stockBackupPath(copyFolder: string): string {
   return join(copyFolder, STOCK_BACKUP_FOLDER);
 }
 
+export async function requireStockBackupLocation(copyFolder: string): Promise<string> {
+  const backup = stockBackupPath(await canonicalCopyPath(copyFolder));
+  for (const file of Object.values(GAME_FILES)) {
+    const path = join(backup, file);
+    if (relative(path, await canonicalCopyPath(path)) !== '') throw new AppError('launch_location');
+  }
+  return backup;
+}
+
 /**
  * Copies each stock file from the copy into the backup folder, unless the backup already has it:
  * a backed-up file is never replaced, because the copy's own file may be a patched one by then.
  */
 export async function backUpStockFiles(copyFolder: string): Promise<string> {
-  const backup = stockBackupPath(copyFolder);
+  const backup = await requireStockBackupLocation(copyFolder);
   for (const file of Object.values(GAME_FILES)) {
     const kept = join(backup, file);
     if (await exists(kept)) continue;
@@ -28,6 +40,27 @@ export async function backUpStockFiles(copyFolder: string): Promise<string> {
     await copyFile(join(copyFolder, file), kept, constants.COPYFILE_EXCL);
   }
   return backup;
+}
+
+/** A new game version must pass the patch checks before replacing an existing stock backup. */
+export async function installStockSource(copyFolder: string, version: string | null) {
+  const backup = await requireStockBackupLocation(copyFolder);
+  if (!await exists(join(backup, GAME_FILES.executable))) return { path: copyFolder, refresh: await exists(backup) };
+  const backedUpVersion = executableVersion(await readFile(join(backup, GAME_FILES.executable)));
+  return version !== null && backedUpVersion !== version ? { path: copyFolder, refresh: true } : { path: backup, refresh: false };
+}
+
+export async function refreshStockBackup(copyFolder: string): Promise<string> {
+  const backup = await requireStockBackupLocation(copyFolder);
+  return await changeCopyFiles(copyFolder, async (incoming) => {
+    const replace = Object.values(GAME_FILES).map((file) => join(STOCK_BACKUP_FOLDER, file));
+    for (const file of Object.values(GAME_FILES)) {
+      const target = join(incoming, STOCK_BACKUP_FOLDER, file);
+      await mkdir(dirname(target), { recursive: true });
+      await copyFile(join(copyFolder, file), target);
+    }
+    return { replace, remove: [] };
+  }, async () => backup);
 }
 
 async function exists(path: string): Promise<boolean> {

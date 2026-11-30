@@ -159,7 +159,10 @@
   "steam": {
     "inPlaceWarning": "离线启动会修改此 Steam 安装中的游戏文件。Steam 更新或文件校验可能覆盖改动。使用修改后的文件联网启动正版可能导致账号封禁。",
     "copyWarning": "目标文件夹位于 Steam 游戏库。建议将副本放在游戏库之外。",
-    "confirm": "确认使用此文件夹"
+    "confirm": "确认使用此文件夹",
+    "dataWarning": "数据目录放在 Steam 游戏文件夹内时，在 Steam 中卸载游戏可能一并删除存档、缓存和日志。",
+    "maintenanceWarning": "副本或数据目录位于 Steam 游戏库中。离线启动可能修改库内的游戏文件。Steam 更新或校验可能覆盖改动，使用修改后的文件联网启动可能导致账号封禁。在 Steam 中卸载游戏还可能删除保存在该游戏文件夹内的存档。",
+    "confirmLocations": "确认使用这些位置"
   },
   "data": {
     "body": "选择用于保存存档、缓存和日志的文件夹。",
@@ -220,6 +223,10 @@
       "delete": "删除副本",
       "deleteAction": "删除…",
       "deleteHint": "默认保留数据目录。",
+      "unlink": "解除登记",
+      "unlinkAction": "解除登记…",
+      "unlinkHint": "Steam 游戏文件和数据目录将留在原处。",
+      "unlinkLocation": "从启动器中解除 {{path}} 的登记？Steam 游戏文件和数据将留在原处。",
       "deleteLocation": "确认删除 {{path}} 中的游戏副本？",
       "deleteData": "同时删除 {{path}} 中的数据",
       "confirm": "确认删除",
@@ -229,6 +236,7 @@
         "applying": "正在应用更改"
       },
       "result": {
+        "confirm-steam": "已确认 Steam 目录。",
         "check": "补丁检查已完成。",
         "repair": "原版文件已还原。",
         "update": "副本已更新。",
@@ -654,7 +662,8 @@
     "launch_lab_version": "实验副本和原版文件备份必须使用同一游戏版本。",
     "launch_lab_failed": "隔离启动失败。请查看启动器日志。",
     "launch_game_running": "已有游戏进程在运行。",
-    "launch_copy_in_steam": "启动需使用 Steam 目录外的副本和数据目录。",
+    "launch_copy_in_steam": "隔离实验需使用 Steam 目录外的副本和数据目录。",
+    "launch_steam_confirmation_required": "请在副本维护中确认 Steam 目录后再启动。",
     "launch_location": "副本、原版文件备份或数据目录的位置无效。",
     "launch_stock_version": "原版文件备份的版本与副本不一致。",
     "launch_build_failed": "无法生成游戏文件。",
@@ -667,7 +676,7 @@
     "folder_unreadable": "无法读取文件夹：{{path}}",
     "not_a_game_folder": "所选文件夹不是战争雷霆的安装文件夹：{{path}}",
     "target_not_usable": "所选文件夹不能用于安装。",
-    "steam_library_not_confirmed": "安装位置位于 Steam 游戏库中，请先确认风险提示。",
+    "steam_library_not_confirmed": "副本或数据目录位于 Steam 游戏库中，请先确认风险提示。",
     "not_enough_space": "磁盘空间不足：需要 {{neededGb}} GB，仅剩 {{freeGb}} GB。",
     "essential_patches_unavailable": "此游戏版本缺少离线版运行所必需的补丁，无法安装：{{patches}}",
     "missing_features_not_accepted": "部分补丁不适用，请先确认是否在缺少相应功能的情况下继续。",

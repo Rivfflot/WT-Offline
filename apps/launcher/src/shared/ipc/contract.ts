@@ -80,6 +80,10 @@ export const ipcContract = {
     input: z.object({ path: z.string().min(1), stockPath: z.string().min(1) }),
     output: TargetFolderInspectionSchema,
   },
+  'install:inspectDataFolder': {
+    input: z.object({ path: z.string().min(1) }),
+    output: z.object({ path: z.string(), inSteam: z.boolean() }),
+  },
   'install:measureFolder': {
     input: z.object({ path: z.string().min(1), version: z.string().nullable().optional() }),
     output: FolderSizeSchema,

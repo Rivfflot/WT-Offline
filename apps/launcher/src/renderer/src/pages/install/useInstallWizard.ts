@@ -30,6 +30,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [dataPath, setDataPath] = useState('');
+  const [dataInspection, setDataInspection] = useState<{ picked: string; path: string; inSteam: boolean; confirmed: boolean } | null>(null);
   const [decalSource, setDecalSource] = useState<string | null>(null);
   const [check, setCheck] = useState<PatchCheck | null>(null);
   const [missingAccepted, setMissingAccepted] = useState(false);
@@ -48,6 +49,26 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
       current = false;
     };
   }, [source, report]);
+
+  useEffect(() => {
+    if (!active || !dataPath) return;
+    let current = true;
+    ipcInvoke('install:inspectDataFolder', { path: dataPath })
+      .then(({ path, inSteam }) => {
+        if (!current) return;
+        setDataInspection((previous) => previous?.picked === dataPath && previous.path === path && previous.inSteam === inSteam
+          ? previous
+          : { picked: dataPath, path, inSteam, confirmed: false });
+      })
+      .catch((error: unknown) => current && report(error));
+    return () => { current = false; };
+  }, [active, dataPath, report]);
+
+  const dataChecked = dataInspection?.picked === dataPath ? dataInspection : null;
+  const dataReady = dataChecked !== null && (!dataChecked.inSteam || dataChecked.confirmed);
+  const setSteamDataConfirmed = (confirmed: boolean): void => {
+    setDataInspection((inspection) => inspection ? { ...inspection, confirmed } : null);
+  };
 
   // The check runs every time the step is entered: the choices before it may have changed.
   useEffect(() => {
@@ -77,6 +98,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
     setName('');
     setDraftId(null);
     setDataPath('');
+    setDataInspection(null);
     setDecalSource(null);
     setActive(true);
     ipcInvoke('install:prepareCopy').then(({ id, dataPath: folder }) => {
@@ -92,10 +114,13 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   };
 
   const install = (): void => {
-    if (!sourceUsable(source) || !draftId) return;
+    if (!sourceUsable(source) || !draftId || !dataReady) return;
+    const copyFolder = choice.method === 'in-place' ? source : choice.target;
     const choices = {
       id: draftId, name, dataPath,
-      steamLibraryConfirmed: choice.steamConfirmed, missingFeaturesAccepted: missingAccepted,
+      ...(choice.steamConfirmed && copyFolder ? { confirmedSteamCopyPath: copyFolder.resolvedPath } : {}),
+      ...(dataChecked.confirmed ? { confirmedSteamDataPath: dataChecked.path } : {}),
+      missingFeaturesAccepted: missingAccepted,
       ...(decalSource ? { decalSourcePath: decalSource } : {}),
     };
     const request: InstallRequest = choice.method === 'in-place'
@@ -120,8 +145,8 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
     switch (step) {
       case 'source': return draftId !== null && sourceUsable(source);
       case 'method': return name.trim().length > 0 && sourceUsable(source) && methodUsable(source, sourceSize, choice);
-      case 'data': return dataPath.length > 0;
-      case 'check': return checkUsable(check, missingAccepted);
+      case 'data': return dataReady;
+      case 'check': return dataReady && checkUsable(check, missingAccepted);
       case 'installing': return false;
     }
   })();
@@ -148,7 +173,8 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
 
   return {
     active, step, index, source, sourceSize, choice, name, dataPath, decalSource, check, missingAccepted, progress, cancelling, message, canGoOn,
-    start, back, next, cancel, report, chooseSource, setChoice, setName, setDataPath, setDecalSource, setMissingAccepted,
+    steamDataPath: dataChecked?.inSteam ? dataChecked.path : null, steamDataConfirmed: dataChecked?.confirmed ?? false,
+    start, back, next, cancel, report, chooseSource, setChoice, setName, setDataPath, setSteamDataConfirmed, setDecalSource, setMissingAccepted,
   };
 }
 

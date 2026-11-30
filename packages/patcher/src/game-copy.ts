@@ -26,14 +26,14 @@ export function assertWritableCopy(stockFolder: string, copyFolder: string, opti
   const stock = canonical(stockFolder);
   const copy = canonical(copyFolder);
   if (copy === stock) throw new Error('the output folder is the folder the stock files are read from');
-  if (isInSteamLibrary(copy) && !options.steamLibraryConfirmed) {
+  if (isInSteamLibrary(copyFolder) && !options.steamLibraryConfirmed) {
     throw new Error(`refusing to write into a Steam library without the player's confirmation: ${copy}`);
   }
 }
 
-/** Whether a folder lies inside a Steam library (a `steamapps` folder on its path). */
+/** A Steam-managed path can use a junction to store its files outside the library. */
 export function isInSteamLibrary(folder: string): boolean {
-  return canonical(folder).toLowerCase().split(sep).includes('steamapps');
+  return [resolve(folder), canonical(folder)].some((path) => path.toLowerCase().split(sep).includes('steamapps'));
 }
 
 function canonical(folder: string): string {

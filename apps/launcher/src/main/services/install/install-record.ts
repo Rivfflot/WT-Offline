@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { app } from 'electron';
+import { isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { CopiesSchema, type Copies, type InstallRecord } from '@shared/schemas/install.ts';
 import { readJsonOr, writeJsonAtomic } from '../../util/atomic-json.ts';
@@ -104,6 +105,12 @@ async function requireUniquePaths(registry: Copies, id: string, copyPath: string
 export function copyPathContains(parent: string, child: string): boolean {
   const remainder = relative(parent, child);
   return !isAbsolute(remainder) && remainder !== '..' && !remainder.startsWith('..' + sep);
+}
+
+export function steamLibraryNeedsConfirmation(record: InstallRecord, copyPath: string, dataPath: string): boolean {
+  if (![record.copyPath, record.dataPath, copyPath, dataPath].some(isInSteamLibrary)) return false;
+  const confirmed = record.steamLibraryConfirmation;
+  return !confirmed || relative(confirmed.copyPath, copyPath) !== '' || relative(confirmed.dataPath, dataPath) !== '';
 }
 
 function overlaps(left: string, right: string): boolean {

@@ -5,6 +5,7 @@ export interface BuildRequest {
   readonly stockPath: string;
   readonly copyPath: string;
   readonly dataPath: string;
+  readonly steamLibraryConfirmed: boolean;
   readonly port: number;
   readonly patches: string;
   readonly networkHookLibrary: string;

@@ -1,5 +1,5 @@
 import { app, BrowserWindow, dialog, shell } from 'electron';
-import { patchFeatures, recordedGameVersions } from '@wto/patcher';
+import { isInSteamLibrary, patchFeatures, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import { appUpdatesSupported, checkAppUpdate, downloadAppUpdate, installAppUpdate } from '../services/app-update/app-update.ts';
 import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
@@ -12,7 +12,7 @@ import { inspectGameFolder, requireFolder } from '../services/game-folder/inspec
 import { inspectTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
 import { changeDecalSource, decalImportInProgress } from '../services/install/decals.ts';
 import { cancelInstall, checkGameFolder, installGame, installationInProgress } from '../services/install/install-game.ts';
-import { createCopyDraft, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
+import { canonicalCopyPath, createCopyDraft, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
 import { readInstalledLab } from '../services/launch/lab-handoff.ts';
 import { getLaunchState, launchInProgress, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
 import { activePatchSet, applyPackUpdate, checkPackUpdate, revertToBundledPatchSet } from '../services/patch-pack/pack-update.ts';
@@ -64,6 +64,10 @@ export function registerIpcHandlers(): void {
   handle('install:prepareCopy', () => createCopyDraft());
   handle('install:inspectGameFolder', ({ path }) => inspectGameFolder(path));
   handle('install:inspectTargetFolder', ({ path, stockPath }) => inspectTargetFolder(path, stockPath));
+  handle('install:inspectDataFolder', async ({ path }) => {
+    const resolved = await canonicalCopyPath(path);
+    return { path: resolved, inSteam: isInSteamLibrary(path) || isInSteamLibrary(resolved) };
+  });
   handle('install:measureFolder', async ({ path, version }) => {
     await requireFolder(path);
     try {

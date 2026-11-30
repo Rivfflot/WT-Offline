@@ -34,8 +34,10 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
       .then((target) => onChoice((current) => ({ ...current, target, steamConfirmed: false })))
       .catch(onError);
   };
-  const steamWarning = steamLibraryInvolved(source, choice)
-    ? <SteamWarning method={choice.method} confirmed={choice.steamConfirmed} onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
+  const folder = choice.method === 'in-place' ? source : choice.target;
+  const steamWarning = folder?.inSteamLibrary
+    ? <SteamWarning method={choice.method} path={folder.resolvedPath} confirmed={choice.steamConfirmed}
+        onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
     : null;
   const targetPicker = (
     <>
@@ -120,11 +122,12 @@ function TargetVerdict({ target, sourceSize, method }: {
     : <Notice tone="info">{t('method.room', { free: formatBytes(target.freeBytes) })}</Notice>;
 }
 
-function SteamWarning({ method, confirmed, onConfirmed }: { readonly method: Method; readonly confirmed: boolean; readonly onConfirmed: (confirmed: boolean) => void }) {
+function SteamWarning({ method, path, confirmed, onConfirmed }: { readonly method: Method; readonly path: string; readonly confirmed: boolean; readonly onConfirmed: (confirmed: boolean) => void }) {
   const { t } = useTranslation();
   return (
     <Notice tone="warning">
       <p>{t(method === 'in-place' ? 'steam.inPlaceWarning' : 'steam.copyWarning')}</p>
+      <p className="small">{path}</p>
       <label className="check">
         <input type="checkbox" checked={confirmed} onChange={(event) => onConfirmed(event.target.checked)} />
         {t('steam.confirm')}
