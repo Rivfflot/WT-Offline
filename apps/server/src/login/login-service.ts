@@ -63,7 +63,8 @@ export class LoginService implements Service {
       user_id: account.userId,
       token: credentials.token,
       jwt: credentials.jwt,
-      tags: '',
+      // Mark local offline accounts as email-verified so the hangar never shows the Gaijin email verification prompt.
+      tags: 'email_verified',
       lang: 'en',
       country: '',
       token_exp: credentials.expires,
