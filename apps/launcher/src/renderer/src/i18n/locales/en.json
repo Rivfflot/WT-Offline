@@ -129,6 +129,9 @@
   "source": {
     "body": "Select the folder where War Thunder is installed.",
     "dialogTitle": "Select the War Thunder installation folder",
+    "existingBody": "Select an existing offline client folder.",
+    "existingDialogTitle": "Select an existing offline client folder",
+    "offlineBackupDetected": "An existing offline original-file backup (wtoffline\\stock) was detected. This client can be added directly without copying.",
     "notAGame": "The selected folder is not a War Thunder installation. Missing: {{files}}",
     "versionVerified": "Game version {{version}} (verified)",
     "versionUnverified": "Game version {{version}} has no check record yet. Installing still tries every patch; the patch check shows which features are available.",
@@ -146,7 +149,10 @@
     "sameVolumeRequired": "Select a destination on the same volume as the original installation.",
     "targetTitle": "Select a folder for the copy",
     "inPlace": "In-place installation",
-    "inPlaceBody": "Uses the selected game folder as the copy. Original files are backed up to wtoffline\\stock, and patches are applied on first launch.",
+    "inPlaceBody": "Uses the selected game folder directly as the client. Original files are backed up to wtoffline\\stock, and patches are applied on first launch.",
+    "existing": "Add existing client",
+    "existingBody": "Registers the selected existing game folder directly without copying files. If no original backup exists yet, one will be created in wtoffline\\stock.",
+    "existingBodyWithBackup": "Registers the existing offline client directly, preserving its wtoffline\\stock original-file backup without copying game files.",
     "room": "Free space on target drive: {{free}}",
     "noRoom": "Not enough free space: {{needed}} required, {{free}} available on the target drive.",
     "problem": {
@@ -200,7 +206,8 @@
       "features": "Feature status",
       "maintain": "Maintenance"
     },
-    "add": "Add a copy",
+    "add": "Add a client",
+    "addExisting": "Add existing client",
     "list": { "current": "Current", "select": "Set as current" },
     "none": "The offline edition is not installed yet.",
     "maintenance": {
@@ -257,7 +264,8 @@
       "methods": {
         "copy": "Copy installation",
         "hardlink": "Space-saving copy",
-        "in-place": "In-place installation"
+        "in-place": "In-place installation",
+        "existing": "Existing client"
       },
       "stock": "Original file backup",
       "stockHint": "Patched files are generated from it at each launch",

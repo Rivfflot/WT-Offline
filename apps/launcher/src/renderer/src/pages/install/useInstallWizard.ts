@@ -8,6 +8,7 @@ import { sourceUsable } from './SourceStep.tsx';
 
 export const WIZARD_STEPS = ['source', 'method', 'data', 'check', 'installing'] as const;
 export type WizardStep = (typeof WIZARD_STEPS)[number];
+export type WizardMode = 'new' | 'existing';
 
 const NO_CHOICE: MethodChoice = { method: 'copy', target: null, steamConfirmed: false };
 
@@ -23,6 +24,7 @@ interface WizardOptions {
 export function useInstallWizard({ onInstalled }: WizardOptions) {
   const { message, report, clear } = useErrorMessage();
   const [active, setActive] = useState(false);
+  const [mode, setMode] = useState<WizardMode>('new');
   const [step, setStep] = useState<WizardStep>('source');
   const [source, setSource] = useState<GameFolderInspection | null>(null);
   const [sourceSize, setSourceSize] = useState<FolderSize | null>(null);
@@ -90,11 +92,12 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
 
   useEffect(() => ipcOn('event:install-progress', setProgress), []);
 
-  const start = (): void => {
+  const start = (nextMode: WizardMode = 'new'): void => {
     clear();
+    setMode(nextMode);
     setStep('source');
     setSource(null);
-    setChoice(NO_CHOICE);
+    setChoice(nextMode === 'existing' ? { method: 'existing', target: null, steamConfirmed: false } : NO_CHOICE);
     setName('');
     setDraftId(null);
     setDataPath('');
@@ -109,13 +112,15 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
 
   const chooseSource = (found: GameFolderInspection | null): void => {
     setSource(found);
-    setChoice(NO_CHOICE);
+    const defaultMethod = mode === 'existing' || found?.hasOfflineBackup ? 'existing' : 'copy';
+    setChoice({ method: defaultMethod, target: null, steamConfirmed: false });
     setName(found?.path.split(/[\\/]/).filter(Boolean).at(-1) ?? '');
   };
 
   const install = (): void => {
     if (!sourceUsable(source) || !draftId || !dataReady) return;
-    const copyFolder = choice.method === 'in-place' ? source : choice.target;
+    const directFolder = choice.method === 'in-place' || choice.method === 'existing';
+    const copyFolder = directFolder ? source : choice.target;
     const choices = {
       id: draftId, name, dataPath,
       ...(choice.steamConfirmed && copyFolder ? { confirmedSteamCopyPath: copyFolder.resolvedPath } : {}),
@@ -125,7 +130,9 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
     };
     const request: InstallRequest = choice.method === 'in-place'
       ? { method: 'in-place', gamePath: source.path, ...choices }
-      : { method: 'copy', useHardLinks: choice.method === 'hardlink', sourcePath: source.path, copyPath: choice.target!.path, ...choices };
+      : choice.method === 'existing'
+        ? { method: 'existing', gamePath: source.path, ...choices }
+        : { method: 'copy', useHardLinks: choice.method === 'hardlink', sourcePath: source.path, copyPath: choice.target!.path, ...choices };
     clear();
     setProgress(null);
     setCancelling(false);
@@ -172,7 +179,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   };
 
   return {
-    active, step, index, source, sourceSize, choice, name, dataPath, decalSource, check, missingAccepted, progress, cancelling, message, canGoOn,
+    active, mode, step, index, source, sourceSize, choice, name, dataPath, decalSource, check, missingAccepted, progress, cancelling, message, canGoOn,
     steamDataPath: dataChecked?.inSteam ? dataChecked.path : null, steamDataConfirmed: dataChecked?.confirmed ?? false,
     start, back, next, cancel, report, chooseSource, setChoice, setName, setDataPath, setSteamDataConfirmed, setDecalSource, setMissingAccepted,
   };

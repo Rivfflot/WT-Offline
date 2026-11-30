@@ -15,7 +15,7 @@ export function WizardMain({ wizard, supportedVersions }: { readonly wizard: Ins
   return (
     <Sheet title={t(`wizard.steps.${step}`)} aside={t('wizard.stepOf', { index: wizard.index + 1, total: WIZARD_STEPS.length })}>
       {step === 'source' && (
-        <SourceStep source={source} sourceSize={wizard.sourceSize} supportedVersions={supportedVersions} onSource={wizard.chooseSource} onError={wizard.report} />
+        <SourceStep mode={wizard.mode} source={source} sourceSize={wizard.sourceSize} supportedVersions={supportedVersions} onSource={wizard.chooseSource} onError={wizard.report} />
       )}
       {step === 'method' && sourceUsable(source) && (
         <>

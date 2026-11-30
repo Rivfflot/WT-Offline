@@ -34,7 +34,8 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
       .then((target) => onChoice((current) => ({ ...current, target, steamConfirmed: false })))
       .catch(onError);
   };
-  const folder = choice.method === 'in-place' ? source : choice.target;
+  const directFolder = choice.method === 'in-place' || choice.method === 'existing';
+  const folder = directFolder ? source : choice.target;
   const steamWarning = folder?.inSteamLibrary
     ? <SteamWarning method={choice.method} path={folder.resolvedPath} confirmed={choice.steamConfirmed}
         onConfirmed={(steamConfirmed) => onChoice({ ...choice, steamConfirmed })} />
@@ -47,8 +48,19 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
     </>
   );
   const savingAvailable = (sourceSize?.linkableBytes ?? 0) > 0;
+  const existingChoice = (
+    <Choice
+      selected={choice.method === 'existing'}
+      title={t('method.existing')}
+      body={t(source.hasOfflineBackup ? 'method.existingBodyWithBackup' : 'method.existingBody')}
+      onSelect={() => choose('existing')}
+    >
+      {steamWarning}
+    </Choice>
+  );
   return (
     <>
+      {source.hasOfflineBackup && existingChoice}
       <Choice
         selected={choice.method === 'copy'}
         title={t('method.copy')}
@@ -78,6 +90,7 @@ export function MethodStep({ source, sourceSize, choice, onChoice, onError }: Me
       >
         {steamWarning}
       </Choice>
+      {!source.hasOfflineBackup && existingChoice}
     </>
   );
 }
@@ -124,9 +137,10 @@ function TargetVerdict({ target, sourceSize, method }: {
 
 function SteamWarning({ method, path, confirmed, onConfirmed }: { readonly method: Method; readonly path: string; readonly confirmed: boolean; readonly onConfirmed: (confirmed: boolean) => void }) {
   const { t } = useTranslation();
+  const isDirect = method === 'in-place' || method === 'existing';
   return (
     <Notice tone="warning">
-      <p>{t(method === 'in-place' ? 'steam.inPlaceWarning' : 'steam.copyWarning')}</p>
+      <p>{t(isDirect ? 'steam.inPlaceWarning' : 'steam.copyWarning')}</p>
       <p className="small">{path}</p>
       <label className="check">
         <input type="checkbox" checked={confirmed} onChange={(event) => onConfirmed(event.target.checked)} />
@@ -137,13 +151,13 @@ function SteamWarning({ method, path, confirmed, onConfirmed }: { readonly metho
 }
 
 function steamLibraryInvolved(source: GameFolderInspection, choice: MethodChoice): boolean {
-  return choice.method === 'in-place' ? source.inSteamLibrary : (choice.target?.inSteamLibrary ?? false);
+  return choice.method === 'in-place' || choice.method === 'existing' ? source.inSteamLibrary : (choice.target?.inSteamLibrary ?? false);
 }
 
 /** Whether the wizard may go past step 2. */
 export function methodUsable(source: GameFolderInspection, sourceSize: FolderSize | null, choice: MethodChoice): boolean {
   if (steamLibraryInvolved(source, choice) && !choice.steamConfirmed) return false;
-  if (choice.method === 'in-place') return true;
+  if (choice.method === 'in-place' || choice.method === 'existing') return true;
   const target = choice.target;
   if (!target || target.problem || !sourceSize) return false;
   if (choice.method === 'hardlink' && (!target.sameDriveAsStock || !sourceSize.linkableBytes)) return false;

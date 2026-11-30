@@ -88,7 +88,7 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
       : undefined;
 
     report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
-    const stockBackup = request.method === 'in-place' && stock.refresh
+    const stockBackup = (request.method === 'in-place' || request.method === 'existing') && stock.refresh
       ? await refreshStockBackup(copyPath)
       : await backUpStockFiles(copyPath);
 

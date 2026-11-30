@@ -129,6 +129,9 @@
   "source": {
     "body": "选择已安装的战争雷霆文件夹。",
     "dialogTitle": "选择战争雷霆安装文件夹",
+    "existingBody": "选择已准备好的离线客户端文件夹。",
+    "existingDialogTitle": "选择已有离线客户端文件夹",
+    "offlineBackupDetected": "已检测到离线客户端的原版文件备份（wtoffline\\stock），可直接添加，无需重新复制。",
     "notAGame": "所选文件夹不是战争雷霆的安装文件夹，缺少：{{files}}",
     "versionVerified": "游戏版本 {{version}}（已核对）",
     "versionUnverified": "游戏版本 {{version}} 还没有核对记录。安装时仍会逐个尝试全部补丁，可用功能以补丁检查结果为准。",
@@ -146,7 +149,10 @@
     "sameVolumeRequired": "请选择与原版位于同一磁盘卷的目标文件夹。",
     "targetTitle": "选择存放副本的文件夹",
     "inPlace": "原位安装",
-    "inPlaceBody": "使用所选游戏文件夹作为副本。原版文件备份至 wtoffline\\stock，首次启动时将应用补丁。",
+    "inPlaceBody": "使用所选游戏文件夹作为客户端。原版文件备份至 wtoffline\\stock，首次启动时将应用补丁。",
+    "existing": "添加已有客户端",
+    "existingBody": "直接登记所选的已有游戏文件夹，不复制游戏文件；如尚未建立原版备份将自动备份至 wtoffline\\stock。",
+    "existingBodyWithBackup": "直接登记已存在的离线客户端，保留现有的 wtoffline\\stock 原版文件备份，不复制游戏文件。",
     "room": "目标磁盘可用空间：{{free}}",
     "noRoom": "可用空间不足：需要 {{needed}}，目标磁盘仅剩 {{free}}。",
     "problem": {
@@ -200,7 +206,8 @@
       "features": "功能状态",
       "maintain": "维护"
     },
-    "add": "添加副本",
+    "add": "添加客户端",
+    "addExisting": "添加已有客户端",
     "list": { "current": "当前", "select": "设为当前" },
     "none": "尚未安装离线版。",
     "maintenance": {
@@ -257,7 +264,8 @@
       "methods": {
         "copy": "复制安装",
         "hardlink": "节省空间的复制",
-        "in-place": "原位安装"
+        "in-place": "原位安装",
+        "existing": "已有客户端"
       },
       "stock": "原版文件备份",
       "stockHint": "每次启动时据此生成补丁文件",

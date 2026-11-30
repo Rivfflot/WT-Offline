@@ -3,11 +3,12 @@ import { join } from 'node:path';
 import { executableVersion, GAME_FILES, isInSteamLibrary, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { GameFolderInspection } from '@shared/schemas/install.ts';
+import { STOCK_BACKUP_FOLDER } from '../install/stock-backup.ts';
 import { resourcePaths } from '../resources/resource-paths.ts';
 
 /**
  * Look at a folder the player chose as their War Thunder installation: is it one, which version,
- * and is it a Steam library. Only reads.
+ * whether it already has an offline stock backup, and whether it is inside a Steam library. Only reads.
  */
 export async function inspectGameFolder(path: string): Promise<GameFolderInspection> {
   await requireFolder(path);
@@ -17,14 +18,26 @@ export async function inspectGameFolder(path: string): Promise<GameFolderInspect
   for (const file of required) {
     if (!(await exists(join(resolved, file)))) missingFiles.push(file);
   }
+  const stockRoot = join(resolved, STOCK_BACKUP_FOLDER);
+  let hasOfflineBackup = true;
+  for (const file of required) {
+    if (!(await exists(join(stockRoot, file)))) {
+      hasOfflineBackup = false;
+      break;
+    }
+  }
   const resources = resourcePaths();
+  const executablePath = hasOfflineBackup
+    ? join(stockRoot, GAME_FILES.executable)
+    : join(resolved, GAME_FILES.executable);
   return {
     path,
     resolvedPath: resolved,
     missingFiles,
-    version: missingFiles.includes(GAME_FILES.executable) ? null : await readVersion(join(resolved, GAME_FILES.executable)),
+    version: !hasOfflineBackup && missingFiles.includes(GAME_FILES.executable) ? null : await readVersion(executablePath),
     verifiedVersions: recordedGameVersions(resources.patches),
     inSteamLibrary: isInSteamLibrary(path) || isInSteamLibrary(resolved),
+    hasOfflineBackup,
   };
 }
 
