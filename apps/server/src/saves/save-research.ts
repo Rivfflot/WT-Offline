@@ -61,10 +61,13 @@ export function editSaveResearch(location: SaveLocation, userId: string, branch:
         for (const part of unit.parts) addOwnedVehicle(profile, part);
       }
       if (operation === 'equipment' && owned.has(unit.name)) {
+        const enabledGroups = new Set<string>();
         for (const mod of equipment.vehicle(unit.name)?.modifications ?? []) {
-          if (ownsModification(profile, unit.name, mod.name)) continue;
+          if (mod.name === 'premExpMul' || mod.goldenEagles > 0 || ownsModification(profile, unit.name, mod.name)) continue;
+          const enable = mod.defaultEnabled && (!mod.exclusiveGroup || !enabledGroups.has(mod.exclusiveGroup));
+          if (enable && mod.exclusiveGroup) enabledGroups.add(mod.exclusiveGroup);
           writeModificationRecord(profile, unit.name, mod.name, {
-            silverLionsSpent: 0, goldenEaglesSpent: 0, enabled: true, count: Math.max(1, mod.maxCount),
+            silverLionsSpent: 0, goldenEaglesSpent: 0, enabled: enable, count: Math.max(1, mod.maxCount),
           });
         }
       }
