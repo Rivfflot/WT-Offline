@@ -1,0 +1,1 @@
+let exampleLabel = "Offline example"

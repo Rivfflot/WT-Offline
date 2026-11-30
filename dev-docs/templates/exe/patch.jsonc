@@ -1,0 +1,29 @@
+// Change a fictional label defined by the offline executable.
+// The local server does not supply this label.
+// The example would otherwise show the stock label.
+{
+  "id": "example/local-label",
+  "title": "Rename the example label in the offline client",
+  "features": ["Replace with an existing feature tag"],
+  "requires": [],
+  "variants": [
+    // Example data pattern for DemoLabel followed by a null byte. Use the actual build and bytes.
+    {
+      "written_for": "0.0.0.0",
+      "locate": {
+        "method": "signature",
+        "section": ".rdata",
+        "pattern": "44 65 6d 6f 4c 61 62 65 6c 00"
+      },
+      "edit": {
+        "offset": 0,
+        "data": {
+          "encoding": "ascii",
+          "text": "LocalDemo"
+        },
+        "bytes": "4c 6f 63 61 6c 44 65 6d 6f 00",
+        "expect_original": "44 65 6d 6f 4c 61 62 65 6c 00"
+      }
+    }
+  ]
+}

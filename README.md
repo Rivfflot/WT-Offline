@@ -121,7 +121,7 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 | 路径 | 内容 |
 |---|---|
 | `accounts.json` | 本地账号 |
-| `saves/` | 每个账号的存档。存档格式变更时，旧存档在读取时自动升级 |
+| `saves/` | 每个本地账号的存档 |
 | `clans.json` | 本地联队 |
 | `cache/` | 从游戏文件提取的数据集缓存 |
 | `logs/` | 流量日志，服务器每次启动新建一个子目录 |
@@ -149,6 +149,8 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 在数据目录下建立 `tuning/<同名文件>.jsonc` 即可覆盖默认值，只需写出要改的字段：对象按键合并，数字、字符串和数组整体替换。服务器启动时校验所有字段，类型或范围不对时报出文件和字段并拒绝启动。
 
 ## 开发
+
+开发规范、补丁指南和 PR 自查清单见 [Dev Docs](dev-docs/README.md#zh-cn)。
 
 ### 环境要求
 
@@ -186,7 +188,8 @@ node apps/server/src/cli.ts --game "<副本目录>" --data "<数据目录>" --po
 |---|---|
 | `--decal-cache <目录>` | 线上版安装的 `cache/content`，复制到副本以显示真实贴花；不指定时使用占位贴图 |
 | `--skip-unavailable` | 非必需补丁不可用时继续构建 |
-| `--patches`、`--gui-patches`、`--native` | 替换默认的补丁目录和 `wto_ws.dll` 所在目录 |
+| `--patches <目录>` | 指定补丁集根目录，包含 `exe/`、`gui/`、`native/` 和 `versions/` |
+| `--native <目录>` | 指定 `wto_ws.dll` 所在目录 |
 | `--verbose` | 输出每个补丁的定位结果 |
 
 ### 辅助命令
@@ -214,6 +217,8 @@ python -m pip install -e ./tools
 wtotools check-patches --exe "<原版目录>\win64\aces.exe"     # 定位并核对全部 exe 补丁
 wtotools check-gui --gui "<原版目录>\gui.vromfs.bin" --sq "<sq.exe 路径>"   # 应用界面补丁并用 Quirrel 编译器编译
 ```
+
+GUI 检查需要 Quirrel 编译器，准备方式见 [Dev Docs](dev-docs/contributing.md#quirrel)。
 
 检查全部补丁和 native 模块并写入该客户端版本的核对记录：`node scripts/record-game-version.ts --game "<原版目录>"`。
 
@@ -376,7 +381,7 @@ The server and the build script share one data folder (`--data`):
 | Path | Contents |
 |---|---|
 | `accounts.json` | Local accounts |
-| `saves/` | One save per account. When the save format changes, older saves are upgraded on load |
+| `saves/` | One save per local account |
 | `clans.json` | Local squadrons |
 | `cache/` | Dataset cache extracted from the game files |
 | `logs/` | Traffic logs, one subfolder per server run |
@@ -404,6 +409,8 @@ Values the offline version decides for itself live in `apps/server/tuning/*.json
 To override defaults, create `tuning/<same file name>.jsonc` in the data folder and include only the fields you want to change. Objects are merged key by key. Numbers, strings, and arrays are replaced as a whole. The server validates every field at startup and refuses to start if a type or range is wrong, reporting the file and field.
 
 ## Development
+
+See [Dev Docs](dev-docs/README.md#english) for development rules, patch templates, and the PR checklist.
 
 ### Requirements
 
@@ -441,7 +448,8 @@ Optional arguments for `build-game-copy.ts`:
 |---|---|
 | `--decal-cache <folder>` | The online installation's `cache/content`, copied into the copy to show real decals. Without it, placeholder images are used |
 | `--skip-unavailable` | Continue when non-essential patches are unavailable |
-| `--patches`, `--gui-patches`, `--native` | Override the default patch folders and the folder containing `wto_ws.dll` |
+| `--patches <folder>` | Override the patch set root containing `exe/`, `gui/`, `native/`, and `versions/` |
+| `--native <folder>` | Override the folder containing `wto_ws.dll` |
 | `--verbose` | Print the locate result of every patch |
 
 ### Helper commands
@@ -469,6 +477,8 @@ python -m pip install -e ./tools
 wtotools check-patches --exe "<stock folder>\win64\aces.exe"     # locate and verify every exe patch
 wtotools check-gui --gui "<stock folder>\gui.vromfs.bin" --sq "<path to sq.exe>"   # apply UI patches and compile them with the Quirrel compiler
 ```
+
+The GUI check requires the Quirrel compiler. See [the build steps](dev-docs/contributing.md#quirrel).
 
 To check every patch and native module and write the check record of that client version: `node scripts/record-game-version.ts --game "<stock folder>"`.
 

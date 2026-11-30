@@ -1,0 +1,18 @@
+// Set the label on a fictional local screen.
+// The script owns this label and reads no data from the server.
+// The example would otherwise display the stock text.
+{
+  "id": "example/offline-label",
+  "title": "Show an offline label on the example screen",
+  "features": ["Replace with an existing feature tag"],
+  "variants": [
+    // Replace the fictional game version, script path, and fragment contents.
+    {
+      "written_for": "0.0.0.0",
+      "file": "scripts/example/example.nut",
+      "edits": [
+        { "find": "find.nut", "replace": "replace.nut" }
+      ]
+    }
+  ]
+}
