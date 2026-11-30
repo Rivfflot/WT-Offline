@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IpcOutput } from '@shared/ipc/contract.ts';
 import type { Copies } from '@shared/schemas/install.ts';
-import type { LaunchState } from '@shared/schemas/launch.ts';
+import { ORDINARY_LAUNCH_ENABLED, type LaunchState } from '@shared/schemas/launch.ts';
 import type { Settings } from '@shared/schemas/settings.ts';
 import { Sheet } from './components/Sheet.tsx';
 import { applyLanguage, resolveLanguage } from './i18n/index.ts';
@@ -96,6 +96,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
   const perCopyStatus = ['version-changed', 'failed', 'port-busy', 'server-exited'].includes(launch.phase);
   const launchStatus: LaunchState = perCopyStatus && launch.copyId && launch.copyId !== record?.id ? { phase: 'ready' } : launch;
   const home = homeBar(record, launchStatus, t, wizard.start, {
+    canStart: ORDINARY_LAUNCH_ENABLED || (info.development && settings.developerMode),
     start: () => { ipcInvoke('launch:start').catch(report); },
     stop: () => { ipcInvoke('launch:stop').catch(report); },
     checkVersion: () => go({ page: 'copies', section: 'features' }),
@@ -124,8 +125,8 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
         const sections = SETTINGS_SECTIONS.filter((section) => info.development || section !== 'dev');
         const content = {
           general: <GeneralSettings settings={settings} pictures={backgrounds.pictures} onError={report} />,
-          launch: <LaunchSettings onError={report} />,
-          diag: <DiagnosticsSettings onError={report} serverRunning={launch.phase === 'running'} />,
+          launch: <LaunchSettings settings={settings} development={info.development} onError={report} />,
+          diag: <DiagnosticsSettings onError={report} serverRunning={launch.phase === 'running' || launch.phase === 'server-running'} />,
           dev: <DeveloperSettings settings={settings} onError={report} />,
         };
         return {
@@ -138,7 +139,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
         return {
           side: <SubNav sections={SAVE_SECTIONS} active={route.saves} label={(section) => t(`saves.sections.${section}`)} onSelect={(section) => go({ page: 'saves', section })} />,
           main: record
-            ? <SavesPage key={record.id} copy={record} copies={registry.copies} section={route.saves} readOnly={['checking', 'building', 'starting-server', 'starting-game', 'running', 'stopping'].includes(launch.phase)} onError={report} />
+            ? <SavesPage key={record.id} copy={record} copies={registry.copies} section={route.saves} readOnly={['checking', 'building', 'starting-server', 'starting-game', 'running', 'server-running', 'stopping'].includes(launch.phase)} onError={report} />
             : <Sheet title={t(`saves.sections.${route.saves}`)}><p className="lead">{t('saves.noCopy')}</p></Sheet>,
           bar: home,
         };

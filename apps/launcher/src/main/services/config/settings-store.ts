@@ -11,6 +11,7 @@ import { readJsonOr, writeJsonAtomic } from '../../util/atomic-json.ts';
  */
 
 let cached: Settings | null = null;
+let pending: Promise<void> = Promise.resolve();
 
 function settingsPath(): string {
   return join(app.getPath('userData'), 'settings.json');
@@ -35,17 +36,21 @@ export async function getSettings(): Promise<Settings> {
   return cached;
 }
 
-export async function updateSettings(patch: SettingsPatch): Promise<Settings> {
-  const current = await getSettings();
-  const merged = SettingsSchema.parse({ ...current, ...definedFields(patch) });
-  try {
-    await writeJsonAtomic(settingsPath(), merged);
-  } catch (error) {
-    console.error('[settings] write failed:', error);
-    throw new AppError('settings_write_failed');
-  }
-  cached = merged;
-  return merged;
+export function updateSettings(patch: SettingsPatch): Promise<Settings> {
+  const operation = pending.then(async () => {
+    const current = await getSettings();
+    const merged = SettingsSchema.parse({ ...current, ...definedFields(patch) });
+    try {
+      await writeJsonAtomic(settingsPath(), merged);
+    } catch (error) {
+      console.error('[settings] write failed:', error);
+      throw new AppError('settings_write_failed');
+    }
+    cached = merged;
+    return merged;
+  });
+  pending = operation.then(() => undefined, () => undefined);
+  return operation;
 }
 
 /** The patch without the fields it leaves out, so they do not overwrite current values. */

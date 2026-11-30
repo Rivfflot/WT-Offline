@@ -1,10 +1,13 @@
 import { z } from 'zod';
 import { APP_ERROR_CODES } from '../errors.ts';
 
+// Enable only after isolation has been verified and the maintainer approves the change.
+export const ORDINARY_LAUNCH_ENABLED = false;
+
 export const LaunchStateSchema = z.object({
   phase: z.enum([
     'ready', 'checking', 'building', 'starting-server', 'starting-game', 'running',
-    'stopping', 'port-busy', 'version-changed', 'server-exited', 'failed',
+    'server-running', 'stopping', 'port-busy', 'version-changed', 'server-exited', 'failed',
   ]),
   copyId: z.uuid().optional(),
   port: z.number().int().min(1).max(65535).optional(),

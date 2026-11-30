@@ -5,6 +5,7 @@ import type { BarModel } from '../../shell/bar-model.ts';
 import { missingFeatures } from '../copies/missing-features.ts';
 
 interface LaunchActions {
+  readonly canStart: boolean;
   readonly start: () => void;
   readonly stop: () => void;
   readonly checkVersion: () => void;
@@ -18,8 +19,8 @@ export function homeBar(
   onInstall: () => void,
   actions: LaunchActions,
 ): BarModel {
-  const launch = { label: t('bar.launch'), onClick: actions.start };
-  const retry = { label: t('launch.retry'), onClick: actions.start };
+  const launch = { label: t('bar.launch'), onClick: actions.start, disabled: !actions.canStart };
+  const retry = { label: t('launch.retry'), onClick: actions.start, disabled: !actions.canStart };
   const starting = { label: t('launch.starting'), disabled: true };
   const progress = { value: state.filesWritten ?? 0, max: state.filesTotal || null };
   switch (state.phase) {
@@ -41,6 +42,7 @@ export function homeBar(
         title: t(`launch.${state.phase}`),
         progress: { value: 0, max: null },
         primary: starting,
+        ...(state.phase === 'stopping' ? {} : { secondary: { label: t('launch.cancel'), onClick: actions.stop } }),
       };
     case 'running':
       return {
@@ -49,6 +51,14 @@ export function homeBar(
         detail: t('launch.runningDetail', { port: state.port }),
         primary: { label: t('launch.running'), disabled: true },
         secondary: { label: t('launch.stop'), onClick: actions.stop },
+      };
+    case 'server-running':
+      return {
+        tone: 'ok',
+        title: t('launch.server-running'),
+        detail: t('launch.runningDetail', { port: state.port }),
+        primary: launch,
+        secondary: { label: t('launch.stopServer'), onClick: actions.stop },
       };
     case 'port-busy':
       return { tone: 'bad', title: t('launch.port-busy', { port: state.port }), primary: retry };
@@ -62,7 +72,7 @@ export function homeBar(
         primary: { label: t('launch.check'), onClick: actions.checkVersion },
       };
     case 'failed':
-      return { tone: 'bad', title: t(`errors.${state.error ?? 'launch_lab_failed'}`), primary: retry };
+      return { tone: 'bad', title: t(`errors.${state.error ?? 'launch_failed'}`), primary: retry };
     case 'ready':
       break;
   }
@@ -74,6 +84,9 @@ export function homeBar(
       detail: t('bar.notInstalledDetail'),
       primary: { label: t('bar.install'), onClick: onInstall },
     };
+  }
+  if (!actions.canStart) {
+    return { tone: 'warn', title: t('errors.launch_disabled'), primary: launch };
   }
   const missing = missingFeatures(record).length;
   return {

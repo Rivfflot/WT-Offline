@@ -3,8 +3,8 @@ import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { app } from 'electron';
 import { z } from 'zod';
-import { HEALTH_PATH } from '@wto/server';
 import { AppError } from '@shared/errors.ts';
+import { localServerReady } from './local-server.ts';
 import { forwardProcessOutput } from './process-output.ts';
 
 const Configuration = z.object({
@@ -18,7 +18,6 @@ const Status = z.object({
   message: z.string(),
   guardExitCode: z.number().nullable().optional(),
 });
-const Health = z.object({ app: z.literal('wto-server'), pid: z.number() });
 
 export interface Lab {
   readonly installPath: string;
@@ -58,24 +57,11 @@ export async function readInstalledLab(): Promise<Lab> {
   }
 }
 
-export function labStatusUrl(port: number): string {
-  return `http://127.0.0.1:${port}${HEALTH_PATH}`;
-}
-
 async function readStatus(lab: Lab): Promise<z.output<typeof Status> | null> {
   try {
     return Status.parse(JSON.parse(await readFile(join(lab.controlPath, 'status.json'), 'utf8')));
   } catch {
     return null;
-  }
-}
-
-async function isReady(port: number, pid: number): Promise<boolean> {
-  try {
-    const response = await fetch(labStatusUrl(port), { signal: AbortSignal.timeout(900) });
-    return response.ok && Health.parse(await response.json()).pid === pid;
-  } catch {
-    return false;
   }
 }
 
@@ -145,7 +131,7 @@ export async function runLab(
       return;
     }
     checking = true;
-    void isReady(lab.port, serverPid).then((ready) => {
+    void localServerReady(lab.port, serverPid).then((ready) => {
       if (!running || processClosed) return;
       failures = ready ? 0 : failures + 1;
       if (failures < 3) return;

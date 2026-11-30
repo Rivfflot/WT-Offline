@@ -15,6 +15,7 @@ export default defineConfig({
         input: {
           index: resolve('src/main/index.ts'),
           'build-worker': resolve('src/main/workers/build-worker.ts'),
+          'server-worker': resolve('src/main/workers/server-worker.ts'),
           'save-worker': resolve('src/main/workers/save-worker.ts'),
           'patch-check-worker': resolve('src/main/workers/patch-check-worker.ts'),
         },

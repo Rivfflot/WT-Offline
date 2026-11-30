@@ -1,11 +1,16 @@
 import { z } from 'zod';
 import { LANGUAGE_CHOICES } from '../languages.ts';
+import { parseLaunchArguments } from '../launch-arguments.ts';
 import { BACKGROUND_RANDOM, BackgroundChoiceSchema } from './background.ts';
 
 const LanguageChoiceSchema = z.enum(LANGUAGE_CHOICES);
 const WindowCloseSchema = z.enum(['quit', 'tray']);
 const AfterGameStartsSchema = z.enum(['minimize', 'keep']);
 const LabPathSchema = z.string().min(1).nullable();
+const PortModeSchema = z.enum(['auto', 'fixed']);
+const PortSchema = z.number().int().min(1).max(65535);
+export const LAUNCH_ARGUMENTS_LIMIT = 4000;
+const LaunchArgumentsSchema = z.string().max(LAUNCH_ARGUMENTS_LIMIT).refine((value) => parseLaunchArguments(value) !== null);
 
 /** The launcher's own settings (not the game's, not the local service's tuning). */
 export const SettingsSchema = z.object({
@@ -19,6 +24,10 @@ export const SettingsSchema = z.object({
   windowClose: WindowCloseSchema.default('quit'),
   afterGameStarts: AfterGameStartsSchema.default('minimize'),
   autoSaveBackups: z.boolean().default(true),
+  launchPortMode: PortModeSchema.default('auto'),
+  launchPort: PortSchema.default(27015),
+  closeServerOnGameExit: z.boolean().default(true),
+  launchArguments: LaunchArgumentsSchema.default(''),
   developerMode: z.boolean().default(true),
   labStockPath: LabPathSchema.default(null),
   labDataPath: LabPathSchema.default(null),
@@ -35,6 +44,10 @@ export const SettingsPatchSchema = z.object({
   windowClose: WindowCloseSchema.optional(),
   afterGameStarts: AfterGameStartsSchema.optional(),
   autoSaveBackups: z.boolean().optional(),
+  launchPortMode: PortModeSchema.optional(),
+  launchPort: PortSchema.optional(),
+  closeServerOnGameExit: z.boolean().optional(),
+  launchArguments: LaunchArgumentsSchema.optional(),
   developerMode: z.boolean().optional(),
   labStockPath: LabPathSchema.optional(),
   labDataPath: LabPathSchema.optional(),

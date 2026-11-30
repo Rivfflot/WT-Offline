@@ -8,7 +8,8 @@ import type { SaveReply, SaveResult, SaveTask } from '../../workers/save-protoco
 import { maintenanceInProgress } from '../copies/copy-maintenance.ts';
 import { canonicalCopyPath, copyPathContains, listCopies, updateCopyRecord } from '../install/install-record.ts';
 import { gameProcessRunning, launchInProgress } from '../launch/launch-controller.ts';
-import { labStatusUrl, readInstalledLab } from '../launch/lab-handoff.ts';
+import { readInstalledLab } from '../launch/lab-handoff.ts';
+import { localServerReady } from '../launch/local-server.ts';
 import { forwardProcessOutput } from '../launch/process-output.ts';
 import { archivedBackup, backupList, captureSave, changeSaveFolder, readArchive, restoreDirectory, saveBackup, writeArchive, type SaveArchive } from './save-archive.ts';
 
@@ -267,12 +268,7 @@ async function write<T>(operation: () => Promise<T>): Promise<T> {
 async function labServerRunning(): Promise<boolean> {
   const lab = await readInstalledLab().catch(() => null);
   if (!lab) return false;
-  try {
-    const response = await fetch(labStatusUrl(lab.port), { signal: AbortSignal.timeout(600) });
-    return response.ok && (await response.json() as { app?: string }).app === 'wto-server';
-  } catch {
-    return false;
-  }
+  return localServerReady(lab.port);
 }
 
 async function run(task: SaveTask): Promise<SaveResult> {

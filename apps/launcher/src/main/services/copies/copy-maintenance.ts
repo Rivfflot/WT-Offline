@@ -15,7 +15,8 @@ import { canonicalCopyPath, copyPathContains, listCopies, removeCopyRecord, upda
 import { checkPatches } from '../install/patch-check.ts';
 import { STOCK_BACKUP_FOLDER } from '../install/stock-backup.ts';
 import { gameProcessRunning, launchInProgress } from '../launch/launch-controller.ts';
-import { labStatusUrl, readInstalledLab } from '../launch/lab-handoff.ts';
+import { readInstalledLab } from '../launch/lab-handoff.ts';
+import { localServerReady } from '../launch/local-server.ts';
 import { changeCopyFiles, fileInfo, stagedPath } from './change-copy-files.ts';
 
 let current: { stop: AbortController; interruptible: boolean } | null = null;
@@ -130,12 +131,7 @@ async function safeFolder(path: string): Promise<string> {
 async function labServerUses(root: string): Promise<boolean> {
   const lab = await readInstalledLab().catch(() => null);
   if (!lab || relative(lab.copyPath, root) !== '') return false;
-  try {
-    const response = await fetch(labStatusUrl(lab.port), { signal: AbortSignal.timeout(800) });
-    return response.ok && (await response.json() as { app?: string }).app === 'wto-server';
-  } catch {
-    return false;
-  }
+  return localServerReady(lab.port);
 }
 
 async function recordCheck(record: InstallRecord, folder: string): Promise<Copies> {
