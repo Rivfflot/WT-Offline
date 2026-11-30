@@ -572,7 +572,7 @@
       "downloaded": "适配包 {{version}}",
       "useBundled": "改回启动器自带",
       "check": "检查更新",
-      "checkHint": "在 GitHub 上查找新的适配包，不会连接 Gaijin。",
+      "checkHint": "在 GitHub 上查找新的适配包。",
       "checkButton": "检查",
       "checking": "正在检查…",
       "applying": "正在下载并校验适配包…",

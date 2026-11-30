@@ -572,7 +572,7 @@
       "downloaded": "Adaptation pack {{version}}",
       "useBundled": "Go back to the included patches",
       "check": "Check for updates",
-      "checkHint": "Looks for a new adaptation pack on GitHub. Gaijin is not contacted.",
+      "checkHint": "Looks for a new adaptation pack on GitHub.",
       "checkButton": "Check",
       "checking": "Checking…",
       "applying": "Downloading and verifying the adaptation pack…",
