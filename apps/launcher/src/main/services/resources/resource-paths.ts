@@ -4,7 +4,7 @@ import { activeDownloadedPack } from '../patch-pack/pack-store.ts';
 
 /**
  * Where the launcher finds what it ships besides its own code: the patch set (exe, GUI and native
- * definitions and version records, @wto/patcher patch-set.ts) and the network hook library. In development they are this repository's folders.
+ * definitions and version records, @wto/patcher patch-set.ts) and the network hook library.
  *
  * The patch set is the active downloaded adaptation pack when there is a usable one
  * (services/patch-pack/), otherwise the bundled one. A repository checkout uses its own patches/
@@ -26,8 +26,10 @@ export function resourcePaths(): ResourcePaths {
 /** The resources that ship with the launcher, ignoring downloaded packs. */
 export function bundledResourcePaths(): ResourcePaths {
   if (app.isPackaged) {
-    // The packaged layout is decided with the installer build; nothing ships it yet.
-    throw new Error('resource paths of a packaged launcher are not defined yet');
+    return {
+      patches: join(process.resourcesPath, 'patches'),
+      networkHookLibrary: join(process.resourcesPath, 'native', 'wto_ws.dll'),
+    };
   }
   // The app path is apps/launcher; the repository is two levels up.
   const repository = resolve(app.getAppPath(), '..', '..');
