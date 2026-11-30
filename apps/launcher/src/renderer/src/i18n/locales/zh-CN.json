@@ -67,6 +67,7 @@
     "ready": "就绪",
     "readyMissing": "就绪 · {{count}} 项功能不可用",
     "readyDetail": "游戏 {{version}}",
+    "missingFolder": "客户端目录不存在",
     "launch": "启动"
   },
   "launch": {
@@ -215,6 +216,9 @@
     },
     "add": "添加客户端",
     "addExisting": "添加已有客户端",
+    "missingFolder": "目录不存在",
+    "relocate": "重新定位…",
+    "relocateDialogTitle": "选择挪动后的客户端文件夹",
     "list": { "current": "当前", "select": "设为当前" },
     "none": "尚未安装离线版。",
     "maintenance": {
@@ -267,6 +271,7 @@
       "adaptation": "核对状态",
       "adaptationHint": "这个游戏版本是否检查过全部补丁并在游戏里验证过",
       "location": "位置",
+      "missingHint": "未在原位置找到游戏文件。可重新定位至挪动后的文件夹，保留现有存档和数值。",
       "method": "安装方式",
       "methods": {
         "copy": "复制安装",

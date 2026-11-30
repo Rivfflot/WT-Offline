@@ -67,6 +67,7 @@
     "ready": "Ready",
     "readyMissing": "Ready · {{count}} features unavailable",
     "readyDetail": "Game {{version}}",
+    "missingFolder": "Client folder not found",
     "launch": "Launch"
   },
   "launch": {
@@ -215,6 +216,9 @@
     },
     "add": "Add a client",
     "addExisting": "Add existing client",
+    "missingFolder": "Folder missing",
+    "relocate": "Relocate…",
+    "relocateDialogTitle": "Select the moved client folder",
     "list": { "current": "Current", "select": "Set as current" },
     "none": "The offline edition is not installed yet.",
     "maintenance": {
@@ -267,6 +271,7 @@
       "adaptation": "Check status",
       "adaptationHint": "Whether every patch was checked on this game version and verified in game",
       "location": "Location",
+      "missingHint": "Game files were not found at this path. Relocate to the moved folder to keep existing saves and tuning.",
       "method": "Installation type",
       "methods": {
         "copy": "Copy installation",

@@ -6,13 +6,14 @@ import { listBackgroundPictures } from '../services/background-art/art-catalog.t
 import { getCopyTuning, updateCopyTuning } from '../services/config/copy-tuning.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
 import { cancelMaintenance, maintainCopy, maintenanceInfo, maintenanceInProgress } from '../services/copies/copy-maintenance.ts';
+import { relocateCopy } from '../services/copies/relocate-copy.ts';
 import { exportDiagnostics, openLogsFolder } from '../services/diagnostics/diagnostics.ts';
 import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
 import { inspectPickedTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
 import { changeDecalSource, decalImportInProgress } from '../services/install/decals.ts';
 import { cancelInstall, checkGameFolder, installGame, installationInProgress } from '../services/install/install-game.ts';
-import { canonicalCopyPath, createCopyDraft, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
+import { canonicalCopyPath, copyFolderMissing, createCopyDraft, hydrateCopiesStatus, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
 import { readInstalledLab } from '../services/launch/lab-handoff.ts';
 import { getLaunchState, launchInProgress, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
 import { activePatchSet, applyPackUpdate, checkPackUpdate, revertToBundledPatchSet } from '../services/patch-pack/pack-update.ts';
@@ -84,38 +85,50 @@ export function registerIpcHandlers(): void {
   handle('install:start', async (request) => {
     if (maintenanceInProgress()) throw new AppError('maintenance_busy');
     const record = await installGame(request, (progress) => broadcast('event:install-progress', progress));
-    broadcast('event:copies-changed', await listCopies());
+    broadcast('event:copies-changed', await hydrateCopiesStatus(await listCopies()));
     return record;
   });
   handle('install:cancel', () => ({ cancelled: cancelInstall() }));
-  handle('install:getRecord', async () => ({ record: await readInstallRecord() }));
+  handle('install:getRecord', async () => {
+    const record = await readInstallRecord();
+    if (!record) return { record: null };
+    return { record: (await copyFolderMissing(record.copyPath)) ? { ...record, folderMissing: true } : record };
+  });
   handle('install:listFeatures', () => {
     const resources = resourcePaths();
     return patchFeatures(resources.patches).map((feature) => ({ ...feature, patchIds: [...feature.patchIds] }));
   });
 
-  handle('copies:list', () => listCopies());
+  handle('copies:list', async () => hydrateCopiesStatus(await listCopies()));
   handle('copies:setCurrent', async ({ id }) => {
-    const registry = await setCurrentCopy(id);
+    const registry = await hydrateCopiesStatus(await setCurrentCopy(id));
     broadcast('event:copies-changed', registry);
     return registry;
   });
   handle('copies:rename', async ({ id, name }) => {
-    const registry = await renameCopy(id, name);
+    const registry = await hydrateCopiesStatus(await renameCopy(id, name));
+    broadcast('event:copies-changed', registry);
+    return registry;
+  });
+  handle('copies:relocate', async ({ id, path }) => {
+    if (launchInProgress() || maintenanceInProgress() || installationInProgress() || saveWriteInProgress() || decalImportInProgress()) {
+      throw new AppError('maintenance_busy');
+    }
+    const registry = await relocateCopy(id, path);
     broadcast('event:copies-changed', registry);
     return registry;
   });
 
   handle('copies:setDecalSource', async ({ id, path }) => {
     if (launchInProgress() || maintenanceInProgress() || installationInProgress()) throw new AppError('maintenance_busy');
-    const updated = await changeDecalSource(id, path);
+    const updated = await hydrateCopiesStatus(await changeDecalSource(id, path));
     broadcast('event:copies-changed', updated);
     return updated;
   });
   handle('copies:maintenanceInfo', ({ id }) => maintenanceInfo(id));
   handle('copies:maintain', async (request) => {
     if (saveWriteInProgress() || decalImportInProgress()) throw new AppError('maintenance_busy');
-    const updated = await maintainCopy(request, (progress) => broadcast('event:copy-maintenance', progress));
+    const updated = await hydrateCopiesStatus(await maintainCopy(request, (progress) => broadcast('event:copy-maintenance', progress)));
     broadcast('event:copies-changed', updated);
     return updated;
   });

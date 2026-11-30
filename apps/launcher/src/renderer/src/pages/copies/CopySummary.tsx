@@ -11,11 +11,12 @@ interface CopySummaryProps {
   readonly record: InstallRecord;
   readonly supportedVersions: readonly string[];
   readonly onShowFeatures: () => void;
+  readonly onRelocate: () => void;
   readonly onError: (error: unknown) => void;
 }
 
 /** What is installed where: version, adaptation, folders, installation type. */
-export function CopySummary({ record, supportedVersions, onShowFeatures, onError }: CopySummaryProps) {
+export function CopySummary({ record, supportedVersions, onShowFeatures, onRelocate, onError }: CopySummaryProps) {
   const { t, i18n } = useTranslation();
   const [name, setName] = useState(record.name);
   const [importing, setImporting] = useState(false);
@@ -52,7 +53,18 @@ export function CopySummary({ record, supportedVersions, onShowFeatures, onError
       <Row label={t('copies.summary.adaptation')} hint={t('copies.summary.adaptationHint')}>
         <span className={verified ? 'ok' : 'warn'}>{verified ? t('adaptation.verified') : t('adaptation.unverified')}</span>
       </Row>
-      <Row label={t('copies.summary.location')}>{folder(record.copyPath)}</Row>
+      <Row label={t('copies.summary.location')} hint={record.folderMissing ? t('copies.summary.missingHint') : undefined}>
+        <span className="folder-path" data-ellipsis-tip={record.copyPath}>{record.copyPath}</span>
+        {record.folderMissing && <span className="warn">{t('copies.missingFolder')}</span>}
+        <button type="button" className={record.folderMissing ? 'button button-primary' : 'button'} onClick={onRelocate}>
+          {t('copies.relocate')}
+        </button>
+        {!record.folderMissing && (
+          <button type="button" className="button" onClick={() => ipcInvoke('app:openFolder', { path: record.copyPath }).catch(onError)}>
+            {t('copies.summary.open')}
+          </button>
+        )}
+      </Row>
       <Row label={t('copies.summary.method')}>{t(`copies.summary.methods.${record.hardlinkedFiles?.length ? 'hardlink' : record.method}`)}</Row>
       {record.sourcePath && <Row label={t('copies.summary.source')}>{folder(record.sourcePath)}</Row>}
       <Row label={t('copies.summary.stock')} hint={t('copies.summary.stockHint')}>{folder(record.stockBackupPath)}</Row>

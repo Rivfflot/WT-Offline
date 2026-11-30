@@ -8,6 +8,7 @@ interface LaunchActions {
   readonly start: () => void;
   readonly stop: () => void;
   readonly checkVersion: () => void;
+  readonly relocate: () => void;
 }
 
 /** The installation and launch actions shown outside the wizard. */
@@ -88,6 +89,14 @@ export function homeBar(
       title: t('bar.notInstalled'),
       detail: t('bar.notInstalledDetail'),
       primary: { label: t('bar.install'), onClick: onInstall },
+    };
+  }
+  if (record.folderMissing) {
+    return {
+      tone: 'bad',
+      title: t('bar.missingFolder'),
+      detail: record.copyPath,
+      primary: { label: t('copies.relocate'), onClick: actions.relocate },
     };
   }
   const missing = missingFeatures(record).length;

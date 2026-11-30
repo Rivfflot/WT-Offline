@@ -7,11 +7,12 @@ interface CopyListProps {
   readonly registry: Copies;
   readonly supportedVersions: readonly string[];
   readonly onSelect: (id: string, detail?: boolean) => void;
+  readonly onRelocate: (id: string) => void;
   readonly onAdd: () => void;
   readonly onAddExisting: () => void;
 }
 
-export function CopyList({ registry, supportedVersions, onSelect, onAdd, onAddExisting }: CopyListProps) {
+export function CopyList({ registry, supportedVersions, onSelect, onRelocate, onAdd, onAddExisting }: CopyListProps) {
   const { t } = useTranslation();
   return (
     <Sheet title={t('copies.sections.list')}>
@@ -25,6 +26,7 @@ export function CopyList({ registry, supportedVersions, onSelect, onAdd, onAddEx
               <div className="copy-list-heading">
                 <strong>{copy.name}</strong>
                 {current && <span className="ok">{t('copies.list.current')}</span>}
+                {copy.folderMissing && <span className="warn">{t('copies.missingFolder')}</span>}
               </div>
               <dl className="kv">
                 <dt>{t('copies.summary.version')}</dt>
@@ -39,7 +41,14 @@ export function CopyList({ registry, supportedVersions, onSelect, onAdd, onAddEx
                 <dd className="folder-path" data-ellipsis-tip={copy.copyPath}>{copy.copyPath}</dd>
               </dl>
               <div className="copy-list-actions">
-                {!current && <button type="button" className="button button-primary" onClick={() => onSelect(copy.id)}>{t('copies.list.select')}</button>}
+                {copy.folderMissing && (
+                  <button type="button" className="button button-primary" onClick={() => onRelocate(copy.id)}>{t('copies.relocate')}</button>
+                )}
+                {!current && (
+                  <button type="button" className={copy.folderMissing ? 'button' : 'button button-primary'} onClick={() => onSelect(copy.id)}>
+                    {t('copies.list.select')}
+                  </button>
+                )}
                 <button type="button" className="button" onClick={() => onSelect(copy.id, true)}>{t('side.details')}</button>
               </div>
             </article>

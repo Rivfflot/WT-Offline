@@ -164,6 +164,8 @@ export const InstallRecordSchema = z.object({
   sourceFiles: z.array(z.string().min(1)).optional(),
   /** Relative resource paths linked to the source and detached on a version update. */
   hardlinkedFiles: z.array(z.string().min(1)).optional(),
+  /** Runtime check hydrated when listing copies (never persisted to copies.json): true if copyPath or core game files are missing on disk. */
+  folderMissing: z.boolean().optional(),
 });
 export type InstallRecord = z.output<typeof InstallRecordSchema>;
 

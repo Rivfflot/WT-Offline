@@ -72,10 +72,17 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
 
   const wizard = useInstallWizard({ onInstalled: () => setRoute(START_ROUTE) });
 
-  const backgrounds = useBackgrounds(record?.copyPath ?? null, settings, report);
+  const backgrounds = useBackgrounds(record && !record.folderMissing ? record.copyPath : null, settings, report);
 
   useEffect(() => ipcOn('event:settings-changed', setSettings), []);
   useEffect(() => ipcOn('event:copies-changed', setRegistry), []);
+  useEffect(() => {
+    const refreshCopies = (): void => {
+      ipcInvoke('copies:list').then(setRegistry).catch(() => undefined);
+    };
+    window.addEventListener('focus', refreshCopies);
+    return () => window.removeEventListener('focus', refreshCopies);
+  }, []);
   useEffect(() => applyLanguage(resolveLanguage(settings.language, info.systemLocale)), [settings.language, info.systemLocale]);
 
   useEffect(() => {
@@ -106,12 +113,22 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
       if (details) go({ page: 'copies', section: 'summary' });
     }).catch(report);
   };
+  const relocateCopy = (id: string): void => {
+    clearError();
+    ipcInvoke('dialog:pickFolder', { title: t('copies.relocateDialogTitle') })
+      .then(({ path }) => {
+        if (!path) return;
+        return ipcInvoke('copies:relocate', { id, path }).then(setRegistry);
+      })
+      .catch(report);
+  };
   const perCopyStatus = ['version-changed', 'failed', 'port-busy', 'server-exited', 'game-exited'].includes(launch.phase);
   const launchStatus: LaunchState = perCopyStatus && launch.copyId && launch.copyId !== record?.id ? { phase: 'ready' } : launch;
   const home = homeBar(record, launchStatus, t, () => wizard.start('new'), {
     start: () => { ipcInvoke('launch:start').catch(report); },
     stop: () => { ipcInvoke('launch:stop').catch(report); },
     checkVersion: () => go({ page: 'copies', section: 'features' }),
+    relocate: () => { if (record) relocateCopy(record.id); },
   });
 
   const view = ((): View => {
@@ -168,7 +185,16 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
         if (route.copies === 'list') {
           return {
             side,
-            main: <CopyList registry={registry} supportedVersions={supported} onSelect={selectCopy} onAdd={() => wizard.start('new')} onAddExisting={() => wizard.start('existing')} />,
+            main: (
+              <CopyList
+                registry={registry}
+                supportedVersions={supported}
+                onSelect={selectCopy}
+                onRelocate={relocateCopy}
+                onAdd={() => wizard.start('new')}
+                onAddExisting={() => wizard.start('existing')}
+              />
+            ),
             bar: home,
           };
         }
@@ -192,7 +218,15 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
         }
         const main = route.copies === 'features'
           ? <FeatureStatus record={record} supportedVersions={supported} onError={report} />
-          : <CopySummary record={record} supportedVersions={supported} onShowFeatures={() => go({ page: 'copies', section: 'features' })} onError={report} />;
+          : (
+            <CopySummary
+              record={record}
+              supportedVersions={supported}
+              onShowFeatures={() => go({ page: 'copies', section: 'features' })}
+              onRelocate={() => relocateCopy(record.id)}
+              onError={report}
+            />
+          );
         return { side, main, bar: home };
       }
     }
