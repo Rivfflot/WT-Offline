@@ -111,6 +111,7 @@
   "wizard": {
     "title": "添加客户端",
     "steps": {
+      "mode": "添加方式",
       "source": "游戏位置",
       "method": "安装方式",
       "data": "数据目录",
@@ -126,6 +127,13 @@
     "installing": "安装中",
     "checking": "正在检查补丁",
     "checkingDetail": "正在核对补丁对所选游戏的适用情况"
+  },
+  "mode": {
+    "body": "选择添加离线客户端的方式。",
+    "newTitle": "从在线版全新安装",
+    "newBody": "从已安装的战争雷霆在线版创建新的离线客户端，支持完整复制、省空间复制或原位安装。",
+    "existingTitle": "添加已有离线客户端",
+    "existingBody": "直接登记已准备好的离线客户端文件夹，不重新复制游戏文件。"
   },
   "source": {
     "body": "选择已安装的战争雷霆文件夹。",
@@ -215,7 +223,6 @@
       "maintain": "维护"
     },
     "add": "添加客户端",
-    "addExisting": "添加已有客户端",
     "missingFolder": "目录不存在",
     "relocate": "重新定位…",
     "relocateDialogTitle": "选择挪动后的客户端文件夹",

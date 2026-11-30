@@ -111,6 +111,7 @@
   "wizard": {
     "title": "Add a client",
     "steps": {
+      "mode": "Setup mode",
       "source": "Game location",
       "method": "Installation type",
       "data": "Data folder",
@@ -126,6 +127,13 @@
     "installing": "Installing",
     "checking": "Checking patches",
     "checkingDetail": "Checking which patches apply to the selected game"
+  },
+  "mode": {
+    "body": "Choose how to add an offline client.",
+    "newTitle": "Fresh installation from online client",
+    "newBody": "Create a new offline client from an installed online War Thunder folder via full copy, space-saving copy, or in-place setup.",
+    "existingTitle": "Add existing offline client",
+    "existingBody": "Register an already prepared offline client folder directly without copying game files."
   },
   "source": {
     "body": "Select the folder where War Thunder is installed.",
@@ -215,7 +223,6 @@
       "maintain": "Maintenance"
     },
     "add": "Add a client",
-    "addExisting": "Add existing client",
     "missingFolder": "Folder missing",
     "relocate": "Relocate…",
     "relocateDialogTitle": "Select the moved client folder",

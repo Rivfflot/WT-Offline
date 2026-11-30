@@ -124,7 +124,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
   };
   const perCopyStatus = ['version-changed', 'failed', 'port-busy', 'server-exited', 'game-exited'].includes(launch.phase);
   const launchStatus: LaunchState = perCopyStatus && launch.copyId && launch.copyId !== record?.id ? { phase: 'ready' } : launch;
-  const home = homeBar(record, launchStatus, t, () => wizard.start('new'), {
+  const home = homeBar(record, launchStatus, t, wizard.start, {
     start: () => { ipcInvoke('launch:start').catch(report); },
     stop: () => { ipcInvoke('launch:stop').catch(report); },
     checkVersion: () => go({ page: 'copies', section: 'features' }),
@@ -191,8 +191,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
                 supportedVersions={supported}
                 onSelect={selectCopy}
                 onRelocate={relocateCopy}
-                onAdd={() => wizard.start('new')}
-                onAddExisting={() => wizard.start('existing')}
+                onAdd={wizard.start}
               />
             ),
             bar: home,
@@ -204,10 +203,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
             main: (
               <Sheet title={t(`copies.sections.${route.copies}`)}>
                 <p className="lead">{t('copies.none')}</p>
-                <div className="copy-list-actions">
-                  <button type="button" className="button button-primary" onClick={() => wizard.start('new')}>{t('bar.install')}</button>
-                  <button type="button" className="button" onClick={() => wizard.start('existing')}>{t('copies.addExisting')}</button>
-                </div>
+                <button type="button" className="button button-primary" onClick={wizard.start}>{t('bar.install')}</button>
               </Sheet>
             ),
             bar: home,

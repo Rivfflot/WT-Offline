@@ -9,10 +9,9 @@ interface CopyListProps {
   readonly onSelect: (id: string, detail?: boolean) => void;
   readonly onRelocate: (id: string) => void;
   readonly onAdd: () => void;
-  readonly onAddExisting: () => void;
 }
 
-export function CopyList({ registry, supportedVersions, onSelect, onRelocate, onAdd, onAddExisting }: CopyListProps) {
+export function CopyList({ registry, supportedVersions, onSelect, onRelocate, onAdd }: CopyListProps) {
   const { t } = useTranslation();
   return (
     <Sheet title={t('copies.sections.list')}>
@@ -55,7 +54,6 @@ export function CopyList({ registry, supportedVersions, onSelect, onRelocate, on
           );
         })}
         <button type="button" className="button copy-list-add" onClick={onAdd}>{t('copies.add')}</button>
-        <button type="button" className="button copy-list-add" onClick={onAddExisting}>{t('copies.addExisting')}</button>
       </div>
     </Sheet>
   );

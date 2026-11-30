@@ -6,7 +6,7 @@ import { checkUsable } from './CheckStep.tsx';
 import { methodUsable, type MethodChoice } from './MethodStep.tsx';
 import { sourceUsable } from './SourceStep.tsx';
 
-export const WIZARD_STEPS = ['source', 'method', 'data', 'check', 'installing'] as const;
+export const WIZARD_STEPS = ['mode', 'source', 'method', 'data', 'check', 'installing'] as const;
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 export type WizardMode = 'new' | 'existing';
 
@@ -25,7 +25,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   const { message, report, clear } = useErrorMessage();
   const [active, setActive] = useState(false);
   const [mode, setMode] = useState<WizardMode>('new');
-  const [step, setStep] = useState<WizardStep>('source');
+  const [step, setStep] = useState<WizardStep>('mode');
   const [source, setSource] = useState<GameFolderInspection | null>(null);
   const [stockSource, setStockSource] = useState<GameFolderInspection | null>(null);
   const [sourceSize, setSourceSize] = useState<FolderSize | null>(null);
@@ -97,13 +97,13 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
 
   useEffect(() => ipcOn('event:install-progress', setProgress), []);
 
-  const start = (nextMode: WizardMode = 'new'): void => {
+  const start = (): void => {
     clear();
-    setMode(nextMode);
-    setStep('source');
+    setMode('new');
+    setStep('mode');
     setSource(null);
     setStockSource(null);
-    setChoice(nextMode === 'existing' ? { method: 'existing', target: null, steamConfirmed: false } : NO_CHOICE);
+    setChoice(NO_CHOICE);
     setName('');
     setDraftId(null);
     setDataPath('');
@@ -114,6 +114,15 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
       setDraftId(id);
       setDataPath(folder);
     }).catch(report);
+  };
+
+  const chooseMode = (nextMode: WizardMode): void => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    setSource(null);
+    setStockSource(null);
+    setChoice(nextMode === 'existing' ? { method: 'existing', target: null, steamConfirmed: false } : NO_CHOICE);
+    setName('');
   };
 
   const chooseSource = (found: GameFolderInspection | null): void => {
@@ -169,6 +178,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
 
   const canGoOn = ((): boolean => {
     switch (step) {
+      case 'mode': return draftId !== null;
       case 'source': return draftId !== null && sourceUsable(source, stockSource);
       case 'method': return name.trim().length > 0 && sourceUsable(source, stockSource) && methodUsable(source, sourceSize, choice);
       case 'data': return dataReady;
@@ -200,7 +210,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   return {
     active, mode, step, index, source, stockSource, sourceSize, choice, name, dataPath, decalSource, check, missingAccepted, progress, cancelling, message, canGoOn,
     steamDataPath: dataChecked?.inSteam ? dataChecked.path : null, steamDataConfirmed: dataChecked?.confirmed ?? false,
-    start, back, next, cancel, report, chooseSource, setStockSource, setChoice, setName, setDataPath, setSteamDataConfirmed, setDecalSource, setMissingAccepted,
+    start, back, next, cancel, report, chooseMode, chooseSource, setStockSource, setChoice, setName, setDataPath, setSteamDataConfirmed, setDecalSource, setMissingAccepted,
   };
 }
 

@@ -4,6 +4,7 @@ import { Sheet } from '../../components/Sheet.tsx';
 import { CheckStep } from './CheckStep.tsx';
 import { DataStep } from './DataStep.tsx';
 import { MethodStep } from './MethodStep.tsx';
+import { ModeStep } from './ModeStep.tsx';
 import { ProgressStep } from './ProgressStep.tsx';
 import { SourceStep, sourceUsable } from './SourceStep.tsx';
 import { WIZARD_STEPS, type InstallWizard } from './useInstallWizard.ts';
@@ -14,6 +15,7 @@ export function WizardMain({ wizard, supportedVersions }: { readonly wizard: Ins
   const { step, source } = wizard;
   return (
     <Sheet title={t(`wizard.steps.${step}`)} aside={t('wizard.stepOf', { index: wizard.index + 1, total: WIZARD_STEPS.length })}>
+      {step === 'mode' && <ModeStep mode={wizard.mode} onMode={wizard.chooseMode} />}
       {step === 'source' && (
         <SourceStep
           mode={wizard.mode}
