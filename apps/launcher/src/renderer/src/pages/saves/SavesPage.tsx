@@ -90,45 +90,46 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
       .catch(onError)
       .finally(() => setSaving(false));
   };
-  const submitEdits = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    if (!userId) return;
-    const data = new FormData(event.currentTarget);
-    const values: CurrencyEdits = {};
-    for (const name of CURRENCIES) {
-      const value = String(data.get(name) ?? '').trim();
-      if (value) values[name] = name === 'gjnCents' ? Math.round(Number(value) * 100) : Number(value);
-    }
-    if (Object.keys(values).length === 0) return;
-    setSaving(true);
-    setMessage('');
-    ipcInvoke('saves:editCurrencies', { copyId: copy.id, userId, values })
-      .then((updated) => {
-        updateDetails(updated);
-        setMessage(t('saves.saved'));
-      })
-      .catch(onError)
-      .finally(() => setSaving(false));
-  };
-
-  const submitAccount = (event: FormEvent<HTMLFormElement>): void => {
+  const submitOverview = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (!details || !userId) return;
     const data = new FormData(event.currentTarget);
+
     const nick = String(data.get('nick') ?? '').trim();
     const days = String(data.get('premiumDays') ?? '').trim();
     const avatar = String(data.get('avatar') ?? '');
     const level = String(data.get('level') ?? '').trim();
-    const edits: AccountEdits = {};
-    if (nick !== details.save.nick) edits.nick = nick;
-    if (avatar && avatar !== details.save.avatar) edits.avatar = avatar;
-    if (level !== '' && Number(level) !== details.save.level) edits.level = Number(level);
-    if (days !== '' && Number(days) !== details.save.premiumDays) edits.premiumDays = Number(days);
-    if (Object.keys(edits).length === 0) return;
+    const accountEdits: AccountEdits = {};
+    if (nick && nick !== details.save.nick) accountEdits.nick = nick;
+    if (avatar && avatar !== details.save.avatar) accountEdits.avatar = avatar;
+    if (level !== '' && Number(level) !== details.save.level) accountEdits.level = Number(level);
+    if (days !== '' && Number(days) !== details.save.premiumDays) accountEdits.premiumDays = Number(days);
+
+    const currencyValues: CurrencyEdits = {};
+    for (const name of CURRENCIES) {
+      const value = String(data.get(name) ?? '').trim();
+      if (value) currencyValues[name] = name === 'gjnCents' ? Math.round(Number(value) * 100) : Number(value);
+    }
+
+    const hasAccount = Object.keys(accountEdits).length > 0;
+    const hasCurrencies = Object.keys(currencyValues).length > 0;
+    if (!hasAccount && !hasCurrencies) return;
+
     setSaving(true);
     setMessage('');
-    ipcInvoke('saves:editAccount', { copyId: copy.id, userId, edits })
-      .then((updated) => { updateDetails(updated); setMessage(t('saves.saved')); })
+    (async () => {
+      let updated: SaveDetails | null = null;
+      if (hasAccount) {
+        updated = await ipcInvoke('saves:editAccount', { copyId: copy.id, userId, edits: accountEdits });
+      }
+      if (hasCurrencies) {
+        updated = await ipcInvoke('saves:editCurrencies', { copyId: copy.id, userId, values: currencyValues });
+      }
+      if (updated) {
+        updateDetails(updated);
+        setMessage(t('saves.saved'));
+      }
+    })()
       .catch(onError)
       .finally(() => setSaving(false));
   };
@@ -238,13 +239,29 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
 
   if (!details) return <Sheet title={title} aside={copy.name}><p className="lead">{t(userId ? 'saves.loading' : 'saves.empty')}</p></Sheet>;
   const { save } = details;
+  const language = i18n.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const vehicleSeparator = language === 'zh' ? '、' : ', ';
+  const overviewKey = JSON.stringify([
+    copy.id,
+    save.userId,
+    save.nick,
+    save.avatar,
+    save.level,
+    save.premiumDays,
+    save.currencies?.silverLions,
+    save.currencies?.goldenEagles,
+    save.currencies?.gjnCents,
+    save.currencies?.freeRp,
+  ]);
   return (
     <Sheet title={title} aside={save.nick}>
       {section === 'overview' && (
         <>
           {readOnly && <p className="small">{t('saves.readOnly')}</p>}
           <Row label={t('saves.login')}>{save.login}</Row>
-          <form key={JSON.stringify([copy.id, save.userId, save.nick, save.avatar, save.level, save.premiumDays])} onSubmit={submitAccount}>
+          <Row label={t('saves.vehicles')}>{format.format(save.vehicleCount)}</Row>
+          <Row label={t('saves.battles')}>{format.format(save.battleCount)}</Row>
+          <form key={overviewKey} onSubmit={submitOverview}>
             <Row label={t('saves.nick')}>
               <input className="input" aria-label={t('saves.nick')} name="nick" defaultValue={save.nick} disabled={readOnly || saving} required />
             </Row>
@@ -259,11 +276,6 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
               <input className="input" aria-label={t('saves.premiumDays')} type="number" min="0" step="1"
                 name="premiumDays" defaultValue={save.premiumDays} disabled={readOnly || saving} />
             </Row>
-            <button type="submit" className="button" disabled={readOnly || saving}>{t('saves.saveAccount')}</button>
-          </form>
-          <Row label={t('saves.vehicles')}>{format.format(save.vehicleCount)}</Row>
-          <Row label={t('saves.battles')}>{format.format(save.battleCount)}</Row>
-          <form key={save.userId} onSubmit={submitEdits}>
             {CURRENCIES.map((name) => (
               <Row key={name} label={t(`saves.${name}`)}>
                 <span>{save.currencies ? format.format(name === 'gjnCents' ? save.currencies[name] / 100 : save.currencies[name]) : '—'}</span>
@@ -271,19 +283,31 @@ export function SavesPage({ copy, copies, section, readOnly, onError }: SavesPag
                   aria-label={t(`saves.${name}`)} disabled={readOnly || saving} />
               </Row>
             ))}
-            <button type="submit" className="button button-primary" disabled={readOnly || saving}>{t('saves.apply')}</button>
-            {message && <p className="small" role="status">{message}</p>}
+            <div className="save-overview-actions">
+              <button type="submit" className="button button-primary" disabled={readOnly || saving}>{t('saves.apply')}</button>
+              {message && <p className="small" role="status">{message}</p>}
+            </div>
           </form>
         </>
       )}
       {section === 'battles' && (
-        details.battles.length === 0 ? <p className="lead">{t('saves.noBattles')}</p> : details.battles.map((battle) => (
-          <Row key={battle.id} label={battle.mission || battle.mode} hint={date(battle.time)}>
-            <span>{battle.won === null ? '—' : t(battle.won ? 'saves.win' : 'saves.loss')}</span>
-            <span>{t('saves.battleRewards', { sl: format.format(battle.silverLions), rp: format.format(battle.researchPoints) })}</span>
-            <span>{battle.vehicles.join(', ')}</span>
-          </Row>
-        ))
+        details.battles.length === 0 ? <p className="lead">{t('saves.noBattles')}</p> : details.battles.map((battle) => {
+          const missionText = battle.missionName[language] || battle.mission || battle.mode;
+          const vehiclesText = battle.vehicleNames.map((entry) => entry[language]).join(vehicleSeparator);
+          return (
+            <Row key={battle.id} label={missionText} hint={date(battle.time)}>
+              <div className="battle-row">
+                <div className="battle-summary">
+                  <span className={battle.won === true ? 'ok' : battle.won === false ? 'warn' : undefined}>
+                    {battle.won === null ? '—' : t(battle.won ? 'saves.win' : 'saves.loss')}
+                  </span>
+                  <span>{t('saves.battleRewards', { sl: format.format(battle.silverLions), rp: format.format(battle.researchPoints) })}</span>
+                </div>
+                {vehiclesText && <div className="battle-vehicles">{vehiclesText}</div>}
+              </div>
+            </Row>
+          );
+        })
       )}
       {section === 'official' && (
         <OfficialSaveImport key={save.userId} copyId={copy.id} userId={save.userId} readOnly={readOnly} onError={onError} onImported={refreshSave} />

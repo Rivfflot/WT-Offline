@@ -162,5 +162,12 @@ function readEntry(path: string): CacheEntry | undefined {
 }
 
 function writeEntry(path: string, entry: CacheEntry): void {
-  writeFileAtomic(path, JSON.stringify(entry));
+  try {
+    writeFileAtomic(path, JSON.stringify(entry));
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    // Another worker updating the same cache file on Windows can hold a brief lock; reading stays valid.
+    if (code === 'EPERM' || code === 'EBUSY' || code === 'EACCES') return;
+    throw error;
+  }
 }

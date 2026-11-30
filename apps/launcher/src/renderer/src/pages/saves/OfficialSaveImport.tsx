@@ -108,6 +108,9 @@ export function OfficialSaveImport({ copyId, userId, readOnly, onError, onImport
     return Number.isNaN(parsed) ? iso : new Date(parsed).toLocaleString(i18n.language);
   };
 
+  const language = i18n.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const vehicleSeparator = language === 'zh' ? '、' : ', ';
+  const vehicleLabel = (id: string): string => preview?.vehicleNames[id]?.[language] ?? id;
   const canImportSelection = options.importSettings || options.unlockVehicles;
 
   return (
@@ -190,8 +193,10 @@ export function OfficialSaveImport({ copyId, userId, readOnly, onError, onImport
       {preview && (
         <div className="maintenance-confirm">
           <p>{t('saves.official.summary', { files: preview.files.length, presets: preview.presets.length, vehicles: preview.vehicles.length })}</p>
-          {preview.presets.map((preset, index) => <p key={index}>{preset.title} · {preset.vehicles.join(', ')}</p>)}
-          {preview.omitted.length > 0 && <p>{t('saves.official.omitted', { names: preview.omitted.join(', ') })}</p>}
+          {preview.presets.map((preset, index) => (
+            <p key={index}>{preset.title} · {preset.vehicles.map(vehicleLabel).join(vehicleSeparator)}</p>
+          ))}
+          {preview.omitted.length > 0 && <p>{t('saves.official.omitted', { names: preview.omitted.map(vehicleLabel).join(vehicleSeparator) })}</p>}
         </div>
       )}
       {imported && <p className="small" role="status">{t('saves.official.done')}</p>}

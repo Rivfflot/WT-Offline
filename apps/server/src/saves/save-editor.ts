@@ -18,6 +18,7 @@ import { serverTimeNow } from '../profile/server-time.ts';
 import { setUpProfiles } from '../profiles-setup.ts';
 import { loadTuning } from '../tuning/tuning.ts';
 import { readSaveAvatar } from './save-avatars.ts';
+import { loadSaveLabels, localizeMissionName, localizeVehicleName, type SaveLabels } from './save-labels.ts';
 
 export interface SaveLocation {
   readonly gameFolder: string;
@@ -57,19 +58,24 @@ export function readSaveSnapshot(dataFolder: string, userId: string): BlkBlock |
   }
 }
 
-function battleEntries(profile: BlkBlock) {
+function battleEntries(profile: BlkBlock, labels?: SaveLabels) {
   return (findBlock(profile, 'userlogs')?.blocks ?? [])
     .filter((entry) => intField(entry, 'type') === EULT_SESSION_RESULT)
     .map((entry) => {
       const body = findBlock(entry, 'body');
       const win = body && findParam(body, 'win')?.value;
+      const mission = stringField(body, 'locName') || stringField(body, 'mission');
+      const mode = stringField(body, 'eventId');
+      const vehicles = (body && findBlock(body, 'aircrafts')?.params.map(({ name }) => name)) ?? [];
       return {
         id: entry.name,
         time: intField(entry, 'time'),
         won: win?.type === 'bool' ? win.value : null,
-        mission: stringField(body, 'locName') || stringField(body, 'mission'),
-        mode: stringField(body, 'eventId'),
-        vehicles: (body && findBlock(body, 'aircrafts')?.params.map(({ name }) => name)) ?? [],
+        mission,
+        missionName: labels ? localizeMissionName(mission || mode, labels) : { en: mission || mode, zh: mission || mode },
+        mode,
+        vehicles,
+        vehicleNames: vehicles.map((unitId) => (labels ? localizeVehicleName(unitId, labels) : { en: unitId, zh: unitId })),
         silverLions: intField(body, 'wpEarned'),
         researchPoints: intField(body, 'xpEarned'),
       };
@@ -104,9 +110,10 @@ export function readSaveDetails(dataFolder: string, userId: string, gameFolder?:
       .filter(({ points }) => points > 0)
     : [];
   const thresholds = rankThresholds(dataFolder, gameFolder);
+  const labels = loadSaveLabels(dataFolder, gameFolder);
   return {
     save: summary(account, profile, thresholds),
-    battles: profile ? battleEntries(profile) : [],
+    battles: profile ? battleEntries(profile, labels) : [],
     owned,
     research,
     maxLevel: thresholds.length || null,

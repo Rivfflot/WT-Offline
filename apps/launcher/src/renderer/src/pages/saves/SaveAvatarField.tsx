@@ -19,6 +19,10 @@ export function SaveAvatarField({ copyId, avatar, disabled, onError }: SaveAvata
   const canPreview = choices?.some(({ id }) => id === selected) ?? false;
 
   useEffect(() => {
+    setSelected(avatar);
+  }, [avatar]);
+
+  useEffect(() => {
     let mounted = true;
     ipcInvoke('saves:avatars', { copyId })
       .then((value) => { if (mounted) setChoices(value); })

@@ -18,6 +18,7 @@ import { weaponRecord, writeWeaponRecord } from '../../profile/profile-weapons.t
 import { setUpProfiles, type ProfileServices } from '../../profiles-setup.ts';
 import { loadTuning } from '../../tuning/tuning.ts';
 import type { SaveLocation } from '../save-editor.ts';
+import { loadSaveLabels, localizeVehicleName } from '../save-labels.ts';
 import { readBackupBlk } from './backup-blk.ts';
 
 const TYPES = {
@@ -152,12 +153,17 @@ function prepare(location: SaveLocation, paths: readonly string[]) {
 
   const presetVehicles = [...presetReferenced].filter((name) => known.has(name)).sort();
   const omitted = [...presetReferenced].filter((name) => !known.has(name)).sort();
+  const labels = loadSaveLabels(location.dataFolder, location.gameFolder);
+  const vehicleNames = Object.fromEntries(
+    [...presetReferenced].map((name) => [name, localizeVehicleName(name, labels)]),
+  );
   return {
     files, presets, presetVehicles, known, gameFiles, datasets,
     preview: {
       files: files.map(({ name, version }) => ({ name, version })),
       presets: presets.map(({ country, title, units }) => ({ country, title, vehicles: units.map(({ vehicle }) => vehicle) })),
       vehicles: presetVehicles,
+      vehicleNames,
       omitted,
     },
   };
