@@ -34,6 +34,7 @@ import { COPY_SECTIONS, navigate, SAVE_SECTIONS, SETTINGS_SECTIONS, START_ROUTE,
 import { SubNav } from './shell/SubNav.tsx';
 import { TitleBar } from './shell/TitleBar.tsx';
 import { useBackgrounds } from './shell/useBackgrounds.ts';
+import { useAppUpdate } from './shell/useAppUpdate.ts';
 import { usePatchPack } from './shell/usePatchPack.ts';
 import { useErrorMessage } from './useErrorMessage.ts';
 
@@ -64,6 +65,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
   const [route, setRoute] = useState<Route>(START_ROUTE);
   // The setting as the window opened: turning it on later does not check right away.
   const patchPack = usePatchPack(initialSettings.checkPatchPacksOnStart, report);
+  const appUpdate = useAppUpdate(info.appUpdatesSupported, initialSettings.checkLauncherUpdatesOnStart, report);
   const supported = patchPack.active?.gameVersions ?? info.supportedGameVersions;
 
   const wizard = useInstallWizard({ onInstalled: () => setRoute(START_ROUTE) });
@@ -120,11 +122,11 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
           bar: home,
         };
       case 'about':
-        return { side: homeSide, main: <AboutPage launcherVersion={info.version} supportedVersions={supported} patchPack={patchPack} />, bar: home };
+        return { side: homeSide, main: <AboutPage launcherVersion={info.version} supportedVersions={supported} patchPack={patchPack} appUpdate={appUpdate} />, bar: home };
       case 'settings': {
         const sections = SETTINGS_SECTIONS.filter((section) => info.development || section !== 'dev');
         const content = {
-          general: <GeneralSettings settings={settings} pictures={backgrounds.pictures} onError={report} />,
+          general: <GeneralSettings settings={settings} appUpdatesSupported={info.appUpdatesSupported} pictures={backgrounds.pictures} onError={report} />,
           launch: <LaunchSettings settings={settings} development={info.development} onError={report} />,
           diag: <DiagnosticsSettings onError={report} serverRunning={launch.phase === 'running' || launch.phase === 'server-running'} />,
           dev: <DeveloperSettings settings={settings} onError={report} />,
@@ -195,7 +197,8 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
         gameVersion={record?.gameVersion ?? null}
         copyName={record?.name ?? null}
         packUpdate={patchPack.check?.status === 'available' ? (patchPack.check.latest?.version ?? null) : null}
-        onOpenPackUpdate={() => go({ page: 'about' })}
+        appUpdate={appUpdate.check?.status === 'available' ? appUpdate.check.release.version : null}
+        onOpenUpdates={() => go({ page: 'about' })}
       />
     </div>
   );

@@ -550,10 +550,15 @@
   opacity: 0.5;
 }
 
-/* An available adaptation pack, at the right end. */
-.footer-update {
+/* Available updates at the right end. */
+.footer-updates {
   margin-left: auto;
+  display: flex;
   flex: none;
+  gap: 16px;
+}
+
+.footer-update {
   padding: 0;
   border: 0;
   background: none;

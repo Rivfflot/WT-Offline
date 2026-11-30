@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import { patchFeatures, recordedGameVersions } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
+import { appUpdatesSupported, checkAppUpdate, downloadAppUpdate, installAppUpdate } from '../services/app-update/app-update.ts';
 import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
 import { getCopyTuning, updateCopyTuning } from '../services/config/copy-tuning.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
@@ -27,6 +28,7 @@ export function registerIpcHandlers(): void {
       version: app.getVersion(),
       electron: process.versions.electron,
       development: !app.isPackaged,
+      appUpdatesSupported: appUpdatesSupported(),
       systemLocale: app.getLocale(),
       userDataPath: app.getPath('userData'),
       supportedGameVersions: recordedGameVersions(resources.patches),
@@ -166,6 +168,11 @@ export function registerIpcHandlers(): void {
     broadcast('event:patch-set-changed', active);
     return active;
   });
+
+  handle('updates:check', () => checkAppUpdate());
+  handle('updates:download', ({ version }) => downloadAppUpdate(version, (progress) => broadcast('event:app-update-progress', progress)));
+  handle('updates:install', ({ version }) => installAppUpdate(version, () =>
+    launchInProgress() || installationInProgress() || maintenanceInProgress() || saveWriteInProgress() || decalImportInProgress()));
 
   handle('settings:get', () => getSettings());
   handle('settings:update', async (patch) => {

@@ -2,16 +2,19 @@ import { useTranslation } from 'react-i18next';
 import { Notice } from '../../components/Notice.tsx';
 import { Row } from '../../components/Row.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
+import type { AppUpdateState } from '../../shell/useAppUpdate.ts';
+import { AppUpdateSection } from './AppUpdateSection.tsx';
 import type { PatchPackState } from '../../shell/usePatchPack.ts';
 
 interface AboutPageProps {
   readonly launcherVersion: string;
   readonly supportedVersions: readonly string[];
   readonly patchPack: PatchPackState;
+  readonly appUpdate: AppUpdateState;
 }
 
 /** The launcher's version, the game versions it supports, adaptation pack updates, and the project statement. */
-export function AboutPage({ launcherVersion, supportedVersions, patchPack }: AboutPageProps) {
+export function AboutPage({ launcherVersion, supportedVersions, patchPack, appUpdate }: AboutPageProps) {
   const { t } = useTranslation();
   return (
     <Sheet title={t('nav.about')}>
@@ -23,6 +26,7 @@ export function AboutPage({ launcherVersion, supportedVersions, patchPack }: Abo
           {t('about.supported', { versions: supportedVersions.join(', ') })}
         </div>
       </div>
+      <AppUpdateSection state={appUpdate} />
       <PatchPackSection state={patchPack} />
       <h3 className="section-title section-title-spaced">{t('about.statement')}</h3>
       <p className="lead">{t('about.statementBody')}</p>

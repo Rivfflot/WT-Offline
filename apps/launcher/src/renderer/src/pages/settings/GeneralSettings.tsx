@@ -9,12 +9,13 @@ import { LanguageMenu } from '../../shell/LanguageMenu.tsx';
 
 interface GeneralSettingsProps {
   readonly settings: Settings;
+  readonly appUpdatesSupported: boolean;
   readonly pictures: readonly BackgroundPicture[];
   readonly onError: (error: unknown) => void;
 }
 
 /** General launcher settings: language and background picture. */
-export function GeneralSettings({ settings, pictures, onError }: GeneralSettingsProps) {
+export function GeneralSettings({ settings, appUpdatesSupported, pictures, onError }: GeneralSettingsProps) {
   const { t } = useTranslation();
   const update = (patch: Partial<Settings>): void => {
     ipcInvoke('settings:update', patch).catch(onError);
@@ -56,6 +57,14 @@ export function GeneralSettings({ settings, pictures, onError }: GeneralSettings
           {t('background.officialToggle')}
         </label>
       </Row>
+      {appUpdatesSupported && (
+        <Row label={t('settings.appUpdates')}>
+          <label className="check check-inline">
+            <input type="checkbox" checked={settings.checkLauncherUpdatesOnStart} onChange={(event) => update({ checkLauncherUpdatesOnStart: event.target.checked })} />
+            {t('settings.appUpdatesToggle')}
+          </label>
+        </Row>
+      )}
       <Row label={t('settings.patchPacks')} hint={t('settings.patchPacksHint')}>
         <label className="check check-inline">
           <input type="checkbox" checked={settings.checkPatchPacksOnStart} onChange={(event) => update({ checkPatchPacksOnStart: event.target.checked })} />

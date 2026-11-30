@@ -21,6 +21,7 @@ export const SettingsSchema = z.object({
   officialWallpapers: z.boolean().default(true),
   /** Ask GitHub for a newer adaptation pack when the launcher starts. */
   checkPatchPacksOnStart: z.boolean().default(true),
+  checkLauncherUpdatesOnStart: z.boolean().default(true),
   windowClose: WindowCloseSchema.default('quit'),
   afterGameStarts: AfterGameStartsSchema.default('minimize'),
   autoSaveBackups: z.boolean().default(true),
@@ -41,6 +42,7 @@ export const SettingsPatchSchema = z.object({
   background: BackgroundChoiceSchema.optional(),
   officialWallpapers: z.boolean().optional(),
   checkPatchPacksOnStart: z.boolean().optional(),
+  checkLauncherUpdatesOnStart: z.boolean().optional(),
   windowClose: WindowCloseSchema.optional(),
   afterGameStarts: AfterGameStartsSchema.optional(),
   autoSaveBackups: z.boolean().optional(),

@@ -25,7 +25,8 @@
     "launcher": "Launcher {{version}}",
     "game": "{{name}} · Game {{version}}",
     "notInstalled": "Not installed",
-    "packUpdate": "Adaptation pack {{version}} available · Update ›"
+    "packUpdate": "Adaptation pack {{version}} available · Update ›",
+    "appUpdate": "Launcher {{version}} available · Update ›"
   },
   "home": {
     "kicker": "Local server · AI battles",
@@ -440,6 +441,8 @@
       "dev": "Developer",
       "diag": "Diagnostics"
     },
+    "appUpdates": "Launcher updates",
+    "appUpdatesToggle": "Check for launcher updates at start",
     "patchPacks": "Adaptation pack updates",
     "patchPacksHint": "After a game update, the patches for the new version are released on GitHub as an adaptation pack.",
     "patchPacksToggle": "Check for a new adaptation pack at start",
@@ -551,6 +554,23 @@
         "up_to_date": "Up to date: there is no adaptation pack to download."
       }
     },
+    "update": {
+      "title": "Launcher update",
+      "check": "Launcher version check",
+      "checking": "Checking…",
+      "current": "The launcher is up to date.",
+      "available": "Version {{version}} is available. Installer size {{size}}.",
+      "downloading": "Downloading the installer…",
+      "download": "Download update",
+      "install": "Quit and install",
+      "installing": "Opening the installer…",
+      "errors": {
+        "network": "GitHub Releases could not be reached.",
+        "contents": "The launcher release information is invalid.",
+        "signature": "The launcher update signature could not be verified.",
+        "no_signing_key": "The launcher update verification key is unavailable."
+      }
+    },
     "statement": "Project information",
     "statementBody": "WTOffline is a noncommercial hobby project independent of Gaijin. Running it requires your own War Thunder base game files."
   },
@@ -588,6 +608,12 @@
     "L-Battle awards": "Battle awards"
   },
   "errors": {
+    "app_update_unavailable": "There is no launcher update available to install.",
+    "app_update_busy": "A launcher update operation is already in progress.",
+    "app_update_launcher_busy": "Close the game and local server and finish any copy or save operations before updating.",
+    "app_update_download_failed": "The launcher installer could not be downloaded and verified. See the launcher log.",
+    "app_update_installer_invalid": "The installer failed verification. Download it again.",
+    "app_update_install_failed": "The launcher installer could not be opened. See the launcher log.",
     "internal_error": "An internal launcher error occurred.",
     "logs_folder_open_failed": "The launcher log folder could not be opened.",
     "diagnostics_export_failed": "The diagnostics archive could not be saved.",

@@ -25,7 +25,8 @@
     "launcher": "启动器 {{version}}",
     "game": "{{name}} · 游戏 {{version}}",
     "notInstalled": "未安装",
-    "packUpdate": "适配包 {{version}} 可用 · 更新 ›"
+    "packUpdate": "适配包 {{version}} 可用 · 更新 ›",
+    "appUpdate": "本体 {{version}} 可用 · 更新 ›"
   },
   "home": {
     "kicker": "本地服务器 · AI 对局",
@@ -440,6 +441,8 @@
       "dev": "开发者",
       "diag": "诊断"
     },
+    "appUpdates": "启动器本体更新",
+    "appUpdatesToggle": "启动时检查本体更新",
     "patchPacks": "适配包更新",
     "patchPacksHint": "游戏更新后，新版本的补丁会以适配包的形式发布在 GitHub 上。",
     "patchPacksToggle": "启动时检查有没有新的适配包",
@@ -551,6 +554,23 @@
         "up_to_date": "已是最新，没有需要下载的适配包。"
       }
     },
+    "update": {
+      "title": "本体更新",
+      "check": "检查本体版本",
+      "checking": "正在检查…",
+      "current": "当前已是最新版本。",
+      "available": "版本 {{version}} 可用，安装包 {{size}}。",
+      "downloading": "正在下载安装包…",
+      "download": "下载更新",
+      "install": "退出并安装",
+      "installing": "正在打开安装包…",
+      "errors": {
+        "network": "暂时无法访问 GitHub 发布页。",
+        "contents": "本体更新的发布信息无效。",
+        "signature": "本体更新签名校验失败。",
+        "no_signing_key": "本体更新公钥不可用。"
+      }
+    },
     "statement": "项目信息",
     "statementBody": "WTOffline 是一个独立于 Gaijin 的非商业兴趣项目。运行需要自备战争雷霆游戏本体文件。"
   },
@@ -588,6 +608,12 @@
     "L-Battle awards": "战斗嘉奖"
   },
   "errors": {
+    "app_update_unavailable": "当前没有可安装的本体更新。",
+    "app_update_busy": "本体更新操作正在进行。",
+    "app_update_launcher_busy": "请在游戏退出、服务器关闭及副本和存档操作完成后安装更新。",
+    "app_update_download_failed": "无法下载并验证本体安装包。请查看启动器日志。",
+    "app_update_installer_invalid": "安装包校验失败。请重新下载。",
+    "app_update_install_failed": "无法打开本体安装包。请查看启动器日志。",
     "internal_error": "启动器内部错误。",
     "logs_folder_open_failed": "无法打开启动器日志文件夹。",
     "diagnostics_export_failed": "无法保存诊断信息。",

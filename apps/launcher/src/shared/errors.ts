@@ -12,6 +12,12 @@
 export const APP_ERROR_CODES = [
   /** A bug of ours: a handler returned something its contract does not allow. */
   'internal_error',
+  'app_update_unavailable',
+  'app_update_busy',
+  'app_update_launcher_busy',
+  'app_update_download_failed',
+  'app_update_installer_invalid',
+  'app_update_install_failed',
   /** The launcher's own settings file could not be written. */
   'settings_write_failed',
   'logs_folder_open_failed',

@@ -312,6 +312,11 @@
 }
 
 /* ===== About ===== */
+.update-notes {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .about-head {
   display: flex;
   gap: 18px;

@@ -51,8 +51,10 @@ export { patchPackTuning, type PatchPackTuning } from './patch-pack/patch-pack-t
 export {
   generateSigningKeys,
   packSigningPublicKey,
+  signEd25519,
   signPatchPack,
   SIGNING_PUBLIC_KEY_FILE,
+  verifyEd25519,
   verifyPatchPack,
   type SigningKeyPair,
 } from './patch-pack/signature.ts';

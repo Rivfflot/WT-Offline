@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AppReleaseVersionSchema, AppUpdateCheckSchema, AppUpdateProgressSchema } from '../schemas/app-update.ts';
 import { BackgroundPictureSchema } from '../schemas/background.ts';
 import {
   CopiesSchema,
@@ -34,6 +35,7 @@ export const ipcContract = {
       version: z.string(),
       electron: z.string(),
       development: z.boolean(),
+      appUpdatesSupported: z.boolean(),
       /** The operating system's preferred language, as Electron reports it (e.g. "zh-CN"). */
       systemLocale: z.string(),
       userDataPath: z.string(),
@@ -270,6 +272,18 @@ export const ipcContract = {
     input: z.void(),
     output: ActivePatchSetSchema,
   },
+  'updates:check': {
+    input: z.void(),
+    output: AppUpdateCheckSchema,
+  },
+  'updates:download': {
+    input: z.object({ version: AppReleaseVersionSchema }),
+    output: AppUpdateCheckSchema,
+  },
+  'updates:install': {
+    input: z.object({ version: AppReleaseVersionSchema }),
+    output: z.void(),
+  },
   'window:minimize': {
     input: z.void(),
     output: z.void(),
@@ -283,6 +297,7 @@ export const ipcContract = {
 export const ipcEvents = {
   'event:settings-changed': SettingsSchema,
   'event:install-progress': InstallProgressSchema,
+  'event:app-update-progress': AppUpdateProgressSchema,
   'event:launch-state': LaunchStateSchema,
   'event:copies-changed': CopiesSchema,
   'event:copy-maintenance': MaintenanceProgressSchema,
