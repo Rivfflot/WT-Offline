@@ -226,27 +226,14 @@ static void __fastcall hook_dispatch_naval_damage(int64_t uid, uint8_t *victim, 
 
 int install_local_mp_event_hooks(void)
 {
-    uint8_t *p_igm_ass = g_lmp.iground_award_assists;
-    uint8_t *p_assist = g_lmp.dispatch_assist;
-    uint8_t *p_cap = g_lmp.dispatch_capture_zone;
-    uint8_t *p_hit = g_lmp.dispatch_hit_crit;
-    uint8_t *p_sev = g_lmp.dispatch_severe_damage;
-    uint8_t *p_nav = g_lmp.dispatch_naval_damage;
+    const LocalMpHookSpec hooks[] = {
+        { "iground_award_assists", g_lmp.iground_award_assists, (void *)&hook_iground_award_assists, (void **)&orig_iground_award_assists },
+        { "dispatch_assist", g_lmp.dispatch_assist, (void *)&hook_dispatch_assist, (void **)&orig_dispatch_assist },
+        { "dispatch_capture_zone", g_lmp.dispatch_capture_zone, (void *)&hook_dispatch_capture_zone, (void **)&orig_dispatch_capture_zone },
+        { "dispatch_hit_crit", g_lmp.dispatch_hit_crit, (void *)&hook_dispatch_hit_crit, (void **)&orig_dispatch_hit_crit },
+        { "dispatch_severe_damage", g_lmp.dispatch_severe_damage, (void *)&hook_dispatch_severe_damage, (void **)&orig_dispatch_severe_damage },
+        { "dispatch_naval_damage", g_lmp.dispatch_naval_damage, (void *)&hook_dispatch_naval_damage, (void **)&orig_dispatch_naval_damage },
+    };
 
-    if (MH_CreateHook(p_igm_ass, (void *)&hook_iground_award_assists, (void **)&orig_iground_award_assists) != MH_OK ||
-        MH_EnableHook(p_igm_ass) != MH_OK ||
-        MH_CreateHook(p_assist, (void *)&hook_dispatch_assist, (void **)&orig_dispatch_assist) != MH_OK ||
-        MH_EnableHook(p_assist) != MH_OK ||
-        MH_CreateHook(p_cap, (void *)&hook_dispatch_capture_zone, (void **)&orig_dispatch_capture_zone) != MH_OK ||
-        MH_EnableHook(p_cap) != MH_OK ||
-        MH_CreateHook(p_hit, (void *)&hook_dispatch_hit_crit, (void **)&orig_dispatch_hit_crit) != MH_OK ||
-        MH_EnableHook(p_hit) != MH_OK ||
-        MH_CreateHook(p_sev, (void *)&hook_dispatch_severe_damage, (void **)&orig_dispatch_severe_damage) != MH_OK ||
-        MH_EnableHook(p_sev) != MH_OK ||
-        MH_CreateHook(p_nav, (void *)&hook_dispatch_naval_damage, (void **)&orig_dispatch_naval_damage) != MH_OK ||
-        MH_EnableHook(p_nav) != MH_OK) {
-        log_line("local_mp: failed to install combat event hooks");
-        return 0;
-    }
-    return 1;
+    return local_mp_queue_hooks("local_mp_events", hooks, sizeof(hooks) / sizeof(hooks[0]));
 }

@@ -208,21 +208,12 @@ static uint8_t __fastcall hook_is_slot_ready_at_host(int32_t slot_id, const char
 
 int install_local_mp_player_hooks(void)
 {
-    uint8_t *p_gui_update = g_lmp.gui_state_update;
-    uint8_t *p_mp_init = g_lmp.mplayer_init_matching;
-    uint8_t *p_do_respawn = g_lmp.do_respawn_player;
-    uint8_t *p_slot_ready = g_lmp.is_slot_ready_at_host;
+    const LocalMpHookSpec hooks[] = {
+        { "gui_state_update", g_lmp.gui_state_update, (void *)&hook_gui_state_update, (void **)&orig_gui_state_update },
+        { "mplayer_init_matching", g_lmp.mplayer_init_matching, (void *)&hook_mplayer_init_from_matching, (void **)&orig_mplayer_init_matching },
+        { "do_respawn_player", g_lmp.do_respawn_player, (void *)&hook_do_respawn_player, (void **)&orig_do_respawn },
+        { "is_slot_ready_at_host", g_lmp.is_slot_ready_at_host, (void *)&hook_is_slot_ready_at_host, (void **)&orig_is_slot_ready_at_host },
+    };
 
-    if (MH_CreateHook(p_gui_update, (void *)&hook_gui_state_update, (void **)&orig_gui_state_update) != MH_OK ||
-        MH_EnableHook(p_gui_update) != MH_OK ||
-        MH_CreateHook(p_mp_init, (void *)&hook_mplayer_init_from_matching, (void **)&orig_mplayer_init_matching) != MH_OK ||
-        MH_EnableHook(p_mp_init) != MH_OK ||
-        MH_CreateHook(p_do_respawn, (void *)&hook_do_respawn_player, (void **)&orig_do_respawn) != MH_OK ||
-        MH_EnableHook(p_do_respawn) != MH_OK ||
-        MH_CreateHook(p_slot_ready, (void *)&hook_is_slot_ready_at_host, (void **)&orig_is_slot_ready_at_host) != MH_OK ||
-        MH_EnableHook(p_slot_ready) != MH_OK) {
-        log_line("local_mp: failed to install player state hooks");
-        return 0;
-    }
-    return 1;
+    return local_mp_queue_hooks("local_mp_players", hooks, sizeof(hooks) / sizeof(hooks[0]));
 }

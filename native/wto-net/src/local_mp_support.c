@@ -100,11 +100,9 @@ static void __fastcall hook_set_controlled_unit(uint8_t *mp, uint32_t eid)
 
 int install_local_mp_support_hooks(void)
 {
-    uint8_t *p_set = g_lmp.set_controlled_unit;
-    if (MH_CreateHook(p_set, (void *)&hook_set_controlled_unit, (void **)&orig_set_controlled_unit) != MH_OK ||
-        MH_EnableHook(p_set) != MH_OK) {
-        log_line("local_mp: failed to install the support unit hook");
-        return 0;
-    }
-    return 1;
+    const LocalMpHookSpec hooks[] = {
+        { "set_controlled_unit", g_lmp.set_controlled_unit, (void *)&hook_set_controlled_unit, (void **)&orig_set_controlled_unit },
+    };
+
+    return local_mp_queue_hooks("local_mp_support", hooks, sizeof(hooks) / sizeof(hooks[0]));
 }

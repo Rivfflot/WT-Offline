@@ -82,6 +82,16 @@ void local_mp_add_mplayer_score(uint8_t *mp, float delta, uint32_t event_id);
 void local_mp_mark_mplayer_dirty(uint8_t *mp);
 void local_mp_inc_mplayer_stat(uint8_t *mp, size_t off);
 
+/* Hook descriptor queued by a LocalMP module and enabled in a single batch by local_mp_core.c. */
+typedef struct LocalMpHookSpec {
+    const char *name;
+    void *target;
+    void *detour;
+    void **original;
+} LocalMpHookSpec;
+
+int local_mp_queue_hooks(const char *module, const LocalMpHookSpec *specs, size_t count);
+
 /* Module hook installers, called by install_local_mp_hooks() once the module's values are loaded. */
 int install_local_mp_player_hooks(void);
 int install_local_mp_loadout_hooks(void);

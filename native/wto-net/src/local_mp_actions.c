@@ -125,15 +125,12 @@ static uint8_t __fastcall hook_mp_construct_local(uint8_t *mp, void *mis, void *
 
 int install_local_mp_action_hooks(void)
 {
-    uint8_t *p_construct = g_lmp.mp_construct_local;
+    const LocalMpHookSpec hooks[] = {
+        { "mp_construct_local", g_lmp.mp_construct_local, (void *)&hook_mp_construct_local, (void **)&orig_mp_construct_local },
+    };
 
     fn_mp_init_chat = (MpInitChatFn)g_lmp.mp_init_chat;
     fn_dagmem_alloc = (DagmemAllocFn)g_lmp.dagmem_alloc;
 
-    if (MH_CreateHook(p_construct, (void *)&hook_mp_construct_local, (void **)&orig_mp_construct_local) != MH_OK ||
-        MH_EnableHook(p_construct) != MH_OK) {
-        log_line("local_mp: failed to install the LocalMP construction hook");
-        return 0;
-    }
-    return 1;
+    return local_mp_queue_hooks("local_mp_actions", hooks, sizeof(hooks) / sizeof(hooks[0]));
 }

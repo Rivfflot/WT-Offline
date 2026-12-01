@@ -129,28 +129,16 @@ static void __fastcall hook_deliver_damage_hud(int32_t type, int32_t text_id, in
 
 int install_local_mp_damage_notification_hooks(void)
 {
-    const struct { void *target, *detour, **original; } hooks[] = {
-        { g_lmp.barrel_notice_deliver, (void *)&hook_deliver_hud, (void **)&original_deliver_hud },
-        { g_lmp.barrel_damage, (void *)&hook_barrel_damage, (void **)&original_barrel_damage },
-        { g_lmp.breech_fire_update, (void *)&hook_fire_update, (void **)&original_fire_update },
-        { g_lmp.hud_damage_deliver, (void *)&hook_deliver_damage_hud, (void **)&original_damage_deliver_hud },
+    const LocalMpHookSpec hooks[] = {
+        { "barrel_notice_deliver", g_lmp.barrel_notice_deliver, (void *)&hook_deliver_hud, (void **)&original_deliver_hud },
+        { "barrel_damage", g_lmp.barrel_damage, (void *)&hook_barrel_damage, (void **)&original_barrel_damage },
+        { "breech_fire_update", g_lmp.breech_fire_update, (void *)&hook_fire_update, (void **)&original_fire_update },
+        { "hud_damage_deliver", g_lmp.hud_damage_deliver, (void *)&hook_deliver_damage_hud, (void **)&original_damage_deliver_hud },
     };
-    size_t created = 0;
 
-    if (g_lmp.barrel_notice_deliver != g_lmp.breech_notice_deliver)
+    if (g_lmp.barrel_notice_deliver != g_lmp.breech_notice_deliver) {
+        log_line("local_mp: local_mp_damage_notifications skipped: barrel and breech deliver addresses differ");
         return 0;
-    while (created < sizeof(hooks) / sizeof(hooks[0])) {
-        if (MH_CreateHook(hooks[created].target, hooks[created].detour, hooks[created].original) != MH_OK)
-            goto failed;
-        ++created;
-        if (MH_QueueEnableHook(hooks[created - 1].target) != MH_OK)
-            goto failed;
     }
-    if (MH_ApplyQueued() == MH_OK)
-        return 1;
-
-failed:
-    while (created != 0)
-        MH_RemoveHook(hooks[--created].target);
-    return 0;
+    return local_mp_queue_hooks("local_mp_damage_notifications", hooks, sizeof(hooks) / sizeof(hooks[0]));
 }

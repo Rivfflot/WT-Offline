@@ -129,17 +129,11 @@ static uint64_t __fastcall hook_cta_logic(uint8_t *ctx, void *a2, void *a3, void
 
 int install_local_mp_nuke_hooks(void)
 {
-    uint8_t *p_launch = g_lmp.shell_launch;
-    uint8_t *p_explode = g_lmp.shell_explode;
-    uint8_t *p_cta = g_lmp.cta_logic_action;
-    if (MH_CreateHook(p_launch, (void *)&hook_shell_launch, (void **)&orig_shell_launch) != MH_OK ||
-        MH_CreateHook(p_explode, (void *)&hook_shell_explode, (void **)&orig_shell_explode) != MH_OK ||
-        MH_CreateHook(p_cta, (void *)&hook_cta_logic, (void **)&orig_cta_logic) != MH_OK ||
-        MH_EnableHook(p_launch) != MH_OK ||
-        MH_EnableHook(p_explode) != MH_OK ||
-        MH_EnableHook(p_cta) != MH_OK) {
-        log_line("local_mp: failed to install the nuclear instant-win hooks");
-        return 0;
-    }
-    return 1;
+    const LocalMpHookSpec hooks[] = {
+        { "shell_launch", g_lmp.shell_launch, (void *)&hook_shell_launch, (void **)&orig_shell_launch },
+        { "shell_explode", g_lmp.shell_explode, (void *)&hook_shell_explode, (void **)&orig_shell_explode },
+        { "cta_logic_action", g_lmp.cta_logic_action, (void *)&hook_cta_logic, (void **)&orig_cta_logic },
+    };
+
+    return local_mp_queue_hooks("local_mp_nuke", hooks, sizeof(hooks) / sizeof(hooks[0]));
 }

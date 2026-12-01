@@ -6,6 +6,7 @@
 #include "hook_config.h"
 #include "local_mp_internal.h"
 #include "local_mp_offsets.h"
+#include "MinHook.h"
 
 #include <string.h>
 
@@ -162,10 +163,38 @@ static void use_core_values(void)
     g_lmp_datablock_get_str = (LmpDataBlockGetStrFn)g_lmp.datablock_get_str;
 }
 
+int local_mp_queue_hooks(const char *module, const LocalMpHookSpec *specs, size_t count)
+{
+    size_t created = 0;
+
+    while (created < count) {
+        MH_STATUS status = MH_CreateHook(specs[created].target, specs[created].detour, specs[created].original);
+        if (status != MH_OK) {
+            log_line("local_mp: %s hook %s MH_CreateHook failed (%s)",
+                     module, specs[created].name, MH_StatusToString(status));
+            goto failed;
+        }
+        ++created;
+        status = MH_QueueEnableHook(specs[created - 1].target);
+        if (status != MH_OK) {
+            log_line("local_mp: %s hook %s MH_QueueEnableHook failed (%s)",
+                     module, specs[created - 1].name, MH_StatusToString(status));
+            goto failed;
+        }
+    }
+    return 1;
+
+failed:
+    while (created != 0)
+        MH_RemoveHook(specs[--created].target);
+    return 0;
+}
+
 void install_local_mp_hooks(void)
 {
     size_t i;
     unsigned installed = 0;
+    MH_STATUS status;
 
     if (!config_native_matches_executable()) {
         log_line("local_mp: wto_ws.cfg was built for another aces.exe, LocalMP bridge disabled");
@@ -183,6 +212,13 @@ void install_local_mp_hooks(void)
             installed++;
         else
             log_line("local_mp: %s failed to install its hooks", MODULES[i].name);
+    }
+    if (installed > 0) {
+        status = MH_ApplyQueued();
+        if (status != MH_OK) {
+            log_line("local_mp: MH_ApplyQueued failed (%s), LocalMP hooks not enabled", MH_StatusToString(status));
+            return;
+        }
     }
     log_line("local_mp: %u of %u LocalMP modules installed", installed, (unsigned)(sizeof(MODULES) / sizeof(MODULES[0])));
 }
