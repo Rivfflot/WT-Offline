@@ -712,6 +712,7 @@
     "launch_server_failed": "无法启动本地服务器。请查看启动器日志。",
     "launch_server_exited": "本地服务器不可用。",
     "launch_game_failed": "游戏进程无法启动。请查看启动器日志。",
+    "launch_game_files_missing": "启动所需的核心文件缺失或无法访问（可能已被安全软件隔离）。请检查安全软件拦截记录或查看启动器日志。",
     "settings_write_failed": "无法保存设置。",
     "folder_unreadable": "无法读取文件夹：{{path}}",
     "not_a_game_folder": "所选文件夹不是战争雷霆的安装文件夹：{{path}}",

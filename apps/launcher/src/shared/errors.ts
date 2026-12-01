@@ -65,6 +65,8 @@ export const APP_ERROR_CODES = [
   'launch_server_failed',
   'launch_server_exited',
   'launch_game_failed',
+  /** Core files built for the launch (aces.exe, wto_ws.dll, wto_ws.cfg) are missing or unreadable. */
+  'launch_game_files_missing',
   /** A folder the player chose does not exist or cannot be read (params: path). */
   'folder_unreadable',
   /** The chosen folder lacks the files of a War Thunder installation (params: path). */
