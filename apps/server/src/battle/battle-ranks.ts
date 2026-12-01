@@ -108,14 +108,14 @@ export function lineupMrank(
 }
 
 export function selectCustomBots(
-  vehicles: readonly CatalogueVehicle[], query: BotPoolQuery, aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>,
+  vehicles: readonly CatalogueVehicle[], query: BotPoolQuery, aircraftLoadouts?: ReadonlyMap<string, BotAircraftLoadout>,
 ): CustomBotsPool {
   const allowed = new Set(query.allowedClasses);
   const orderedCountries = [...new Set(query.countries.map((c) => (c.startsWith(COUNTRY_PREFIX) ? c : `${COUNTRY_PREFIX}${c}`)))];
   const aircrafts = allowed.has('aircraft') ? pickCategoryPool(vehicles, orderedCountries, 'aircraft', query) : [];
   return {
     tanks: allowed.has('tank') ? pickCategoryPool(vehicles, orderedCountries, 'tank', query) : [],
-    aircrafts: query.requiredClass === 'aircraft' ? aircrafts.map((entry) => {
+    aircrafts: query.requiredClass === 'aircraft' && aircraftLoadouts ? aircrafts.map((entry) => {
       const aircraftLoadout = aircraftLoadouts.get(entry.name);
       return aircraftLoadout === undefined ? entry : { ...entry, aircraftLoadout };
     }) : aircrafts,

@@ -82,6 +82,8 @@ export const SUB_GAME_MODES: readonly GameModeDeclaration[] = [
     difficulty: 'realistic',
     displayType: 'random_battle',
     minCraftsToPlay: MIN_CRAFTS_BULLET_HELL,
+    // Bullet Hell uses cannons and permits only compatible secondary equipment.
+    allowBotAircraftLoadouts: false,
     allowedCraftMinMrank: { aircraft: MIN_MRANK_BULLET_HELL },
     minQueueMrank: MIN_MRANK_BULLET_HELL,
     requiredClass: 'aircraft',

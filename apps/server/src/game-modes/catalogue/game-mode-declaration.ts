@@ -50,6 +50,8 @@ export interface GameModeDeclaration {
    * `true`; `false` for single-slot modes (`air_realistic` and its `small_teams_` sub-mode).
    */
   readonly multiSlot?: boolean;
+  /** False for modes whose native weapon rules replace combat presets. Defaults to true. */
+  readonly allowBotAircraftLoadouts?: boolean;
   /** Minimum `mrank` exposed on the parent mode for Night Battles (`scripts/events/eventinfo.nut:134-136`). */
   readonly minMRankForNightBattles?: number;
   /** Minimum `mrank` exposed on the parent mode for Tactical Skies (`scripts/events/eventinfo.nut:137`). */

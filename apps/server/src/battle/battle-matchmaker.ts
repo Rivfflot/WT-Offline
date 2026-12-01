@@ -151,7 +151,7 @@ export class BattleMatchmaker {
       minMrank,
       maxMrank,
       limitPerType: this.#tuning.botPoolLimitPerType,
-    }, this.#aircraftLoadouts);
+    }, declaration.allowBotAircraftLoadouts === false ? undefined : this.#aircraftLoadouts);
     return {
       ok: true,
       launch: this.#buildLaunchPlan(input, chosenMode, mission, coalitions, playerMrank, minMrank, maxMrank, customBots),
