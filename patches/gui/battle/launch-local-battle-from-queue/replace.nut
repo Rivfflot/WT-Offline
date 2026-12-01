@@ -6,10 +6,13 @@
 function wtoBlkFromWire(blk, node) {
   foreach (param in (node?.p ?? [])) {
     let [name, kind, value] = param
-    blk[name] <- kind == "i" ? value.tointeger()
-      : kind == "r" ? value.tofloat()
-      : kind == "b" ? value == true
-      : value.tostring()
+    // Aircraft loadouts can send several native addModification entries in one block.
+    if (kind == "t")
+      blk.addStr(name, value.tostring())
+    else
+      blk[name] <- kind == "i" ? value.tointeger()
+        : kind == "r" ? value.tofloat()
+        : value == true
   }
   foreach (child in (node?.b ?? []))
     wtoBlkFromWire(blk.addNewBlock(child[0]), child[1])

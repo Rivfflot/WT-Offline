@@ -9,6 +9,7 @@
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { GameModeDeclaration, ModeDifficulty, UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
 import { vehicleTypeById, vehicleTypeOfClass, type VehicleType } from '../research/vehicle-types.ts';
+import type { BotAircraftLoadout } from './bot-aircraft-loadouts.ts';
 
 const COUNTRY_PREFIX = 'country_';
 
@@ -21,6 +22,7 @@ export interface BotPoolEntry {
   readonly name: string;
   readonly country: string;
   readonly weight: number;
+  readonly aircraftLoadout?: BotAircraftLoadout;
 }
 
 export interface CustomBotsPool {
@@ -105,12 +107,18 @@ export function lineupMrank(
   return maxModeMrank(crafts, requiredClass, allowedClasses);
 }
 
-export function selectCustomBots(vehicles: readonly CatalogueVehicle[], query: BotPoolQuery): CustomBotsPool {
+export function selectCustomBots(
+  vehicles: readonly CatalogueVehicle[], query: BotPoolQuery, aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>,
+): CustomBotsPool {
   const allowed = new Set(query.allowedClasses);
   const orderedCountries = [...new Set(query.countries.map((c) => (c.startsWith(COUNTRY_PREFIX) ? c : `${COUNTRY_PREFIX}${c}`)))];
+  const aircrafts = allowed.has('aircraft') ? pickCategoryPool(vehicles, orderedCountries, 'aircraft', query) : [];
   return {
     tanks: allowed.has('tank') ? pickCategoryPool(vehicles, orderedCountries, 'tank', query) : [],
-    aircrafts: allowed.has('aircraft') ? pickCategoryPool(vehicles, orderedCountries, 'aircraft', query) : [],
+    aircrafts: query.requiredClass === 'aircraft' ? aircrafts.map((entry) => {
+      const aircraftLoadout = aircraftLoadouts.get(entry.name);
+      return aircraftLoadout === undefined ? entry : { ...entry, aircraftLoadout };
+    }) : aircrafts,
     ships: allowed.has('ship') ? pickCategoryPool(vehicles, orderedCountries, 'ship', query) : [],
   };
 }

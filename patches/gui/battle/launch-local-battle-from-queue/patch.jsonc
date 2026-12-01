@@ -1,5 +1,6 @@
 // Start a local battle pushed by the local server: rebuild the mission settings it sends and host
-// the battle as an in-process LocalMP session (select_training_mission + guiStartFlight).
+// the battle as an in-process LocalMP session (select_training_mission + guiStartFlight). It preserves
+// repeated text fields such as the modifications required by an AI aircraft's selected preset.
 // Why the client: the stock queue only ever joins a remote room (connect_to_host_list, peer mode);
 // nothing in it enters LocalMP, so no answer from the service can start a hosted battle.
 // Without it: "To Battle!" queues forever.

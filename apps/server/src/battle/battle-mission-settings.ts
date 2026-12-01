@@ -134,6 +134,11 @@ function poolBlock(name: string, entryName: string, entries: CustomBotsPool['tan
     appendParam(block, 'name', text(entry.name));
     appendParam(block, 'weight', { type: 'real', value: entry.weight });
     appendParam(block, 'country', text(entry.country));
+    const loadout = entry.aircraftLoadout;
+    if (loadout !== undefined) {
+      setParam(ensureBlock(block, 'preset'), 'name', text(loadout.preset));
+      for (const modification of loadout.modifications) appendParam(block, 'addModification', text(modification));
+    }
     pool.blocks.push(block);
   }
   return pool;

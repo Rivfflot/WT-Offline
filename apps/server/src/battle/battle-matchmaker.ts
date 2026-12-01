@@ -23,6 +23,7 @@ import {
 } from './battle-ranks.ts';
 import type { BattleSessionStore } from './battle-session-store.ts';
 import { battleSpawnScore, type BattleSpawnScore } from './battle-spawn-score.ts';
+import type { BotAircraftLoadout } from './bot-aircraft-loadouts.ts';
 import type { BattleTuning } from './battle-tuning.ts';
 
 export interface BattleCrewSlot {
@@ -88,6 +89,7 @@ export class BattleMatchmaker {
   readonly #sessions: BattleSessionStore;
   readonly #tuning: BattleTuning;
   readonly #spawnRules: BattleSpawnRulesData;
+  readonly #aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>;
 
   constructor(
     gameModes: GameModes,
@@ -95,6 +97,7 @@ export class BattleMatchmaker {
     sessions: BattleSessionStore,
     tuning: BattleTuning,
     spawnRules: BattleSpawnRulesData,
+    aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>,
   ) {
     this.#gameModes = gameModes;
     this.#vehicles = vehicles;
@@ -102,6 +105,7 @@ export class BattleMatchmaker {
     this.#sessions = sessions;
     this.#tuning = tuning;
     this.#spawnRules = spawnRules;
+    this.#aircraftLoadouts = aircraftLoadouts;
   }
 
   enqueue(input: EnqueueBattleInput): MatchmakeOutcome {
@@ -147,7 +151,7 @@ export class BattleMatchmaker {
       minMrank,
       maxMrank,
       limitPerType: this.#tuning.botPoolLimitPerType,
-    });
+    }, this.#aircraftLoadouts);
     return {
       ok: true,
       launch: this.#buildLaunchPlan(input, chosenMode, mission, coalitions, playerMrank, minMrank, maxMrank, customBots),
