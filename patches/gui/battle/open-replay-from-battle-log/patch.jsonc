@@ -1,0 +1,34 @@
+// Add a local replay link to a battle log entry when its recording is available.
+// The stock battle log only links to the official server replay page.
+// Without this link, players must find the recording in the separate Replay list.
+{
+  "id": "battle/open-replay-from-battle-log",
+  "title": "Open the local recording from its battle log entry",
+  "features": [
+    "M-Replays"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/userlog/userlog.nut",
+      "edits": [
+        {
+          "find": "find-state.nut",
+          "replace": "replace-state.nut"
+        },
+        {
+          "find": "find-refresh.nut",
+          "replace": "replace-refresh.nut"
+        },
+        {
+          "find": "find-row-link.nut",
+          "replace": "replace-row-link.nut"
+        },
+        {
+          "find": "find-click.nut",
+          "replace": "replace-click.nut"
+        }
+      ]
+    }
+  ]
+}

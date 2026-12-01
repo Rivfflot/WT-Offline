@@ -1,0 +1,30 @@
+// Find playable local replays by the battle ID stored in their metadata.
+// The battle log needs the client's replay catalog and local playback entry point.
+// Without this lookup, the local battle record cannot open a validated replay.
+{
+  "id": "battle/play-local-battle-replay",
+  "title": "Find recorded local battles and use the native replay player",
+  "features": [
+    "M-Replays"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/replays/replayscreen.nut",
+      "edits": [
+        {
+          "find": "find-lookup.nut",
+          "replace": "replace-lookup.nut"
+        },
+        {
+          "find": "find-playback.nut",
+          "replace": "replace-playback.nut"
+        },
+        {
+          "find": "find-exports.nut",
+          "replace": "replace-exports.nut"
+        }
+      ]
+    }
+  ]
+}

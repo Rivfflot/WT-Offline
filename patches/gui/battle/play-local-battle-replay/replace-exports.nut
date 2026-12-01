@@ -1,0 +1,4 @@
+return {
+  getLocalBattleReplays
+  viewLocalBattleReplay
+  guiStartReplayBattle

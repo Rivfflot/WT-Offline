@@ -1,0 +1,22 @@
+// Store the local battle ID in the replay's script metadata when the game writes it.
+// The local service knows the battle ID; only the game writes the native replay file.
+// Without the ID, the battle log cannot identify its recording after a rename or restart.
+{
+  "id": "battle/tag-local-battle-replay",
+  "title": "Store the local battle ID in the native replay",
+  "features": [
+    "M-Replays"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/replays/replaymetadata.nut",
+      "edits": [
+        {
+          "find": "find-metadata.nut",
+          "replace": "replace-metadata.nut"
+        }
+      ]
+    }
+  ]
+}

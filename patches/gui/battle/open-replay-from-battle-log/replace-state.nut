@@ -1,0 +1,2 @@
+  curPage = null
+  localBattleReplays = null
