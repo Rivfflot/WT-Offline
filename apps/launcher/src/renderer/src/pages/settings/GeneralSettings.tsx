@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { BACKGROUND_RANDOM, type BackgroundPicture } from '@shared/schemas/background.ts';
-import type { Settings } from '@shared/schemas/settings.ts';
+import { UpdateMirrorUrlSchema, type Settings } from '@shared/schemas/settings.ts';
 import { Row } from '../../components/Row.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import { ipcInvoke } from '../../ipc.ts';
@@ -70,6 +70,32 @@ export function GeneralSettings({ settings, appUpdatesSupported, pictures, onErr
           <input type="checkbox" checked={settings.checkPatchPacksOnStart} onChange={(event) => update({ checkPatchPacksOnStart: event.target.checked })} />
           {t('settings.patchPacksToggle')}
         </label>
+      </Row>
+      <Row label={t('settings.updateMirror')} hint={t('settings.updateMirrorHint')}>
+        <input
+          className="select"
+          aria-label={t('settings.updateMirror')}
+          type="url"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="https://…"
+          defaultValue={settings.updateMirrorUrl}
+          key={settings.updateMirrorUrl}
+          onChange={(event) => event.currentTarget.setCustomValidity('')}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+          }}
+          onBlur={(event) => {
+            const input = event.currentTarget;
+            const parsed = UpdateMirrorUrlSchema.safeParse(input.value);
+            if (!parsed.success) {
+              input.setCustomValidity(t('settings.updateMirrorInvalid'));
+              input.reportValidity();
+              return;
+            }
+            if (parsed.data !== settings.updateMirrorUrl) update({ updateMirrorUrl: parsed.data });
+          }}
+        />
       </Row>
       <h3 className="section-title section-title-spaced">{t('background.title')}</h3>
       <p className="small">{t('background.hint')}</p>

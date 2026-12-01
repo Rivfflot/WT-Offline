@@ -14,8 +14,12 @@ import {
   type AppUpdateCheck, type AppUpdateProgress,
 } from '@shared/schemas/app-update.ts';
 import { gameProcessRunning } from '../launch/game-process.ts';
-import { FeedUnreachableError, newestProjectRelease, ReleasePageLimitError, type LauncherRelease } from '../patch-pack/release-feed.ts';
-import { readGithubAsset, requestGithubAsset } from './github-assets.ts';
+import {
+  newestProjectRelease, projectReleaseVersion, ReleasePageLimitError, sameReleaseSource, withReleaseSources, type LauncherRelease,
+} from '../patch-pack/release-feed.ts';
+import {
+  FeedUnreachableError, readReleaseAsset, releaseAssetChunks, RELEASE_MANIFEST_MAX_BYTES, RELEASE_SIGNATURE_MAX_BYTES, requestReleaseAsset,
+} from '../patch-pack/release-assets.ts';
 import { installerDigest, launcherSignaturePayload } from './installer-integrity.ts';
 
 interface OfferedUpdate {
@@ -70,6 +74,20 @@ function selectedOffer(version: string): OfferedUpdate {
   return offered;
 }
 
+async function signedOffer(release: LauncherRelease, key: string): Promise<OfferedUpdate> {
+  const deadline = AbortSignal.timeout(patchPackTuning().requestTimeoutMs);
+  const [bytes, signature] = await Promise.all([
+    readReleaseAsset(release.manifest, RELEASE_MANIFEST_MAX_BYTES, deadline, release.source),
+    readReleaseAsset(release.signature, RELEASE_SIGNATURE_MAX_BYTES, deadline, release.source),
+  ]);
+  if (!verifyEd25519(launcherSignaturePayload(bytes), new TextDecoder().decode(signature), key)) {
+    throw new ManifestSignatureError('The release manifest signature does not match.');
+  }
+  const manifest = LauncherReleaseManifest.parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+  if (manifest.version !== release.version) throw new Error('The signed manifest version does not match the release tag.');
+  return { release, manifest };
+}
+
 export function checkAppUpdate(): Promise<AppUpdateCheck> {
   return exclusively(async () => {
     offered = null;
@@ -77,22 +95,14 @@ export function checkAppUpdate(): Promise<AppUpdateCheck> {
       const key = packSigningPublicKey();
       if (!key) return { status: 'failed', problem: 'no_signing_key' };
       const installedVersion = app.getVersion();
-      const latest = await newestProjectRelease('launcher', installedVersion);
-      if (!latest || compareAppVersions(latest.version, installedVersion) <= 0) return { status: 'current' };
-
-      const deadline = AbortSignal.timeout(patchPackTuning().requestTimeoutMs);
-      const [bytes, signature] = await Promise.all([
-        readGithubAsset(latest.manifest, 64 * 1024, deadline),
-        readGithubAsset(latest.signature, 1024, deadline),
-      ]);
-      if (!verifyEd25519(launcherSignaturePayload(bytes), new TextDecoder().decode(signature), key)) {
-        throw new ManifestSignatureError('The release manifest signature does not match.');
-      }
-      const manifest = LauncherReleaseManifest.parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
-      if (manifest.version !== latest.version) throw new Error('The signed manifest version does not match the release tag.');
-
-      offered = { release: latest, manifest };
-      return offerResult(offered, await matchesInstaller(stagedInstaller(), manifest));
+      const offer = await withReleaseSources(async (source) => {
+        const latest = await newestProjectRelease('launcher', installedVersion, source);
+        if (!latest || compareAppVersions(latest.version, installedVersion) <= 0) return null;
+        return signedOffer(latest, key);
+      });
+      if (!offer) return { status: 'current' };
+      offered = offer;
+      return offerResult(offer, await matchesInstaller(stagedInstaller(), offer.manifest));
     } catch (error) {
       console.warn('[app-update] checking the release failed:', error);
       if (error instanceof ReleasePageLimitError) return { status: 'failed', problem: 'page_limit' };
@@ -111,50 +121,64 @@ export function downloadAppUpdate(
 ): Promise<AppUpdateCheck> {
   return exclusively(async () => {
     const offer = selectedOffer(version);
-    const { manifest } = offer;
     const target = stagedInstaller();
-    if (await matchesInstaller(target, manifest)) return offerResult(offer, true);
-    const partial = `${target}.partial`;
-    const deadline = AbortSignal.timeout(30 * 60_000);
-    let size = 0;
-    let reportedAt = 0;
-    const hash = createHash('sha256');
+    if (await matchesInstaller(target, offer.manifest)) return offerResult(offer, true);
     try {
-      await mkdir(dirname(target), { recursive: true });
-      await unlink(partial).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== 'ENOENT') throw error;
-      });
-      const response = await requestGithubAsset(offer.release.installer, deadline);
-      const monitor = new Transform({
-        transform(chunk: Buffer, _encoding, done) {
-          size += chunk.length;
-          if (size > manifest.size) {
-            done(new Error('The download is larger than the signed installer size.'));
-            return;
-          }
-          hash.update(chunk);
-          if (size === manifest.size || Date.now() - reportedAt >= 200) {
-            reportedAt = Date.now();
-            report({ received: size, total: manifest.size });
-          }
-          done(null, chunk);
-        },
-      });
-      await pipeline(response, monitor, createWriteStream(partial, { flags: 'wx' }), { signal: deadline });
-      if (size !== manifest.size || hash.digest('hex') !== manifest.sha256) {
-        throw new Error('The installer download does not match the signed release.');
-      }
-      await rename(partial, target);
+      await withReleaseSources(async (source) => {
+        const release = sameReleaseSource(source, offer.release.source)
+          ? offer.release : await projectReleaseVersion('launcher', version, source);
+        await stageInstaller(release, offer.manifest, target, report);
+      }, offer.release.source);
       return offerResult(offer, true);
     } catch (error) {
       console.warn('[app-update] preparing the installer failed:', error);
       throw new AppError('app_update_download_failed');
-    } finally {
-      await unlink(partial).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== 'ENOENT') console.warn('[app-update] removing a partial download failed:', error);
-      });
     }
   });
+}
+
+async function stageInstaller(
+  release: LauncherRelease, manifest: LauncherReleaseManifest, target: string,
+  report: (progress: AppUpdateProgress) => void,
+): Promise<void> {
+  const partial = `${target}.partial`;
+  const deadline = AbortSignal.timeout(30 * 60_000);
+  let size = 0;
+  let reportedAt = 0;
+  const hash = createHash('sha256');
+  try {
+    await mkdir(dirname(target), { recursive: true });
+    await unlink(partial).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    const response = await requestReleaseAsset(release.installer, deadline, release.source);
+    const monitor = new Transform({
+      transform(chunk: Buffer, _encoding, done) {
+        size += chunk.length;
+        if (size > manifest.size) {
+          done(new Error('The download is larger than the signed installer size.'));
+          return;
+        }
+        hash.update(chunk);
+        if (size === manifest.size || Date.now() - reportedAt >= 200) {
+          reportedAt = Date.now();
+          report({ received: size, total: manifest.size });
+        }
+        done(null, chunk);
+      },
+    });
+    await pipeline(releaseAssetChunks(response), monitor, createWriteStream(partial, { flags: 'wx' }), { signal: deadline });
+    if (size !== manifest.size) throw new FeedUnreachableError('The installer download is incomplete.');
+    if (hash.digest('hex') !== manifest.sha256) throw new Error('The installer download does not match the signed release.');
+    await rename(partial, target);
+  } catch (error) {
+    if (deadline.aborted) throw new FeedUnreachableError('The installer download timed out.', { cause: error });
+    throw error;
+  } finally {
+    await unlink(partial).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') console.warn('[app-update] removing a partial download failed:', error);
+    });
+  }
 }
 
 export function installAppUpdate(version: string, launcherBusy: () => boolean): Promise<void> {

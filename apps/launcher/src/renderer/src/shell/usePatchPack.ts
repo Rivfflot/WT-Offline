@@ -52,9 +52,11 @@ export function usePatchPack(checkOnStart: boolean, onError: (error: unknown) =>
   }, [checkOnStart, checkNow]);
 
   const apply = useCallback((): void => {
+    const version = check?.status === 'available' ? check.latest?.version : undefined;
+    if (!version) return;
     setBusy('applying');
     setApplyFailure(null);
-    ipcInvoke('patches:apply')
+    ipcInvoke('patches:apply', { version })
       .then((result) => {
         if (!result.ok) {
           setApplyFailure(result.problem);
@@ -65,7 +67,7 @@ export function usePatchPack(checkOnStart: boolean, onError: (error: unknown) =>
       })
       .catch(onError)
       .finally(() => setBusy(null));
-  }, [onError]);
+  }, [check, onError]);
 
   const useBundled = useCallback((): void => {
     setBusy('reverting');

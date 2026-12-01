@@ -176,10 +176,10 @@ export function registerIpcHandlers(): void {
 
   handle('patches:active', () => activePatchSet());
   handle('patches:check', () => checkPackUpdate());
-  handle('patches:apply', async () => {
+  handle('patches:apply', async ({ version }) => {
     // A build reads the patch set while it runs; switch only between builds.
     if (maintenanceInProgress()) throw new AppError('maintenance_busy');
-    const result = await applyPackUpdate();
+    const result = await applyPackUpdate(version);
     if (result.ok) broadcast('event:patch-set-changed', result.active);
     return result;
   });

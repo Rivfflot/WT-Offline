@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LANGUAGE_CHOICES } from '../languages.ts';
 import { parseLaunchArguments } from '../launch-arguments.ts';
+import { releaseRepositoryUrl } from '../update-source.ts';
 import { BACKGROUND_RANDOM, BackgroundChoiceSchema } from './background.ts';
 
 const LanguageChoiceSchema = z.enum(LANGUAGE_CHOICES);
@@ -11,6 +12,7 @@ const PortModeSchema = z.enum(['auto', 'fixed']);
 const PortSchema = z.number().int().min(1).max(65535);
 export const LAUNCH_ARGUMENTS_LIMIT = 4000;
 const LaunchArgumentsSchema = z.string().max(LAUNCH_ARGUMENTS_LIMIT).refine((value) => parseLaunchArguments(value) !== null);
+export const UpdateMirrorUrlSchema = z.string().trim().refine((value) => value === '' || releaseRepositoryUrl(value) !== null);
 
 /** The launcher's own settings (not the game's, not the local service's tuning). */
 export const SettingsSchema = z.object({
@@ -19,9 +21,10 @@ export const SettingsSchema = z.object({
   background: BackgroundChoiceSchema.default(BACKGROUND_RANDOM),
   /** Fetch wallpapers from the game website's public gallery. */
   officialWallpapers: z.boolean().default(true),
-  /** Ask GitHub for a newer adaptation pack when the launcher starts. */
+  /** Check for a newer adaptation pack when the launcher starts. */
   checkPatchPacksOnStart: z.boolean().default(true),
   checkLauncherUpdatesOnStart: z.boolean().default(true),
+  updateMirrorUrl: UpdateMirrorUrlSchema.default(''),
   windowClose: WindowCloseSchema.default('quit'),
   afterGameStarts: AfterGameStartsSchema.default('minimize'),
   autoSaveBackups: z.boolean().default(true),
@@ -43,6 +46,7 @@ export const SettingsPatchSchema = z.object({
   officialWallpapers: z.boolean().optional(),
   checkPatchPacksOnStart: z.boolean().optional(),
   checkLauncherUpdatesOnStart: z.boolean().optional(),
+  updateMirrorUrl: UpdateMirrorUrlSchema.optional(),
   windowClose: WindowCloseSchema.optional(),
   afterGameStarts: AfterGameStartsSchema.optional(),
   autoSaveBackups: z.boolean().optional(),

@@ -16,7 +16,7 @@ import {
 } from '../schemas/install.ts';
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
-import { ActivePatchSetSchema, PackApplyResultSchema, PackCheckSchema } from '../schemas/patch-pack.ts';
+import { ActivePatchSetSchema, PackApplyResultSchema, PackCheckSchema, PackReleaseSchema } from '../schemas/patch-pack.ts';
 import { AccountEditsSchema, SaveAvatarChoicesSchema, SaveAvatarIdSchema, ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, OnlineDataSourceSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { TuningPatchSchema, TuningViewSchema } from '../schemas/tuning.ts';
 import { SettingsPatchSchema, SettingsSchema } from '../schemas/settings.ts';
@@ -282,13 +282,13 @@ export const ipcContract = {
     output: ActivePatchSetSchema,
   },
   'patches:check': {
-    /** Asks GitHub for the newest adaptation pack. */
+    /** Checks for a newer adaptation pack. */
     input: z.void(),
     output: PackCheckSchema,
   },
   'patches:apply': {
-    /** Downloads, verifies and activates the newest pack; the window asks the player first. */
-    input: z.void(),
+    /** Downloads, verifies and activates the pack version selected by the player. */
+    input: z.object({ version: PackReleaseSchema.shape.version }),
     output: PackApplyResultSchema,
   },
   'patches:useBundled': {
