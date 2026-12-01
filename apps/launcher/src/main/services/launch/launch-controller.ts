@@ -189,6 +189,8 @@ async function buildForLaunch(job: LaunchJob, record: InstallRecord, plan: Launc
   }
   signal.throwIfAborted();
   update(job, { phase: 'building', port });
+  const buildStart = Date.now();
+  let writtenFiles = 0;
   await buildCopy({
     kind: 'build',
     stockPath,
@@ -200,10 +202,12 @@ async function buildForLaunch(job: LaunchJob, record: InstallRecord, plan: Launc
     ...(record.decalCacheId ? { decalCache: decalCachePath(lab ? record.dataPath : dataPath, record.decalCacheId) } : {}),
     acceptedUnavailable: record.unavailablePatches.map(({ patchId }) => patchId),
   }, signal, (filesWritten, filesTotal, file) => {
+    writtenFiles = filesWritten;
     if (!signal.aborted) update(job, {
       phase: 'building', port, filesWritten, filesTotal, ...(file === undefined ? {} : { file }),
     });
   });
+  console.info(`[launch] prepared ${writtenFiles} game files for port ${port} in ${Date.now() - buildStart} ms`);
 }
 
 async function readVersion(folder: string, signal: AbortSignal): Promise<string | null> {

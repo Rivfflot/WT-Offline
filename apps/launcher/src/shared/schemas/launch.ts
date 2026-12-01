@@ -9,6 +9,12 @@ const GameExitSchema = z.object({
 
 export type GameExit = z.output<typeof GameExitSchema>;
 
+/** Append the unsigned 32-bit hex form for Windows NTSTATUS/HRESULT exit codes. */
+export function formatExitCode(code: number): string {
+  if (code >= 0 && code <= 0xffff) return String(code);
+  return `${code} (0x${(code >>> 0).toString(16).toUpperCase().padStart(8, '0')})`;
+}
+
 export const LaunchStateSchema = z.object({
   phase: z.enum([
     'ready', 'checking', 'building', 'starting-server', 'starting-game', 'running',
