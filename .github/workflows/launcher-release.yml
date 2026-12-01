@@ -42,8 +42,11 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies (downloads the Electron runtime)
+      - name: Install dependencies
         run: npm ci
+
+      - name: Download the Electron runtime
+        run: node node_modules/electron/install.js
 
       - name: Resolve and verify the version
         run: |
