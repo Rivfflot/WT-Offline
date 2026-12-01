@@ -77,6 +77,7 @@ typedef struct LmpValues {
 
     /* local_mp_damage_notifications */
     uint8_t *barrel_damage, *breech_fire_update, *barrel_notice_deliver, *breech_notice_deliver, *mplayer_controlled_unit;
+    uint8_t *hud_damage_deliver, *hero_unit;
     size_t barrel_unit_ref, breech_unit, barrel_notice_id, breech_notice_id;
 } LmpValues;
 

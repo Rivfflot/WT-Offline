@@ -1,5 +1,7 @@
-// Send barrel explosion and breech misfire notices only for the locally controlled unit.
-// The native producers know the affected unit. The HUD receives only the type, text and ID.
+// Send damage and control-loss notices only for the unit they describe on a LocalMP host.
+// The barrel and breech producers know the affected unit; the control-loss hints describe the
+// stock hero manager's current-hero cell, which on a local host can be left on another unit.
+// The HUD receives only the type, text index and ID.
 {
   "module": "local_mp_damage_notifications",
   "features": [
@@ -84,6 +86,38 @@
           "locate": {
             "method": "signature",
             "pattern": "48 83 ec 38 48 8d 81 78 08 00 00 48 8d 91 84 08 00 00 44 8b 81 80 08 00 00 4c 8d 89 54 08 00 00 45 85 c0 4c 0f 45 ca 48 8d 91 48 08 00 00"
+          }
+        }
+      ]
+    },
+    // HUD_MSG_DAMAGE delivery: resolves the text index to localized text, then pushes
+    // {type, text, id} into the local HUD event queue. The control-loss hints (HUD text indices
+    // 261..283) are pushed here.
+    // 2.61.0.37: 0x19b1030; 2.61.0.43: 0x19b6ba0.
+    "hud_damage_deliver": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "56 57 53 48 83 ec 50 48 83 3d ?? ?? ?? ?? 00 0f 84 ?? ?? ?? ?? 44 89 c6 89 cf b0 01"
+          }
+        }
+      ]
+    },
+    // HeroManager::on_controlled_hero_changed stores the previous and current controlled unit into
+    // two adjacent process-wide cells. The hint refresh code reads the current one.
+    // 2.61.0.37: 0xec6319, cell 0x7bad418; 2.61.0.43: 0xeca349, cell 0x7bb9778.
+    "hero_unit": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "48 89 05 ?? ?? ?? ?? 48 89 3d ?? ?? ?? ?? 48 8b 3d ?? ?? ?? ?? 48 39 fe 0f 94 c0 08 c8",
+            "captures": {
+              "cell": { "offset": 10, "type": "rel32" }
+            }
           }
         }
       ]

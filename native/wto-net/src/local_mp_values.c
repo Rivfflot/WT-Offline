@@ -150,6 +150,8 @@ static const LmpValueSpec SPECS[] = {
     A(DAMAGE_NOTICES, "breech_damage_notice.deliver", breech_notice_deliver),
     O(DAMAGE_NOTICES, "breech_damage_notice.id", breech_notice_id),
     A(DAMAGE_NOTICES, "mplayer_controlled_unit", mplayer_controlled_unit),
+    A(DAMAGE_NOTICES, "hud_damage_deliver", hud_damage_deliver),
+    A(DAMAGE_NOTICES, "hero_unit.cell", hero_unit),
 };
 
 static void store(const LmpValueSpec *spec, int64_t value, uint8_t *base)
