@@ -74,6 +74,10 @@ typedef struct LmpValues {
     /* local_mp_support */
     uint8_t *set_controlled_unit;
     size_t mp_support_unit_eid, mp_support_unit_ptr;
+
+    /* local_mp_damage_notifications */
+    uint8_t *barrel_damage, *breech_fire_update, *barrel_notice_deliver, *breech_notice_deliver, *mplayer_controlled_unit;
+    size_t barrel_unit_ref, breech_unit, barrel_notice_id, breech_notice_id;
 } LmpValues;
 
 extern LmpValues g_lmp;

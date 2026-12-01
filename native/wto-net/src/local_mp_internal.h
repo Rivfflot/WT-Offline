@@ -92,3 +92,4 @@ int install_local_mp_event_hooks(void);
 int install_local_mp_score_reader(void);
 int install_local_mp_nuke_hooks(void);
 int install_local_mp_support_hooks(void);
+int install_local_mp_damage_notification_hooks(void);
