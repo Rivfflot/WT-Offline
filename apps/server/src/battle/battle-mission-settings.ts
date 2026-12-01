@@ -63,6 +63,7 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
   setParam(settings, 'allowSpare', flag(!plan.selectedSlot));
   if (plan.selectedSlot) {
     setParam(settings, 'maxRespawns', integer(SINGLE_SPAWN));
+    setParam(settings, 'ctaInstantDecreaseTicketsWhenNoRespawn', flag(true));
     // The native mission loader reads the AI limit at the top level, after its bots.blk default.
     setParam(settings, 'numBotRespawns', integer(plan.airBotRespawns));
   }
