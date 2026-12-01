@@ -105,9 +105,10 @@ function collectReleases(
     if (typeof entry !== 'object' || entry === null) continue;
     const release = entry as Record<string, unknown>;
     const tag = release['tag_name'];
-    if (typeof tag !== 'string' || release['draft'] === true || release['prerelease'] === true) continue;
+    if (typeof tag !== 'string' || release['draft'] === true) continue;
 
     if (tag.startsWith('v')) {
+      if (release['prerelease'] === true) continue;
       const version = AppReleaseVersionSchema.safeParse(tag.slice(1));
       if (!version.success) continue;
       const launcher = launcherRelease(release, version.data, repository);
