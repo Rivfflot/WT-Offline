@@ -13,7 +13,7 @@
  */
 import type { GameModeDeclaration } from './game-mode-declaration.ts';
 import {
-  AIR_BATTLE_MISSIONS,
+  AIR_REALISTIC_MISSIONS,
   BULLET_HELL_MISSIONS,
   GROUND_BATTLE_MISSIONS,
   NAVAL_EC_MISSIONS,
@@ -57,7 +57,7 @@ export const SUB_GAME_MODES: readonly GameModeDeclaration[] = [
     isSmallTeams: true,
     requiredClass: 'aircraft',
     allowedClasses: ['aircraft'],
-    missions: AIR_BATTLE_MISSIONS,
+    missions: AIR_REALISTIC_MISSIONS,
   },
   {
     gameModeId: 103,

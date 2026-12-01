@@ -19,6 +19,10 @@
   // Matchmaking economic-rank spread around the player's lineup mrank (3 steps = +/- 1.0 BR).
   "brSpreadMrank": 3,
 
+  // Offline ceiling for classic Air RB missions with fixed airfields and no stock rank ranges.
+  // The default reaches the end of the stock mid-rank airfield band (BR 6.7).
+  "fixedAirRealisticMaxMrank": 17,
+
   // Maximum vehicles per unit category (tanks, aircraft, ships) emitted into customBots.
   "botPoolLimitPerType": 80,
 

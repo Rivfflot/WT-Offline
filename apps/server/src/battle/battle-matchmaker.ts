@@ -122,8 +122,11 @@ export class BattleMatchmaker {
       activeVehicles, this.#vehiclesByName, declaration.difficulty, declaration.requiredClass, declaration.allowedClasses,
     );
     const minMrank = Math.max(declaration.minQueueMrank ?? 0, playerMrank - this.#tuning.brSpreadMrank);
-    const maxMrank = Math.max(minMrank, playerMrank + this.#tuning.brSpreadMrank);
-    const mission = pickMission(twoSidedMissionsOf(chosenMode), input.bannedMissions, input.dislikedMissions);
+    const roomCeiling = chosenMode.missionRanks?.maxMrank ?? Infinity;
+    const maxMrank = Math.max(minMrank, playerMrank, Math.min(roomCeiling, playerMrank + this.#tuning.brSpreadMrank));
+    const missions = twoSidedMissionsOf(chosenMode, maxMrank);
+    if (missions.length === 0) return { ok: false, error: 'NO_MISSION_FOR_BR' };
+    const mission = pickMission(missions, input.bannedMissions, input.dislikedMissions);
     const coalitions = selectBattleCoalitions({
       vehicles: this.#vehicles,
       knownCountries,
@@ -250,8 +253,13 @@ export class BattleMatchmaker {
   }
 }
 
-function twoSidedMissionsOf(mode: OfferedGameMode): MissionHeader[] {
-  return mode.missions.filter((m) => m.playerSlots.teamA > 0 && m.playerSlots.teamB > 0);
+function twoSidedMissionsOf(mode: OfferedGameMode, roomMrank?: number): MissionHeader[] {
+  return mode.missions.filter((mission) => {
+    if (mission.playerSlots.teamA === 0 || mission.playerSlots.teamB === 0) return false;
+    if (!mode.missionRanks || roomMrank === undefined) return true;
+    return mode.missionRanks.byMission.get(mission.name)?.some(({ minMRank, maxMRank }) =>
+      roomMrank >= minMRank && roomMrank <= maxMRank);
+  });
 }
 
 function pickMission(missions: readonly MissionHeader[], banned: ReadonlySet<string>, disliked: ReadonlySet<string>): MissionHeader {

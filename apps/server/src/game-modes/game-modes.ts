@@ -7,6 +7,7 @@
  * and team rules a chosen mode has.
  */
 import type { MissionHeader, MultiplayerMissions } from '../game-data/datasets/multiplayer-missions.ts';
+import { airRealisticMissionRanks, type MissionRotationRanks } from './air-realistic-missions.ts';
 import { GAME_MODE_CATALOGUE } from './catalogue/catalogue.ts';
 import type { GameModeDeclaration } from './catalogue/game-mode-declaration.ts';
 import { selectMissions } from './mission-pool.ts';
@@ -15,6 +16,7 @@ import { buildModeDefinition, type ModeDefinition } from './mode-definition.ts';
 export interface OfferedGameMode {
   readonly declaration: GameModeDeclaration;
   readonly missions: readonly MissionHeader[];
+  readonly missionRanks?: MissionRotationRanks;
   readonly definition: ModeDefinition;
 }
 
@@ -25,18 +27,29 @@ export class GameModes {
   readonly #countries: readonly string[];
 
   constructor(missions: MultiplayerMissions, countries: readonly string[], report: (line: string) => void,
-              catalogue: readonly GameModeDeclaration[] = GAME_MODE_CATALOGUE) {
+              fixedAirRealisticMaxMrank: number, catalogue: readonly GameModeDeclaration[] = GAME_MODE_CATALOGUE) {
     this.#countries = [...countries];
     for (const mode of catalogue) {
       const selected = selectMissions(mode.missions, missions);
-      if (selected.length === 0) {
-        report(`game mode ${mode.name}${mode.tag ? `.${mode.tag}` : ''}: no missions in the game files, left out`);
+      const name = mode.tag ?? mode.name;
+      const missionRanks = mode.missions.rankByAirfieldLayout
+        ? airRealisticMissionRanks(selected, fixedAirRealisticMaxMrank) : undefined;
+      if (missionRanks) {
+        for (const mission of selected) {
+          if (mission.airfieldLayoutProblem) report(`game mode ${name}: ${mission.name} omitted: ${mission.airfieldLayoutProblem}`);
+        }
+      }
+      const available = missionRanks ? selected.filter((mission) => missionRanks.byMission.has(mission.name)) : selected;
+      if (available.length === 0) {
+        const reason = missionRanks ? 'no usable top-rank airfield layouts' : 'no missions in the game files';
+        report(`game mode ${name}: ${reason}, left out`);
         continue;
       }
       const offered: OfferedGameMode = {
         declaration: mode,
-        missions: selected,
-        definition: buildModeDefinition(mode, selected, countries),
+        missions: available,
+        ...(missionRanks ? { missionRanks } : {}),
+        definition: buildModeDefinition(mode, available, countries, missionRanks),
       };
       this.#byId.set(mode.gameModeId, offered);
       if (!mode.tag) this.#byName.set(mode.name, offered);

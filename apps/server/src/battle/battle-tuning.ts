@@ -13,6 +13,7 @@ export interface BattleTuning {
   readonly smallTeamsMaxPlayers: number;
   readonly subModeChance: number;
   readonly brSpreadMrank: number;
+  readonly fixedAirRealisticMaxMrank: number;
   readonly botPoolLimitPerType: number;
   readonly rbCoalitionMinCountries: number;
   readonly rbCoalitionMaxCountries: number;
@@ -52,6 +53,7 @@ export function readBattleTuning(reader: TuningReader): BattleTuning {
     smallTeamsMaxPlayers,
     subModeChance: reader.number('subModeChance', { min: 0, max: 1 }),
     brSpreadMrank: reader.int('brSpreadMrank', { min: 0, max: 12 }),
+    fixedAirRealisticMaxMrank: reader.int('fixedAirRealisticMaxMrank', { min: 0 }),
     botPoolLimitPerType: reader.int('botPoolLimitPerType', { min: 4, max: 200 }),
     rbCoalitionMinCountries,
     rbCoalitionMaxCountries,

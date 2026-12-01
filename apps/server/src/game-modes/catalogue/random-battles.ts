@@ -13,7 +13,7 @@
  * `scripts/unlocks/personalunlocks.nut:12`, and `config/unlocks.blk` (`title_prowler_in_the_night`).
  */
 import type { GameModeDeclaration } from './game-mode-declaration.ts';
-import { AIR_BATTLE_MISSIONS, GROUND_BATTLE_MISSIONS, NAVAL_BATTLE_MISSIONS } from './mission-pools.ts';
+import { AIR_BATTLE_MISSIONS, AIR_REALISTIC_MISSIONS, GROUND_BATTLE_MISSIONS, NAVAL_BATTLE_MISSIONS } from './mission-pools.ts';
 
 const AIR_REALISTIC_SMALL_TEAMS_MIN_MRANK = 27;
 const GROUND_REALISTIC_NIGHT_MIN_MRANK = 27;
@@ -30,7 +30,7 @@ export const RANDOM_BATTLES: readonly GameModeDeclaration[] = [
   {
     gameModeId: 2, name: 'air_realistic', economicName: 'air_realistic', locName: 'missions/air_event_historical',
     difficulty: 'realistic', displayType: 'random_battle', multiSlot: false,
-    minMRankForSmallTeamsBattles: AIR_REALISTIC_SMALL_TEAMS_MIN_MRANK, ...AIR,
+    ...AIR, missions: AIR_REALISTIC_MISSIONS, minMRankForSmallTeamsBattles: AIR_REALISTIC_SMALL_TEAMS_MIN_MRANK,
   },
   {
     gameModeId: 3, name: 'tank_event_in_random_battles_arcade', economicName: 'tank_event_in_random_battles_arcade',

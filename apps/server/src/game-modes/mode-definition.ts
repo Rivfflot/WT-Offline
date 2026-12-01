@@ -10,8 +10,8 @@
  *   playable and mark the mode invalid. Craft rules name a vehicle class; requiredCrafts
  *   is what greys the mode out for a player without that class (gameModeManagerState.nut
  *   createEventGameMode).
- * - mission_decl.missions_list: mission name -> {} (a value may carry "enableIf" rank
- *   limits, scripts/missions/mapPreferencesParams.nut; none are set).
+ * - mission_decl.missions_list: mission name -> settings; "enableIf" carries the rank
+ *   limits of ranked missions (scripts/missions/mapPreferencesParams.nut).
  * - tag: required, the script reads it unguarded (scripts/matching/matchingGameModes.nut,
  *   onGameModesUpdated). Tag prefixes mark sub-modes
  *   (night battles, small teams, bullet hell, nuclear escalation, naval EC;
@@ -26,6 +26,7 @@
  * missionsBanMode (map preferences; absent means none, mapPreferencesParams.nut).
  */
 import type { MissionHeader } from '../game-data/datasets/multiplayer-missions.ts';
+import type { MissionRotationRanks } from './air-realistic-missions.ts';
 import type { GameModeDeclaration, ModeDifficulty } from './catalogue/game-mode-declaration.ts';
 
 const MATCHING_DIFFICULTY: Readonly<Record<ModeDifficulty, string>> = {
@@ -46,7 +47,7 @@ export const SINGLE_SPAWN = 1;
 export type ModeDefinition = Readonly<Record<string, unknown>>;
 
 export function buildModeDefinition(mode: GameModeDeclaration, missions: readonly MissionHeader[],
-                                    countries: readonly string[]): ModeDefinition {
+                                    countries: readonly string[], missionRanks?: MissionRotationRanks): ModeDefinition {
   const minTeamSize = mode.teamSizeOverride?.min ?? 1;
   const maxTeamSize = mode.teamSizeOverride?.max ?? teamSize(mode, missions);
   const team = {
@@ -83,7 +84,10 @@ export function buildModeDefinition(mode: GameModeDeclaration, missions: readonl
     mission_decl: {
       difficulty: MISSION_DIFFICULTY[mode.difficulty],
       ...(mode.multiSlot === false ? { maxRespawns: SINGLE_SPAWN } : {}),
-      missions_list: Object.fromEntries(missions.map((mission) => [mission.name, {}])),
+      missions_list: Object.fromEntries(missions.map((mission) => {
+        const ranges = missionRanks?.byMission.get(mission.name);
+        return [mission.name, ranges?.length === 1 ? { enableIf: ranges[0] } : {}];
+      })),
     },
   };
 }

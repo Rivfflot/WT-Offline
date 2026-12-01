@@ -16,6 +16,13 @@ export const AIR_BATTLE_MISSIONS: MissionSelection = {
   exclude: NEWBIE_MISSIONS,
 };
 
+export const AIR_REALISTIC_MISSIONS: MissionSelection = {
+  categories: ['base_dom'],
+  requireAllowed: ['aircraft'],
+  exclude: NEWBIE_MISSIONS,
+  rankByAirfieldLayout: true,
+};
+
 export const GROUND_BATTLE_MISSIONS: MissionSelection = {
   categories: ['air_ground_Dom', 'air_ground_Conq', 'air_ground_Bttl'],
   requireAllowed: ['tank'],

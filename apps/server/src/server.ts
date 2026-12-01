@@ -81,9 +81,11 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const gameFiles = new GameFiles(options.gameFolder);
   // Static data and stores first, before the port opens.
   const datasets = new DatasetCache(options.dataFolder, gameFiles, report);
-  const gameModes = new GameModes(datasets.load(multiplayerMissions), datasets.load(shopCountries), report);
-  const accounts = new AccountStore(options.dataFolder);
   const tuning = loadTuning(options.dataFolder, report);
+  const gameModes = new GameModes(
+    datasets.load(multiplayerMissions), datasets.load(shopCountries), report, tuning.battle.fixedAirRealisticMaxMrank,
+  );
+  const accounts = new AccountStore(options.dataFolder);
   const clans = new ClanStore(options.dataFolder, tuning.clans);
   const cloudSettings = new CloudSettingsStore(options.dataFolder);
   const vehicles = datasets.load(vehicleCatalogue);

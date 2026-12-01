@@ -23,6 +23,8 @@ export interface MissionSelection {
   readonly include?: RegExp;
   /** Drop missions whose name matches. */
   readonly exclude?: RegExp;
+  /** Use the stock historical mission and airfield layout data to limit the rotation by BR. */
+  readonly rankByAirfieldLayout?: boolean;
 }
 
 export interface GameModeDeclaration {
