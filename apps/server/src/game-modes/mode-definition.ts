@@ -40,6 +40,9 @@ export const MISSION_DIFFICULTY: Readonly<Record<ModeDifficulty, string>> = {
   simulator: 'hardcore',
 };
 
+// globals/missions/respawnCountModes.nut: RESPAWN_COUNT_MODE.SINGLE_SPAWN.
+export const SINGLE_SPAWN = 1;
+
 export type ModeDefinition = Readonly<Record<string, unknown>>;
 
 export function buildModeDefinition(mode: GameModeDeclaration, missions: readonly MissionHeader[],
@@ -79,6 +82,7 @@ export function buildModeDefinition(mode: GameModeDeclaration, missions: readonl
     teamB: structuredClone(team),
     mission_decl: {
       difficulty: MISSION_DIFFICULTY[mode.difficulty],
+      ...(mode.multiSlot === false ? { maxRespawns: SINGLE_SPAWN } : {}),
       missions_list: Object.fromEntries(missions.map((mission) => [mission.name, {}])),
     },
   };

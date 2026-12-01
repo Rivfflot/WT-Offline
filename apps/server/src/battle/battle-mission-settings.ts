@@ -8,6 +8,7 @@
  * difficulty. `_gameMode` is left to the client, which takes it from its own native constants.
  */
 import { emptyBlock, ensureBlock, setParam, appendParam, type BlkBlock, type BlkParam, type BlkValue } from '@wto/blk';
+import { SINGLE_SPAWN } from '../game-modes/mode-definition.ts';
 import type { ExtraBattleSlot } from './battle-extra-slots.ts';
 import type { BattleLaunchPlan } from './battle-matchmaker.ts';
 import type { CustomBotsPool } from './battle-ranks.ts';
@@ -27,7 +28,7 @@ const RULE_KEYS: readonly string[] = [
 /** Game type switches of a versus battle with tickets, capture zones and session rewards. */
 const VERSUS_SWITCHES: readonly string[] = [
   'gt_versus', 'gt_mp_tickets', 'gt_mp_capture', 'gt_use_wp', 'gt_use_xp', 'gt_use_stats', 'gt_use_unlocks',
-  'allowSpare', 'isLimitedAmmo', 'allowUseArtillerySupport', 'isBotsAllowed', 'autoBalance',
+  'isLimitedAmmo', 'allowUseArtillerySupport', 'isBotsAllowed', 'autoBalance',
 ];
 
 /**
@@ -59,6 +60,12 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
   setParam(settings, 'symmetricTeams', flag(plan.symmetricTeams));
   setParam(settings, 'gt_mp_solo', flag(false));
   for (const name of VERSUS_SWITCHES) setParam(settings, name, flag(true));
+  setParam(settings, 'allowSpare', flag(!plan.selectedSlot));
+  if (plan.selectedSlot) {
+    setParam(settings, 'maxRespawns', integer(SINGLE_SPAWN));
+    // The native mission loader reads the AI limit at the top level, after its bots.blk default.
+    setParam(settings, 'numBotRespawns', integer(plan.airBotRespawns));
+  }
   setParam(settings, 'useSpawnScore', flag(plan.useSpawnScore));
   setParam(settings, 'useTankBots', flag(plan.useTankBots));
   setParam(settings, 'useShipBots', flag(plan.useShipBots));

@@ -10,20 +10,25 @@ import type { BattleSpawnRulesData } from '../game-data/datasets/battle-spawn-ru
 import type { MissionHeader } from '../game-data/datasets/multiplayer-missions.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { GameModes, OfferedGameMode } from '../game-modes/game-modes.ts';
-import { MISSION_DIFFICULTY } from '../game-modes/mode-definition.ts';
+import { MISSION_DIFFICULTY, SINGLE_SPAWN } from '../game-modes/mode-definition.ts';
 import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
 import { selectBattleCoalitions, type CoalitionPairing } from './battle-coalitions.ts';
 import { selectExtraBattleSlots, type ExtraBattleSlot } from './battle-extra-slots.ts';
 import {
+  activeVehiclesForMode,
+  isModeEligibleForLineup,
   lineupMrank,
   selectCustomBots,
-  unitClassOfExpClass,
-  vehicleMrank,
   type CustomBotsPool,
 } from './battle-ranks.ts';
 import type { BattleSessionStore } from './battle-session-store.ts';
 import { battleSpawnScore, type BattleSpawnScore } from './battle-spawn-score.ts';
 import type { BattleTuning } from './battle-tuning.ts';
+
+export interface BattleCrewSlot {
+  readonly idInCountry: number;
+  readonly unitName: string;
+}
 
 export interface EnqueueBattleInput {
   readonly userId: string;
@@ -31,7 +36,7 @@ export interface EnqueueBattleInput {
   readonly modes?: readonly OfferedGameMode[];
   readonly country: string;
   readonly slotVehicles: readonly string[];
-  readonly selectedSlotVehicle?: string;
+  readonly selectedSlot?: BattleCrewSlot;
   readonly bannedMissions: ReadonlySet<string>;
   readonly dislikedMissions: ReadonlySet<string>;
 }
@@ -68,6 +73,7 @@ export interface BattleLaunchPlan {
   readonly useSpawnScore: boolean;
   readonly spawnScore?: BattleSpawnScore;
   readonly customBots: CustomBotsPool;
+  readonly selectedSlot?: BattleCrewSlot;
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
 }
 
@@ -103,11 +109,15 @@ export class BattleMatchmaker {
     if (!knownCountries.includes(input.country)) return { ok: false, error: 'BAD_PARAMS' };
 
     const candidates = input.modes && input.modes.length > 0 ? input.modes : [input.mode];
-    const chosenMode = this.#pickQueuedMode(candidates, input.slotVehicles, input.selectedSlotVehicle);
-    if (!chosenMode) return { ok: false, error: 'PVE_NOT_SUPPORTED' };
+    const pvpModes = candidates.filter(
+      (mode) => mode.declaration.displayType !== 'pve_battle' && twoSidedMissionsOf(mode).length > 0,
+    );
+    if (pvpModes.length === 0) return { ok: false, error: 'PVE_NOT_SUPPORTED' };
+    const chosenMode = this.#pickQueuedMode(pvpModes, input.slotVehicles, input.selectedSlot?.unitName);
+    if (!chosenMode) return { ok: false, error: 'BAD_PARAMS' };
 
     const { declaration } = chosenMode;
-    const activeVehicles = activeVehiclesForMode(declaration, input.slotVehicles, input.selectedSlotVehicle, this.#vehiclesByName);
+    const activeVehicles = activeVehiclesForMode(declaration, input.slotVehicles, input.selectedSlot?.unitName, this.#vehiclesByName);
     const playerMrank = lineupMrank(
       activeVehicles, this.#vehiclesByName, declaration.difficulty, declaration.requiredClass, declaration.allowedClasses,
     );
@@ -146,14 +156,9 @@ export class BattleMatchmaker {
     slotVehicles: readonly string[],
     selectedSlotVehicle: string | undefined,
   ): OfferedGameMode | undefined {
-    const pvpModes = candidates.filter(
-      (mode) => mode.declaration.displayType !== 'pve_battle' && twoSidedMissionsOf(mode).length > 0,
-    );
-    if (pvpModes.length === 0) return undefined;
-    const eligible = pvpModes.filter((mode) =>
+    const pool = candidates.filter((mode) =>
       isModeEligibleForLineup(mode.declaration, slotVehicles, selectedSlotVehicle, this.#vehiclesByName));
-    const pool = eligible.length > 0 ? eligible : pvpModes.filter((mode) => !mode.declaration.tag);
-    if (pool.length === 0) return pvpModes[0];
+    if (pool.length === 0) return candidates.find((mode) => mode.declaration.multiSlot !== false);
     const classics = pool.filter((mode) => !mode.declaration.tag);
     const subModes = pool.filter((mode) => Boolean(mode.declaration.tag));
     if (subModes.length > 0 && classics.length > 0) {
@@ -231,7 +236,7 @@ export class BattleMatchmaker {
       maxPlayers,
       maxBots,
       tankBotRespawns: this.#tuning.tankBotRespawns,
-      airBotRespawns: this.#tuning.airBotRespawns,
+      airBotRespawns: declaration.multiSlot === false ? SINGLE_SPAWN : this.#tuning.airBotRespawns,
       useTankBots: allowedSet.has('tank'),
       useShipBots: allowedSet.has('ship'),
       useSpawnScore,
@@ -239,6 +244,7 @@ export class BattleMatchmaker {
         spawnScore: battleSpawnScore(input.slotVehicles, extraBattleSlots, maxMrank, this.#vehiclesByName, this.#spawnRules.spawnScore),
       } : {}),
       customBots,
+      ...(declaration.multiSlot === false && input.selectedSlot ? { selectedSlot: input.selectedSlot } : {}),
       extraBattleSlots,
     };
   }
@@ -246,37 +252,6 @@ export class BattleMatchmaker {
 
 function twoSidedMissionsOf(mode: OfferedGameMode): MissionHeader[] {
   return mode.missions.filter((m) => m.playerSlots.teamA > 0 && m.playerSlots.teamB > 0);
-}
-
-function activeVehiclesForMode(
-  declaration: OfferedGameMode['declaration'],
-  slotVehicles: readonly string[],
-  selectedSlotVehicle: string | undefined,
-  byName: ReadonlyMap<string, CatalogueVehicle>,
-): readonly string[] {
-  if (declaration.multiSlot !== false || !selectedSlotVehicle) return slotVehicles;
-  const selected = byName.get(selectedSlotVehicle);
-  return selected && unitClassOfExpClass(selected.unitClass) === declaration.requiredClass
-    ? [selectedSlotVehicle]
-    : slotVehicles;
-}
-
-function isModeEligibleForLineup(
-  declaration: OfferedGameMode['declaration'],
-  slotVehicles: readonly string[],
-  selectedSlotVehicle: string | undefined,
-  byName: ReadonlyMap<string, CatalogueVehicle>,
-): boolean {
-  if (!declaration.tag) return true;
-  const active = activeVehiclesForMode(declaration, slotVehicles, selectedSlotVehicle, byName);
-  const minMrank = declaration.minQueueMrank ?? 0;
-  const minCrafts = declaration.minCraftsToPlay ?? 1;
-  const matchingCount = active.filter((name) => {
-    const vehicle = byName.get(name);
-    if (!vehicle || unitClassOfExpClass(vehicle.unitClass) !== declaration.requiredClass) return false;
-    return vehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass) >= minMrank;
-  }).length;
-  return matchingCount >= minCrafts;
 }
 
 function pickMission(missions: readonly MissionHeader[], banned: ReadonlySet<string>, disliked: ReadonlySet<string>): MissionHeader {

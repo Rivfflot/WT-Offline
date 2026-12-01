@@ -7,7 +7,7 @@
  * `allowedAircrafts` (`aircraft`), and `allowedShips` (`ship`).
  */
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
-import type { ModeDifficulty, UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
+import type { GameModeDeclaration, ModeDifficulty, UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
 import { vehicleTypeById, vehicleTypeOfClass, type VehicleType } from '../research/vehicle-types.ts';
 
 const COUNTRY_PREFIX = 'country_';
@@ -174,4 +174,36 @@ function unitClassOfVehicleType(type: VehicleType | undefined): UnitClass | unde
   if (type === 'Helicopter') return 'helicopter';
   if (type === 'Ship' || type === 'Boat') return 'ship';
   return undefined;
+}
+
+export function activeVehiclesForMode(
+  declaration: GameModeDeclaration,
+  slotVehicles: readonly string[],
+  selectedSlotVehicle: string | undefined,
+  byName: ReadonlyMap<string, CatalogueVehicle>,
+): readonly string[] {
+  if (declaration.multiSlot !== false) return slotVehicles;
+  if (!selectedSlotVehicle) return [];
+  const selected = byName.get(selectedSlotVehicle);
+  return selected && unitClassOfExpClass(selected.unitClass) === declaration.requiredClass
+    ? [selectedSlotVehicle]
+    : [];
+}
+
+export function isModeEligibleForLineup(
+  declaration: GameModeDeclaration,
+  slotVehicles: readonly string[],
+  selectedSlotVehicle: string | undefined,
+  byName: ReadonlyMap<string, CatalogueVehicle>,
+): boolean {
+  if (!declaration.tag && declaration.multiSlot !== false) return true;
+  const active = activeVehiclesForMode(declaration, slotVehicles, selectedSlotVehicle, byName);
+  const minMrank = declaration.minQueueMrank ?? 0;
+  const minCrafts = declaration.minCraftsToPlay ?? 1;
+  const matchingCount = active.filter((name) => {
+    const vehicle = byName.get(name);
+    if (!vehicle || unitClassOfExpClass(vehicle.unitClass) !== declaration.requiredClass) return false;
+    return vehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass) >= minMrank;
+  }).length;
+  return matchingCount >= minCrafts;
 }

@@ -16,6 +16,7 @@ import type { BlkBlock, BlkValue } from '@wto/blk';
 import type { BannerParams } from '../battle/battle-economy.ts';
 import type { BattleLaunchPlan } from '../battle/battle-matchmaker.ts';
 import { battleMissionSettings } from '../battle/battle-mission-settings.ts';
+import { SINGLE_SPAWN } from '../game-modes/mode-definition.ts';
 
 type WireParam = readonly [name: string, type: 't' | 'i' | 'r' | 'b', value: string | number | boolean];
 
@@ -48,7 +49,11 @@ export function battleLaunchNotify(
       symmetricTeams: plan.symmetricTeams,
       country_allies: plan.countriesAllies.map(withCountryPrefix),
       country_axis: plan.countriesAxis.map(withCountryPrefix),
-      mission: { name: plan.missionName, difficulty: plan.difficulty },
+      mission: {
+        name: plan.missionName,
+        difficulty: plan.difficulty,
+        ...(plan.selectedSlot ? { maxRespawns: SINGLE_SPAWN } : {}),
+      },
     },
     battle: {
       sessionId: plan.sessionId,
@@ -56,6 +61,7 @@ export function battleLaunchNotify(
       economicName: plan.economicName,
       country: plan.country,
       missionName: plan.missionName,
+      ...(plan.selectedSlot ? { selectedSlot: plan.selectedSlot } : {}),
       extraBattleSlots: plan.extraBattleSlots,
       ...(plan.spawnScore ? { spawnScore: plan.spawnScore } : {}),
       awards,

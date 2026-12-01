@@ -5,6 +5,7 @@
  * - `match.leave_queue` (scripts/queue/queuestate.nut:28)
  * - `match.check_reconnect`
  */
+import { MAX_BATTLE_CREW_SLOTS } from '../battle/battle-extra-slots.ts';
 import { economyDifficulty, type BattleEconomy } from '../battle/battle-economy.ts';
 import type { BattleMatchmaker } from '../battle/battle-matchmaker.ts';
 import { maxModeMrank, unitClassOfExpClass, unitClassOfTypeCode, type CraftRankEntry } from '../battle/battle-ranks.ts';
@@ -81,16 +82,15 @@ function handleEnqueue(
   }
   const profile = deps.profiles.profileOf(userId);
   const slotVehicles = crewVehiclesOfCountry(profile, playerEntry.country);
-  const selectedSlotVehicle = playerEntry.selectedSlot !== undefined
-    ? crewSlotVehicleOfCountry(profile, playerEntry.country, playerEntry.selectedSlot)
-    : undefined;
+  const idInCountry = playerEntry.selectedSlot;
+  const selectedSlotVehicle = idInCountry === undefined ? undefined : crewSlotVehicleOfCountry(profile, playerEntry.country, idInCountry);
   const outcome = deps.matchmaker.enqueue({
     userId,
     mode: modes[0]!,
     modes,
     country: playerEntry.country,
     slotVehicles,
-    ...(selectedSlotVehicle !== undefined ? { selectedSlotVehicle } : {}),
+    ...(idInCountry !== undefined && selectedSlotVehicle ? { selectedSlot: { idInCountry, unitName: selectedSlotVehicle } } : {}),
     bannedMissions: playerEntry.bannedMissions,
     dislikedMissions: playerEntry.dislikedMissions,
   });
@@ -101,7 +101,7 @@ function handleEnqueue(
   const { launch } = outcome;
   session.note(`mode=${launch.modeName}, mission=${launch.missionName}, mrank=${launch.minMrank}..${launch.maxMrank}`);
   const playerVehicles = new Set([
-    ...slotVehicles,
+    ...(launch.selectedSlot ? [launch.selectedSlot.unitName] : slotVehicles),
     ...launch.extraBattleSlots.map((slot) => slot.unitName),
   ]);
   const awards = deps.economy.bannerParams(playerVehicles, economyDifficulty(modes[0]!.declaration.difficulty));
@@ -163,7 +163,8 @@ function extractPlayerEntry(
   const country = rawCountry.startsWith('country_') ? rawCountry : `country_${rawCountry}`;
   const slots = isRecord(entry?.slots) ? entry.slots : undefined;
   const rawSlot = slots?.[country] ?? slots?.[rawCountry];
-  const selectedSlot = typeof rawSlot === 'number' && Number.isInteger(rawSlot) && rawSlot >= 0 ? rawSlot : undefined;
+  const selectedSlot = typeof rawSlot === 'number' && Number.isInteger(rawSlot) && rawSlot >= 0 && rawSlot < MAX_BATTLE_CREW_SLOTS
+    ? rawSlot : undefined;
   return {
     country,
     ...(selectedSlot !== undefined ? { selectedSlot } : {}),

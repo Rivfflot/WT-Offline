@@ -1,0 +1,1 @@
+from "guiRespawn" import getWasReadySlotsMask, getSpareSlotsMask, getDisabledSlotsMask, getBrokenSlotsMask, getDisabledByMatchingSlotsMask, getNumFreeSparesUsed, getNumFreeSparesPerDay

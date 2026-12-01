@@ -32,7 +32,7 @@ import type { BattleTuning } from './battle-tuning.ts';
 import { vehicleMrank } from './battle-ranks.ts';
 
 /** The LocalMP host tracks crew slots in a 32-bit mask (native LMP_MP_OFF_BROKEN_SLOTS_MASK). */
-const MAX_BATTLE_CREW_SLOTS = 32;
+export const MAX_BATTLE_CREW_SLOTS = 32;
 
 export interface ExtraBattleSlot {
   readonly unitName: string;
