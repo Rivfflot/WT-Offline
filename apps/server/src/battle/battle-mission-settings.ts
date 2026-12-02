@@ -70,6 +70,8 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
   for (const name of VERSUS_SWITCHES) setParam(settings, name, flag(true));
   // The native in-flight rearm request and its receiver both require unlimited reserve ammunition.
   setParam(settings, 'isLimitedAmmo', flag(plan.modeName !== 'air_arcade'));
+  // MissionSettings defaults isLimitedFuel to false, which disables fuel consumption and HUD timers.
+  setParam(settings, 'isLimitedFuel', flag(true));
   setParam(settings, 'allowSpare', flag(!plan.selectedSlot && plan.maxRespawns !== UNLIMITED_RESPAWNS));
   if (plan.maxRespawns !== undefined) setParam(settings, 'maxRespawns', integer(plan.maxRespawns));
   if (plan.selectedSlot) {
