@@ -215,9 +215,13 @@
 
 /* ===== Buttons and links ===== */
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font: 500 14px var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  text-decoration: none;
   padding: 7px 16px;
   cursor: pointer;
   white-space: nowrap;

@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Notice } from '../../components/Notice.tsx';
 import { ProgressBar } from '../../components/ProgressBar.tsx';
-import { Row } from '../../components/Row.tsx';
 import { formatBytes } from '../../format.ts';
 import type { AppUpdateState } from '../../shell/useAppUpdate.ts';
 
@@ -10,13 +9,16 @@ export function AppUpdateSection({ state }: { readonly state: AppUpdateState }) 
   if (!state.supported) return null;
   const { check, busy, progress } = state;
   return (
-    <>
-      <h3 className="section-title">{t('about.update.title')}</h3>
-      <Row label={t('about.update.check')}>
-        <button type="button" className="button" disabled={busy !== null} onClick={state.checkNow}>
-          {t(busy === 'checking' ? 'about.update.checking' : 'about.pack.checkButton')}
-        </button>
-      </Row>
+    <section className="about-card">
+      <div className="about-card-head">
+        <h3 className="about-card-title">{t('about.update.title')}</h3>
+        <div className="about-card-actions">
+          <button type="button" className="button" disabled={busy !== null} onClick={state.checkNow}>
+            {t(busy === 'checking' ? 'about.update.checking' : 'about.pack.checkButton')}
+          </button>
+        </div>
+      </div>
+      <p className="about-card-meta">{t('about.update.check')}</p>
       {check?.status === 'current' && busy !== 'checking' && <Notice tone="info"><p>{t('about.update.current')}</p></Notice>}
       {check?.status === 'failed' && busy !== 'checking' && <Notice tone="error"><p>{t(`about.update.errors.${check.problem}`)}</p></Notice>}
       {check?.status === 'available' && busy !== 'checking' && (
@@ -43,6 +45,6 @@ export function AppUpdateSection({ state }: { readonly state: AppUpdateState }) 
           )}
         </Notice>
       )}
-    </>
+    </section>
   );
 }

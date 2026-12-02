@@ -638,7 +638,12 @@
       }
     },
     "statement": "项目信息",
-    "statementBody": "WTOffline 是一个独立于 Gaijin 的非商业兴趣项目。运行需要自备战争雷霆游戏本体文件。"
+    "statementBody": "WTOffline 是一个独立于 Gaijin 的非商业兴趣项目。运行需要自备战争雷霆游戏本体文件。",
+    "community": {
+      "discord": "Discord",
+      "discordHint": "开发讨论、日常交流、使用求助与问题反馈。",
+      "openDiscord": "打开 Discord"
+    }
   },
   "features": {
     "A-Offline startup": "离线启动",

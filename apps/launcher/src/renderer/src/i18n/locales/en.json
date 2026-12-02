@@ -638,7 +638,12 @@
       }
     },
     "statement": "Project information",
-    "statementBody": "WTOffline is a noncommercial hobby project independent of Gaijin. Running it requires your own War Thunder base game files."
+    "statementBody": "WTOffline is a noncommercial hobby project independent of Gaijin. Running it requires your own War Thunder base game files.",
+    "community": {
+      "discord": "Discord",
+      "discordHint": "Development discussion, general chat, troubleshooting, and bug reports.",
+      "openDiscord": "Open Discord"
+    }
   },
   "features": {
     "A-Offline startup": "Offline startup",
