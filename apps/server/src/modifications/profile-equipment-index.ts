@@ -4,7 +4,12 @@
  * carry 30,000+ flat sub-blocks; indexing once drops refresh cost from O(N^2) to O(N).
  */
 import { ensureBlock, findBlock, findParam, setParam, type BlkBlock, type BlkParam } from '@wto/blk';
-import { recordName, type ModificationRecord } from '../profile/profile-modifications.ts';
+import {
+  allModificationBlocks,
+  MAX_MODIFICATION_BLOCK_ENTRIES,
+  recordName,
+  type ModificationRecord,
+} from '../profile/profile-modifications.ts';
 import type { WeaponRecord } from '../profile/profile-weapons.ts';
 
 const HANGAR = 'hangar';
@@ -21,7 +26,7 @@ export class ProfileEquipmentIndex {
   readonly #weapons = new Map<string, BlkBlock>();
   readonly #modsResearch = new Map<string, BlkBlock>();
   readonly #removedResearch = new Set<string>();
-  #modificationsBlock: BlkBlock | undefined;
+  readonly #modificationsBlocks: BlkBlock[];
   #weaponsBlock: BlkBlock | undefined;
   #modsResearchBlock: BlkBlock | undefined;
 
@@ -30,9 +35,9 @@ export class ProfileEquipmentIndex {
     const hangar = findBlock(profile, HANGAR);
     if (hangar) for (const entry of hangar.blocks) this.#hangar.set(entry.name, entry);
 
-    this.#modificationsBlock = findBlock(profile, MODIFICATIONS);
-    if (this.#modificationsBlock) {
-      for (const entry of this.#modificationsBlock.blocks) this.#modifications.set(entry.name, entry);
+    this.#modificationsBlocks = allModificationBlocks(profile);
+    for (const chunk of this.#modificationsBlocks) {
+      for (const entry of chunk.blocks) this.#modifications.set(entry.name, entry);
     }
 
     this.#weaponsBlock = findBlock(profile, WEAPONS);
@@ -103,12 +108,30 @@ export class ProfileEquipmentIndex {
     const key = recordName(vehicle, modification);
     let block = this.#modifications.get(key);
     if (!block) {
-      this.#modificationsBlock ??= ensureBlock(this.#profile, MODIFICATIONS);
       block = { name: key, params: [], blocks: [] };
-      this.#modificationsBlock.blocks.push(block);
+      this.#appendModificationBlock(block);
       this.#modifications.set(key, block);
     }
     block.params = orderedModParams(record);
+  }
+
+  #appendModificationBlock(entry: BlkBlock): void {
+    for (let index = this.#modificationsBlocks.length - 1; index >= 0; index--) {
+      const chunk = this.#modificationsBlocks[index]!;
+      if (chunk.blocks.length < MAX_MODIFICATION_BLOCK_ENTRIES) {
+        chunk.blocks.push(entry);
+        return;
+      }
+    }
+    const nextChunk: BlkBlock = { name: MODIFICATIONS, params: [], blocks: [entry] };
+    const lastChunk = this.#modificationsBlocks[this.#modificationsBlocks.length - 1];
+    if (lastChunk) {
+      const insertAt = this.#profile.blocks.lastIndexOf(lastChunk) + 1;
+      this.#profile.blocks.splice(insertAt, 0, nextChunk);
+    } else {
+      this.#profile.blocks.push(nextChunk);
+    }
+    this.#modificationsBlocks.push(nextChunk);
   }
 
   weaponRecord(vehicle: string, weapon: string): WeaponRecord | undefined {

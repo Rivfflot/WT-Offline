@@ -11,6 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodeBlk, encodeBlk, type BlkBlock } from '@wto/blk';
+import { normalizeModificationBlocks } from '../profile/profile-modifications.ts';
 import { writeFileAtomic } from '../storage/atomic-file.ts';
 import type { SaveUpgrades } from './save-upgrades.ts';
 
@@ -44,6 +45,7 @@ export class SaveStore {
   saveProfile(userId: string, profile: BlkBlock): void {
     const now = new Date().toISOString();
     const previous = existsSync(this.#infoPath(userId)) ? (JSON.parse(readFileSync(this.#infoPath(userId), 'utf8')) as SaveInfo) : undefined;
+    normalizeModificationBlocks(profile);
     writeFileAtomic(this.#profilePath(userId), encodeBlk(profile));
     const info: SaveInfo = { formatVersion: this.#upgrades.currentFormat, created: previous?.created ?? now, updated: now };
     writeFileAtomic(this.#infoPath(userId), JSON.stringify(info, null, 2));

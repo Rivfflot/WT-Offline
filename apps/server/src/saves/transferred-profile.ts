@@ -10,7 +10,7 @@ import { InventoryCatalogue } from '../inventory/itemdef-catalogue.ts';
 import { intField, stringField } from '../profile/blk-fields.ts';
 import { allCrews } from '../profile/profile-crews.ts';
 import { ACTIVE_LISTS } from '../profile/profile-items.ts';
-import { recordName } from '../profile/profile-modifications.ts';
+import { normalizeModificationBlocks, recordName } from '../profile/profile-modifications.ts';
 import { loadTuning } from '../tuning/tuning.ts';
 import type { SaveLocation } from './save-editor.ts';
 
@@ -38,9 +38,13 @@ export function prepareTransferredProfile(location: SaveLocation, bytes: Uint8Ar
     ['modifications', modifications], ['modsResearch', modifications], ['weapons', weapons],
   ] as const;
   for (const [key, allowed] of blockKeys) {
-    const collection = findBlock(profile, key);
-    if (collection) collection.blocks = collection.blocks.filter((entry) => allowed.has(entry.name));
+    for (const collection of profile.blocks) {
+      if (collection.name === key) {
+        collection.blocks = collection.blocks.filter((entry) => allowed.has(entry.name));
+      }
+    }
   }
+  normalizeModificationBlocks(profile);
   for (const crew of allCrews(profile)) {
     const aircraft = findBlock(crew, 'aircrafts');
     if (aircraft) {

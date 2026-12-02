@@ -11,7 +11,7 @@
  */
 import { ensureBlock, findBlock, type BlkBlock } from '@wto/blk';
 import type { BattleSpawnRulesData } from '../game-data/datasets/battle-spawn-rules.ts';
-import { recordName } from '../profile/profile-modifications.ts';
+import { allModificationBlocks, appendModificationEntry, recordName } from '../profile/profile-modifications.ts';
 import type { EquipmentCatalogue } from './equipment-catalogue.ts';
 
 export interface SupportPlaneModification {
@@ -98,13 +98,14 @@ export function supportPlaneModifications(
 
 export function grantSupportPlaneModifications(profile: BlkBlock, grants: SupportUnitEquipmentGrants): void {
   if (grants.modifications.length > 0) {
-    let modsBlock = findBlock(profile, 'modifications');
-    const existing = new Set((modsBlock?.blocks ?? []).map((entry) => entry.name));
+    const existing = new Set<string>();
+    for (const chunk of allModificationBlocks(profile)) {
+      for (const entry of chunk.blocks) existing.add(entry.name);
+    }
     for (const { vehicle, modification } of grants.modifications) {
       const key = recordName(vehicle, modification);
       if (existing.has(key)) continue;
-      modsBlock ??= ensureBlock(profile, 'modifications');
-      modsBlock.blocks.push({ name: key, params: [{ name: 'count', value: { type: 'int64', value: 1n } }], blocks: [] });
+      appendModificationEntry(profile, { name: key, params: [{ name: 'count', value: { type: 'int64', value: 1n } }], blocks: [] });
       existing.add(key);
     }
   }
