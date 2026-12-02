@@ -3,9 +3,9 @@ import { ClanStore } from '../clans/clan-store.ts';
 import { DatasetCache } from '../game-data/datasets/dataset-cache.ts';
 import { vehicleCatalogue } from '../game-data/datasets/vehicle-catalogue.ts';
 import { GameFiles } from '../game-data/game-files.ts';
+import { ProfileEquipmentIndex } from '../modifications/profile-equipment-index.ts';
 import { addOwnedVehicle, ownedVehicles } from '../profile/profile-hangar.ts';
-import { ownsModification, writeModificationRecord } from '../profile/profile-modifications.ts';
-import { researchPointsOf, setResearchPoints } from '../profile/profile-vehicle-research.ts';
+import { researchPointsOf } from '../profile/profile-vehicle-research.ts';
 import { setUpProfiles } from '../profiles-setup.ts';
 import { TechTree } from '../research/tech-tree.ts';
 import { loadTuning } from '../tuning/tuning.ts';
@@ -15,7 +15,7 @@ export interface ResearchBranch {
   readonly country: string;
   readonly type: string;
 }
-export type ResearchOperation = 'research' | 'purchase' | 'equipment';
+export type ResearchOperation = 'purchase' | 'equipment';
 
 function tree(location: SaveLocation) {
   const gameFiles = new GameFiles(location.gameFolder);
@@ -52,21 +52,19 @@ export function editSaveResearch(location: SaveLocation, userId: string, branch:
   const { profiles, equipment } = setUpProfiles(location.dataFolder, gameFiles, datasets, tuning, { accounts, clans }, vehicles);
   profiles.update(userId, (profile) => {
     const owned = ownedVehicles(profile);
+    const index = operation === 'equipment' ? new ProfileEquipmentIndex(profile) : undefined;
     for (const unit of units) {
-      if (operation === 'research' && unit.kind === 'research' && !owned.has(unit.name)) {
-        setResearchPoints(profile, unit.name, Math.max(researchPointsOf(profile, unit.name), unit.researchPoints));
-      }
       if (operation === 'purchase' && (unit.kind === 'research' || unit.kind === 'purchase')) {
         addOwnedVehicle(profile, unit.name);
         for (const part of unit.parts) addOwnedVehicle(profile, part);
       }
-      if (operation === 'equipment' && owned.has(unit.name)) {
+      if (index && owned.has(unit.name)) {
         const enabledGroups = new Set<string>();
         for (const mod of equipment.vehicle(unit.name)?.modifications ?? []) {
-          if (mod.name === 'premExpMul' || mod.goldenEagles > 0 || ownsModification(profile, unit.name, mod.name)) continue;
+          if (mod.name === 'premExpMul' || mod.goldenEagles > 0 || index.ownsModification(unit.name, mod.name)) continue;
           const enable = mod.defaultEnabled && (!mod.exclusiveGroup || !enabledGroups.has(mod.exclusiveGroup));
           if (enable && mod.exclusiveGroup) enabledGroups.add(mod.exclusiveGroup);
-          writeModificationRecord(profile, unit.name, mod.name, {
+          index.writeModificationRecord(unit.name, mod.name, {
             silverLionsSpent: 0, goldenEaglesSpent: 0, enabled: enable, count: Math.max(1, mod.maxCount),
           });
         }

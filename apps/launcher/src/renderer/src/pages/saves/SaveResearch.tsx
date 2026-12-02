@@ -11,7 +11,7 @@ interface Props {
   readonly onError: (error: unknown) => void;
 }
 
-const ACTIONS = ['research', 'purchase', 'equipment'] as const;
+const ACTIONS = ['purchase', 'equipment'] as const;
 
 export function SaveResearch({ copyId, userId, readOnly, onError }: Props) {
   const { t, i18n } = useTranslation();

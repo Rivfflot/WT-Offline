@@ -94,7 +94,7 @@ export const OfficialPreviewSchema = z.object({
   omitted: z.array(z.string()),
 });
 export const ResearchBranchSchema = z.object({ country: z.string().min(1), type: z.string().min(1) });
-export const ResearchOperationSchema = z.enum(['research', 'purchase', 'equipment']);
+export const ResearchOperationSchema = z.enum(['purchase', 'equipment']);
 export const SaveResearchSchema = z.object({
   branches: z.array(ResearchBranchSchema),
   selected: ResearchBranchSchema.nullable(),
