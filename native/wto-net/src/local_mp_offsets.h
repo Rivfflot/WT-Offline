@@ -55,6 +55,10 @@
 #define LMP_REQ_OFF_RESP_BASE_ID        0x00b8u
 #define LMP_REQ_OFF_SPARE_TYPE          0x00c0u
 
+/* First field of the matching info passed to MPlayer::initFromMatching (0x59ead4 on 2.61.0.37,
+ * 0x59f7e4 on 2.61.0.58), copied into MPlayer+0xab0 and read by the 0xf10f squad target relay. */
+#define LMP_MATCH_INFO_OFF_SQUAD_ID     0x0000u
+
 /* Multiplayer */
 #define LMP_MP_MGR_OFF_IS_HOST          (g_lmp.mp_is_host)
 #define LMP_MP_MGR_OFF_IS_LOCAL_MP      (g_lmp.mp_is_local_mp)

@@ -108,9 +108,12 @@ static void __fastcall hook_mplayer_init_from_matching(uint8_t *mplayer, uint8_t
         int32_t desired_team = resolve_configured_player_team();
         if (desired_team == 1 || desired_team == 2)
             *(int32_t *)(info + LMP_MATCH_INFO_OFF_TEAM) = desired_team;
+        if (*(int32_t *)(info + LMP_MATCH_INFO_OFF_SQUAD_ID) == 0)
+            *(int32_t *)(info + LMP_MATCH_INFO_OFF_SQUAD_ID) = 1;
         local_mp_events_reset();
-        log_line("local_mp: initialized local player team=%d",
-            (int)(*(int32_t *)(info + LMP_MATCH_INFO_OFF_TEAM)));
+        log_line("local_mp: initialized local player team=%d squad=%d",
+            (int)(*(int32_t *)(info + LMP_MATCH_INFO_OFF_TEAM)),
+            (int)(*(int32_t *)(info + LMP_MATCH_INFO_OFF_SQUAD_ID)));
     }
     orig_mplayer_init_matching(mplayer, info, uid);
 }
