@@ -11,8 +11,10 @@ import { pathToFileURL } from 'node:url';
 import type { BlkBlock } from '@wto/blk';
 import {
   MOD_API_VERSION,
+  type BattleFilterMissionsContext,
   type BattleLiveFactContext,
   type BattleMatchmakeContext,
+  type BattleMissionCandidate,
   type BattleSettlementContext,
   type DiscoveredMod,
   type ModCharHandler,
@@ -54,6 +56,7 @@ export class ServerModRuntime {
   readonly #onServerClosing: ScopedHandler<() => void | Promise<void>>[] = [];
   readonly #onProfileRefresh: ScopedHandler<(profile: BlkBlock, userId: string) => void>[] = [];
   readonly #onBeforeMatchmake: ScopedHandler<(ctx: BattleMatchmakeContext) => void>[] = [];
+  readonly #onFilterMissions: ScopedHandler<(ctx: BattleFilterMissionsContext) => readonly BattleMissionCandidate[] | void>[] = [];
   readonly #onLiveFact: ScopedHandler<(ctx: BattleLiveFactContext) => void>[] = [];
   readonly #onAfterSettle: ScopedHandler<(ctx: BattleSettlementContext) => void>[] = [];
   readonly #charHandlers = new Map<string, ScopedHandler<ModCharHandler>>();
@@ -172,6 +175,30 @@ export class ServerModRuntime {
     }
   }
 
+  runBattleFilterMissions<T extends BattleMissionCandidate>(
+    ctx: Omit<BattleFilterMissionsContext, 'missions'> & { readonly missions: readonly T[] },
+  ): readonly T[] {
+    if (this.#onFilterMissions.length === 0) return ctx.missions;
+    let current: readonly T[] = ctx.missions;
+    for (const { modId, fn } of this.#onFilterMissions) {
+      try {
+        const next = fn({ ...ctx, missions: current });
+        if (Array.isArray(next)) {
+          const allowed = new Set(next.map((item) => item.name));
+          const filtered = current.filter((item) => allowed.has(item.name));
+          if (filtered.length > 0) {
+            current = filtered;
+          } else {
+            this.#report(`[mod:${modId}] battle.onFilterMissions returned 0 matching candidates for ${ctx.modeName}; keeping previous pool`);
+          }
+        }
+      } catch (error) {
+        this.#report(`[mod:${modId}] battle.onFilterMissions error: ${formatError(error)}`);
+      }
+    }
+    return current;
+  }
+
   runBattleLiveFact(ctx: BattleLiveFactContext): void {
     for (const { modId, fn } of this.#onLiveFact) {
       try {
@@ -284,6 +311,7 @@ export class ServerModRuntime {
         },
         battle: {
           onBeforeMatchmake: (fn) => { this.#onBeforeMatchmake.push({ modId, fn }); },
+          onFilterMissions: (fn) => { this.#onFilterMissions.push({ modId, fn }); },
           onLiveFact: (fn) => { this.#onLiveFact.push({ modId, fn }); },
           onAfterSettle: (fn) => { this.#onAfterSettle.push({ modId, fn }); },
         },

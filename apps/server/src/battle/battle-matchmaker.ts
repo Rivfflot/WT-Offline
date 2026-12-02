@@ -85,6 +85,16 @@ export type MatchmakeOutcome =
   | { readonly ok: true; readonly launch: BattleLaunchPlan }
   | { readonly ok: false; readonly error: string };
 
+export type MissionPoolFilter = (ctx: {
+  readonly userId: string;
+  readonly modeId: number;
+  readonly modeName: string;
+  readonly economicName: string;
+  readonly minMrank: number;
+  readonly maxMrank: number;
+  readonly missions: readonly MissionHeader[];
+}) => readonly MissionHeader[];
+
 export class BattleMatchmaker {
   readonly #gameModes: GameModes;
   readonly #vehicles: readonly CatalogueVehicle[];
@@ -93,6 +103,7 @@ export class BattleMatchmaker {
   readonly #tuning: BattleTuning;
   readonly #spawnRules: BattleSpawnRulesData;
   readonly #aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>;
+  readonly #filterMissions: MissionPoolFilter | undefined;
 
   constructor(
     gameModes: GameModes,
@@ -101,6 +112,7 @@ export class BattleMatchmaker {
     tuning: BattleTuning,
     spawnRules: BattleSpawnRulesData,
     aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>,
+    filterMissions?: MissionPoolFilter,
   ) {
     this.#gameModes = gameModes;
     this.#vehicles = vehicles;
@@ -109,6 +121,7 @@ export class BattleMatchmaker {
     this.#tuning = tuning;
     this.#spawnRules = spawnRules;
     this.#aircraftLoadouts = aircraftLoadouts;
+    this.#filterMissions = filterMissions;
   }
 
   enqueue(input: EnqueueBattleInput): MatchmakeOutcome {
@@ -132,8 +145,20 @@ export class BattleMatchmaker {
     const minMrank = Math.max(declaration.minQueueMrank ?? 0, playerMrank - this.#tuning.brSpreadMrank);
     const roomCeiling = chosenMode.missionRanks?.maxMrank ?? Infinity;
     const maxMrank = Math.max(minMrank, playerMrank, Math.min(roomCeiling, playerMrank + this.#tuning.brSpreadMrank));
-    const missions = twoSidedMissionsOf(chosenMode, maxMrank);
-    if (missions.length === 0) return { ok: false, error: 'NO_MISSION_FOR_BR' };
+    const rawMissions = twoSidedMissionsOf(chosenMode, maxMrank);
+    if (rawMissions.length === 0) return { ok: false, error: 'NO_MISSION_FOR_BR' };
+    const filteredMissions = this.#filterMissions
+      ? this.#filterMissions({
+          userId: input.userId,
+          modeId: declaration.gameModeId,
+          modeName: declaration.name,
+          economicName: declaration.economicName,
+          minMrank,
+          maxMrank,
+          missions: rawMissions,
+        })
+      : rawMissions;
+    const missions = filteredMissions.length > 0 ? filteredMissions : rawMissions;
     const mission = pickMission(missions, input.bannedMissions, input.dislikedMissions);
     const coalitions = selectBattleCoalitions({
       vehicles: this.#vehicles,

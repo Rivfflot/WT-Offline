@@ -54,8 +54,10 @@ export {
 export { mergeLocalizationCsv } from './csv-patch.ts';
 export { mergeTuningLayer, type TuningListOp } from './tuning-merge.ts';
 export type {
+  BattleFilterMissionsContext,
   BattleLiveFactContext,
   BattleMatchmakeContext,
+  BattleMissionCandidate,
   BattleSettlementContext,
   ModCharHandler,
   ModCharRequest,

@@ -179,7 +179,15 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     matching?.notifyUser(userId, eventName, payload);
   };
   const battleSessions = new BattleSessionStore(tuning.limits.battleSessionsKept);
-  const battleMatchmaker = new BattleMatchmaker(gameModes, vehicles, battleSessions, tuning.battle, spawnRules, botAircraftLoadouts);
+  const battleMatchmaker = new BattleMatchmaker(
+    gameModes,
+    vehicles,
+    battleSessions,
+    tuning.battle,
+    spawnRules,
+    botAircraftLoadouts,
+    (ctx) => modRuntime.runBattleFilterMissions(ctx),
+  );
   const economy = new BattleEconomy(
     economyData,
     tuning.battleEconomy,
