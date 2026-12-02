@@ -25,10 +25,11 @@ __pycache__/
 *.pyc
 .venv/
 
-# Saves, logs, local runtime data
+# Saves, logs, local runtime data, local secrets
 /data/
 /saves/
 *.log
+.env*.local
 
 # Editors / OS
 .vscode/
