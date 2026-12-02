@@ -46,7 +46,7 @@ export function bundledResourcePaths(): ResourcePaths {
     patches: join(repository, 'patches'),
     networkHookLibrary: join(repository, 'build', 'native', 'wto_ws.dll'),
     appIcon: join(repository, 'apps', 'launcher', 'resources', 'icon.ico'),
-    modTemplates: join(repository, 'dev-docs', 'templates', 'mods'),
+    modTemplates: join(repository, 'mod-dev-docs', 'templates'),
     modDocs: join(repository, 'build', 'mod-dev-docs'),
   };
 }

@@ -1,0 +1,19 @@
+// Official bundled additive mod: Custom Map Pool Selector.
+// Adds a native DaGui map pool selector modal to the Mode Selection UI and enforces per-mode
+// whitelist / unlimited blacklist rules during local battle matchmaking.
+{
+  "format": 1,
+  "id": "official.map-selector",
+  "name": {
+    "zh-CN": "官方模组：自定义匹配地图池",
+    "en": "Official Mod: Custom Map Pool Selector"
+  },
+  "version": "0.1.0",
+  "author": "WTOffline",
+  "description": {
+    "zh-CN": "在模式选择界面新增自定义地图池弹窗，支持按模式设置全部地图、白名单（仅匹配所选）或无上限黑名单（排除所选），并附带原生小地图预览。",
+    "en": "Adds a native Custom Map Pool modal to the Mode Selection screen with per-mode All, Whitelist (only selected), and unlimited Blacklist (exclude selected) rules plus native map thumbnails."
+  },
+  "api_version": "0.1-experimental",
+  "game_versions": ["2.61.0.*"]
+}

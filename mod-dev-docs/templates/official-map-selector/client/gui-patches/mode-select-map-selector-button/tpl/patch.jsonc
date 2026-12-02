@@ -1,0 +1,20 @@
+// Add the Custom Map Pool button on the right side of the Mode Selection footer bar.
+{
+  "id": "official-map-selector/mode-select-button-tpl",
+  "title": "Add Custom Map Pool button to Mode Selection template",
+  "features": [
+    "Custom Map Pool Selector"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.58",
+      "file": "gui/gamemodeselect/gamemodeselect.tpl",
+      "edits": [
+        {
+          "find": "find-nav-right.tpl",
+          "replace": "replace-nav-right.tpl"
+        }
+      ]
+    }
+  ]
+}

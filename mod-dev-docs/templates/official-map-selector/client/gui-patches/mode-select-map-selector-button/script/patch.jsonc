@@ -1,0 +1,25 @@
+// Wire the Custom Map Pool button in GameModeSelect to open the native WtoMapSelectorModal
+// for the currently selected game mode and display the target mode name on the button.
+{
+  "id": "official-map-selector/mode-select-button-script",
+  "title": "Wire Custom Map Pool button in GameModeSelect handler",
+  "features": [
+    "Custom Map Pool Selector"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.58",
+      "file": "scripts/gamemodes/gamemodeselect.nut",
+      "edits": [
+        {
+          "find": "find-imports.nut",
+          "replace": "replace-imports.nut"
+        },
+        {
+          "find": "find-buttons.nut",
+          "replace": "replace-buttons.nut"
+        }
+      ]
+    }
+  ]
+}

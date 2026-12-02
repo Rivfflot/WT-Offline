@@ -71,7 +71,7 @@ async function stageInstaller(stage: string, manifest: LauncherManifest): Promis
   await cp(join(launcher, 'resources', 'icon.png'), join(resources, 'icon.png'));
   await cp(join(repository, 'LICENSE'), join(resources, 'LICENSE-WTOffline'));
   await cp(join(native, 'wto_ws.dll'), join(resources, 'native', 'wto_ws.dll'));
-  await cp(join(repository, 'dev-docs', 'templates', 'mods'), join(resources, 'mod-templates'), { recursive: true });
+  await cp(join(repository, 'mod-dev-docs', 'templates'), join(resources, 'mod-templates'), { recursive: true });
   buildOfflineModDocs(join(repository, 'mod-dev-docs'), join(resources, 'mod-dev-docs'));
   for (const folder of ['exe', 'gui', 'native', 'versions']) {
     await cp(join(repository, 'patches', folder), join(resources, 'patches', folder), { recursive: true });
