@@ -1,7 +1,21 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { relative } from 'node:path';
 import type { MessageEvent } from 'electron';
-import { assertWritableCopy, buildGameCopy, copyPlayerDecalCache, playerDecalCacheProblem, readPlayerDecalIndexFiles, readStockGameFiles, writeGameCopy, type GameCopyFile } from '@wto/patcher';
+import { discoverMods, touchedClientPacks, type DiscoveredMod, type ModdableClientPack } from '@wto/mods';
+import {
+  assertWritableCopy,
+  buildGameCopy,
+  computeModsBuildFingerprint,
+  copyPlayerDecalCache,
+  CORE_BUILD_PACKS,
+  playerDecalCacheProblem,
+  prepareOptionalStockPacks,
+  readPlayerDecalIndexFiles,
+  readStockGameFiles,
+  syncExternalModFiles,
+  writeGameCopy,
+  type GameCopyFile,
+} from '@wto/patcher';
 import { multiVehiclePackIds } from '@wto/server';
 import type { BuildCommand, BuildReply, BuildRequest } from './build-protocol.ts';
 
@@ -9,6 +23,9 @@ let prepared: {
   readonly request: BuildRequest;
   readonly files: readonly GameCopyFile[];
   readonly decalCache: string | undefined;
+  readonly enabledMods: readonly DiscoveredMod[];
+  readonly optionalPacksInBuild: readonly ModdableClientPack[];
+  readonly fingerprint: string;
 } | null = null;
 
 function checkBuildLocation({ stockPath, copyPath, steamLibraryConfirmed }: BuildRequest): void {
@@ -31,19 +48,41 @@ function importedDecals(path: string | undefined): string | undefined {
   return undefined;
 }
 
+function resolveOrderedMods(modsDir: string | undefined, enabledModIds: readonly string[] | undefined): DiscoveredMod[] {
+  if (!modsDir || !enabledModIds || enabledModIds.length === 0) return [];
+  const discovered = discoverMods(modsDir);
+  const byId = new Map(discovered.mods.map((mod) => [mod.manifest.id, mod]));
+  const ordered: DiscoveredMod[] = [];
+  for (const id of enabledModIds) {
+    const mod = byId.get(id);
+    if (!mod) throw new Error(`enabled mod "${id}" was not found in ${modsDir}`);
+    ordered.push(mod);
+  }
+  return ordered;
+}
+
 function build(request: BuildRequest): void {
   checkBuildLocation(request);
   const decalCache = importedDecals(request.decalCache);
   const decalIndexFiles = decalCache ? readPlayerDecalIndexFiles(decalCache) : undefined;
+  const enabledMods = resolveOrderedMods(request.modsDir, request.enabledModIds);
+  const touchedPacks = touchedClientPacks(enabledMods);
+  const optionalPacksInBuild = touchedPacks.filter((pack) => !CORE_BUILD_PACKS.has(pack));
+  const extraStockPacks = optionalPacksInBuild.length > 0
+    ? prepareOptionalStockPacks(request.copyPath, request.stockPath, optionalPacksInBuild)
+    : undefined;
+
   const result = buildGameCopy({
     stock: readStockGameFiles(request.stockPath),
     patches: request.patches,
     networkHookLibrary: readFileSync(request.networkHookLibrary),
     port: request.port,
-    multiVehiclePackIds: multiVehiclePackIds(request.dataPath, console.info),
+    multiVehiclePackIds: multiVehiclePackIds(request.dataPath, console.info, enabledMods),
     placeholderDecals: decalCache === undefined,
     ...(decalIndexFiles ? { decalIndexFiles } : {}),
     hookLogging: request.hookLogging,
+    ...(enabledMods.length > 0 ? { mods: enabledMods } : {}),
+    ...(extraStockPacks ? { extraStockPacks } : {}),
   });
   const unavailable = [...result.exePatches.failures, ...result.guiPatches.failures, ...result.nativeModules.failures];
   const accepted = new Set(request.acceptedUnavailable);
@@ -52,7 +91,19 @@ function build(request: BuildRequest): void {
     send({ kind: 'failed', error: 'launch_build_unavailable' });
     return;
   }
-  prepared = { request, files: result.files, decalCache };
+  if (result.mods.enabledModIds.length > 0) {
+    console.info(
+      `[build] applied ${result.mods.enabledModIds.length} mod(s): ${result.mods.enabledModIds.join(', ')} ` +
+      `(pack overlays=${result.mods.packOverlays.length}, addons=${result.mods.addonMounts.length}, ` +
+      `gui=${result.mods.guiPatches.applied.length} ok/${result.mods.guiPatches.failures.length} failed, ` +
+      `exe=${result.mods.exePatches.applied.length} ok/${result.mods.exePatches.failures.length} failed)`,
+    );
+    for (const failure of [...result.mods.guiPatches.failures, ...result.mods.exePatches.failures]) {
+      console.warn(`[build] mod "${failure.modId}" patch "${failure.patchId}" skipped: ${failure.reason}`);
+    }
+  }
+  const fingerprint = computeModsBuildFingerprint(enabledMods, request.port, request.patches);
+  prepared = { request, files: result.files, decalCache, enabledMods, optionalPacksInBuild, fingerprint };
   send({ kind: 'prepared', total: prepared.files.length });
 }
 
@@ -64,14 +115,21 @@ process.parentPort.on('message', (event: MessageEvent) => {
       return;
     }
     if (!prepared) throw new Error('No build is ready to write.');
-    const { request, files, decalCache } = prepared;
+    const { request, files, decalCache, enabledMods, optionalPacksInBuild, fingerprint } = prepared;
     prepared = null;
     checkBuildLocation(request);
-    const { copyPath } = request;
+    const { copyPath, stockPath } = request;
     if (decalCache) copyPlayerDecalCache(decalCache, copyPath);
     for (const [index, file] of files.entries()) {
       writeGameCopy(copyPath, [file]);
       send({ kind: 'progress', written: index + 1, total: files.length, file: file.path });
+    }
+    const deployResult = syncExternalModFiles(copyPath, stockPath, enabledMods, optionalPacksInBuild, fingerprint);
+    for (const warning of deployResult.warnings) {
+      console.warn(`[mods] skipped "${warning.targetRelPath}" from "${warning.modId}": ${warning.reason}`);
+    }
+    if (deployResult.restoredOptionalPacks.length > 0) {
+      console.info(`[mods] restored stock pack(s): ${deployResult.restoredOptionalPacks.join(', ')}`);
     }
     send({ kind: 'written' });
   } catch (error) {

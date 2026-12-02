@@ -34,6 +34,31 @@ export function appendParam(block: BlkBlock, name: string, value: BlkValue): voi
   block.params.push({ name, value });
 }
 
+/** Deep-clone a BLK block tree, optionally under a new block name. */
+export function cloneBlock(block: BlkBlock, newName = block.name): BlkBlock {
+  return {
+    name: newName,
+    params: block.params.map((param) => ({
+      name: param.name,
+      value: cloneValue(param.value),
+    })),
+    blocks: block.blocks.map((child) => cloneBlock(child)),
+  };
+}
+
+function cloneValue(value: BlkValue): BlkValue {
+  switch (value.type) {
+    case 'point2': return { type: 'point2', value: [...value.value] as [number, number] };
+    case 'point3': return { type: 'point3', value: [...value.value] as [number, number, number] };
+    case 'point4': return { type: 'point4', value: [...value.value] as [number, number, number, number] };
+    case 'ipoint2': return { type: 'ipoint2', value: [...value.value] as [number, number] };
+    case 'ipoint3': return { type: 'ipoint3', value: [...value.value] as [number, number, number] };
+    case 'ipoint4': return { type: 'ipoint4', value: [...value.value] as [number, number, number, number] };
+    case 'matrix': return { type: 'matrix', value: [...value.value] };
+    default: return { ...value };
+  }
+}
+
 /** Visit every parameter of the tree, depth first, with the path of block names leading to it. */
 export function visitParams(block: BlkBlock, visit: (param: BlkParam, path: readonly string[]) => void,
                             path: readonly string[] = []): void {

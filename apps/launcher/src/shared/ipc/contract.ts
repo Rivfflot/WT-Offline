@@ -17,6 +17,7 @@ import {
 } from '../schemas/install.ts';
 import { LabInfoSchema, LaunchStateSchema } from '../schemas/launch.ts';
 import { MaintenanceInfoSchema, MaintenanceProgressSchema, MaintenanceRequestSchema } from '../schemas/maintenance.ts';
+import { ModsStateViewSchema } from '../schemas/mods.ts';
 import { ActivePatchSetSchema, PackApplyResultSchema, PackCheckSchema, PackReleaseSchema } from '../schemas/patch-pack.ts';
 import { AccountEditsSchema, SaveAvatarChoicesSchema, SaveAvatarIdSchema, ResearchBranchSchema, ResearchOperationSchema, SaveResearchSchema, OfficialImportOptionsSchema, OfficialPreviewSchema, OnlineDataSourceSchema, SaveOfficialRequestSchema, CurrencyEditsSchema, SaveBackupNameSchema, SaveBackupSchema, SaveDetailsSchema, SaveKeysSchema, SaveListSchema, SaveRegistrationSchema, SaveTransferSchema } from '../schemas/saves.ts';
 import { TuningPatchSchema, TuningViewSchema } from '../schemas/tuning.ts';
@@ -261,6 +262,54 @@ export const ipcContract = {
   'tuning:update': {
     input: z.object({ copyId: CopyIdSchema, patch: TuningPatchSchema }),
     output: TuningViewSchema,
+  },
+  'mods:getState': {
+    input: z.object({ copyId: CopyIdSchema }),
+    output: ModsStateViewSchema,
+  },
+  'mods:setEnabled': {
+    input: z.object({ copyId: CopyIdSchema, modId: z.string().min(1), enabled: z.boolean() }),
+    output: ModsStateViewSchema,
+  },
+  'mods:setOrder': {
+    input: z.object({ copyId: CopyIdSchema, order: z.array(z.string()) }),
+    output: ModsStateViewSchema,
+  },
+  'mods:autoSort': {
+    input: z.object({ copyId: CopyIdSchema }),
+    output: ModsStateViewSchema,
+  },
+  'mods:savePreset': {
+    input: z.object({ copyId: CopyIdSchema, name: z.string().trim().min(1).max(80), overwriteId: z.string().min(1).optional() }),
+    output: ModsStateViewSchema,
+  },
+  'mods:applyPreset': {
+    input: z.object({ copyId: CopyIdSchema, presetId: z.string().min(1) }),
+    output: ModsStateViewSchema,
+  },
+  'mods:deletePreset': {
+    input: z.object({ copyId: CopyIdSchema, presetId: z.string().min(1) }),
+    output: ModsStateViewSchema,
+  },
+  'mods:exportPreset': {
+    input: z.object({ copyId: CopyIdSchema, presetId: z.string().min(1) }),
+    output: z.object({ path: z.string().nullable() }),
+  },
+  'mods:importPreset': {
+    input: z.object({ copyId: CopyIdSchema }),
+    output: z.object({ imported: z.boolean(), state: ModsStateViewSchema }),
+  },
+  'mods:openFolder': {
+    input: z.void(),
+    output: z.void(),
+  },
+  'mods:openDocs': {
+    input: z.object({ language: z.string().optional() }).optional(),
+    output: z.void(),
+  },
+  'mods:setFolder': {
+    input: z.object({ copyId: CopyIdSchema, path: z.string().min(1).nullable() }),
+    output: ModsStateViewSchema,
   },
   'launch:getState': {
     input: z.void(),

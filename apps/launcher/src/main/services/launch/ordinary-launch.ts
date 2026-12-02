@@ -45,12 +45,19 @@ type OrdinaryPhase = 'starting-server' | 'starting-game' | 'running' | 'server-r
 export async function runOrdinaryLaunch(
   copyPath: string, dataPath: string, port: number, settings: Settings, signal: AbortSignal,
   publish: (phase: OrdinaryPhase, gameExit?: GameExit) => void,
+  mods?: { readonly modsDir: string; readonly enabledModIds: readonly string[] },
 ): Promise<GameExit> {
   const args = parseLaunchArguments(settings.launchArguments);
   if (!args) throw new AppError('launch_game_failed');
   publish('starting-server');
   const server = await startLocalServer(
-    { gameFolder: copyPath, dataFolder: dataPath, port, loggingEnabled: settings.loggingEnabled },
+    {
+      gameFolder: copyPath,
+      dataFolder: dataPath,
+      port,
+      loggingEnabled: settings.loggingEnabled,
+      ...(mods && mods.enabledModIds.length > 0 ? { modsDir: mods.modsDir, enabledModIds: mods.enabledModIds } : {}),
+    },
     signal,
   );
   const stop = new AbortController();

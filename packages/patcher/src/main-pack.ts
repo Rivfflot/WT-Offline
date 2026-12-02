@@ -13,6 +13,7 @@
  * server addresses.
  */
 import { ensureBlock, findBlock, setParam, type BlkBlock } from '@wto/blk';
+import { registerModAddonsInSettings } from './mods/addon-register.ts';
 import { redirectAddresses, type AddressChange } from './network/address-rewrite.ts';
 import type { LocalEndpoint } from './network/local-endpoint.ts';
 import { editPackBlks } from './pack-edit.ts';
@@ -42,6 +43,7 @@ export function rebuildMainPack(
   stockPack: Uint8Array,
   endpoint: LocalEndpoint,
   extraBundles: ReadonlyArray<readonly [string, string]> = [],
+  extraAddonFolders: readonly string[] = [],
 ): MainPackResult {
   let addresses: AddressChange[] = [];
   const pack = editPackBlks(stockPack, [
@@ -51,6 +53,7 @@ export function rebuildMainPack(
         const network = findBlock(root, NETWORK_BLOCK);
         if (!network) throw new Error(`${ENGINE_SETTINGS_PATH} has no "${NETWORK_BLOCK}" block; this game build differs from the verified ones`);
         addresses = redirectAddresses(network, endpoint, [NETWORK_BLOCK]);
+        registerModAddonsInSettings(root, extraAddonFolders);
       },
     },
     {

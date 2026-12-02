@@ -1,0 +1,5 @@
+// Server tuning overlay: multiplies Silver Lions and Research Points rewards by 1.5x.
+{
+  "rewardMultiplierSilverLions": 1.5,
+  "rewardMultiplierResearchPoints": 1.5
+}

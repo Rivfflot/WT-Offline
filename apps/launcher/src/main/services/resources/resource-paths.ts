@@ -17,6 +17,10 @@ export interface ResourcePaths {
   readonly networkHookLibrary: string;
   /** Multi-resolution Windows icon for the window and system tray. */
   readonly appIcon: string;
+  /** Bundled example mod templates seeded into an empty mods folder on first use. */
+  readonly modTemplates: string;
+  /** Offline HTML mod development handbook (zh-CN.html and en.html). */
+  readonly modDocs: string;
 }
 
 export function resourcePaths(): ResourcePaths {
@@ -32,6 +36,8 @@ export function bundledResourcePaths(): ResourcePaths {
       patches: join(process.resourcesPath, 'patches'),
       networkHookLibrary: join(process.resourcesPath, 'native', 'wto_ws.dll'),
       appIcon: join(process.resourcesPath, 'icon.ico'),
+      modTemplates: join(process.resourcesPath, 'mod-templates'),
+      modDocs: join(process.resourcesPath, 'mod-dev-docs'),
     };
   }
   // The app path is apps/launcher; the repository is two levels up.
@@ -40,6 +46,8 @@ export function bundledResourcePaths(): ResourcePaths {
     patches: join(repository, 'patches'),
     networkHookLibrary: join(repository, 'build', 'native', 'wto_ws.dll'),
     appIcon: join(repository, 'apps', 'launcher', 'resources', 'icon.ico'),
+    modTemplates: join(repository, 'mod-dev-docs', 'templates'),
+    modDocs: join(repository, 'build', 'mod-dev-docs'),
   };
 }
 

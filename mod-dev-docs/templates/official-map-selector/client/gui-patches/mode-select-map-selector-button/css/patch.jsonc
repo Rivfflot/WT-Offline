@@ -1,0 +1,20 @@
+// Register the Custom Map Pool Selector DaGui stylesheet in the root CSS manifest.
+{
+  "id": "official-map-selector/register-css",
+  "title": "Include wtomapselector.css in gui/css.css",
+  "features": [
+    "Custom Map Pool Selector"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.58",
+      "file": "gui/css.css",
+      "edits": [
+        {
+          "find": "find-css.css",
+          "replace": "replace-css.css"
+        }
+      ]
+    }
+  ]
+}

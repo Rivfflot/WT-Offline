@@ -1,0 +1,104 @@
+wtoMapCard {
+  behavior: button;
+  snd_click: click;
+  width: 1@mapPreferenceIconSize + 2@blockInterval;
+  flow: vertical;
+  margin: 1@mapPreferenceIconMargin, 1@blockInterval;
+  padding: 1@blockInterval;
+  background-color: #36101418;
+  border: yes;
+  border-color: #38ffffff;
+  css-hier-invalidate: yes;
+}
+
+wtoMapCard:hover {
+  background-color: #58202c38;
+  border-color: @hoverMenuButtonColor;
+}
+
+[wtoFilterMode=include] wtoMapCard[wtoSelected=yes] {
+  background-color: #48184222;
+  border-color: @checkBoxLikedCheckColor;
+}
+
+[wtoFilterMode=exclude] wtoMapCard[wtoSelected=yes] {
+  background-color: #484a1818;
+  border-color: @checkBoxBannedCheckColor;
+}
+
+[wtoFilterMode=all] wtoMapCard[wtoSelected=yes] {
+  background-color: #3a243242;
+  border-color: #88b8d8ff;
+}
+
+wtoMapThumb {
+  size: 1@mapPreferenceIconSize, 1@mapPreferenceIconSize;
+  position: relative;
+  background-color: #cccccc;
+  input-transparent: yes;
+  css-hier-invalidate: yes;
+}
+
+wtoMapCard:hover > wtoMapThumb,
+wtoMapCard[wtoSelected=yes] > wtoMapThumb {
+  background-color: @white;
+}
+
+wtoMapCheckBox {
+  position: absolute;
+  pos: pw - w - 4@dp, 4@dp;
+  size: 1@checkboxImgSize, 1@checkboxImgSize;
+  border: yes;
+  background-color: #c8101418;
+  border-color: @checkboxBorderColor;
+  input-transparent: yes;
+  css-hier-invalidate: yes;
+}
+
+wtoMapCheckIcon {
+  position: relative;
+  pos: 0.5pw - 0.5w, 0.5ph - 0.5h;
+  size: 1@checkboxImgSize - 4@dp, 1@checkboxImgSize - 4@dp;
+  background-svg-size: 1@checkboxImgSize - 4@dp, 1@checkboxImgSize - 4@dp;
+  display: hide;
+  input-transparent: yes;
+}
+
+[wtoFilterMode=include] wtoMapCard[wtoSelected=yes] wtoMapCheckBox {
+  border-color: @checkBoxLikedCheckColor;
+}
+
+[wtoFilterMode=include] wtoMapCard[wtoSelected=yes] wtoMapCheckIcon {
+  display: show;
+  background-image: #ui/gameuiskin#check.svg;
+  background-color: @checkBoxLikedCheckColor;
+}
+
+[wtoFilterMode=exclude] wtoMapCard[wtoSelected=yes] wtoMapCheckBox {
+  border-color: @checkBoxBannedCheckColor;
+}
+
+[wtoFilterMode=exclude] wtoMapCard[wtoSelected=yes] wtoMapCheckIcon {
+  display: show;
+  background-image: #ui/gameuiskin#ban_icon.svg;
+  background-color: @checkBoxBannedCheckColor;
+}
+
+[wtoFilterMode=all] wtoMapCard[wtoSelected=yes] wtoMapCheckIcon {
+  display: show;
+  background-image: #ui/gameuiskin#check.svg;
+  background-color: @commonTextColor;
+}
+
+wtoMapCard > textareaNoTab {
+  width: 1@mapPreferenceIconSize;
+  font: @fontSmall;
+  color: @commonTextColor;
+  margin-top: 1@blockInterval;
+  input-transparent: yes;
+}
+
+wtoMapCard:hover > textareaNoTab,
+wtoMapCard[wtoSelected=yes] > textareaNoTab {
+  color: @highlightedTextColor;
+}

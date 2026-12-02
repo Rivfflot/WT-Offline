@@ -1,0 +1,19 @@
+// Example experimental server-side TypeScript mod.
+// Demonstrates dataset/catalogue hooks, per-account isolated storage, and a custom HTTP endpoint.
+{
+  "format": 1,
+  "id": "example.server-script",
+  "name": {
+    "zh-CN": "示例：服务端 TS 脚本钩子",
+    "en": "Example: Server TS Script Hooks"
+  },
+  "version": "0.1.0",
+  "author": "WTOffline",
+  "description": {
+    "zh-CN": "演示实验期服务端 TypeScript 钩子、独立存档区与自定义 /mods/<id>/status 网页接口。",
+    "en": "Demonstrates experimental server TypeScript hooks, isolated mod storage, and a custom /mods/<id>/status HTTP route."
+  },
+  "api_version": "0.1-experimental",
+  "game_versions": ["2.61.0.*"],
+  "load_after": ["example.vehicle-tweak"]
+}
