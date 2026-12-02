@@ -11,7 +11,7 @@ const launcher = join(repository, 'apps', 'launcher');
 const modules = join(repository, 'node_modules');
 const buildFolder = join(repository, 'build');
 const output = join(buildFolder, 'windows-installer');
-const workspacePackages = ['apps/server', 'packages/blk', 'packages/exepatch', 'packages/jsonc', 'packages/patcher', 'packages/vromfs'];
+const workspacePackages = ['apps/server', 'packages/blk', 'packages/exepatch', 'packages/jsonc', 'packages/mods', 'packages/patcher', 'packages/vromfs'];
 
 interface LauncherManifest {
   readonly productName: string;

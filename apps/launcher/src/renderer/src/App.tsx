@@ -22,6 +22,7 @@ import { useInstallWizard } from './pages/install/useInstallWizard.ts';
 import { WizardMain } from './pages/install/WizardMain.tsx';
 import { WizardSide } from './pages/install/WizardSide.tsx';
 import { wizardBar } from './pages/install/wizard-bar.ts';
+import { ModsPage } from './pages/mods/ModsPage.tsx';
 import { TuningPage } from './pages/tuning/TuningPage.tsx';
 import { SavesPage } from './pages/saves/SavesPage.tsx';
 import { DeveloperSettings } from './pages/settings/DeveloperSettings.tsx';
@@ -32,7 +33,7 @@ import { Background } from './shell/Background.tsx';
 import { BottomBar } from './shell/BottomBar.tsx';
 import type { BarModel } from './shell/bar-model.ts';
 import { Footer } from './shell/Footer.tsx';
-import { COPY_SECTIONS, navigate, SAVE_SECTIONS, SETTINGS_SECTIONS, START_ROUTE, TUNING_SECTIONS, type Destination, type Route } from './shell/navigation.ts';
+import { COPY_SECTIONS, MODS_SECTIONS, navigate, SAVE_SECTIONS, SETTINGS_SECTIONS, START_ROUTE, TUNING_SECTIONS, type Destination, type Route } from './shell/navigation.ts';
 import { SubNav } from './shell/SubNav.tsx';
 import { TitleBar } from './shell/TitleBar.tsx';
 import { useBackgrounds } from './shell/useBackgrounds.ts';
@@ -193,6 +194,14 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
           main: record
             ? <TuningPage key={record.id} copy={record} section={route.tuning} onError={report} />
             : <Sheet title={t(`tuning.sections.${route.tuning}`)}><p className="lead">{t('tuning.noCopy')}</p></Sheet>,
+          bar: home,
+        };
+      case 'mods':
+        return {
+          side: <SubNav sections={MODS_SECTIONS} active={route.mods} label={(section) => t(`mods.sections.${section}`)} onSelect={(section) => go({ page: 'mods', section })} />,
+          main: record
+            ? <ModsPage key={record.id} copy={record} section={route.mods} readOnly={['checking', 'building', 'starting-server', 'starting-game', 'running', 'server-running', 'stopping'].includes(launch.phase)} onError={report} />
+            : <Sheet title={t(`mods.sections.${route.mods}`)}><p className="lead">{t('mods.noCopy')}</p></Sheet>,
           bar: home,
         };
       case 'copies': {

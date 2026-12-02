@@ -37,6 +37,8 @@ export const SettingsSchema = z.object({
   developerMode: z.boolean().default(true),
   labStockPath: LabPathSchema.default(null),
   labDataPath: LabPathSchema.default(null),
+  /** Custom global mods repository directory; null uses `<userData>/mods`. */
+  modsFolder: LabPathSchema.default(null),
 });
 
 export type Settings = z.output<typeof SettingsSchema>;
@@ -60,6 +62,7 @@ export const SettingsPatchSchema = z.object({
   developerMode: z.boolean().optional(),
   labStockPath: LabPathSchema.optional(),
   labDataPath: LabPathSchema.optional(),
+  modsFolder: LabPathSchema.optional(),
 });
 
 export type SettingsPatch = z.output<typeof SettingsPatchSchema>;

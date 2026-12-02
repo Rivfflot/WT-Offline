@@ -16,6 +16,8 @@ export const IPC_CHANNEL_PREFIXES = [
   'copies:',
   /** Settings shared by the saves of a game copy. */
   'tuning:',
+  /** Additive mods repository, per-copy ordering/toggles, and presets. */
+  'mods:',
   /** Local account and save management. */
   'saves:',
   /** Starting and stopping the active copy. */

@@ -12,6 +12,8 @@ export interface BuildRequest {
   readonly decalCache?: string;
   readonly hookLogging: boolean;
   readonly acceptedUnavailable: readonly string[];
+  readonly modsDir?: string;
+  readonly enabledModIds?: readonly string[];
 }
 
 export type BuildCommand = BuildRequest | { readonly kind: 'write' };

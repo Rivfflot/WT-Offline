@@ -11,6 +11,7 @@ import type { Settings } from '@shared/schemas/settings.ts';
 import { getSettings } from '../config/settings-store.ts';
 import { decalCachePath } from '../install/decals.ts';
 import { canonicalCopyPath, copyPathContains, readInstallRecord } from '../install/install-record.ts';
+import { resolveEnabledModsForLaunch } from '../mods/mods-service.ts';
 import { resourcePaths } from '../resources/resource-paths.ts';
 import { saveBackup } from '../saves/save-archive.ts';
 import { buildCopy } from './build-copy.ts';
@@ -108,7 +109,7 @@ async function launch(job: LaunchJob): Promise<void> {
   job.copyId = record.id;
   const plan = await planLaunch(job, record, settings);
   if (plan === null) return;
-  const { lab, copyPath, stockPath, dataPath, port } = plan;
+  const { lab, copyPath, stockPath, dataPath, port, modsDir, enabledModIds } = plan;
   await buildForLaunch(job, record, plan, settings);
 
   const publish = (phase: LaunchState['phase'], gameExit?: GameExit): void => {
@@ -123,7 +124,15 @@ async function launch(job: LaunchJob): Promise<void> {
     update(job, { phase: 'ready' });
     return;
   }
-  const gameExit = await runOrdinaryLaunch(copyPath, dataPath, port, settings, signal, publish);
+  const gameExit = await runOrdinaryLaunch(
+    copyPath,
+    dataPath,
+    port,
+    settings,
+    signal,
+    publish,
+    { modsDir, enabledModIds },
+  );
   update(job, { phase: 'game-exited', gameExit });
 }
 
@@ -134,6 +143,8 @@ interface LaunchPlan {
   readonly dataPath: string;
   readonly steamLibraryConfirmed: boolean;
   readonly port: number;
+  readonly modsDir: string;
+  readonly enabledModIds: readonly string[];
 }
 
 async function planLaunch(job: LaunchJob, record: InstallRecord, settings: Settings): Promise<LaunchPlan | null> {
@@ -183,13 +194,15 @@ async function planLaunch(job: LaunchJob, record: InstallRecord, settings: Setti
     throw new AppError(lab ? 'launch_lab_version' : 'launch_stock_version');
   }
   if (games) throw new AppError('launch_game_running');
+  const { modsDir, enabledMods } = await resolveEnabledModsForLaunch(dataPath, copyVersion);
+  const enabledModIds = enabledMods.map((mod) => mod.manifest.id);
   const port = await selectPort(requestedPort);
-  return { lab, copyPath, stockPath, dataPath, steamLibraryConfirmed, port };
+  return { lab, copyPath, stockPath, dataPath, steamLibraryConfirmed, port, modsDir, enabledModIds };
 }
 
 async function buildForLaunch(job: LaunchJob, record: InstallRecord, plan: LaunchPlan, settings: Settings): Promise<void> {
   const signal = job.stop.signal;
-  const { lab, copyPath, stockPath, dataPath, port, steamLibraryConfirmed } = plan;
+  const { lab, copyPath, stockPath, dataPath, port, steamLibraryConfirmed, modsDir, enabledModIds } = plan;
   if (settings.autoSaveBackups) {
     for (const { userId } of new AccountStore(dataPath).all()) {
       signal.throwIfAborted();
@@ -211,6 +224,8 @@ async function buildForLaunch(job: LaunchJob, record: InstallRecord, plan: Launc
     ...(record.decalCacheId ? { decalCache: decalCachePath(lab ? record.dataPath : dataPath, record.decalCacheId) } : {}),
     hookLogging: settings.loggingEnabled,
     acceptedUnavailable: record.unavailablePatches.map(({ patchId }) => patchId),
+    modsDir,
+    enabledModIds,
   }, signal, (filesWritten, filesTotal, file) => {
     writtenFiles = filesWritten;
     if (!signal.aborted) update(job, {

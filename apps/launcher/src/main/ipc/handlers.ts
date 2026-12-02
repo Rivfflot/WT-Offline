@@ -17,6 +17,19 @@ import { canonicalCopyPath, copyFolderMissing, createCopyDraft, hydrateCopiesSta
 import { readInstalledLab } from '../services/launch/lab-handoff.ts';
 import { getLaunchState, launchInProgress, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
 import { activePatchSet, applyPackUpdate, checkPackUpdate, revertToBundledPatchSet } from '../services/patch-pack/pack-update.ts';
+import {
+  applyModPreset,
+  autoSortMods,
+  deleteModPreset,
+  exportModPreset,
+  getModsState,
+  importModPreset,
+  openModsFolder,
+  saveModPreset,
+  setModEnabled,
+  setModsFolder,
+  setModsOrder,
+} from '../services/mods/mods-service.ts';
 import { resourcePaths } from '../services/resources/resource-paths.ts';
 import { changeSaveAccount, changeSaveResearch, copyOnlineData, createSave, discoverOnlineData, exportSave, getSaveAvatarChoices, getSaveAvatarPreview, getSaveDetails, getSaveList, getSaveResearch, importSelectedBackups, listSaveBackups, pickOfficialBackups, pickSaveArchive, previewSelectedBackups, removeSave, restoreSaveBackup, saveWriteInProgress, selectSave, setSaveCurrencies, takeSaveBackup, transferSave } from '../services/saves/manage-saves.ts';
 import { broadcast, handle } from './register.ts';
@@ -174,6 +187,48 @@ export function registerIpcHandlers(): void {
 
   handle('tuning:get', ({ copyId }) => getCopyTuning(copyId));
   handle('tuning:update', ({ copyId, patch }) => updateCopyTuning(copyId, patch));
+
+  const requireModsWritable = (): void => {
+    if (launchInProgress() || maintenanceInProgress()) throw new AppError('mods_read_only');
+  };
+  handle('mods:getState', ({ copyId }) => getModsState(copyId));
+  handle('mods:setEnabled', ({ copyId, modId, enabled }) => {
+    requireModsWritable();
+    return setModEnabled(copyId, modId, enabled);
+  });
+  handle('mods:setOrder', ({ copyId, order }) => {
+    requireModsWritable();
+    return setModsOrder(copyId, order);
+  });
+  handle('mods:autoSort', ({ copyId }) => {
+    requireModsWritable();
+    return autoSortMods(copyId);
+  });
+  handle('mods:savePreset', ({ copyId, name, overwriteId }) => {
+    requireModsWritable();
+    return saveModPreset(copyId, name, overwriteId);
+  });
+  handle('mods:applyPreset', ({ copyId, presetId }) => {
+    requireModsWritable();
+    return applyModPreset(copyId, presetId);
+  });
+  handle('mods:deletePreset', ({ copyId, presetId }) => {
+    requireModsWritable();
+    return deleteModPreset(copyId, presetId);
+  });
+  handle('mods:exportPreset', ({ copyId, presetId }, sender) =>
+    exportModPreset(copyId, presetId, BrowserWindow.fromWebContents(sender)));
+  handle('mods:importPreset', ({ copyId }, sender) => {
+    requireModsWritable();
+    return importModPreset(copyId, BrowserWindow.fromWebContents(sender));
+  });
+  handle('mods:openFolder', () => openModsFolder());
+  handle('mods:setFolder', async ({ copyId, path }) => {
+    requireModsWritable();
+    const state = await setModsFolder(copyId, path);
+    broadcast('event:settings-changed', await getSettings());
+    return state;
+  });
 
   handle('launch:getState', () => getLaunchState());
   handle('launch:getLabInfo', () => readInstalledLab().catch(() => null));

@@ -33,13 +33,22 @@ export async function localServerReady(port: number, pid?: number, signal?: Abor
   }
 }
 
+export interface StartLocalServerOptions extends Omit<ServerOptions, 'report' | 'mods'> {
+  readonly modsDir?: string;
+  readonly enabledModIds?: readonly string[];
+}
+
 export async function startLocalServer(
-  { gameFolder, dataFolder, port, loggingEnabled = true }: Omit<ServerOptions, 'report'>, signal: AbortSignal,
+  { gameFolder, dataFolder, port, loggingEnabled = true, modsDir, enabledModIds }: StartLocalServerOptions, signal: AbortSignal,
 ): Promise<LocalServer> {
   signal.throwIfAborted();
+  const workerArgs = [gameFolder, dataFolder, String(port), loggingEnabled ? '1' : '0'];
+  if (modsDir && enabledModIds && enabledModIds.length > 0) {
+    workerArgs.push(modsDir, JSON.stringify(enabledModIds));
+  }
   const worker = utilityProcess.fork(
     join(import.meta.dirname, 'server-worker.js'),
-    [gameFolder, dataFolder, String(port), loggingEnabled ? '1' : '0'],
+    workerArgs,
     {
       serviceName: 'WTOffline local server',
       stdio: 'pipe',
