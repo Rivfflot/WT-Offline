@@ -5,7 +5,7 @@ import { appUpdatesSupported, checkAppUpdate, downloadAppUpdate, installAppUpdat
 import { listBackgroundPictures } from '../services/background-art/art-catalog.ts';
 import { getCopyTuning, updateCopyTuning } from '../services/config/copy-tuning.ts';
 import { getSettings, updateSettings } from '../services/config/settings-store.ts';
-import { cancelMaintenance, maintainCopy, maintenanceInfo, maintenanceInProgress } from '../services/copies/copy-maintenance.ts';
+import { cancelMaintenance, maintainCopy, maintenanceInfo, maintenanceInProgress, maintenanceState } from '../services/copies/copy-maintenance.ts';
 import { relocateCopy } from '../services/copies/relocate-copy.ts';
 import { exportDiagnostics, openLogsFolder } from '../services/diagnostics/diagnostics.ts';
 import { measureFolder } from '../services/game-folder/folder-size.ts';
@@ -135,6 +135,7 @@ export function registerIpcHandlers(): void {
     return updated;
   });
   handle('copies:maintenanceInfo', ({ id }) => maintenanceInfo(id));
+  handle('copies:maintenanceState', () => maintenanceState());
   handle('copies:maintain', async (request) => {
     if (saveWriteInProgress() || decalImportInProgress()) throw new AppError('maintenance_busy');
     const updated = await hydrateCopiesStatus(await maintainCopy(request, (progress) => broadcast('event:copy-maintenance', progress)));

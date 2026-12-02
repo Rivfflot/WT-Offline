@@ -15,10 +15,18 @@ import { localServerReady } from '../launch/local-server.ts';
 import { fileInfo } from './change-copy-files.ts';
 import { compactCopy, convertibleCopy, isNewer, readSource, repair, updateFromSource, updatePreservesSpaceSaving, type Report } from './copy-file-maintenance.ts';
 
-let current: { stop: AbortController; interruptible: boolean } | null = null;
+let current: {
+  stop: AbortController;
+  interruptible: boolean;
+  progress: MaintenanceProgress;
+} | null = null;
 
 export function maintenanceInProgress(): boolean {
   return current !== null;
+}
+
+export function maintenanceState(): MaintenanceProgress | null {
+  return current ? { ...current.progress } : null;
 }
 
 export function cancelMaintenance(): void {
@@ -43,18 +51,28 @@ export async function maintenanceInfo(id: string): Promise<MaintenanceInfo> {
 
 export async function maintainCopy(
   request: MaintenanceRequest,
-  publish: (progress: MaintenanceProgress) => void,
+  publish: (progress: MaintenanceProgress | null) => void,
 ): Promise<Copies> {
   if (current || launchInProgress() || installationInProgress()) throw new AppError('maintenance_busy');
+  const initial: MaintenanceProgress = {
+    id: request.id,
+    operation: request.operation,
+    phase: 'checking',
+    doneBytes: 0,
+    totalBytes: 0,
+  };
   const job = {
     stop: new AbortController(),
     interruptible: request.operation === 'update' || request.operation === 'compact',
+    progress: initial,
   };
   current = job;
   const signal = job.stop.signal;
   const report: Report = (phase, doneBytes = 0, totalBytes = 0) => {
     if (phase === 'applying') job.interruptible = false;
-    publish({ id: request.id, operation: request.operation, phase, doneBytes, totalBytes });
+    const next: MaintenanceProgress = { id: request.id, operation: request.operation, phase, doneBytes, totalBytes };
+    job.progress = next;
+    publish(next);
   };
 
   try {
@@ -67,6 +85,7 @@ export async function maintainCopy(
     throw new AppError('maintenance_failed');
   } finally {
     current = null;
+    publish(null);
   }
 }
 

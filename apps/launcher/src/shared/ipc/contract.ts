@@ -154,6 +154,10 @@ export const ipcContract = {
     input: z.object({ id: CopyIdSchema }),
     output: MaintenanceInfoSchema,
   },
+  'copies:maintenanceState': {
+    input: z.void(),
+    output: MaintenanceProgressSchema.nullable(),
+  },
   'copies:maintain': {
     input: MaintenanceRequestSchema,
     output: CopiesSchema,
@@ -334,7 +338,7 @@ export const ipcEvents = {
   'event:app-update-progress': AppUpdateProgressSchema,
   'event:launch-state': LaunchStateSchema,
   'event:copies-changed': CopiesSchema,
-  'event:copy-maintenance': MaintenanceProgressSchema,
+  'event:copy-maintenance': MaintenanceProgressSchema.nullable(),
   /** Another patch set became active (a pack was installed, or the bundled set restored). */
   'event:patch-set-changed': ActivePatchSetSchema,
 } as const;

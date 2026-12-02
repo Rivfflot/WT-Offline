@@ -10,6 +10,7 @@ import { applyLanguage, resolveLanguage } from './i18n/index.ts';
 import { ipcInvoke, ipcOn } from './ipc.ts';
 import { AboutPage } from './pages/about/AboutPage.tsx';
 import { CopyMaintenance } from './pages/copies/CopyMaintenance.tsx';
+import { useCopyMaintenance } from './pages/copies/useCopyMaintenance.ts';
 import { CopyList } from './pages/copies/CopyList.tsx';
 import { CopySummary } from './pages/copies/CopySummary.tsx';
 import { FeatureStatus } from './pages/copies/FeatureStatus.tsx';
@@ -68,6 +69,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
   // The setting as the window opened: turning it on later does not check right away.
   const patchPack = usePatchPack(initialSettings.checkPatchPacksOnStart, report);
   const appUpdate = useAppUpdate(info.appUpdatesSupported, initialSettings.checkLauncherUpdatesOnStart, report);
+  const maintenance = useCopyMaintenance(report);
   const supported = patchPack.active?.gameVersions ?? info.supportedGameVersions;
 
   const wizard = useInstallWizard({ onInstalled: () => setRoute(START_ROUTE) });
@@ -223,7 +225,7 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
           };
         }
         if (route.copies === 'maintain') {
-          return { side, main: <CopyMaintenance key={record.id} record={record} onError={report} />, bar: home };
+          return { side, main: <CopyMaintenance key={record.id} record={record} maintenance={maintenance} onError={report} />, bar: home };
         }
         const main = route.copies === 'features'
           ? <FeatureStatus record={record} supportedVersions={supported} onError={report} />
