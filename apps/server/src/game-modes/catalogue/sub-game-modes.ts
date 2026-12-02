@@ -11,6 +11,7 @@
  *   AB/RB get Enduring Confrontation; Ground AB and Air AB get none);
  * - `queueEvent.nut` includes or excludes its `gameModeId` in `match.enqueue` `game_modes_list`.
  */
+import { UNLIMITED_RESPAWNS } from '../mode-definition.ts';
 import type { GameModeDeclaration } from './game-mode-declaration.ts';
 import {
   AIR_REALISTIC_MISSIONS,
@@ -69,6 +70,15 @@ export const SUB_GAME_MODES: readonly GameModeDeclaration[] = [
     displayType: 'random_battle',
     allowedCraftMinMrank: { aircraft: MIN_MRANK_NUCLEAR_ESCALATION },
     minQueueMrank: MIN_MRANK_NUCLEAR_ESCALATION,
+    maxRespawns: UNLIMITED_RESPAWNS,
+    // mission_settings.mission in mis.vromfs.bin gamedata/missions/cta/planes/nuclear_escalation/.
+    missionRuleKeys: [
+      'customHUD', 'nuclearEscalationStage1', 'nuclearEscalationStage2', 'nuclearEscalationStage3',
+      'useSpawnDelay', 'afterRespawnDelaySec', 'overrideMaxActiveUnitsWeight', 'scheduleBasedGmUpdateMaxInterval',
+      'disableFallingTrees', 'alwaysSendAllyGMData', 'isAlwaysShowCollectiveDetectedUnits', 'useAIForCollectiveDetection',
+      'allowToChooseHUDIconPreset', 'showAIKilllog', 'showUnitTooltipOnMap', 'disableMfdForPrevgenConsoles',
+      'clientReplayMaxSizeMb', 'timeToLoseInstantDetection', 'showTacticalMapCellSize',
+    ],
     requiredClass: 'aircraft',
     allowedClasses: ['aircraft'],
     missions: NUCLEAR_ESCALATION_MISSIONS,

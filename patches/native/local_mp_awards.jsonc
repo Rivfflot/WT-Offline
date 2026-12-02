@@ -1,10 +1,11 @@
 // In-battle award events (native/wto-net/src/local_mp_awards.c): the stock InBattleReward HUD event
-// and the facts sent to the local server for awards.
-// Without it: no reward banners and no battle awards in LocalMP battles.
+// and the facts sent to the local server for awards. Also reports confirmed airfield departures
+// for the LocalMP respawn UI, which otherwise expects the flight server to send cooldown records.
 {
   "module": "local_mp_awards",
   "features": [
-    "L-Battle awards"
+    "L-Battle awards",
+    "K-Spawn score and respawns"
   ],
   "requires": [
     "local_mp_core"

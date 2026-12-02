@@ -1,0 +1,19 @@
+// Feed LocalMP airfield delays into the stock slot countdown and base lock refresh.
+// The local matching service does not receive the flight server's per-slot delay snapshots.
+// The spawn button and base list need the host departure times to apply the same delay.
+{
+  "id": "battle/use-local-airfield-respawn-delay",
+  "title": "Use LocalMP airfield delays in the respawn screen",
+  "features": ["K-Spawn score and respawns"],
+  "variants": [
+    {
+      "written_for": "2.61.0.58",
+      "file": "scripts/respawn/respawn.nut",
+      "edits": [
+        { "find": "find-spawn-check.nut", "replace": "replace-spawn-check.nut" },
+        { "find": "find-slot-delay.nut", "replace": "replace-slot-delay.nut" },
+        { "find": "find-base-refresh.nut", "replace": "replace-base-refresh.nut" }
+      ]
+    }
+  ]
+}

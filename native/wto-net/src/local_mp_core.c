@@ -132,10 +132,10 @@ typedef struct LocalMpModule {
 } LocalMpModule;
 
 static const LocalMpModule MODULES[] = {
+    { "local_mp_awards", install_local_mp_award_hooks },
     { "local_mp_players", install_local_mp_player_hooks },
     { "local_mp_loadout", install_local_mp_loadout_hooks },
     { "local_mp_actions", install_local_mp_action_hooks },
-    { "local_mp_awards", install_local_mp_award_hooks },
     { "local_mp_scores", install_local_mp_score_reader },
     { "local_mp_kills", install_local_mp_kill_hooks },
     { "local_mp_events", install_local_mp_event_hooks },

@@ -1,5 +1,5 @@
 /*
- * Reports the local player's combat events to the GUI scripts.
+ * Reports the local player's combat events and confirmed airfield departures to the GUI scripts.
  *
  * Online, the battle server prices every combat event and sends it to the client
  * (packet 0xb03d -> GameSaveData::addScoreMessage), which raises the HUD script event
@@ -92,6 +92,21 @@ void local_mp_report_nuclear_strike(void)
     memset(blk, 0, sizeof(blk));
     fn_blk_ctor(blk);
     fn_hud_notify_script(gsd + LMP_GSD_OFF_HUD_QUEUE, LMP_NUCLEAR_STRIKE_EVENT_NAME, blk);
+    fn_blk_dtor(blk);
+}
+
+void local_mp_report_airfield_spawn(const char *unit_name, int32_t base_id)
+{
+    __declspec(align(16)) uint8_t blk[LMP_BLK_SIZE];
+    uint8_t *gsd = g_game_save_data ? *g_game_save_data : NULL;
+
+    if (gsd == NULL || fn_hud_notify_script == NULL || unit_name == NULL || base_id < 0)
+        return;
+    memset(blk, 0, sizeof(blk));
+    fn_blk_ctor(blk);
+    fn_blk_set_str(blk, "unitName", unit_name);
+    blk_set_int(blk, "baseId", base_id);
+    fn_hud_notify_script(gsd + LMP_GSD_OFF_HUD_QUEUE, "wtoLocalMpAirfieldSpawn", blk);
     fn_blk_dtor(blk);
 }
 

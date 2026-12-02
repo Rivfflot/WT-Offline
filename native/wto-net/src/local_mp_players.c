@@ -25,12 +25,14 @@ static int g_accept_pending = 0;
 static int g_respawn_dispatched = 0;
 static int32_t g_pending_slot_id = -1;
 static int32_t g_pending_spare_type = -1;
+static int32_t g_pending_base_id = -1;
 
-void local_mp_players_queue_spawn(int32_t slot_id, int32_t spare_type, int is_silent)
+void local_mp_players_queue_spawn(int32_t slot_id, int32_t spare_type, int32_t base_id, int is_silent)
 {
     if (!is_silent || g_pending_slot_id < 0) {
         g_pending_slot_id = slot_id;
         g_pending_spare_type = spare_type;
+        g_pending_base_id = base_id;
     }
     if (!is_silent)
         g_respawn_dispatched = 0;
@@ -113,7 +115,17 @@ static void __fastcall hook_mplayer_init_from_matching(uint8_t *mplayer, uint8_t
     orig_mplayer_init_matching(mplayer, info, uid);
 }
 
-static void consume_pending_slot_if_spawned(uint8_t *mplayer)
+static int has_unlimited_respawns(void)
+{
+    const char *value;
+
+    if (g_local_mp_mission_settings == NULL || g_lmp_datablock_get_str == NULL)
+        return 0;
+    value = g_lmp_datablock_get_str(g_local_mp_mission_settings + LMP_MIS_OFF_CUSTOM_BOTS, "wtoUnlimitedRespawns", "0");
+    return value != NULL && strcmp(value, "1") == 0;
+}
+
+static void finish_pending_spawn(uint8_t *mplayer)
 {
     const char *hero_name;
 
@@ -131,7 +143,9 @@ static void consume_pending_slot_if_spawned(uint8_t *mplayer)
 
     if (g_pending_slot_id >= 0 && g_pending_slot_id < 32) {
         uint32_t bit = 1u << (uint32_t)g_pending_slot_id;
-        if (g_pending_spare_type < 0)
+        if (has_unlimited_respawns())
+            local_mp_report_airfield_spawn(hero_name, g_pending_base_id);
+        else if (g_pending_spare_type < 0)
             *(uint32_t *)(mplayer + LMP_MP_OFF_BROKEN_SLOTS_MASK) |= bit;
         else
             *(uint32_t *)(mplayer + LMP_MP_OFF_USED_SPARES_MASK) |= bit;
@@ -140,6 +154,7 @@ static void consume_pending_slot_if_spawned(uint8_t *mplayer)
             *(uint32_t *)(mplayer + LMP_MP_OFF_BROKEN_SLOTS_MASK),
             *(uint32_t *)(mplayer + LMP_MP_OFF_USED_SPARES_MASK));
         g_pending_slot_id = -1;
+        g_pending_base_id = -1;
     }
 }
 
@@ -153,12 +168,13 @@ static void __fastcall hook_gui_state_update(uint8_t *gui_state_obj, float dt)
         g_accept_pending = 0;
         g_respawn_dispatched = 0;
         g_pending_slot_id = -1;
+        g_pending_base_id = -1;
         return;
     }
 
     bind_ai_mplayer_units();
     mplayer = g_local_mp_mplayer ? *g_local_mp_mplayer : NULL;
-    consume_pending_slot_if_spawned(mplayer);
+    finish_pending_spawn(mplayer);
 
     if (g_accept_pending && gui_state_obj != NULL) {
         uint8_t *econ_state = local_mp_econ_state();
@@ -185,7 +201,7 @@ static int64_t __fastcall hook_do_respawn_player(void *app)
         g_respawn_dispatched = 1;
 
     result = orig_do_respawn(app);
-    consume_pending_slot_if_spawned(mplayer);
+    finish_pending_spawn(mplayer);
     bind_ai_mplayer_units();
     return result;
 }

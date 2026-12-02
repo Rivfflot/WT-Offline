@@ -41,8 +41,13 @@ export const MISSION_DIFFICULTY: Readonly<Record<ModeDifficulty, string>> = {
   simulator: 'hardcore',
 };
 
-// globals/missions/respawnCountModes.nut: RESPAWN_COUNT_MODE.SINGLE_SPAWN.
+// globals/missions/respawnCountModes.nut: RESPAWN_COUNT_MODE.
 export const SINGLE_SPAWN = 1;
+export const UNLIMITED_RESPAWNS = -2;
+
+export function modeMaxRespawns(mode: GameModeDeclaration): number | undefined {
+  return mode.maxRespawns ?? (mode.multiSlot === false ? SINGLE_SPAWN : undefined);
+}
 
 export type ModeDefinition = Readonly<Record<string, unknown>>;
 
@@ -50,6 +55,7 @@ export function buildModeDefinition(mode: GameModeDeclaration, missions: readonl
                                     countries: readonly string[], missionRanks?: MissionRotationRanks): ModeDefinition {
   const minTeamSize = mode.teamSizeOverride?.min ?? 1;
   const maxTeamSize = mode.teamSizeOverride?.max ?? teamSize(mode, missions);
+  const maxRespawns = modeMaxRespawns(mode);
   const team = {
     countries: [...countries],
     allowedCrafts: mode.allowedClasses.map((unitClass) => {
@@ -83,7 +89,7 @@ export function buildModeDefinition(mode: GameModeDeclaration, missions: readonl
     teamB: structuredClone(team),
     mission_decl: {
       difficulty: MISSION_DIFFICULTY[mode.difficulty],
-      ...(mode.multiSlot === false ? { maxRespawns: SINGLE_SPAWN } : {}),
+      ...(maxRespawns === undefined ? {} : { maxRespawns }),
       missions_list: Object.fromEntries(missions.map((mission) => {
         const ranges = missionRanks?.byMission.get(mission.name);
         return [mission.name, ranges?.length === 1 ? { enableIf: ranges[0] } : {}];

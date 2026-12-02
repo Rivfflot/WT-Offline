@@ -50,6 +50,10 @@ export interface GameModeDeclaration {
    * `true`; `false` for single-slot modes (`air_realistic` and its `small_teams_` sub-mode).
    */
   readonly multiSlot?: boolean;
+  /** Stock maxRespawns value when this mode specifies its own respawn count. */
+  readonly maxRespawns?: number;
+  /** Additional scalar settings the local host needs from this mode's missions. */
+  readonly missionRuleKeys?: readonly string[];
   /** False for modes whose native weapon rules replace combat presets. Defaults to true. */
   readonly allowBotAircraftLoadouts?: boolean;
   /** Minimum `mrank` exposed on the parent mode for Night Battles (`scripts/events/eventinfo.nut:134-136`). */

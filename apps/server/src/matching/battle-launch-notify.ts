@@ -16,7 +16,6 @@ import type { BlkBlock, BlkValue } from '@wto/blk';
 import type { BannerParams } from '../battle/battle-economy.ts';
 import type { BattleLaunchPlan } from '../battle/battle-matchmaker.ts';
 import { battleMissionSettings } from '../battle/battle-mission-settings.ts';
-import { SINGLE_SPAWN } from '../game-modes/mode-definition.ts';
 
 type WireParam = readonly [name: string, type: 't' | 'i' | 'r' | 'b', value: string | number | boolean];
 
@@ -52,7 +51,7 @@ export function battleLaunchNotify(
       mission: {
         name: plan.missionName,
         difficulty: plan.difficulty,
-        ...(plan.selectedSlot ? { maxRespawns: SINGLE_SPAWN } : {}),
+        ...(plan.maxRespawns === undefined ? {} : { maxRespawns: plan.maxRespawns }),
       },
     },
     battle: {

@@ -8,7 +8,7 @@
  * difficulty. `_gameMode` is left to the client, which takes it from its own native constants.
  */
 import { emptyBlock, ensureBlock, setParam, appendParam, type BlkBlock, type BlkParam, type BlkValue } from '@wto/blk';
-import { SINGLE_SPAWN } from '../game-modes/mode-definition.ts';
+import { UNLIMITED_RESPAWNS } from '../game-modes/mode-definition.ts';
 import type { ExtraBattleSlot } from './battle-extra-slots.ts';
 import type { BattleLaunchPlan } from './battle-matchmaker.ts';
 import type { CustomBotsPool } from './battle-ranks.ts';
@@ -62,9 +62,9 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
   for (const name of VERSUS_SWITCHES) setParam(settings, name, flag(true));
   // The native in-flight rearm request and its receiver both require unlimited reserve ammunition.
   setParam(settings, 'isLimitedAmmo', flag(plan.modeName !== 'air_arcade'));
-  setParam(settings, 'allowSpare', flag(!plan.selectedSlot));
+  setParam(settings, 'allowSpare', flag(!plan.selectedSlot && plan.maxRespawns !== UNLIMITED_RESPAWNS));
+  if (plan.maxRespawns !== undefined) setParam(settings, 'maxRespawns', integer(plan.maxRespawns));
   if (plan.selectedSlot) {
-    setParam(settings, 'maxRespawns', integer(SINGLE_SPAWN));
     setParam(settings, 'ctaInstantDecreaseTicketsWhenNoRespawn', flag(true));
     // The native mission loader reads the AI limit at the top level, after its bots.blk default.
     setParam(settings, 'numBotRespawns', integer(plan.airBotRespawns));
@@ -90,14 +90,15 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
 }
 
 function copyMissionParams(settings: BlkBlock, plan: BattleLaunchPlan): void {
-  const wanted = new Set([...LOCALIZATION_KEYS, ...RULE_KEYS]);
+  const ruleKeys = new Set([...RULE_KEYS, ...plan.missionRuleKeys]);
+  const wanted = new Set([...LOCALIZATION_KEYS, ...ruleKeys]);
   const copy = (params: readonly BlkParam[] | undefined, keys: ReadonlySet<string>): void => {
     for (const param of params ?? []) {
       if (keys.has(param.name)) setParam(settings, param.name, param.value);
     }
   };
   copy(plan.mission.missionParams, wanted);
-  copy(plan.mission.difficultyParams[plan.difficulty], new Set(RULE_KEYS));
+  copy(plan.mission.difficultyParams[plan.difficulty], ruleKeys);
 }
 
 /** Fixed spawn costs of extra slots, read back by the spawn score respondents (customSpawnScore). */
@@ -117,6 +118,7 @@ function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
   setParam(bots, 'wtoPlayerTeam', text(String(plan.playerTeam)));
   setParam(bots, 'wtoTeamACountries', text(plan.countriesAllies.join(';')));
   setParam(bots, 'wtoTeamBCountries', text(plan.countriesAxis.join(';')));
+  if (plan.maxRespawns === UNLIMITED_RESPAWNS) setParam(bots, 'wtoUnlimitedRespawns', text('1'));
   setParam(bots, 'numBotRespawnsInMultiSlot', integer(plan.airBotRespawns));
   setParam(bots, 'numTankBotRespawnsInMultiSlot', integer(plan.tankBotRespawns));
   setParam(bots, 'numBotRespawnsInVersus', integer(plan.airBotRespawns));

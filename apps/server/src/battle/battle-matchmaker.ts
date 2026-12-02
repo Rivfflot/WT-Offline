@@ -10,7 +10,7 @@ import type { BattleSpawnRulesData } from '../game-data/datasets/battle-spawn-ru
 import type { MissionHeader } from '../game-data/datasets/multiplayer-missions.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { GameModes, OfferedGameMode } from '../game-modes/game-modes.ts';
-import { MISSION_DIFFICULTY, SINGLE_SPAWN } from '../game-modes/mode-definition.ts';
+import { MISSION_DIFFICULTY, SINGLE_SPAWN, modeMaxRespawns } from '../game-modes/mode-definition.ts';
 import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
 import { selectBattleCoalitions, type CoalitionPairing } from './battle-coalitions.ts';
 import { selectExtraBattleSlots, type ExtraBattleSlot } from './battle-extra-slots.ts';
@@ -51,6 +51,7 @@ export interface BattleLaunchPlan {
   readonly missionName: string;
   /** The mission as the game describes it, including the parameters copied into the mission settings. */
   readonly mission: MissionHeader;
+  readonly missionRuleKeys: readonly string[];
   readonly missionFile: string;
   readonly missionType: string;
   readonly level?: string;
@@ -68,6 +69,7 @@ export interface BattleLaunchPlan {
   readonly maxMrank: number;
   readonly maxPlayers: number;
   readonly maxBots: number;
+  readonly maxRespawns?: number;
   readonly tankBotRespawns: number;
   readonly airBotRespawns: number;
   readonly useTankBots: boolean;
@@ -164,7 +166,7 @@ export class BattleMatchmaker {
     const pool = candidates.filter((mode) => isModeEligibleForLineup(
       mode.declaration, input.slotVehicles, input.selectedSlot?.unitName, this.#vehiclesByName, input.mrankDeltas,
     ));
-    if (pool.length === 0) return candidates.find((mode) => mode.declaration.multiSlot !== false);
+    if (pool.length === 0) return undefined;
     const classics = pool.filter((mode) => !mode.declaration.tag);
     const subModes = pool.filter((mode) => Boolean(mode.declaration.tag));
     if (subModes.length > 0 && classics.length > 0) {
@@ -189,6 +191,7 @@ export class BattleMatchmaker {
     const desiredPlayers = declaration.isSmallTeams ? this.#tuning.smallTeamsMaxPlayers : this.#tuning.maxPlayers;
     const maxPlayers = Math.min(desiredPlayers, maxSlotsForMission(mission, desiredPlayers));
     const maxBots = Math.min(this.#tuning.maxBots, Math.max(1, maxPlayers - 1));
+    const maxRespawns = modeMaxRespawns(declaration);
     const missionLocName = resolveMissionLocName(mission);
     const environment = declaration.environmentOverride ?? mission.environment;
     const session = this.#sessions.create({
@@ -224,6 +227,7 @@ export class BattleMatchmaker {
       economicName: declaration.economicName,
       missionName: mission.name,
       mission,
+      missionRuleKeys: declaration.missionRuleKeys ?? [],
       missionFile: mission.path,
       missionType: mission.type ?? 'domination',
       ...(mission.level !== undefined ? { level: mission.level } : {}),
@@ -241,6 +245,7 @@ export class BattleMatchmaker {
       maxMrank,
       maxPlayers,
       maxBots,
+      ...(maxRespawns === undefined ? {} : { maxRespawns }),
       tankBotRespawns: this.#tuning.tankBotRespawns,
       airBotRespawns: declaration.multiSlot === false ? SINGLE_SPAWN : this.#tuning.airBotRespawns,
       useTankBots: allowedSet.has('tank'),

@@ -189,7 +189,7 @@ static void __fastcall hook_sem_change_aircraft_send(
         mplayer[LMP_MP_OFF_GUI_STATE] != LMP_GUI_STATE_CA_READY)
         g_lmp_set_player_gui_state((int32_t)mplayer[LMP_MP_OFF_PID], LMP_GUI_STATE_CA_READY);
 
-    local_mp_players_queue_spawn(req_slot_id, req_spare_type, is_silent);
+    local_mp_players_queue_spawn(req_slot_id, req_spare_type, req_base_id, is_silent);
     log_line("local_mp: configured unit='%s' weapon='%s' slot=%d silent=%d",
         unit_name ? unit_name : "", weapon_name ? weapon_name : "", (int)req_slot_id, is_silent);
 }

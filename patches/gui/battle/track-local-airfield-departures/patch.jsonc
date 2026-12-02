@@ -1,0 +1,18 @@
+// Track successful departures by aircraft and airfield for the stock respawn base list.
+// The LocalMP host has the actual spawn result. The local matching service only starts the mission.
+// The stock delay getters read a flight server snapshot, so the LocalMP departure event supplies it.
+{
+  "id": "battle/track-local-airfield-departures",
+  "title": "Track LocalMP departures for airfield respawn delays",
+  "features": ["K-Spawn score and respawns"],
+  "variants": [
+    {
+      "written_for": "2.61.0.58",
+      "file": "scripts/respawn/respawnbases.nut",
+      "edits": [
+        { "find": "find-delays.nut", "replace": "replace-delays.nut" },
+        { "find": "find-loading.nut", "replace": "replace-loading.nut" }
+      ]
+    }
+  ]
+}
