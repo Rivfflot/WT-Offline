@@ -2,7 +2,7 @@
 
 <a id="zh-cn"></a>
 
-简体中文 · [English](#english)
+简体中文 · [English](#english) · [Discord](https://discord.gg/P566xWNpEs)
 
 ------
 
@@ -20,6 +20,10 @@ WTOffline 是《战争雷霆》（War Thunder）Windows 客户端的单机离线
 | 启动器 | 安装向导（选择原版目录、补丁兼容性检查、复制、备份）可用；从启动器启动服务器和游戏仍在开发 |
 
 `patches/versions/` 中每份核对记录对应一个检查通过并在游戏中验证过的客户端版本。补丁和 native 模块按特征码、字符串引用和从代码中读出的值定位，不依赖固定地址，小版本更新后通常仍能命中，但没有核对记录的版本不保证功能正确。
+
+## 开发讨论、交流与求助
+
+欢迎加入 [WTOffline Discord 服务器](https://discord.gg/P566xWNpEs)，用于日常交流、使用求助、问题反馈、调参分享以及开发和版本适配讨论。
 
 ## 功能
 
@@ -151,7 +155,7 @@ AI 的驾驶、寻路和战术使用游戏自带的 AI，目前仍有明显不�
 
 ## 开发
 
-开发规范、补丁指南和 PR 自查清单见 [Dev Docs](dev-docs/README.md#zh-cn)。
+开发规范、补丁指南和 PR 自查清单见 [Dev Docs](dev-docs/README.md#zh-cn)，开发与版本适配讨论欢迎前往 [Discord](https://discord.gg/P566xWNpEs)。
 
 ### 环境要求
 
@@ -265,7 +269,7 @@ tools/               wtotools，补丁检查工具（Python）
 
 # WTOffline (English)
 
-[简体中文](#zh-cn) · English
+[简体中文](#zh-cn) · English · [Discord](https://discord.gg/P566xWNpEs)
 
 WTOffline is a single-player offline project for the Windows client of War Thunder. A local server emulates Gaijin's online services, and the client sends all of its requests to the local machine. The client logs in, loads its profile, enters the hangar, and submits player actions as usual. Game rules, saves, and battle settlement run on the local server, and all allies and opponents are AI.
 
@@ -281,6 +285,10 @@ The repository contains source code and patch definitions only. It does not cont
 | Launcher | The install wizard (select the original folder, check patch compatibility, copy, back up) works. Starting the server and the game from the launcher is in development |
 
 Each check record in `patches/versions/` stands for a client version that passed the checks and was verified in game. Patches and native modules are located by signatures, string references and values read from the code rather than fixed addresses, so they usually still match after a minor update, but correct behavior is not guaranteed for a version without a check record.
+
+## Community
+
+Join the [WTOffline Discord server](https://discord.gg/P566xWNpEs) for general discussion, troubleshooting, bug reports, and development or patch adaptation discussions.
 
 ## Features
 
@@ -412,7 +420,7 @@ To override defaults, create `tuning/<same file name>.jsonc` in the data folder 
 
 ## Development
 
-See [Dev Docs](dev-docs/README.md#english) for development rules, patch templates, and the PR checklist.
+See [Dev Docs](dev-docs/README.md#english) for development rules, patch templates, and the PR checklist, or join [Discord](https://discord.gg/P566xWNpEs) for development and patch adaptation discussions.
 
 ### Requirements
 
