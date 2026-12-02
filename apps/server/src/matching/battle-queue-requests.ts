@@ -12,6 +12,7 @@ import { maxModeMrank, unitClassOfExpClass, unitClassOfTypeCode, type CraftRankE
 import type { BattleSessionStore } from '../battle/battle-session-store.ts';
 import type { GameModes, OfferedGameMode } from '../game-modes/game-modes.ts';
 import { crewSlotVehicleOfCountry, crewVehiclesOfCountry } from '../profile/profile-crews.ts';
+import { vehicleMrankDelta } from '../profile/profile-hangar.ts';
 import type { PlayerProfiles } from '../profile/player-profiles.ts';
 import { battleLaunchNotify, type BattleLaunchNotify } from './battle-launch-notify.ts';
 import type { MatchingRequestHandler } from './matching-requests.ts';
@@ -90,6 +91,7 @@ function handleEnqueue(
     modes,
     country: playerEntry.country,
     slotVehicles,
+    mrankDeltas: new Map(slotVehicles.map((vehicle) => [vehicle, vehicleMrankDelta(profile, vehicle)])),
     ...(idInCountry !== undefined && selectedSlotVehicle ? { selectedSlot: { idInCountry, unitName: selectedSlotVehicle } } : {}),
     bannedMissions: playerEntry.bannedMissions,
     dislikedMissions: playerEntry.dislikedMissions,

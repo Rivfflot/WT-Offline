@@ -95,16 +95,26 @@ export function lineupMrank(
   difficulty: ModeDifficulty,
   requiredClass: UnitClass,
   allowedClasses: readonly UnitClass[],
+  mrankDeltas: ReadonlyMap<string, number>,
 ): number {
   const crafts: CraftRankEntry[] = vehicleNames.flatMap((name) => {
     const vehicle = byName.get(name);
     if (!vehicle) return [];
     return [{
       unitClass: unitClassOfExpClass(vehicle.unitClass),
-      mrank: vehicleMrank(vehicle, difficulty, requiredClass),
+      mrank: lineupVehicleMrank(vehicle, difficulty, requiredClass, mrankDeltas),
     }];
   });
   return maxModeMrank(crafts, requiredClass, allowedClasses);
+}
+
+function lineupVehicleMrank(
+  vehicle: CatalogueVehicle,
+  difficulty: ModeDifficulty,
+  requiredClass: UnitClass,
+  mrankDeltas: ReadonlyMap<string, number>,
+): number {
+  return vehicleMrank(vehicle, difficulty, requiredClass) + (mrankDeltas.get(vehicle.name) ?? 0);
 }
 
 export function selectCustomBots(
@@ -203,6 +213,7 @@ export function isModeEligibleForLineup(
   slotVehicles: readonly string[],
   selectedSlotVehicle: string | undefined,
   byName: ReadonlyMap<string, CatalogueVehicle>,
+  mrankDeltas: ReadonlyMap<string, number>,
 ): boolean {
   if (!declaration.tag && declaration.multiSlot !== false) return true;
   const active = activeVehiclesForMode(declaration, slotVehicles, selectedSlotVehicle, byName);
@@ -211,7 +222,7 @@ export function isModeEligibleForLineup(
   const matchingCount = active.filter((name) => {
     const vehicle = byName.get(name);
     if (!vehicle || unitClassOfExpClass(vehicle.unitClass) !== declaration.requiredClass) return false;
-    return vehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass) >= minMrank;
+    return lineupVehicleMrank(vehicle, declaration.difficulty, declaration.requiredClass, mrankDeltas) >= minMrank;
   }).length;
   return matchingCount >= minCrafts;
 }

@@ -8,6 +8,7 @@
  * cln_buy_all_modification: unit:t forceOpen:b cost:i costGold:i
  * cln_buy_spare_aircrafts: aircraft:t count:i cost:i costGold:i
  * cln_buy_weapon: aircraft:t weapon:t count:i cost:i costGold:i
+ * cln_set_unit_selected_mrank (scripts/unit/unitmrankselectionstate.nut): unit:t addMrank:i
  * cln_enable_modifications (shop_enable_modifications, 0x17a5020 -> 0x29a890; lab round 18):
  *   <vehicle>{ <modification>:b=yes ... } ...
  */
@@ -16,6 +17,7 @@ import type { AccountStore } from '../../accounts/account-store.ts';
 import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue.ts';
 import { buyAllModifications, buyModification, enableModifications } from '../../modifications/modification-purchase.ts';
 import { buySpares } from '../../modifications/spare-purchase.ts';
+import { selectVehicleMrankDelta } from '../../modifications/vehicle-mrank-selection.ts';
 import { saveWeaponPresets } from '../../modifications/weapon-presets.ts';
 import { buyWeapons } from '../../modifications/weapon-purchase.ts';
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
@@ -79,6 +81,15 @@ export function enableModificationsAction(profiles: PlayerProfiles, accounts: Ac
 
 export function saveWeaponPresetsAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
   return ruleAction(profiles, accounts, (payload) => (profile) => saveWeaponPresets(profile, equipment, payload));
+}
+
+export function setUnitSelectedMrankAction(profiles: PlayerProfiles, accounts: AccountStore, equipment: EquipmentCatalogue): CharActionHandler {
+  return ruleAction(profiles, accounts, (payload) => {
+    const vehicle = stringParam(payload, 'unit');
+    const delta = intParam(payload, 'addMrank');
+    if (!vehicle || delta === undefined) return undefined;
+    return (profile) => selectVehicleMrankDelta(profile, equipment, vehicle, delta);
+  });
 }
 
 function offeredPrice(payload: BlkBlock) {

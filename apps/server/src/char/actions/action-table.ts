@@ -61,6 +61,7 @@ import {
   buyWeaponsAction,
   enableModificationsAction,
   saveWeaponPresetsAction,
+  setUnitSelectedMrankAction,
 } from './modification-actions.ts';
 import { entitlementsFull, initialMeta, legacyUserData } from './online-init-actions.ts';
 import { savePilotAppearanceAction, saveShowcaseAction, selectTitleAction, showcasesAction, usersTerseInfoAction } from './player-card-actions.ts';
@@ -137,6 +138,7 @@ function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionH
     ['cln_buy_weapon', buyWeaponsAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_save_weapon_presets', saveWeaponPresetsAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_enable_modifications', enableModificationsAction(deps.profiles, deps.accounts, deps.equipment)],
+    ['cln_set_unit_selected_mrank', setUnitSelectedMrankAction(deps.profiles, deps.accounts, deps.equipment)],
     ['cln_upgrade_crew', upgradeCrewAction(deps.profiles, deps.accounts, deps.crew)],
     ['cln_purchase_skill_points', purchaseSkillPointsAction(deps.profiles, deps.accounts, deps.crew)],
     ['cln_specialize_crew', specializeCrewAction(deps.profiles, deps.accounts, deps.crew)],
