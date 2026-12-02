@@ -10,12 +10,41 @@ export {
   type GameCopyBuild,
   type GameCopyFile,
   type GameCopyInputs,
+  type ModBuildReport,
   type StockGameFiles,
 } from './build-game-copy.ts';
 export { NETWORK_CONFIG_PATH, rebuildCharPack, type CharPackResult } from './char-pack.ts';
 export { copyPlayerDecalCache, playerDecalCacheProblem } from './decals/player-decal-cache.ts';
 export { blockingFailures, ESSENTIAL_FEATURES } from './essential-features.ts';
-export { patchExecutable, type ExecutableResult } from './executable.ts';
+export {
+  patchExecutable,
+  patchExecutableWithMods,
+  type ExecutableResult,
+  type ModExecutableResult,
+  type ModExePatchFailure,
+} from './executable.ts';
+export {
+  addonMountFolderForMod,
+  collectModAddonMounts,
+  registerModAddonsInSettings,
+  type ModAddonMount,
+} from './mods/addon-register.ts';
+export {
+  computeModsBuildFingerprint,
+  CORE_BUILD_PACKS,
+  MODS_STATE_FILE,
+  prepareOptionalStockPacks,
+  readModsDeployState,
+  syncExternalModFiles,
+  writeModsDeployState,
+  type DeployedModEntry,
+  type DeployEntryKind,
+  type ModDeployWarning,
+  type ModExternalDeployResult,
+  type ModsDeployState,
+} from './mods/deploy-external.ts';
+export { applyModGuiPatches, type ModGuiPatchResult } from './mods/gui-overlay.ts';
+export { applyModPackOverlays, type PackOverlayReport } from './mods/pack-overlay.ts';
 export { assertWritableCopy, GAME_FILES, isInSteamLibrary, type WritableCopyOptions } from './game-copy.ts';
 export { executableVersion } from './game-version.ts';
 export {
