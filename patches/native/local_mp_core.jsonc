@@ -487,6 +487,20 @@
           }
         }
       ]
+    },
+    // Unit::onEvent: dispatches unit network messages (hits, respawns, state events) on a Unit.
+    // Shared by local_mp_damage_notifications and local_mp_air_events.
+    // 2.61.0.37: 0x103fbc0; 2.61.0.43: 0x1043fe0; 2.61.0.58: 0x1044650.
+    "unit_on_event": {
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "locate": {
+            "method": "signature",
+            "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec c8 04 00 00 44 0f 29 bc 24 b0 04 00 00 44 0f 29 b4 24 a0 04 00 00 44 0f 29 ac 24 90 04 00 00 44 0f 29 a4 24 80 04 00 00 44 0f 29 9c 24 70 04 00 00 44 0f 29 94 24 60 04 00 00 44 0f 29 8c 24 50 04 00 00 44 0f 29 84 24 40 04 00 00 0f 29 bc 24 30 04 00 00 0f 29 b4 24 20 04 00 00 48 89 d7 49 89 cd 0f b7 42 20"
+          }
+        }
+      ]
     }
   }
 }

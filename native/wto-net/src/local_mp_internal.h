@@ -68,6 +68,7 @@ void local_mp_report_airfield_spawn(const char *unit_name, int32_t base_id);
 /* A destroyed unit that is some player's mission support unit: its reference is freed once the
  * player has been given back control (local_mp_support.c). */
 void local_mp_support_unit_dead(const uint8_t *victim);
+void local_mp_credit_air_event_kill(uint8_t *player, int aircraft_victim);
 const char *local_mp_unit_exp_class(const uint8_t *unit);
 
 /* Mission scores of combat events from the mission settings (local_mp_scores.c). */
@@ -104,3 +105,4 @@ int install_local_mp_score_reader(void);
 int install_local_mp_nuke_hooks(void);
 int install_local_mp_support_hooks(void);
 int install_local_mp_damage_notification_hooks(void);
+int install_local_mp_air_event_hooks(void);

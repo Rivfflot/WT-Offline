@@ -17,7 +17,7 @@ typedef struct LmpValues {
     /* local_mp_core */
     uint8_t *do_respawn_player, *get_player_country, *refl_dtor, *aircraft_change_result, *set_player_gui_state;
     uint8_t *get_unit_by_eid, *set_owning_mplayer, *iground_on_dead, *datablock_get_str, *datablock_set_from;
-    uint8_t *mp_construct_local, *gui_state_update, *unit_change_aircraft, *dagmem_alloc;
+    uint8_t *mp_construct_local, *gui_state_update, *unit_change_aircraft, *dagmem_alloc, *unit_on_event;
     uint8_t *multiplayer, *app, *local_mplayer, *hero, *mission_settings, *stdmem, *player_count, *player_table;
     size_t mp_is_host, mp_is_local_mp, mp_chat_host, mp_pid, mp_user_id, mp_team, mp_broken_slots, mp_unit_eid;
     size_t match_team, app_score_rules, app_econ_holder, econ_state, econ_change_req;
@@ -77,8 +77,15 @@ typedef struct LmpValues {
     /* local_mp_damage_notifications */
     uint8_t *barrel_damage, *breech_fire_update, *barrel_notice_deliver, *breech_notice_deliver, *mplayer_controlled_unit;
     uint8_t *hud_damage_deliver, *avionics_damage, *avionics_exit_optic;
-    uint8_t *unit_on_event, *watched_hero, *enqueue_enemy_parts, *hit_cam_important, *naval_hit_state;
+    uint8_t *watched_hero, *enqueue_enemy_parts, *hit_cam_important, *naval_hit_state;
     size_t barrel_unit_ref, breech_unit, barrel_notice_id, breech_notice_id, avionics_unit, hit_event_offender;
+
+    /* local_mp_air_events */
+    uint8_t *prepare_local_mission, *use_kill_streaks, *gameplay, *kill_streak_name_map, *add_kill_streak_points;
+    uint8_t *air_event_battle_center, *mission_max_rank, *air_event_terrain_height, *air_event_switch_unit;
+    uint8_t *air_event_orientation, *send_unit_respawn, *mpi_sendto;
+    size_t mis_mode_name, gp_ks_rules, gp_ks_rule_count, ks_rule_tag, ks_rule_air_ai_mult, ks_rule_ground_ai_mult;
+    size_t ks_rule_spawn_pos, ks_rule_spawn_pos_count, ks_spawn_pos_stride, mp_ks_progress, app_terrain;
 } LmpValues;
 
 extern LmpValues g_lmp;

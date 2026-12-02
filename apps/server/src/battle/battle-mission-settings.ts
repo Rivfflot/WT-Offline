@@ -7,7 +7,7 @@
  * copied here from the mission file, base values first and then the sub-block for the battle's
  * difficulty. `_gameMode` is left to the client, which takes it from its own native constants.
  */
-import { emptyBlock, ensureBlock, setParam, appendParam, type BlkBlock, type BlkParam, type BlkValue } from '@wto/blk';
+import { emptyBlock, ensureBlock, findParam, setParam, appendParam, type BlkBlock, type BlkParam, type BlkValue } from '@wto/blk';
 import { UNLIMITED_RESPAWNS } from '../game-modes/mode-definition.ts';
 import type { ExtraBattleSlot } from './battle-extra-slots.ts';
 import type { BattleLaunchPlan } from './battle-matchmaker.ts';
@@ -23,6 +23,7 @@ const RULE_KEYS: readonly string[] = [
   'scoreLimit', 'timeLimit', 'killLimit', 'deathPenaltyMul',
   'ctaCaptureZoneEqualPenaltyMul', 'ctaCaptureZonePenaltyMul', 'captureZonePenaltyMul', 'scorePerSec',
   'ctaInstantDecreaseTicketsWhenNoRespawn', 'randomSpawnTeams', 'remapAiTankModels', 'useAlternativeMapCoord',
+  'allowedKillStreaks',
 ];
 
 /** Game type switches of a versus battle with tickets, capture zones and session rewards. */
@@ -39,6 +40,13 @@ const VERSUS_SWITCHES: readonly string[] = [
 export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<Record<string, number>>): BlkBlock {
   const settings = emptyBlock();
   copyMissionParams(settings, plan);
+  // Enable Ground Arcade air events when the mission allows killstreaks; the LocalMP host preserves
+  // MissionSettings.useKillStreaks across prepare_local_mission (local_mp_air_events.c).
+  const allowedKillStreaks = findParam(settings, 'allowedKillStreaks')?.value;
+  if (plan.modeName === 'tank_event_in_random_battles_arcade'
+    && allowedKillStreaks?.type === 'bool' && allowedKillStreaks.value) {
+    setParam(settings, 'useKillStreaks', flag(true));
+  }
   if (plan.level !== undefined) setParam(settings, 'level', text(plan.level));
   if (plan.environment !== undefined) setParam(settings, 'environment', text(plan.environment));
   if (plan.weather !== undefined) setParam(settings, 'weather', text(plan.weather));

@@ -95,6 +95,8 @@ static void record_enemy_kill(uint8_t *killer_mp, uint8_t *victim, int is_pvp)
 
     if (local_mp_is_local_mplayer(killer_mp)) {
         LocalMpAwardEvent award = { ev, victim, is_pvp, 0, own_sev ? "from_severe_damage" : NULL, 0 };
+        if (!is_ship && !is_human)
+            local_mp_credit_air_event_kill(killer_mp, is_air);
         local_mp_report_award_event(&award);
     }
 }
