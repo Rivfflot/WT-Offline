@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import {
@@ -19,8 +19,10 @@ import { ModPresetTransferSchema, type ModListItem, type ModsStateView } from '@
 import { readJsonOr, writeJsonAtomic } from '../../util/atomic-json.ts';
 import { getSettings, updateSettings } from '../config/settings-store.ts';
 import { listCopies } from '../install/install-record.ts';
+import { resourcePaths } from '../resources/resource-paths.ts';
 
 const CLIENT_MODS_CONFIG_FILE = 'mods-config.json';
+const EXAMPLES_SEEDED_MARKER = '.wto-examples-seeded';
 
 export function defaultModsFolder(): string {
   return join(app.getPath('userData'), 'mods');
@@ -32,7 +34,45 @@ export async function resolveModsFolder(): Promise<{ readonly modsDir: string; r
   const isCustomModsDir = settings.modsFolder !== null;
   const modsDir = settings.modsFolder ?? defaultModsDir;
   await mkdir(modsDir, { recursive: true });
+  await seedBundledExampleModsOnce(modsDir);
   return { modsDir, defaultModsDir, isCustomModsDir };
+}
+
+/**
+ * Copy the bundled example mod templates into a fresh mods folder once so players and authors
+ * have ready-to-inspect templates (disabled by default). Writing a marker ensures deleting the
+ * examples later does not re-create them.
+ */
+async function seedBundledExampleModsOnce(modsDir: string): Promise<void> {
+  const markerPath = join(modsDir, EXAMPLES_SEEDED_MARKER);
+  if (await pathExists(markerPath)) return;
+  try {
+    const existingEntries = await readdir(modsDir);
+    if (existingEntries.length === 0) {
+      const templatesRoot = resourcePaths().modTemplates;
+      if (await pathExists(templatesRoot)) {
+        const templates = await readdir(templatesRoot, { withFileTypes: true });
+        for (const entry of templates) {
+          if (!entry.isDirectory()) continue;
+          const dest = join(modsDir, entry.name);
+          if (await pathExists(dest)) continue;
+          await cp(join(templatesRoot, entry.name), dest, { recursive: true });
+        }
+      }
+    }
+    await writeFile(markerPath, '1\n', 'utf8');
+  } catch (error) {
+    console.warn('[mods] seeding bundled example mods skipped:', error);
+  }
+}
+
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function openModsFolder(): Promise<void> {
