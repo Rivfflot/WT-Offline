@@ -8,7 +8,7 @@ import { DECALS_CONFIG_PATH, offlineDecalIndex } from './decals/offline-decal-in
 import { enableFeaturesForEveryone, GAME_SETTINGS_PATH, OFFLINE_FEATURES } from './features/offline-features.ts';
 import type { LocalEndpoint } from './network/local-endpoint.ts';
 import { redirectNetworkConfig, type NetworkRedirectReport } from './network/redirect-network-config.ts';
-import { editPackBlks, readPackBlk } from './pack-edit.ts';
+import { editPackBlks, readPackBlk, type AddedFile } from './pack-edit.ts';
 import { revealHiddenVehicles, SHOP_PATH } from './tech-tree/reveal-hidden-vehicles.ts';
 
 export const NETWORK_CONFIG_PATH = 'config/network.blk';
@@ -20,13 +20,15 @@ export interface CharPackResult {
   readonly features: readonly string[];
   /** Vehicles that were hidden from players who had not researched or bought them. */
   readonly revealedVehicles: number;
-  /** Decals in the placeholder index; undefined when the index was left out. */
+  /** Decals in the placeholder index; undefined when the player's own decal cache is used. */
   readonly placeholderDecals: number | undefined;
 }
 
 export interface CharPackOptions {
   /** Store the placeholder decal index (false when the player's own web cache is copied). */
   readonly placeholderDecals: boolean;
+  /** Real dldata/downloadable_decals.blk and downloadable_skins.blk extracted from the player's cache. */
+  readonly decalIndexFiles?: readonly AddedFile[];
   readonly localRegistration: boolean;
 }
 
@@ -34,11 +36,15 @@ export function rebuildCharPack(stockPack: Uint8Array, endpoint: LocalEndpoint, 
   let network: NetworkRedirectReport | undefined;
   let features: string[] = [];
   let revealedVehicles = 0;
-  const decals = options.placeholderDecals ? offlineDecalIndex(readPackBlk(stockPack, DECALS_CONFIG_PATH)) : undefined;
+  const usePlayerIndex = (options.decalIndexFiles?.length ?? 0) > 0;
+  const decals = !usePlayerIndex && options.placeholderDecals
+    ? offlineDecalIndex(readPackBlk(stockPack, DECALS_CONFIG_PATH))
+    : undefined;
+  const addedFiles = usePlayerIndex ? options.decalIndexFiles! : (decals?.files ?? []);
   const pack = editPackBlks(stockPack, [
     { path: NETWORK_CONFIG_PATH, edit: (root) => { network = redirectNetworkConfig(root, endpoint, options.localRegistration); } },
     { path: GAME_SETTINGS_PATH, edit: (root) => { features = enableFeaturesForEveryone(root, OFFLINE_FEATURES); } },
     { path: SHOP_PATH, edit: (root) => { revealedVehicles = revealHiddenVehicles(root); } },
-  ], decals?.files ?? []);
+  ], addedFiles);
   return { pack, network: network!, features, revealedVehicles, placeholderDecals: decals?.decals };
 }

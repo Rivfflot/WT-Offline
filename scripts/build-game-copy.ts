@@ -30,6 +30,7 @@ import {
   copyPlayerDecalCache,
   NETWORK_HOOK_LIBRARY,
   playerDecalCacheProblem,
+  readPlayerDecalIndexFiles,
   readStockGameFiles,
   writeGameCopy,
   type GameCopyBuild,
@@ -72,6 +73,7 @@ function main(): number {
     return 1;
   }
 
+  const decalIndexFiles = decalCache === undefined ? undefined : readPlayerDecalIndexFiles(decalCache);
   const build = buildGameCopy({
     stock: readStockGameFiles(values.game),
     port: Number(values.port),
@@ -79,6 +81,7 @@ function main(): number {
     networkHookLibrary: readFileSync(hookLibraryPath),
     multiVehiclePackIds: multiVehiclePackIds(values.data, (line) => console.log(line)),
     placeholderDecals: decalCache === undefined,
+    ...(decalIndexFiles ? { decalIndexFiles } : {}),
   });
   report(build, values.verbose);
 

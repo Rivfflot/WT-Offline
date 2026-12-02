@@ -21,6 +21,7 @@ import { localEndpoint, type LocalEndpoint } from './network/local-endpoint.ts';
 import { NETWORK_HOOK_LIBRARY, networkHookSettings } from './network/network-hook.ts';
 import { loadNativeModules } from './native/native-definition.ts';
 import { resolveNativeModules } from './native/native-resolve.ts';
+import type { AddedFile } from './pack-edit.ts';
 import { patchSetFolders } from './patch-set.ts';
 import { offlinePackBundleGuids } from './store/offline-bundles.ts';
 
@@ -44,6 +45,8 @@ export interface GameCopyInputs {
   readonly multiVehiclePackIds: readonly string[];
   /** Store the placeholder decal index; false when the player's own web cache is copied. */
   readonly placeholderDecals: boolean;
+  /** Real dldata/downloadable_decals.blk and downloadable_skins.blk extracted from the player's cache. */
+  readonly decalIndexFiles?: readonly AddedFile[];
   /** Whether wto_ws.dll writes win64/wto_ws.log; defaults to true. */
   readonly hookLogging?: boolean;
 }
@@ -92,6 +95,7 @@ export function buildGameCopy(inputs: GameCopyInputs): GameCopyBuild {
     appliedGuiPatches.includes('registration/keep-local-page-embedded');
   const { pack: charPack, ...charReport } = rebuildCharPack(inputs.stock.charPack, endpoint, {
     placeholderDecals: inputs.placeholderDecals,
+    ...(inputs.decalIndexFiles ? { decalIndexFiles: inputs.decalIndexFiles } : {}),
     localRegistration,
   });
   const bundles = offlinePackBundleGuids(inputs.stock.charPack, inputs.multiVehiclePackIds);

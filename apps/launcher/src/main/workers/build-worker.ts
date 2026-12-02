@@ -1,7 +1,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { relative } from 'node:path';
 import type { MessageEvent } from 'electron';
-import { assertWritableCopy, buildGameCopy, copyPlayerDecalCache, playerDecalCacheProblem, readStockGameFiles, writeGameCopy, type GameCopyFile } from '@wto/patcher';
+import { assertWritableCopy, buildGameCopy, copyPlayerDecalCache, playerDecalCacheProblem, readPlayerDecalIndexFiles, readStockGameFiles, writeGameCopy, type GameCopyFile } from '@wto/patcher';
 import { multiVehiclePackIds } from '@wto/server';
 import type { BuildCommand, BuildReply, BuildRequest } from './build-protocol.ts';
 
@@ -34,6 +34,7 @@ function importedDecals(path: string | undefined): string | undefined {
 function build(request: BuildRequest): void {
   checkBuildLocation(request);
   const decalCache = importedDecals(request.decalCache);
+  const decalIndexFiles = decalCache ? readPlayerDecalIndexFiles(decalCache) : undefined;
   const result = buildGameCopy({
     stock: readStockGameFiles(request.stockPath),
     patches: request.patches,
@@ -41,6 +42,7 @@ function build(request: BuildRequest): void {
     port: request.port,
     multiVehiclePackIds: multiVehiclePackIds(request.dataPath, console.info),
     placeholderDecals: decalCache === undefined,
+    ...(decalIndexFiles ? { decalIndexFiles } : {}),
     hookLogging: request.hookLogging,
   });
   const unavailable = [...result.exePatches.failures, ...result.guiPatches.failures, ...result.nativeModules.failures];

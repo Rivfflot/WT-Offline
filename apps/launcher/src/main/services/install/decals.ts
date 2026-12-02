@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { cp, lstat, mkdir, realpath, rm } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative } from 'node:path';
-import { isInSteamLibrary, playerDecalCacheProblem } from '@wto/patcher';
+import {
+  isInSteamLibrary,
+  playerDecalCacheProblem,
+  resolvePlayerDecalCacheFolder,
+  writeDecalCacheIndexSnapshot,
+} from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { Copies } from '@shared/schemas/install.ts';
 import { canonicalCopyPath, copyPathContains, listCopies, steamLibraryNeedsConfirmation, updateCopyRecord } from './install-record.ts';
@@ -33,8 +38,13 @@ export async function importDecalCache(
   dataPath: string, sourcePath: string, signal?: AbortSignal, steamDataConfirmed = false,
 ): Promise<string> {
   if (!isAbsolute(sourcePath)) throw new AppError('decal_source_invalid');
-  const source = await realpath(sourcePath).catch(() => null);
-  if (!source || playerDecalCacheProblem(source)) throw new AppError('decal_source_invalid');
+  const rawSource = await realpath(sourcePath).catch(() => null);
+  const source = rawSource ? await realpath(resolvePlayerDecalCacheFolder(rawSource)).catch(() => null) : null;
+  const problem = source ? playerDecalCacheProblem(source) : 'selected folder could not be resolved';
+  if (!source || problem) {
+    console.warn('[decals] invalid decal cache source:', sourcePath, '->', problem);
+    throw new AppError('decal_source_invalid');
+  }
 
   const root = await cacheRoot(dataPath, steamDataConfirmed);
   if (copyPathContains(source, root) || copyPathContains(root, source)) {
@@ -56,7 +66,12 @@ export async function importDecalCache(
       },
     });
     signal?.throwIfAborted();
-    if (playerDecalCacheProblem(target)) throw new AppError('decal_source_invalid');
+    writeDecalCacheIndexSnapshot(source, target);
+    const copiedProblem = playerDecalCacheProblem(target);
+    if (copiedProblem) {
+      console.warn('[decals] copied decal cache failed validation:', copiedProblem);
+      throw new AppError('decal_source_invalid');
+    }
     return id;
   } catch (error) {
     await discardDecalCache(dataPath, id, steamDataConfirmed);

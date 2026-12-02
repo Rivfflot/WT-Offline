@@ -13,7 +13,13 @@ export {
   type StockGameFiles,
 } from './build-game-copy.ts';
 export { NETWORK_CONFIG_PATH, rebuildCharPack, type CharPackResult } from './char-pack.ts';
-export { copyPlayerDecalCache, playerDecalCacheProblem } from './decals/player-decal-cache.ts';
+export {
+  copyPlayerDecalCache,
+  playerDecalCacheProblem,
+  readPlayerDecalIndexFiles,
+  resolvePlayerDecalCacheFolder,
+  writeDecalCacheIndexSnapshot,
+} from './decals/player-decal-cache.ts';
 export { blockingFailures, ESSENTIAL_FEATURES } from './essential-features.ts';
 export { patchExecutable, type ExecutableResult } from './executable.ts';
 export { assertWritableCopy, GAME_FILES, isInSteamLibrary, type WritableCopyOptions } from './game-copy.ts';
