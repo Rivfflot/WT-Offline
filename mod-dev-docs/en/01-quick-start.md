@@ -4,7 +4,7 @@
 
 ## 1. Additive Mod Architecture
 
-WTOffline uses a **stackable, additive** mod system and does **not** accept whole-pack `.vromfs.bin` replacements:
+WTOffline uses a **stackable, additive** mod architecture. Mods supply incremental patches and added files rather than replacing full `.vromfs.bin` archives:
 
 1. Before launching the game, the launcher starts from clean stock backups (`wtoffline/stock/`), applies core offline patches first, then layers every enabled mod's client patches and added files in the order shown on the **Mods** page;
 2. Large 3D model and texture addons mount across drives with zero copying via **Windows NTFS Directory Junctions**;

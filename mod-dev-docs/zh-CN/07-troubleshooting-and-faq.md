@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | 启动器提示某模组目录读取失败 | `mod.jsonc` JSON 语法错误、含未知字段、`id` 不合规范或 `server.entry` 路径不存在 | 对照第 01 章字段表核对 `mod.jsonc` |
 | 点启动提示「存在阻塞性模组错误」 | 启用的模组缺少 `requires` 前置、前置未勾选，或同时启用了声明 `conflicts` 互斥的模组 | 按「模组」页顶部的红色错误列表补齐前置或关闭互斥项 |
-| 服务端加载 `.ts` 报语法错（如 `enum` 不支持） | Node 24 原生 TS 剥离不支持需要代码生成的旧语法 | 改用 `as const` 对象 + 联合类型，或自行编译为 `.mjs` |
+| 服务端加载 `.ts` 报语法错（如 `enum` 不支持） | Node 24 原生 TS 剥离不支持需要额外代码生成的 TypeScript 语法 | 改用 `as const` 对象 + 联合类型，或自行编译为 `.mjs` |
 | 日志提示 `overlaps protected core patch` | 模组的 `client/exe-patches/` 试图修改离线版核心隔离补丁锁定的字节 | 不可覆盖核心隔离区段，请改用其他钩点或服务端方案 |
 | 日志提示 `target already exists as a native/player file` | `client/files/` 中的某文件与玩家自己在 `UserSkins/` 或 `UserSights/` 手动放的文件重名 | 给模组自带的配套子目录加上专属前缀（如 `mod_<你的id>_...`）避免撞名 |
 | 进机库一直卡在「正在加载」 | 新增或修补的 `.nut` 脚本存在 Quirrel 词法作用域冲突、保留字误用或前向引用 | 用 `sq.exe` 对最终 `.nut` 跑完整 `compilestring` 字节码检查 |
