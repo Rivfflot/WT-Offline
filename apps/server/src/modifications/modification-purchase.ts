@@ -21,7 +21,7 @@ import { moduleResearchTarget, setModuleResearchTarget } from '../profile/profil
 import { ACCEPTED, refused, type RuleOutcome } from '../research/rule-outcome.ts';
 import { isCounted, isResearchable, type EquipmentCatalogue } from './equipment-catalogue.ts';
 import { currentModuleStatus } from './module-state.ts';
-import { ModuleStatus } from './module-status.ts';
+import { ModuleStatus, vehicleModuleState } from './module-status.ts';
 
 export interface ModificationOrder {
   readonly vehicle: string;
@@ -48,8 +48,9 @@ export function buyModification(profile: BlkBlock, catalogue: EquipmentCatalogue
 export function buyAllModifications(profile: BlkBlock, catalogue: EquipmentCatalogue, vehicle: string, outright: boolean, offered: Price): RuleOutcome {
   const equipment = catalogue.vehicle(vehicle);
   if (!equipment || !ownsVehicle(profile, vehicle)) return refused('BAD_PARAMS');
+  const { statuses } = vehicleModuleState(profile, equipment);
   const purchases = equipment.modifications.flatMap((modification) => {
-    const purchase = buyAllEntry(profile, vehicle, modification, catalogue, outright);
+    const purchase = buyAllEntry(profile, vehicle, modification, statuses.get(modification.name), outright);
     return purchase ? [{ modification, purchase }] : [];
   });
   const price = purchases.reduce<Price>((sum, { purchase }) => ({
@@ -114,17 +115,24 @@ function outrightPurchase(profile: BlkBlock, vehicle: string, modification: Modi
 /**
  * One entry of "buy all", as the client sums it (scripts weaponry/itemInfo.nut getAllModsCost):
  * skip what is at its maximum; with forceOpen every modification starts at its outright price
- * (whatever its status); a buyable one (canBuyMod) with a non-zero price takes its own price
- * instead, and is skipped altogether when counted or priced in golden eagles.
+ * (whatever its status); a buyable or researched one (canBuyMod || isModStatusResearched) with a
+ * non-zero price takes its own price instead, and is skipped altogether when counted or priced in
+ * golden eagles.
  */
-function buyAllEntry(profile: BlkBlock, vehicle: string, modification: ModificationFacts, catalogue: EquipmentCatalogue, outright: boolean): Purchase | undefined {
+function buyAllEntry(
+  profile: BlkBlock,
+  vehicle: string,
+  modification: ModificationFacts,
+  status: ModuleStatus | undefined,
+  outright: boolean,
+): Purchase | undefined {
   const record = modificationRecord(profile, vehicle, modification.name);
   const maxAmount = Math.max(1, modification.maxCount);
   if ((record?.count ?? 0) >= maxAmount) return undefined;
   let purchase: Purchase | undefined;
   const openPrice = outright && isResearchable(modification) ? outrightPrice(profile, vehicle, modification) : 0;
   if (openPrice > 0) purchase = { price: { silverLions: 0, goldenEagles: openPrice }, amount: 1 };
-  const buyable = record !== undefined || currentModuleStatus(profile, catalogue, vehicle, modification.name) === ModuleStatus.CAN_BUY;
+  const buyable = record !== undefined || status === ModuleStatus.CAN_BUY || status === ModuleStatus.RESEARCHED;
   if (buyable && (modification.silverLions > 0 || modification.goldenEagles > 0)) {
     if (isCounted(modification) || modification.goldenEagles > 0) return undefined;
     purchase = { price: { silverLions: modification.silverLions, goldenEagles: 0 }, amount: 1 };
