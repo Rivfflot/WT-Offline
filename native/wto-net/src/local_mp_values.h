@@ -77,8 +77,9 @@ typedef struct LmpValues {
     /* local_mp_damage_notifications */
     uint8_t *barrel_damage, *breech_fire_update, *barrel_notice_deliver, *breech_notice_deliver, *mplayer_controlled_unit;
     uint8_t *hud_damage_deliver, *avionics_damage, *avionics_exit_optic;
-    uint8_t *watched_hero, *enqueue_enemy_parts, *hit_cam_important, *naval_hit_state;
+    uint8_t *watched_hero, *enqueue_enemy_parts, *hit_cam_important, *naval_hit_state, *local_mpi_dispatch;
     size_t barrel_unit_ref, breech_unit, barrel_notice_id, breech_notice_id, avionics_unit, hit_event_offender;
+    size_t mpi_msg_id_off, enemy_part_dmg_mpi_id, enemy_part_hit_mpi_id;
 
     /* local_mp_air_events */
     uint8_t *prepare_local_mission, *use_kill_streaks, *gameplay, *kill_streak_name_map, *add_kill_streak_points;

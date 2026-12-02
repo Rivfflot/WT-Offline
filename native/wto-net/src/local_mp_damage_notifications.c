@@ -19,6 +19,7 @@ typedef void (__fastcall *AvionicsDamageFn)(const uint8_t *component, uint32_t k
 typedef uint64_t (__fastcall *ExitOpticViewFn)(void *camera, int32_t arg2, uint8_t arg3);
 typedef uint64_t (__fastcall *UnitOnEventFn)(void *unit, const uint8_t *event, void *arg3, void *arg4);
 typedef void (__fastcall *HitPartsFeedbackFn)(void *hud, const uint8_t *victim, const void *info);
+typedef void (__fastcall *LocalMpiDispatchFn)(void *proxy, const uint8_t *msg, uint32_t recipient_pid);
 typedef const uint8_t *(__fastcall *ControlledUnitFn)(const uint8_t *mplayer);
 
 /* HUD message types, registered in the stock hudMessages module. */
@@ -49,10 +50,12 @@ static UnitOnEventFn original_unit_on_event;
 static HitPartsFeedbackFn original_enqueue_enemy_parts;
 static HitPartsFeedbackFn original_hit_cam_important;
 static HitPartsFeedbackFn original_naval_hit_state;
+static LocalMpiDispatchFn original_local_mpi_dispatch;
 
 static int suppressed_avionics_logged;
 static int suppressed_optic_logged;
 static int suppressed_parts_logged;
+static int suppressed_enemy_mpi_logged;
 
 /* The unit the local player's MPlayer controls, falling back to g_hero when MPlayer is absent. */
 static const uint8_t *local_controlled_unit(void)
@@ -232,11 +235,52 @@ static void __fastcall hook_hit_cam_important(void *hud, const uint8_t *victim, 
     original_hit_cam_important(hud, victim, info);
 }
 
+static int is_local_or_watched_mplayer(const uint8_t *mp)
+{
+    const uint8_t *watched;
+    const uint8_t *watched_mp;
+
+    if (mp == NULL)
+        return 0;
+    if (local_mp_is_local_mplayer(mp))
+        return 1;
+    watched = g_lmp.watched_hero != NULL ? *(const uint8_t *const *)g_lmp.watched_hero : NULL;
+    if (watched == NULL)
+        return 0;
+    watched_mp = *(const uint8_t *const *)(watched + LMP_UNIT_OFF_MPLAYER);
+    return watched_mp != NULL && mp == watched_mp;
+}
+
 static void __fastcall hook_naval_hit_state(void *hud, const uint8_t *victim, const void *info)
 {
     if (should_drop_hit_parts_feedback())
         return;
     original_naval_hit_state(hud, victim, info);
+}
+
+/*
+ * AcesApp's local MPI proxy ignores recipient_pid and delivers every local message to
+ * AcesApp::onEvent, leaking AI-vs-AI aircraft part damage (0xf104 / 0xf118) into the local
+ * player's bottom-right kill feed.
+ */
+static void __fastcall hook_local_mpi_dispatch(void *proxy, const uint8_t *msg, uint32_t recipient_pid)
+{
+    if (msg != NULL && local_mp_is_host()) {
+        uint16_t msg_id = *(const uint16_t *)(msg + g_lmp.mpi_msg_id_off);
+        if (msg_id == (uint16_t)g_lmp.enemy_part_dmg_mpi_id || msg_id == (uint16_t)g_lmp.enemy_part_hit_mpi_id) {
+            uint8_t pid = (uint8_t)(recipient_pid & 0xffu);
+            const uint8_t *recipient_mp = local_mp_find_mplayer(-1, pid);
+            if (!is_local_or_watched_mplayer(recipient_mp)) {
+                if (suppressed_enemy_mpi_logged < SUPPRESSED_LOG_LIMIT) {
+                    ++suppressed_enemy_mpi_logged;
+                    log_line("local_mp: dropped enemy part damage MPI 0x%04x for non-local pid %u",
+                             (unsigned)msg_id, (unsigned)pid);
+                }
+                return;
+            }
+        }
+    }
+    original_local_mpi_dispatch(proxy, msg, recipient_pid);
 }
 
 int install_local_mp_damage_notification_hooks(void)
@@ -252,6 +296,7 @@ int install_local_mp_damage_notification_hooks(void)
         { "enqueue_enemy_parts", g_lmp.enqueue_enemy_parts, (void *)&hook_enqueue_enemy_parts, (void **)&original_enqueue_enemy_parts },
         { "hit_cam_important", g_lmp.hit_cam_important, (void *)&hook_hit_cam_important, (void **)&original_hit_cam_important },
         { "naval_hit_state", g_lmp.naval_hit_state, (void *)&hook_naval_hit_state, (void **)&original_naval_hit_state },
+        { "local_mpi_dispatch", g_lmp.local_mpi_dispatch, (void *)&hook_local_mpi_dispatch, (void **)&original_local_mpi_dispatch },
     };
 
     if (g_lmp.barrel_notice_deliver != g_lmp.breech_notice_deliver) {

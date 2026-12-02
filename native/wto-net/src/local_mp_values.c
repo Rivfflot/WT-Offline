@@ -158,6 +158,10 @@ static const LmpValueSpec SPECS[] = {
     A(DAMAGE_NOTICES, "hit_parts_feedback.enqueue_enemy_parts", enqueue_enemy_parts),
     A(DAMAGE_NOTICES, "hit_parts_feedback.hit_cam_important", hit_cam_important),
     A(DAMAGE_NOTICES, "hit_parts_feedback.naval_hit_state", naval_hit_state),
+    A(DAMAGE_NOTICES, "local_mpi_dispatch", local_mpi_dispatch),
+    O(DAMAGE_NOTICES, "mpi_msg_id.id_offset", mpi_msg_id_off),
+    O(DAMAGE_NOTICES, "enemy_part_damage_mpi.msg_id", enemy_part_dmg_mpi_id),
+    O(DAMAGE_NOTICES, "enemy_part_hit_mpi.msg_id", enemy_part_hit_mpi_id),
 
     O(AIR_EVENTS, "mission_mode_name.mode_name", mis_mode_name),
     A(AIR_EVENTS, "prepare_local_mission", prepare_local_mission),

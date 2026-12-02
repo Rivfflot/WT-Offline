@@ -28,7 +28,7 @@ typedef struct AssistDedupRecord {
 typedef void (__fastcall *IGroundAwardAssistsFn)(uint8_t *victim);
 typedef void (__fastcall *DispatchAssistFn)(int64_t uid, uint8_t *victim, uint8_t *offender, float share, int32_t extra);
 typedef void (__fastcall *DispatchCaptureZoneFn)(int64_t uid, uint8_t *capturer_unit);
-typedef void (__fastcall *DispatchHitCritFn)(int64_t uid, uint8_t *victim, uint8_t *offender, float dmg, uint8_t is_kill, uint8_t is_crit, uint8_t extra);
+typedef void (__fastcall *DispatchHitCritFn)(int64_t uid, uint8_t *victim, uint8_t *offender, float dmg, uint8_t is_repeat_flush, uint8_t is_crit, uint8_t extra);
 typedef void (__fastcall *DispatchSevereDamageFn)(int64_t uid, uint8_t *victim, uint8_t *offender);
 typedef void (__fastcall *DispatchNavalDamageFn)(int64_t uid, uint8_t *victim, uint8_t *offender, float award_dmg);
 
@@ -152,12 +152,22 @@ static void __fastcall hook_dispatch_capture_zone(int64_t uid, uint8_t *capturer
     orig_dispatch_capture_zone(uid, capturer_unit);
 }
 
+/*
+ * The 5th parameter is `r8b & (fabsf(offender->lastHitAwardTime) >= FLT_EPSILON)` from
+ * Unit::flushOffenderHitAward (2.61.0.58 0xffcf70), not a kill flag. Ground, naval and helicopter
+ * hits flush via 0xffcd20 with r8b=0, whereas fixed-wing aircraft skip 0xffcd20 (0x13d7cd8) and
+ * only flush via 0xffdf10 with r8b=1; gating on it dropped every hit/crit after the first flush
+ * on an aircraft. The native single-player reward path (0xffd345) ignores it as well.
+ */
 static void __fastcall hook_dispatch_hit_crit(
-    int64_t uid, uint8_t *victim, uint8_t *offender, float dmg, uint8_t is_kill, uint8_t is_crit, uint8_t extra
+    int64_t uid, uint8_t *victim, uint8_t *offender, float dmg, uint8_t is_repeat_flush, uint8_t is_crit, uint8_t extra
 )
 {
-    if (local_mp_is_host() && !is_kill && victim != NULL) {
-        uint8_t *mp = local_mp_find_mplayer(uid, offender ? offender[LMP_OFFENDER_OFF_PID] : 0xffu);
+    if (local_mp_is_host() && victim != NULL) {
+        uint8_t victim_army = victim[LMP_UNIT_OFF_ARMY];
+        int same_team = offender != NULL && victim_army != 0
+            && *(int32_t *)(offender + LMP_OFFENDER_OFF_ARMY) == (int32_t)victim_army;
+        uint8_t *mp = !same_team ? local_mp_find_mplayer(uid, offender ? offender[LMP_OFFENDER_OFF_PID] : 0xffu) : NULL;
         if (mp != NULL && mp != *(uint8_t **)(victim + LMP_UNIT_OFF_MPLAYER)) {
             float pts = local_mp_event_score(is_crit ? "criticalHit" : "hit", victim,
                 *(uint8_t **)(victim + LMP_UNIT_OFF_MPLAYER) != NULL);
@@ -172,7 +182,7 @@ static void __fastcall hook_dispatch_hit_crit(
             }
         }
     }
-    orig_dispatch_hit_crit(uid, victim, offender, dmg, is_kill, is_crit, extra);
+    orig_dispatch_hit_crit(uid, victim, offender, dmg, is_repeat_flush, is_crit, extra);
 }
 
 static void __fastcall hook_dispatch_severe_damage(int64_t uid, uint8_t *victim, uint8_t *offender)
