@@ -62,6 +62,7 @@ export class ReleasePageLimitError extends Error {
 }
 
 const GITHUB_HEADERS = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+const MAX_RELEASE_NOTES_CHARS = 64 * 1024;
 const ReleaseAsset = z.object({ name: z.string(), browser_download_url: z.string().optional() });
 const LauncherReleaseEntry = z.object({
   draft: z.literal(false),
@@ -265,7 +266,7 @@ function launcherRelease(entry: Record<string, unknown>, version: string, source
   return {
     source,
     version,
-    notes: body?.trim().slice(0, 1600) ?? '',
+    notes: body?.trim().slice(0, MAX_RELEASE_NOTES_CHARS) ?? '',
     installer,
     manifest,
     signature,

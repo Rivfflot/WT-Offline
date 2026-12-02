@@ -634,6 +634,9 @@
       "download": "Download update",
       "install": "Quit and install",
       "installing": "Opening the installer…",
+      "viewNotes": "Release notes",
+      "notesTitle": "Release notes — v{{version}}",
+      "closeNotes": "Close",
       "errors": {
         "network": "The update source could not be reached.",
         "page_limit": "Could not confirm whether a newer version is available.",

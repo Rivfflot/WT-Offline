@@ -634,6 +634,9 @@
       "download": "下载更新",
       "install": "退出并安装",
       "installing": "正在打开安装包…",
+      "viewNotes": "查看更新说明",
+      "notesTitle": "版本 {{version}} 更新说明",
+      "closeNotes": "关闭",
       "errors": {
         "network": "暂时无法访问更新源。",
         "page_limit": "无法确认是否有新版本。",
