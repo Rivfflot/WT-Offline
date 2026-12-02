@@ -12,6 +12,7 @@ import type { EquipmentCatalogue } from '../../modifications/equipment-catalogue
 import type { PlayerProfiles } from '../../profile/player-profiles.ts';
 import type { ResearchRules } from '../../research/research-rules.ts';
 import type { StoreCatalogue } from '../../store/store-catalogue.ts';
+import type { TrainingCatalogue } from '../../training/training-completion.ts';
 import type { UnlockShop } from '../../unlocks/unlock-purchase.ts';
 import type { CharActionHandler } from '../char-action.ts';
 import { acceptEula } from './agreement-actions.ts';
@@ -94,6 +95,7 @@ export interface ActionDependencies {
   readonly store: StoreCatalogue;
   readonly inventory: InventoryCatalogue;
   readonly trophies: TrophyCatalogue;
+  readonly training?: TrainingCatalogue;
   readonly clans?: ClanActionDependencies;
   readonly cloudSettings?: CloudSettingsStore;
   readonly battle?: BattleActionDependencies;
@@ -118,7 +120,7 @@ function coreActionEntries(deps: ActionDependencies): Array<[string, CharActionH
     ['cln_get_initial_meta', initialMeta(deps.accounts, deps.cloudSettings)],
     ['cln_upd_entitlements_full', entitlementsFull(deps.profiles, deps.accounts)],
     ['cln_legacy_get_userdata', legacyUserData(deps.profiles, deps.accounts)],
-    ['cln_update', clientUpdateAction(deps.profiles, deps.accounts)],
+    ['cln_update', clientUpdateAction(deps.profiles, deps.accounts, deps.training)],
     ['cln_accept_eula', acceptEula(deps.profiles, deps.accounts)],
     ['cln_set_starting_info', setStartingInfo(deps.profiles, deps.accounts)],
     ['cln_bulk_train_aircraft', bulkTrainCrews(deps.profiles, deps.accounts, deps.crew)],

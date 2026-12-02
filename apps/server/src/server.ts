@@ -35,6 +35,7 @@ import { itemCatalogue } from './game-data/datasets/item-catalogue.ts';
 import { multiplayerMissions, type MultiplayerMissions } from './game-data/datasets/multiplayer-missions.ts';
 import { shopCountries } from './game-data/datasets/shop-countries.ts';
 import { storeBundles } from './game-data/datasets/store-bundles.ts';
+import { trainingMissions } from './game-data/datasets/training-missions.ts';
 import { uiLabels, type UiLabels } from './game-data/datasets/ui-labels.ts';
 import { unitNames, type UnitNamesMap } from './game-data/datasets/unit-names.ts';
 import { unlockPrices } from './game-data/datasets/unlock-prices.ts';
@@ -57,6 +58,7 @@ import { Router } from './transport/router.ts';
 import { loadOrCreateCredentials } from './transport/tls/tls-certificate.ts';
 import { StoreCatalogue } from './store/store-catalogue.ts';
 import { StoreService } from './store/store-service.ts';
+import { TrainingCatalogue } from './training/training-completion.ts';
 import { TrafficLog } from './traffic-log/traffic-log.ts';
 import { loadTuning, type Tuning } from './tuning/tuning.ts';
 import { UnlockShop } from './unlocks/unlock-purchase.ts';
@@ -309,6 +311,7 @@ function loadDomainCatalogues(
     store: new StoreCatalogue(vehicles, datasets.load(storeBundles), localizedUnitNames, labels, tuning.store),
     inventory: new InventoryCatalogue(vehicles, localizedUnitNames, datasets.load(externalItemSources), classicItemDefs, tuning),
     trophies: new TrophyCatalogue(vehicles, classicItemDefs, tuning.trophies),
+    training: new TrainingCatalogue(datasets.load(trainingMissions)),
     clanEconomy: datasets.load(clanEconomy),
   };
 }
