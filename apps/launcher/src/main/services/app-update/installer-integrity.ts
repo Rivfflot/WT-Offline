@@ -3,9 +3,14 @@ import { createReadStream } from 'node:fs';
 import { MAX_INSTALLER_BYTES } from '../../../shared/schemas/app-update.ts';
 
 const SIGNATURE_DOMAIN = Buffer.from('WTOffline launcher release v1\n', 'utf8');
+const PORTABLE_SIGNATURE_DOMAIN = Buffer.from('WTOffline launcher portable release v1\n', 'utf8');
 
 export function launcherSignaturePayload(manifest: Uint8Array): Uint8Array {
   return Buffer.concat([SIGNATURE_DOMAIN, manifest]);
+}
+
+export function portableSignaturePayload(manifest: Uint8Array): Uint8Array {
+  return Buffer.concat([PORTABLE_SIGNATURE_DOMAIN, manifest]);
 }
 
 export async function installerDigest(path: string, limit = MAX_INSTALLER_BYTES): Promise<{ size: number; sha256: string }> {

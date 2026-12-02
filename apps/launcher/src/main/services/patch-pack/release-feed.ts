@@ -7,7 +7,7 @@ import {
   compareAppVersions, comparePackVersions, packFileNames, packVersionOfTag, PatchPackError, patchPackTuning,
 } from '@wto/patcher';
 import { z } from 'zod';
-import { AppReleaseVersionSchema, launcherReleaseFiles } from '@shared/schemas/app-update.ts';
+import { AppReleaseVersionSchema, launcherReleaseFiles, portableLauncherReleaseFiles } from '@shared/schemas/app-update.ts';
 import { releaseRepositoryUrl } from '@shared/update-source.ts';
 import { getSettings } from '../config/settings-store.ts';
 import { FeedUnreachableError, UPDATE_USER_AGENT } from './release-assets.ts';
@@ -17,6 +17,12 @@ export interface ReleaseSource {
   readonly githubDownloads: URL | null;
 }
 
+export interface PortableReleaseAssets {
+  readonly archive: URL;
+  readonly manifest: URL;
+  readonly signature: URL;
+}
+
 export interface LauncherRelease {
   readonly source: ReleaseSource;
   readonly version: string;
@@ -24,6 +30,7 @@ export interface LauncherRelease {
   readonly installer: URL;
   readonly manifest: URL;
   readonly signature: URL;
+  readonly portable?: PortableReleaseAssets;
 }
 
 export interface PackReleaseFiles {
@@ -226,12 +233,27 @@ function launcherRelease(entry: Record<string, unknown>, version: string, source
   if (!parsed.success) return null;
   const { assets, body } = parsed.data;
   const names = launcherReleaseFiles(version);
+  const portableNames = portableLauncherReleaseFiles(version);
   const urls = assetUrls(assets, `v${version}`, source);
   const installer = urls.get(names.installer);
   const manifest = urls.get(names.manifest);
   const signature = urls.get(names.signature);
   if (!installer || !manifest || !signature) return null;
-  return { source, version, notes: body?.trim().slice(0, 1600) ?? '', installer, manifest, signature };
+  const portableArchive = urls.get(portableNames.archive);
+  const portableManifest = urls.get(portableNames.manifest);
+  const portableSignature = urls.get(portableNames.signature);
+  const portable = portableArchive && portableManifest && portableSignature
+    ? { archive: portableArchive, manifest: portableManifest, signature: portableSignature }
+    : undefined;
+  return {
+    source,
+    version,
+    notes: body?.trim().slice(0, 1600) ?? '',
+    installer,
+    manifest,
+    signature,
+    ...(portable ? { portable } : {}),
+  };
 }
 
 function packRelease(release: Record<string, unknown>, version: string, tag: string, source: ReleaseSource): PackReleaseFiles | null {

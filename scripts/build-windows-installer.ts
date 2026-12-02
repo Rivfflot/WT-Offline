@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { Arch, build, Platform } from 'electron-builder';
-import { launcherReleaseFiles } from '../apps/launcher/src/shared/schemas/app-update.ts';
+import { launcherReleaseFiles, portableLauncherReleaseFiles } from '../apps/launcher/src/shared/schemas/app-update.ts';
 import { formatManifest, MANIFEST_FILE, PATCH_PACK_FORMAT, recordedGameVersions } from '../packages/patcher/src/index.ts';
 
 const repository = resolve(import.meta.dirname, '..');
@@ -97,9 +97,13 @@ async function cleanInstallerOutput(version: string): Promise<void> {
   if (relative(output, root) !== '') throw new Error('The installer output directory is redirected.');
 
   const { installer, manifest, signature } = launcherReleaseFiles(version);
-  const portable = `wtoffline-launcher-${version}-win-x64-portable.zip`;
+  const portable = portableLauncherReleaseFiles(version);
   const legacy = `WTOffline Launcher Setup ${version}.exe`;
-  const names = [installer, installer + '.blockmap', portable, legacy, legacy + '.blockmap', manifest, signature, 'win-unpacked'];
+  const names = [
+    installer, installer + '.blockmap',
+    portable.archive, portable.manifest, portable.signature,
+    legacy, legacy + '.blockmap', manifest, signature, 'win-unpacked',
+  ];
   const artifacts = [];
   for (const name of names) {
     const path = join(root, name);
@@ -161,16 +165,54 @@ async function main(): Promise<void> {
       },
     });
     for (const artifact of artifacts) console.info(artifact);
-    const portable = join(output, `wtoffline-launcher-${manifest.version}-win-x64-portable.zip`);
-    const unpackedGlob = join(output, 'win-unpacked', '*');
-    execFileSync('powershell.exe', [
-      '-NoProfile', '-NonInteractive', '-Command',
-      `Compress-Archive -Path "${unpackedGlob}" -DestinationPath "${portable}" -Force`,
-    ], { cwd: repository, stdio: 'inherit', windowsHide: true });
-    console.info(portable);
+    const portablePath = await packagePortableArchive(output, manifest.version);
+    console.info(portablePath);
   } finally {
     const actual = await realpath(stage);
     if (actual === stage && dirname(actual) === temp) await rm(stage, { recursive: true, force: true });
+  }
+}
+
+async function listRelativeFiles(root: string): Promise<string[]> {
+  const files: string[] = [];
+  const pending = [root];
+  while (pending.length) {
+    const folder = pending.pop()!;
+    for (const entry of await readdir(folder, { withFileTypes: true })) {
+      const fullPath = join(folder, entry.name);
+      if (entry.isDirectory()) pending.push(fullPath);
+      else if (entry.isFile()) files.push(relative(root, fullPath).split(sep).join('/'));
+    }
+  }
+  return files.sort();
+}
+
+/**
+ * Package win-unpacked into the portable archive with a portable marker and an inventory of
+ * launcher-owned files so portable in-place updates only replace launcher files and never remove
+ * unrelated user files in the extraction folder.
+ */
+async function packagePortableArchive(outputFolder: string, version: string): Promise<string> {
+  const unpacked = join(outputFolder, 'win-unpacked');
+  const resources = join(unpacked, 'resources');
+  const markerPath = join(resources, 'portable-mode');
+  const inventoryPath = join(resources, 'portable-files.json');
+  const portable = join(outputFolder, portableLauncherReleaseFiles(version).archive);
+  try {
+    await writeFile(markerPath, 'portable\n', 'utf8');
+    await writeFile(inventoryPath, '', 'utf8');
+    const ownedFiles = await listRelativeFiles(unpacked);
+    await writeFile(inventoryPath, `${JSON.stringify({ format: 1, version, files: ownedFiles }, null, 2)}\n`, 'utf8');
+    const unpackedGlob = join(unpacked, '*').replaceAll("'", "''");
+    const destination = portable.replaceAll("'", "''");
+    execFileSync('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-Command',
+      `Compress-Archive -Path '${unpackedGlob}' -DestinationPath '${destination}' -Force`,
+    ], { cwd: repository, stdio: 'inherit', windowsHide: true });
+    return portable;
+  } finally {
+    await rm(markerPath, { force: true }).catch(() => undefined);
+    await rm(inventoryPath, { force: true }).catch(() => undefined);
   }
 }
 

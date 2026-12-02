@@ -11,6 +11,7 @@ import { compareAppVersions, packSigningPublicKey, PatchPackError, patchPackTuni
 import { AppError } from '@shared/errors.ts';
 import {
   LauncherReleaseManifest,
+  PortableReleaseManifest,
   type AppUpdateCheck, type AppUpdateProgress,
 } from '@shared/schemas/app-update.ts';
 import { gameProcessRunning } from '../launch/game-process.ts';
@@ -20,11 +21,15 @@ import {
 import {
   FeedUnreachableError, readReleaseAsset, releaseAssetChunks, RELEASE_MANIFEST_MAX_BYTES, RELEASE_SIGNATURE_MAX_BYTES, requestReleaseAsset,
 } from '../patch-pack/release-assets.ts';
-import { installerDigest, launcherSignaturePayload } from './installer-integrity.ts';
+import { installerDigest, launcherSignaturePayload, portableSignaturePayload } from './installer-integrity.ts';
+import { isPortableLauncher, launchPortableUpdater, preparePortableInstall } from './portable-update.ts';
+
+type UpdateMode = 'installer' | 'portable';
 
 interface OfferedUpdate {
+  readonly mode: UpdateMode;
   readonly release: LauncherRelease;
-  readonly manifest: LauncherReleaseManifest;
+  readonly manifest: LauncherReleaseManifest | PortableReleaseManifest;
 }
 
 class ManifestSignatureError extends Error {}
@@ -46,11 +51,15 @@ async function exclusively<T>(action: () => Promise<T>): Promise<T> {
   }
 }
 
-function stagedInstaller(): string {
-  return join(app.getPath('userData'), 'launcher-updates', 'installer.exe');
+function updatesRoot(): string {
+  return join(app.getPath('userData'), 'launcher-updates');
 }
 
-async function matchesInstaller(path: string, manifest: LauncherReleaseManifest): Promise<boolean> {
+function stagedArtifact(mode: UpdateMode): string {
+  return join(updatesRoot(), mode === 'portable' ? 'portable.zip' : 'installer.exe');
+}
+
+async function matchesArtifact(path: string, manifest: LauncherReleaseManifest | PortableReleaseManifest): Promise<boolean> {
   try {
     const digest = await installerDigest(path, manifest.size);
     return digest.size === manifest.size && digest.sha256 === manifest.sha256;
@@ -76,6 +85,18 @@ function selectedOffer(version: string): OfferedUpdate {
 
 async function signedOffer(release: LauncherRelease, key: string): Promise<OfferedUpdate> {
   const deadline = AbortSignal.timeout(patchPackTuning().requestTimeoutMs);
+  if (isPortableLauncher(app.isPackaged) && release.portable) {
+    const [bytes, signature] = await Promise.all([
+      readReleaseAsset(release.portable.manifest, RELEASE_MANIFEST_MAX_BYTES, deadline, release.source),
+      readReleaseAsset(release.portable.signature, RELEASE_SIGNATURE_MAX_BYTES, deadline, release.source),
+    ]);
+    if (!verifyEd25519(portableSignaturePayload(bytes), new TextDecoder().decode(signature), key)) {
+      throw new ManifestSignatureError('The portable release manifest signature does not match.');
+    }
+    const manifest = PortableReleaseManifest.parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+    if (manifest.version !== release.version) throw new Error('The signed portable manifest version does not match the release tag.');
+    return { mode: 'portable', release, manifest };
+  }
   const [bytes, signature] = await Promise.all([
     readReleaseAsset(release.manifest, RELEASE_MANIFEST_MAX_BYTES, deadline, release.source),
     readReleaseAsset(release.signature, RELEASE_SIGNATURE_MAX_BYTES, deadline, release.source),
@@ -85,7 +106,7 @@ async function signedOffer(release: LauncherRelease, key: string): Promise<Offer
   }
   const manifest = LauncherReleaseManifest.parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
   if (manifest.version !== release.version) throw new Error('The signed manifest version does not match the release tag.');
-  return { release, manifest };
+  return { mode: 'installer', release, manifest };
 }
 
 export function checkAppUpdate(): Promise<AppUpdateCheck> {
@@ -102,7 +123,7 @@ export function checkAppUpdate(): Promise<AppUpdateCheck> {
       });
       if (!offer) return { status: 'current' };
       offered = offer;
-      return offerResult(offer, await matchesInstaller(stagedInstaller(), offer.manifest));
+      return offerResult(offer, await matchesArtifact(stagedArtifact(offer.mode), offer.manifest));
     } catch (error) {
       console.warn('[app-update] checking the release failed:', error);
       if (error instanceof ReleasePageLimitError) return { status: 'failed', problem: 'page_limit' };
@@ -121,24 +142,26 @@ export function downloadAppUpdate(
 ): Promise<AppUpdateCheck> {
   return exclusively(async () => {
     const offer = selectedOffer(version);
-    const target = stagedInstaller();
-    if (await matchesInstaller(target, offer.manifest)) return offerResult(offer, true);
+    const target = stagedArtifact(offer.mode);
+    if (await matchesArtifact(target, offer.manifest)) return offerResult(offer, true);
     try {
       await withReleaseSources(async (source) => {
         const release = sameReleaseSource(source, offer.release.source)
           ? offer.release : await projectReleaseVersion('launcher', version, source);
-        await stageInstaller(release, offer.manifest, target, report);
+        const assetUrl = offer.mode === 'portable' ? release.portable?.archive : release.installer;
+        if (!assetUrl) throw new FeedUnreachableError(`This update source does not have the ${offer.mode} asset for ${version}.`);
+        await stageArtifact(assetUrl, release.source, offer.manifest, target, report);
       }, offer.release.source);
       return offerResult(offer, true);
     } catch (error) {
-      console.warn('[app-update] preparing the installer failed:', error);
+      console.warn('[app-update] preparing the update asset failed:', error);
       throw new AppError('app_update_download_failed');
     }
   });
 }
 
-async function stageInstaller(
-  release: LauncherRelease, manifest: LauncherReleaseManifest, target: string,
+async function stageArtifact(
+  assetUrl: URL, source: LauncherRelease['source'], manifest: LauncherReleaseManifest | PortableReleaseManifest, target: string,
   report: (progress: AppUpdateProgress) => void,
 ): Promise<void> {
   const partial = `${target}.partial`;
@@ -151,12 +174,12 @@ async function stageInstaller(
     await unlink(partial).catch((error: NodeJS.ErrnoException) => {
       if (error.code !== 'ENOENT') throw error;
     });
-    const response = await requestReleaseAsset(release.installer, deadline, release.source);
+    const response = await requestReleaseAsset(assetUrl, deadline, source);
     const monitor = new Transform({
       transform(chunk: Buffer, _encoding, done) {
         size += chunk.length;
         if (size > manifest.size) {
-          done(new Error('The download is larger than the signed installer size.'));
+          done(new Error('The download is larger than the signed release size.'));
           return;
         }
         hash.update(chunk);
@@ -168,11 +191,11 @@ async function stageInstaller(
       },
     });
     await pipeline(releaseAssetChunks(response), monitor, createWriteStream(partial, { flags: 'wx' }), { signal: deadline });
-    if (size !== manifest.size) throw new FeedUnreachableError('The installer download is incomplete.');
-    if (hash.digest('hex') !== manifest.sha256) throw new Error('The installer download does not match the signed release.');
+    if (size !== manifest.size) throw new FeedUnreachableError('The update download is incomplete.');
+    if (hash.digest('hex') !== manifest.sha256) throw new Error('The update download does not match the signed release.');
     await rename(partial, target);
   } catch (error) {
-    if (deadline.aborted) throw new FeedUnreachableError('The installer download timed out.', { cause: error });
+    if (deadline.aborted) throw new FeedUnreachableError('The update download timed out.', { cause: error });
     throw error;
   } finally {
     await unlink(partial).catch((error: NodeJS.ErrnoException) => {
@@ -185,17 +208,23 @@ export function installAppUpdate(version: string, launcherBusy: () => boolean): 
   return exclusively(async () => {
     const offer = selectedOffer(version);
     if (launcherBusy()) throw new AppError('app_update_launcher_busy');
-    const path = stagedInstaller();
-    if (!await matchesInstaller(path, offer.manifest)) throw new AppError('app_update_installer_invalid');
+    const path = stagedArtifact(offer.mode);
+    if (!await matchesArtifact(path, offer.manifest)) throw new AppError('app_update_installer_invalid');
     const signal = AbortSignal.timeout(5000);
     if (await gameProcessRunning(signal) || launcherBusy()) throw new AppError('app_update_launcher_busy');
     try {
+      if (offer.mode === 'portable') {
+        const prepared = await preparePortableInstall(path, offer.manifest.version, updatesRoot());
+        launchPortableUpdater(prepared);
+        app.quit();
+        return;
+      }
       const installer = spawn(path, [], { cwd: dirname(path), detached: true, stdio: 'ignore', shell: false });
       await once(installer, 'spawn');
       installer.unref();
       app.quit();
     } catch (error) {
-      console.warn('[app-update] starting the installer failed:', error);
+      console.warn('[app-update] starting the update failed:', error);
       throw new AppError('app_update_install_failed');
     }
   });

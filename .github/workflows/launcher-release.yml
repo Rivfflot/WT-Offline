@@ -1,8 +1,8 @@
 # Build, sign, and publish a Windows installer of the WTOffline Launcher as a GitHub release
 # tagged v<version>. The launcher's update check reads v<version> releases and expects the three
 # signed files (installer, manifest, signature); a release missing any of them breaks the check
-# for already-installed launchers. The workflow also attaches an unsigned portable zip of the
-# unpacked app for manual download.
+# for already-installed launchers. The workflow also packages and signs the portable zip with its
+# own manifest and signature so portable installations can update in place.
 #
 # Start it either way:
 #   - push a tag:      git tag v0.1.0 && git push origin v0.1.0
@@ -68,13 +68,8 @@ jobs:
           npm run typecheck
           npm run typecheck --workspace "@wto/launcher"
 
-      - name: Build and package the Windows installer
+      - name: Build and package the Windows installer and portable archive
         run: npm --workspace "@wto/launcher" run package:win
-
-      - name: Package the portable archive
-        shell: pwsh
-        run: |
-          Compress-Archive -Path "build/windows-installer/win-unpacked/*" -DestinationPath "build/windows-installer/wtoffline-launcher-$env:VERSION-win-x64-portable.zip" -Force
 
       - name: Sign the release
         env:
@@ -94,6 +89,8 @@ jobs:
             "build/windows-installer/wtoffline-launcher-$VERSION-win-x64.manifest.json" \
             "build/windows-installer/wtoffline-launcher-$VERSION-win-x64.manifest.json.sig" \
             "build/windows-installer/wtoffline-launcher-$VERSION-win-x64-portable.zip" \
+            "build/windows-installer/wtoffline-launcher-$VERSION-win-x64-portable.manifest.json" \
+            "build/windows-installer/wtoffline-launcher-$VERSION-win-x64-portable.manifest.json.sig" \
             "${flags[@]}" \
             --title "WTOffline Launcher $VERSION" \
             --notes-file ".github/release-notes/v$VERSION.md" \
