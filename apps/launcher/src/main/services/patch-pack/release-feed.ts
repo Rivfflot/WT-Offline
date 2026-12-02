@@ -1,6 +1,6 @@
 /**
  * The launcher and adaptation pack channels share an anonymous, GitHub-compatible release list.
- * The project repository is tried first, with an optional player-configured fallback.
+ * The primary release source is tried first, followed by any player-configured mirror and default fallbacks.
  */
 import { net } from 'electron';
 import {
@@ -98,18 +98,35 @@ export function sameReleaseSource(a: ReleaseSource, b: ReleaseSource): boolean {
 export async function withReleaseSources<T>(
   read: (source: ReleaseSource) => Promise<T>, preferred?: ReleaseSource,
 ): Promise<T> {
-  const primary = releaseSource(new URL(`https://github.com/${patchPackTuning().repository}`));
-  const repository = releaseRepositoryUrl((await getSettings()).updateMirrorUrl);
-  const mirror = repository ? releaseSource(repository) : null;
-  if (!mirror || sameReleaseSource(primary, mirror)) return read(primary);
-  const [first, second] = preferred && sameReleaseSource(preferred, mirror) ? [mirror, primary] : [primary, mirror];
-  try {
-    return await read(first);
-  } catch (error) {
-    if (!(error instanceof FeedUnreachableError || error instanceof ReleasePageLimitError)) throw error;
-    console.info(`[release-feed] ${first.feed.hostname} was unavailable, trying ${second.feed.hostname}.`);
-    return read(second);
+  const tuning = patchPackTuning();
+  const candidates: ReleaseSource[] = [];
+  const add = (url: URL | null): void => {
+    if (!url) return;
+    const source = releaseSource(url);
+    if (!candidates.some((existing) => sameReleaseSource(existing, source))) candidates.push(source);
+  };
+  add(releaseRepositoryUrl(tuning.primarySource));
+  add(releaseRepositoryUrl((await getSettings()).updateMirrorUrl));
+  for (const fallback of tuning.fallbackSources) add(releaseRepositoryUrl(fallback));
+  if (candidates.length === 0) throw new FeedUnreachableError('No valid release sources are configured.');
+
+  const ordered = preferred
+    ? [preferred, ...candidates.filter((source) => !sameReleaseSource(source, preferred))]
+    : candidates;
+
+  let lastError: unknown;
+  for (let index = 0; index < ordered.length; index += 1) {
+    const current = ordered[index]!;
+    try {
+      return await read(current);
+    } catch (error) {
+      if (!(error instanceof FeedUnreachableError || error instanceof ReleasePageLimitError)) throw error;
+      lastError = error;
+      const next = ordered[index + 1];
+      if (next) console.info(`[release-feed] ${current.feed.hostname} was unavailable, trying ${next.feed.hostname}.`);
+    }
   }
+  throw lastError;
 }
 
 function listingFor(source: ReleaseSource): Promise<ReleaseListing> {
