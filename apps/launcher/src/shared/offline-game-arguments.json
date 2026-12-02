@@ -1,5 +1,6 @@
 [
   "-forcestart",
+  "-skip_pkg_validation",
   "-nobeac",
   "-crashpad-disable-upload",
   "--nosteam"
