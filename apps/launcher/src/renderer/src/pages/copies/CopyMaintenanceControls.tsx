@@ -32,7 +32,9 @@ export function CopyMaintenanceActions({ record, info, busy, onRun, onConfirmSte
       )}
       <Row label={t('copies.maintenance.update')} hint={info?.sourceVersion
         ? t(info.updateAvailable
-          ? (record.hardlinkedFiles?.length ? 'copies.maintenance.updateDetaches' : 'copies.maintenance.newVersion')
+          ? (record.hardlinkedFiles?.length
+            ? (info.updatePreservesSpaceSaving ? 'copies.maintenance.updateKeepsSpaceSaving' : 'copies.maintenance.updateDetaches')
+            : 'copies.maintenance.newVersion')
           : 'copies.maintenance.currentVersion', { version: info.sourceVersion })
         : t('copies.maintenance.noSource')}>
         <button type="button" className={info?.updateAvailable ? 'button button-primary' : 'button'}

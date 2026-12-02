@@ -13,7 +13,7 @@ import { gameProcessRunning, launchInProgress } from '../launch/launch-controlle
 import { readInstalledLab } from '../launch/lab-handoff.ts';
 import { localServerReady } from '../launch/local-server.ts';
 import { fileInfo } from './change-copy-files.ts';
-import { compactCopy, convertibleCopy, isNewer, readSource, repair, updateFromSource, type Report } from './copy-file-maintenance.ts';
+import { compactCopy, convertibleCopy, isNewer, readSource, repair, updateFromSource, updatePreservesSpaceSaving, type Report } from './copy-file-maintenance.ts';
 
 let current: { stop: AbortController; interruptible: boolean } | null = null;
 
@@ -34,6 +34,7 @@ export async function maintenanceInfo(id: string): Promise<MaintenanceInfo> {
   return {
     sourceVersion: source?.version ?? null,
     updateAvailable: isNewer(source, record.gameVersion),
+    updatePreservesSpaceSaving: source !== null && await updatePreservesSpaceSaving(record, source, record.copyPath),
     spaceSavingAvailable: source !== null && await convertibleCopy(record, source, record.copyPath),
     steamConfirmationRequired: steamLibraryNeedsConfirmation(record, copyPath, dataPath),
     steamLocations: copyInSteam || dataInSteam ? { copyPath, dataPath, copyInSteam, dataInSteam } : null,

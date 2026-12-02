@@ -70,10 +70,10 @@ export function registerIpcHandlers(): void {
     const resolved = await canonicalCopyPath(path);
     return { path: resolved, inSteam: isInSteamLibrary(path) || isInSteamLibrary(resolved) };
   });
-  handle('install:measureFolder', async ({ path, version }) => {
+  handle('install:measureFolder', async ({ path }) => {
     await requireFolder(path);
     try {
-      return await measureFolder(path, version);
+      return await measureFolder(path);
     } catch (error) {
       console.warn('[install] measuring the folder failed:', error);
       throw new AppError('folder_unreadable', { path });

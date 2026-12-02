@@ -1,0 +1,20 @@
+// Rules for space-saving NTFS hardlink copies between the stock client and an offline client.
+// Matching is version-independent so minor updates keep working without regenerating per-version
+// hash lists. Only static read-only engine asset archives that the game process never writes to
+// belong here; executables, vromfs archives, configs, metadata, and hotfix overlays stay copied.
+{
+  // Relative directory prefixes (lowercase, trailing slash) containing read-only asset packs.
+  "allowed_directories": [
+    "content/",
+    "content.hq/"
+  ],
+
+  // Lowercase file suffixes for static texture and model archives.
+  "allowed_extensions": [
+    ".dxp.bin",
+    ".grp"
+  ],
+
+  // Minimum file size in bytes (0 links every matching archive regardless of size).
+  "min_bytes": 0
+}

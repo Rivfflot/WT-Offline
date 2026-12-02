@@ -18,6 +18,11 @@ export { blockingFailures, ESSENTIAL_FEATURES } from './essential-features.ts';
 export { patchExecutable, type ExecutableResult } from './executable.ts';
 export { assertWritableCopy, GAME_FILES, isInSteamLibrary, type WritableCopyOptions } from './game-copy.ts';
 export { executableVersion } from './game-version.ts';
+export {
+  hardlinkResourceRules,
+  isHardlinkableResource,
+  type HardlinkResourceRules,
+} from './hardlink-resources.ts';
 export { rebuildGuiPack, type AppliedGuiPatch, type GuiPackResult } from './gui-pack.ts';
 export { loadGuiPatches, type GuiScriptEdit, type GuiScriptPatch, type GuiScriptVariant } from './gui-patch-definition.ts';
 export { ENGINE_SETTINGS_PATH, EXTRA_STORE_BUNDLE_GUID_MAP, EXTRA_STORE_BUNDLE_GUIDS, rebuildMainPack, type MainPackResult } from './main-pack.ts';

@@ -2,30 +2,11 @@ import { createHash } from 'node:crypto';
 import { createReadStream, type BigIntStats } from 'node:fs';
 import { link, lstat } from 'node:fs/promises';
 import { AppError } from '@shared/errors.ts';
-import evidence from './hardlink-resources-2.61.0.43.json' with { type: 'json' };
 
-interface ResourceEvidence {
-  readonly bytes: number;
-  readonly sha256: string;
-}
-
-const resources: Readonly<Record<string, ResourceEvidence>> = evidence.files;
-
-export function hasHardlinkEvidence(version: string | null | undefined): boolean {
-  return version === evidence.gameVersion;
-}
-
-/** Only an exact path and size from the sampled build can be offered as a candidate. */
-export function hardlinkResource(
-  version: string | null | undefined,
-  relativePath: string,
-  bytes: number,
-): ResourceEvidence | undefined {
-  if (!hasHardlinkEvidence(version)) return undefined;
-  const path = relativePath.replaceAll('\\', '/').toLowerCase();
-  const resource = Object.hasOwn(resources, path) ? resources[path] : undefined;
-  return resource?.bytes === bytes ? resource : undefined;
-}
+export type ResourceMatchResult =
+  | { readonly status: 'already-linked'; readonly copyStamp: BigIntStats; readonly sourceStamp: BigIntStats }
+  | { readonly status: 'matched'; readonly copyStamp: BigIntStats; readonly sourceStamp: BigIntStats }
+  | { readonly status: 'mismatch' };
 
 export async function fileHash(path: string, signal: AbortSignal): Promise<string> {
   const hash = createHash('sha256');
@@ -33,22 +14,56 @@ export async function fileHash(path: string, signal: AbortSignal): Promise<strin
   return hash.digest('hex');
 }
 
-/** Read the measured bytes and retain the observed file identity until the link is created. */
-export async function verifyHardlinkResource(
-  path: string,
-  resource: ResourceEvidence,
-  signal: AbortSignal,
-): Promise<BigIntStats | null> {
-  signal.throwIfAborted();
-  const before = await lstat(path, { bigint: true }).catch((error: NodeJS.ErrnoException) => {
+export async function statFile(path: string): Promise<BigIntStats | null> {
+  return lstat(path, { bigint: true }).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return null;
     throw error;
   });
-  if (!before?.isFile() || before.size !== BigInt(resource.bytes)) return null;
-  const checksum = await fileHash(path, signal);
-  const after = await lstat(path, { bigint: true });
-  if (!sameResource(before, after)) throw new AppError('hardlink_file_changed');
-  return checksum === resource.sha256 ? after : null;
+}
+
+/** Capture the file identity of a stock asset right before hardlinking it. */
+export async function statHardlinkResource(
+  path: string,
+  expectedBytes: number,
+  signal: AbortSignal,
+): Promise<BigIntStats | null> {
+  signal.throwIfAborted();
+  const stats = await statFile(path);
+  if (!stats?.isFile() || stats.size !== BigInt(expectedBytes)) return null;
+  return stats;
+}
+
+/**
+ * Verify that an existing copy file and stock file have identical contents before replacing the
+ * copy file with a hard link. Already-linked pairs return immediately without re-hashing.
+ */
+export async function verifyMatchingResource(
+  copyPath: string,
+  sourcePath: string,
+  expectedBytes: number,
+  signal: AbortSignal,
+): Promise<ResourceMatchResult> {
+  signal.throwIfAborted();
+  const [copyBefore, sourceBefore] = await Promise.all([statFile(copyPath), statFile(sourcePath)]);
+  const size = BigInt(expectedBytes);
+  if (!copyBefore?.isFile() || !sourceBefore?.isFile() || copyBefore.size !== size || sourceBefore.size !== size) {
+    return { status: 'mismatch' };
+  }
+  if (sameResource(copyBefore, sourceBefore)) {
+    return { status: 'already-linked', copyStamp: copyBefore, sourceStamp: sourceBefore };
+  }
+  const [copyHash, sourceHash] = await Promise.all([fileHash(copyPath, signal), fileHash(sourcePath, signal)]);
+  const [copyAfter, sourceAfter] = await Promise.all([statFile(copyPath), statFile(sourcePath)]);
+  if (!copyAfter || !sourceAfter || !sameResource(copyBefore, copyAfter) || !sameResource(sourceBefore, sourceAfter)) {
+    throw new AppError('hardlink_file_changed');
+  }
+  return copyHash === sourceHash
+    ? { status: 'matched', copyStamp: copyAfter, sourceStamp: sourceAfter }
+    : { status: 'mismatch' };
+}
+
+export function sameInode(left: BigIntStats, right: BigIntStats): boolean {
+  return left.isFile() && right.isFile() && left.dev === right.dev && left.ino === right.ino;
 }
 
 export function sameResource(left: BigIntStats, right: BigIntStats): boolean {

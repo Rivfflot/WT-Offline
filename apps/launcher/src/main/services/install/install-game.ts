@@ -1,7 +1,7 @@
 import type { BigIntStats } from 'node:fs';
 import { access, mkdir } from 'node:fs/promises';
 import { isAbsolute, join, relative } from 'node:path';
-import { isInSteamLibrary } from '@wto/patcher';
+import { isHardlinkableResource, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
 import { inspectGameFolder } from '../game-folder/inspect-game-folder.ts';
@@ -9,7 +9,7 @@ import { freeBytes, inspectTargetFolder, sameVolume } from '../game-folder/inspe
 import { copyPlannedFiles, planCopy, removeInterruptedCopy, type CopyPlan } from './copy-game.ts';
 import { requireUnredirectedData } from './data-location.ts';
 import { discardDecalCache, importDecalCache } from './decals.ts';
-import { hardlinkResource, hasHardlinkEvidence, verifyHardlinkResource } from './hardlink-files.ts';
+import { statHardlinkResource } from './hardlink-files.ts';
 import { canonicalCopyPath, copyPathContains, requireAvailableCopy, writeInstallRecord } from './install-record.ts';
 import { checkPatches } from './patch-check.ts';
 import { backUpStockFiles, installStockSource, refreshStockBackup, refreshStockBackupFrom, requireStockBackupLocation, stockBackupPath } from './stock-backup.ts';
@@ -90,7 +90,7 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
   }
   try {
     const copied = request.method === 'copy'
-      ? await copyGame(sourcePath, copyPath, target!.freeBytes, useHardLinks ? version : null, signal, report)
+      ? await copyGame(sourcePath, copyPath, target!.freeBytes, useHardLinks, version, signal, report)
       : undefined;
 
     report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
@@ -150,7 +150,7 @@ async function inspectInstallation(request: InstallRequest) {
   const target = request.method === 'copy' ? await inspectTargetFolder(copyPath, sourcePath) : null;
   if (target?.problem) throw new AppError('target_not_usable', { problem: target.problem });
   const useHardLinks = request.method === 'copy' && request.useHardLinks === true;
-  if (useHardLinks && (!target?.sameDriveAsStock || !hasHardlinkEvidence(game.version))) {
+  if (useHardLinks && !target?.sameDriveAsStock) {
     throw new AppError('hardlink_unavailable');
   }
   const copyInSteam = isInSteamLibrary(requestedCopyPath) || isInSteamLibrary(copyPath);
@@ -178,16 +178,17 @@ async function copyGame(
   source: string,
   target: string,
   initialFreeBytes: number | null,
-  hardlinkVersion: string | null,
+  useHardLinks: boolean,
+  sourceVersion: string | null,
   signal: AbortSignal,
   report: (progress: InstallProgress) => void,
 ): Promise<Pick<InstallRecord, 'sourceFiles' | 'hardlinkedFiles'>> {
   report({ phase: 'measuring', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
   const plan = await planCopy(source);
-  const hardlinks = hardlinkVersion ? await confirmHardlinks(source, hardlinkVersion, plan, signal, report) : undefined;
+  const hardlinks = useHardLinks ? await prepareHardlinks(source, plan, signal, report) : undefined;
   const linkedBytes = hardlinks ? [...hardlinks.values()].reduce((total, file) => total + Number(file.size), 0) : 0;
   const neededBytes = plan.totalBytes - linkedBytes + SPARE_BYTES;
-  if (hardlinks && (!await sameVolume(source, target) || (await inspectGameFolder(source)).version !== hardlinkVersion)) {
+  if (hardlinks && (!await sameVolume(source, target) || (await inspectGameFolder(source)).version !== sourceVersion)) {
     throw new AppError('hardlink_file_changed');
   }
   const available = hardlinks ? await freeBytes(target) : initialFreeBytes;
@@ -200,7 +201,7 @@ async function copyGame(
   try {
     await copyPlannedFiles(source, target, plan, signal,
       (done) => report({ phase: 'copying', ...done, ...totals }), hardlinks);
-    if (hardlinks && (await inspectGameFolder(source)).version !== hardlinkVersion) throw new AppError('hardlink_file_changed');
+    if (hardlinks && (await inspectGameFolder(source)).version !== sourceVersion) throw new AppError('hardlink_file_changed');
     return {
       sourceFiles: plan.files.map((file) => file.relativePath),
       ...(hardlinks ? { hardlinkedFiles: [...hardlinks.keys()] } : {}),
@@ -214,26 +215,22 @@ async function copyGame(
   }
 }
 
-async function confirmHardlinks(
+async function prepareHardlinks(
   source: string,
-  version: string,
   plan: CopyPlan,
   signal: AbortSignal,
   report: (progress: InstallProgress) => void,
 ): Promise<ReadonlyMap<string, BigIntStats>> {
-  const candidates = plan.files.flatMap((file) => {
-    const evidence = hardlinkResource(version, file.relativePath, file.bytes);
-    return evidence ? [{ path: file.relativePath, evidence }] : [];
-  });
-  const totalBytes = candidates.reduce((total, file) => total + file.evidence.bytes, 0);
+  const candidates = plan.files.filter((file) => isHardlinkableResource(file.relativePath, file.bytes));
+  const totalBytes = candidates.reduce((total, file) => total + file.bytes, 0);
   const links = new Map<string, BigIntStats>();
   let doneBytes = 0;
   let doneFiles = 0;
   report({ phase: 'verifying', doneBytes, totalBytes, doneFiles, totalFiles: candidates.length });
-  for (const { path, evidence } of candidates) {
-    const verified = await verifyHardlinkResource(join(source, path), evidence, signal);
-    if (verified) links.set(path, verified);
-    doneBytes += evidence.bytes;
+  for (const file of candidates) {
+    const verified = await statHardlinkResource(join(source, file.relativePath), file.bytes, signal);
+    if (verified) links.set(file.relativePath, verified);
+    doneBytes += file.bytes;
     doneFiles += 1;
     report({ phase: 'verifying', doneBytes, totalBytes, doneFiles, totalFiles: candidates.length });
   }

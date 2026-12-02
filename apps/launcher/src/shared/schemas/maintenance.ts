@@ -14,6 +14,7 @@ export const MaintenanceRequestSchema = z.object({
 export const MaintenanceInfoSchema = z.object({
   sourceVersion: z.string().nullable(),
   updateAvailable: z.boolean(),
+  updatePreservesSpaceSaving: z.boolean(),
   spaceSavingAvailable: z.boolean(),
   steamConfirmationRequired: z.boolean(),
   steamLocations: z.object({
