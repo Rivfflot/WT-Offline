@@ -1,5 +1,8 @@
 # Never commit game files (copyright, size). The build reads them from a game folder.
 *.vromfs.bin
+# Allow additive patch directories named after target packs inside mod templates (never binary archives).
+!mod-dev-docs/templates/**/client/packs/*.vromfs.bin/
+!mod-dev-docs/templates/**/client/packs/ui/*.vromfs.bin/
 *.vromfs.bin.orig
 aces.exe
 aces*.exe

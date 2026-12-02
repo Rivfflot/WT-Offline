@@ -1,0 +1,12 @@
+// Incremental BLK patch applied to char.vromfs.bin config/wpcost.blk.
+// Only touches the target vehicle block so other mods editing different vehicles stack cleanly.
+{
+  "ops": [
+    {
+      "op": "setParam",
+      "path": ["us_m2a4"],
+      "name": "rewardMulHistorical",
+      "value": { "type": "real", "value": 1.2 }
+    }
+  ]
+}
