@@ -7,6 +7,7 @@ import { zipSync } from 'fflate';
 import { GAME_FILES } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { InstallRecord } from '@shared/schemas/install.ts';
+import { PORTABLE_UPDATE_LOG_FILENAME } from '../app-update/portable-update.ts';
 import { getSettings } from '../config/settings-store.ts';
 import { COPIES_FILENAME, readInstallRecord } from '../install/install-record.ts';
 import { LAUNCHER_LOG_FILES, launcherLogFolder } from './launcher-log.ts';
@@ -58,6 +59,11 @@ export async function exportDiagnostics(window: BrowserWindow | null): Promise<{
         await addFile(files, `launcher-logs/${name}`, join(launcherLogs, name));
       }
     }
+    await addFile(
+      files,
+      `launcher-logs/${PORTABLE_UPDATE_LOG_FILENAME}`,
+      join(userData, 'launcher-updates', PORTABLE_UPDATE_LOG_FILENAME),
+    );
     const [record, settings] = await Promise.all([readInstallRecord(), getSettings()]);
     const dataPath = (settings.developerMode ? settings.labDataPath : null) ?? record?.dataPath;
     if (dataPath) await addServerLogs(files, dataPath);

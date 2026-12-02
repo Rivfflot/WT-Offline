@@ -163,6 +163,12 @@ async function main(): Promise<void> {
           uninstallerIcon: join(stage, 'build', 'icon.ico'),
           installerHeaderIcon: join(stage, 'build', 'icon.ico'),
         },
+        // Drop Electron's unused fallback welcome archive so portable builds never ship it and
+        // already-released portable launchers (0.1.2 / 0.1.3) can update without tripping over
+        // Electron's .asar virtual-directory check.
+        afterPack: async (context) => {
+          await rm(join(context.appOutDir, 'resources', 'default_app.asar'), { force: true });
+        },
       },
     });
     for (const artifact of artifacts) console.info(artifact);
@@ -200,6 +206,7 @@ async function packagePortableArchive(outputFolder: string, version: string): Pr
   const inventoryPath = join(resources, 'portable-files.json');
   const portable = join(outputFolder, portableLauncherReleaseFiles(version).archive);
   try {
+    await rm(join(resources, 'default_app.asar'), { force: true });
     await writeFile(markerPath, 'portable\n', 'utf8');
     await writeFile(inventoryPath, '', 'utf8');
     const ownedFiles = await listRelativeFiles(unpacked);

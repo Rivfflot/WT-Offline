@@ -9,18 +9,32 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import * as nodeFs from 'node:fs';
 import { existsSync } from 'node:fs';
-import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 
 const execute = promisify(execFile);
+const require = createRequire(import.meta.url);
 
 export const PORTABLE_MARKER_FILE = 'portable-mode';
 export const PORTABLE_FILES_MANIFEST = 'portable-files.json';
+export const PORTABLE_UPDATE_LOG_FILENAME = 'portable-update.log';
 const LAUNCHER_EXECUTABLE = 'WTOffline Launcher.exe';
 const UNINSTALLER_EXECUTABLE = 'Uninstall WTOffline Launcher.exe';
+
+// Electron patches node:fs to expose .asar archives as virtual directories, which makes
+// lstat().isFile() return false and recursive rm() fail on staged .asar files.
+function rawFsPromises(): typeof nodeFs.promises {
+  try {
+    return (require('original-fs') as typeof nodeFs).promises;
+  } catch {
+    return nodeFs.promises;
+  }
+}
 
 const PortableInventorySchema = z.object({
   format: z.literal(1),
@@ -216,6 +230,7 @@ export async function preparePortableInstall(
 ): Promise<PreparedPortableUpdate> {
   await assertWritableFolder(installDir);
   await mkdir(updatesRoot, { recursive: true });
+  const rawFs = rawFsPromises();
   const stagingDir = join(updatesRoot, `portable-staging-${randomUUID()}`);
   await mkdir(stagingDir, { recursive: true });
   try {
@@ -238,7 +253,7 @@ export async function preparePortableInstall(
     }
     for (const rel of newFiles) {
       const stagedPath = resolveInside(stagingDir, rel);
-      const stats = await lstat(stagedPath);
+      const stats = await rawFs.lstat(stagedPath);
       if (!stats.isFile()) throw new Error(`Staged portable entry is not a file: ${rel}`);
     }
 
@@ -254,7 +269,7 @@ export async function preparePortableInstall(
       installDir: resolve(installDir),
       stagingDir,
       archivePath,
-      logPath: join(updatesRoot, 'portable-update.log'),
+      logPath: join(updatesRoot, PORTABLE_UPDATE_LOG_FILENAME),
       executable: LAUNCHER_EXECUTABLE,
       newFiles,
       staleFiles,
@@ -263,7 +278,7 @@ export async function preparePortableInstall(
     await writeFile(scriptPath, `\uFEFF${buildPortableApplyScript()}\r\n`, 'utf8');
     return { scriptPath, planPath, stagingDir };
   } catch (error) {
-    await rm(stagingDir, { recursive: true, force: true }).catch(() => undefined);
+    await rawFs.rm(stagingDir, { recursive: true, force: true }).catch(() => undefined);
     throw error;
   }
 }
