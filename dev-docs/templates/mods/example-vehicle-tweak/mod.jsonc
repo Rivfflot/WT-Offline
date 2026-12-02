@@ -1,0 +1,18 @@
+// Example additive data mod: adjusts battle rewards via server tuning, patches a stock
+// vehicle's economy block in char.vromfs.bin, and updates a localization label in lang.vromfs.bin.
+{
+  "format": 1,
+  "id": "example.vehicle-tweak",
+  "name": {
+    "zh-CN": "示例：载具数值与收益微调",
+    "en": "Example: Vehicle & Economy Tweak"
+  },
+  "version": "0.1.0",
+  "author": "WTOffline",
+  "description": {
+    "zh-CN": "演示零代码叠加：修改对局收益倍率、增量修补 wpcost.blk 与本地化词条。",
+    "en": "Demonstrates code-free stacking: battle reward tuning, incremental wpcost.blk patching, and localization CSV merging."
+  },
+  "api_version": "0.1-experimental",
+  "game_versions": ["2.61.0.*"]
+}
