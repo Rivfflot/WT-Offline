@@ -7,6 +7,7 @@ import type { AppUpdateState } from '../../shell/useAppUpdate.ts';
 import { AppUpdateSection } from './AppUpdateSection.tsx';
 import type { PatchPackState } from '../../shell/usePatchPack.ts';
 
+const HOMEPAGE_URL = 'https://wto-project.net';
 const DISCORD_INVITE_URL = 'https://discord.gg/P566xWNpEs';
 
 interface AboutPageProps {
@@ -37,6 +38,7 @@ export function AboutPage({ launcherVersion, supportedVersions, patchPack, appUp
           <PatchPackSection state={patchPack} />
         </div>
         <div className="about-column">
+          <HomepageSection />
           <CommunitySection />
           <FeedbackLogsSection loggingEnabled={loggingEnabled} onError={onError} />
           <section className="about-card">
@@ -46,6 +48,23 @@ export function AboutPage({ launcherVersion, supportedVersions, patchPack, appUp
         </div>
       </div>
     </Sheet>
+  );
+}
+
+function HomepageSection() {
+  const { t } = useTranslation();
+  return (
+    <section className="about-card">
+      <div className="about-card-head">
+        <h3 className="about-card-title">{t('about.homepage.title')}</h3>
+        <div className="about-card-actions">
+          <a className="button" href={HOMEPAGE_URL} target="_blank" rel="noreferrer">
+            {t('about.homepage.open')}
+          </a>
+        </div>
+      </div>
+      <p className="about-card-meta">{t('about.homepage.hint')}</p>
+    </section>
   );
 }
 
