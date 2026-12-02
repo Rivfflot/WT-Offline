@@ -1,9 +1,9 @@
 import type { BigIntStats } from 'node:fs';
 import { access, mkdir } from 'node:fs/promises';
-import { isAbsolute, join, relative } from 'node:path';
+import { dirname, isAbsolute, join, relative } from 'node:path';
 import { isHardlinkableResource, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
-import type { InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
+import type { DataFolderProblem, InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
 import { inspectGameFolder } from '../game-folder/inspect-game-folder.ts';
 import { freeBytes, inspectTargetFolder, sameVolume } from '../game-folder/inspect-target-folder.ts';
 import { copyPlannedFiles, planCopy, removeInterruptedCopy, type CopyPlan } from './copy-game.ts';
@@ -12,7 +12,7 @@ import { discardDecalCache, importDecalCache } from './decals.ts';
 import { statHardlinkResource } from './hardlink-files.ts';
 import { canonicalCopyPath, copyPathContains, requireAvailableCopy, writeInstallRecord } from './install-record.ts';
 import { checkPatches } from './patch-check.ts';
-import { backUpStockFiles, installStockSource, refreshStockBackup, refreshStockBackupFrom, requireStockBackupLocation, stockBackupPath } from './stock-backup.ts';
+import { backUpStockFiles, installStockSource, refreshStockBackup, refreshStockBackupFrom, requireStockBackupLocation, STOCK_BACKUP_FOLDER } from './stock-backup.ts';
 
 /**
  * Install the offline version: check the patches against the player's game,
@@ -141,10 +141,14 @@ async function inspectInstallation(request: InstallRequest) {
     canonicalCopyPath(requestedCopyPath), canonicalCopyPath(request.dataPath), canonicalCopyPath(gameFolder),
   ]);
   await requireAvailableCopy(request.id, copyPath, dataPath);
-  if (!isAbsolute(request.dataPath) || copyPathContains(stockBackupPath(copyPath), dataPath) ||
-      (request.method === 'copy' && copyPathContains(sourcePath, dataPath)) ||
-      (externalStockPath && copyPathContains(externalStockPath, dataPath))) {
-    throw new AppError('target_not_usable', { problem: 'overlaps_stock' });
+  const dataProblem = dataFolderProblem(
+    dataPath,
+    copyPath,
+    request.method === 'copy' ? sourcePath : null,
+    externalStockPath,
+  );
+  if (!isAbsolute(request.dataPath) || dataProblem !== null) {
+    throw new AppError('target_not_usable', { problem: dataProblem ?? 'overlaps_stock' });
   }
 
   const target = request.method === 'copy' ? await inspectTargetFolder(copyPath, sourcePath) : null;
@@ -163,6 +167,28 @@ async function inspectInstallation(request: InstallRequest) {
   }
   await Promise.all([requireStockBackupLocation(copyPath), requireUnredirectedData(dataPath)]);
   return { version: game.version, requestedCopyPath, copyPath, dataPath, sourcePath, externalStockPath, target, useHardLinks, copyInSteam, dataInSteam };
+}
+
+/**
+ * Validate where the offline data folder sits relative to the client and stock folders.
+ * A subfolder inside the client (outside wtoffline/) is allowed, while setting dataPath to the
+ * client folder itself or an ancestor of it would mix game files into the data root.
+ */
+export function dataFolderProblem(
+  dataPath: string,
+  copyPath: string | null,
+  sourcePath: string | null,
+  externalStockPath: string | null,
+): DataFolderProblem | null {
+  if (copyPath && (copyPathContains(dataPath, copyPath) ||
+      copyPathContains(join(copyPath, dirname(STOCK_BACKUP_FOLDER)), dataPath))) {
+    return 'overlaps_client';
+  }
+  if ((sourcePath && copyPathContains(sourcePath, dataPath)) ||
+      (externalStockPath && copyPathContains(externalStockPath, dataPath))) {
+    return 'overlaps_stock';
+  }
+  return null;
 }
 
 async function resolveExternalStockSource(stockSourcePath: string, expectedVersion: string | null) {

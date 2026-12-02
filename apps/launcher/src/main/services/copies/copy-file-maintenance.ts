@@ -1,6 +1,6 @@
 import type { BigIntStats } from 'node:fs';
 import { copyFile, lstat, mkdir } from 'node:fs/promises';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, join, normalize, relative, sep } from 'node:path';
 import { compareVersions, GAME_FILES, isHardlinkableResource } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { Copies, GameFolderInspection, InstallRecord } from '@shared/schemas/install.ts';
@@ -254,11 +254,32 @@ function key(path: string): string {
   return process.platform === 'win32' ? name.toLowerCase() : name;
 }
 
+const OFFLINE_DATA_ENTRIES = new Set(['accounts.json', 'saves', 'tuning', 'logs', 'asset-pack', 'decals', 'cache']);
+
+function failLocation(reason: string, details: Record<string, unknown>): never {
+  console.warn('[copies] maintenance_location:', reason, details);
+  throw new AppError('maintenance_location');
+}
+
 async function scopedInstallFile(dataPath: string, root: string, name: string): Promise<string> {
   const target = await stagedPath(root, name);
-  if (copyPathContains(join(root, dirname(STOCK_BACKUP_FOLDER)), target) ||
-      copyPathContains(dataPath, target)) {
-    throw new AppError('maintenance_location');
+  if (copyPathContains(join(root, dirname(STOCK_BACKUP_FOLDER)), target)) {
+    failLocation('target_inside_wtoffline', { root, target, name });
+  }
+  // Protect the data folder when it is nested inside the client folder. If an older installation
+  // placed dataPath at an ancestor of the client folder, files inside the client folder do not
+  // overlap data files stored at the ancestor root.
+  if (copyPathContains(root, dataPath)) {
+    if (relative(root, dataPath) !== '') {
+      if (copyPathContains(dataPath, target)) {
+        failLocation('target_inside_nested_data_folder', { root, dataPath, target, name });
+      }
+    } else {
+      const topSegment = normalize(name).split(sep)[0]?.toLowerCase() ?? '';
+      if (OFFLINE_DATA_ENTRIES.has(topSegment)) {
+        failLocation('target_collides_with_data_entry', { root, dataPath, target, name });
+      }
+    }
   }
   return target;
 }
@@ -266,6 +287,8 @@ async function scopedInstallFile(dataPath: string, root: string, name: string): 
 async function stageBackup(folder: string, file: string, target: string): Promise<void> {
   await mkdir(dirname(target), { recursive: true });
   const source = join(folder, file);
-  if (!(await fileInfo(source))?.isFile()) throw new AppError('maintenance_location');
+  if (!(await fileInfo(source))?.isFile()) {
+    failLocation('stock_backup_source_missing', { folder, file, source });
+  }
   await copyFile(source, target);
 }

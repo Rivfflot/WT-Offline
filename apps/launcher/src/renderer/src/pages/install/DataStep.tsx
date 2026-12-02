@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import type { DataFolderProblem } from '@shared/schemas/install.ts';
 import { FolderField } from '../../components/FolderField.tsx';
 import { Notice } from '../../components/Notice.tsx';
 import { Row } from '../../components/Row.tsx';
 
 interface DataStepProps {
   readonly dataPath: string;
+  readonly dataProblem: DataFolderProblem | null;
   readonly decalSource: string | null;
   readonly steamDataPath: string | null;
   readonly steamDataConfirmed: boolean;
@@ -15,13 +17,14 @@ interface DataStepProps {
 }
 
 /** Step 3: where saves, caches and logs of the offline version are kept. */
-export function DataStep({ dataPath, decalSource, steamDataPath, steamDataConfirmed, onSteamDataConfirmed, onDataPath, onDecalSource, onError }: DataStepProps) {
+export function DataStep({ dataPath, dataProblem, decalSource, steamDataPath, steamDataConfirmed, onSteamDataConfirmed, onDataPath, onDecalSource, onError }: DataStepProps) {
   const { t } = useTranslation();
   return (
     <>
       <p className="lead">{t('data.body')}</p>
       <FolderField path={dataPath} dialogTitle={t('data.dialogTitle')} onChosen={onDataPath} onError={onError} />
-      {steamDataPath && (
+      {dataProblem && <Notice tone="error">{t(`data.problem.${dataProblem}`)}</Notice>}
+      {!dataProblem && steamDataPath && (
         <Notice tone="warning">
           <p>{t('steam.dataWarning')}</p>
           <p className="small">{steamDataPath}</p>

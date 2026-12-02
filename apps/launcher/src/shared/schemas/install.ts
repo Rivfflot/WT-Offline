@@ -41,6 +41,15 @@ export const TargetFolderInspectionSchema = z.object({
 });
 export type TargetFolderInspection = z.output<typeof TargetFolderInspectionSchema>;
 
+/** Why a folder cannot hold the offline client's saves, caches, and logs. */
+export const DATA_FOLDER_PROBLEMS = [
+  /** The data folder is the client folder itself, contains it, or lies inside its wtoffline folder. */
+  'overlaps_client',
+  /** The data folder lies inside the stock source folder. */
+  'overlaps_stock',
+] as const;
+export type DataFolderProblem = (typeof DATA_FOLDER_PROBLEMS)[number];
+
 export const FolderSizeSchema = z.object({
   bytes: z.number(),
   files: z.number(),

@@ -18,6 +18,8 @@ import { linkVerifiedResource, sameResource } from './hardlink-files.ts';
  * game creates these folders again when it needs them.
  */
 export const PLAYER_DATA_FOLDERS = new Set(['.game_logs', 'cache', 'replays', 'screenshots', 'usermissions']);
+/** Top-level folders ignored when scanning a stock source, including any stray offline backup directory. */
+const SKIPPED_SOURCE_FOLDERS = new Set([...PLAYER_DATA_FOLDERS, 'wtoffline']);
 
 interface CopyEntry {
   readonly relativePath: string;
@@ -46,7 +48,7 @@ export async function planCopy(source: string): Promise<CopyPlan> {
     const folder = pending.pop()!;
     for (const entry of await readdir(folder, { withFileTypes: true })) {
       const path = join(folder, entry.name);
-      if (folder === source && PLAYER_DATA_FOLDERS.has(entry.name.toLowerCase())) continue;
+      if (folder === source && SKIPPED_SOURCE_FOLDERS.has(entry.name.toLowerCase())) continue;
       if (entry.isDirectory()) {
         folders.push(relative(source, path));
         pending.push(path);

@@ -87,7 +87,7 @@ async function performMaintenance(request: MaintenanceRequest, signal: AbortSign
     case 'confirm-steam':
       if (!steamLocations || !isAbsolute(steamLocations.copyPath) || !isAbsolute(steamLocations.dataPath) ||
           relative(root, steamLocations.copyPath) !== '' || relative(dataPath, steamLocations.dataPath) !== '') {
-        throw new AppError('maintenance_location');
+        failLocation('steam_confirmation_mismatch', { root, dataPath, steamLocations });
       }
       if (!needsConfirmation) return listCopies();
       return updateCopyRecord(id, (copy) => ({
@@ -113,13 +113,23 @@ async function requireCopy(id: string): Promise<InstallRecord> {
   return record;
 }
 
+function failLocation(reason: string, details: Record<string, unknown>): never {
+  console.warn('[copies] maintenance_location:', reason, details);
+  throw new AppError('maintenance_location');
+}
+
 async function checkedRoot(record: InstallRecord): Promise<string> {
   const root = await safeFolder(record.copyPath, true);
   const backup = await canonicalCopyPath(record.stockBackupPath);
-  if (relative(join(root, STOCK_BACKUP_FOLDER), backup) !== '') throw new AppError('maintenance_location');
+  const expectedBackup = join(root, STOCK_BACKUP_FOLDER);
+  if (relative(expectedBackup, backup) !== '') {
+    failLocation('stock_backup_outside_copy', { root, expectedBackup, backup, recordedBackup: record.stockBackupPath });
+  }
   if (record.sourcePath) {
     const source = await canonicalCopyPath(record.sourcePath);
-    if (copyPathContains(source, root) || copyPathContains(root, source)) throw new AppError('maintenance_location');
+    if (copyPathContains(source, root) || copyPathContains(root, source)) {
+      failLocation('copy_overlaps_source', { root, source, sourcePath: record.sourcePath });
+    }
   }
   return root;
 }
@@ -127,12 +137,15 @@ async function checkedRoot(record: InstallRecord): Promise<string> {
 async function safeFolder(path: string, steamAllowed = false): Promise<string> {
   const root = await canonicalCopyPath(path);
   const inSteam = isInSteamLibrary(path) || isInSteamLibrary(root);
+  const appPath = await canonicalCopyPath(app.getAppPath());
+  const userDataPath = await canonicalCopyPath(app.getPath('userData'));
   if (!isAbsolute(path) || root === parse(root).root || (!steamAllowed && inSteam) ||
-      copyPathContains(root, await canonicalCopyPath(app.getAppPath())) ||
-      copyPathContains(root, await canonicalCopyPath(app.getPath('userData')))) {
-    throw new AppError('maintenance_location');
+      copyPathContains(root, appPath) || copyPathContains(root, userDataPath)) {
+    failLocation('unsafe_folder', { path, root, inSteam, steamAllowed, appPath, userDataPath });
   }
-  if ((!steamAllowed || !inSteam) && (await fileInfo(path))?.isSymbolicLink()) throw new AppError('maintenance_location');
+  if ((!steamAllowed || !inSteam) && (await fileInfo(path))?.isSymbolicLink()) {
+    failLocation('folder_is_symlink', { path, root });
+  }
   return root;
 }
 
@@ -151,7 +164,7 @@ async function recordCheck(record: InstallRecord, folder: string): Promise<Copie
 
 async function remove(record: InstallRecord, root: string, deleteData: boolean): Promise<Copies> {
   if (isInSteamLibrary(record.copyPath) || isInSteamLibrary(root)) {
-    if (deleteData) throw new AppError('maintenance_location');
+    if (deleteData) failLocation('delete_data_blocked_in_steam', { copyPath: record.copyPath, root });
     return removeCopyRecord(record.id);
   }
 
@@ -159,7 +172,7 @@ async function remove(record: InstallRecord, root: string, deleteData: boolean):
   const source = record.sourcePath ? await canonicalCopyPath(record.sourcePath) : null;
   if (deleteData && ((source && (copyPathContains(data, source) || copyPathContains(source, data))) ||
       (relative(data, root) !== '' && copyPathContains(data, root)))) {
-    throw new AppError('maintenance_location');
+    failLocation('delete_data_overlaps_source_or_copy', { root, data, source });
   }
   if (!deleteData && copyPathContains(root, data)) {
     await removeExcept(root, data);
@@ -176,7 +189,7 @@ async function removeExcept(folder: string, kept: string): Promise<void> {
   for (const entry of await readdir(folder, { withFileTypes: true })) {
     const path = join(folder, entry.name);
     if (copyPathContains(path, kept)) {
-      if (!entry.isDirectory()) throw new AppError('maintenance_location');
+      if (!entry.isDirectory()) failLocation('kept_data_ancestor_not_directory', { folder, kept, path });
       await removeExcept(path, kept);
     } else {
       await rm(path, { recursive: true, force: true });

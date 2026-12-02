@@ -188,7 +188,11 @@
   },
   "data": {
     "body": "Select a folder for saves, caches, and logs.",
-    "dialogTitle": "Select the data folder"
+    "dialogTitle": "Select the data folder",
+    "problem": {
+      "overlaps_client": "The data folder cannot be the client folder, contain the client folder, or lie inside its wtoffline folder. Choose a separate folder or a dedicated subfolder inside the client (for example, data).",
+      "overlaps_stock": "The data folder cannot lie inside the online installation folder."
+    }
   },
   "check": {
     "running": "Checking patches for the selected game version.",

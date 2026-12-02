@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { FolderSize, GameFolderInspection, InstallProgress, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
+import type { DataFolderProblem, FolderSize, GameFolderInspection, InstallProgress, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
 import { ipcInvoke, ipcOn } from '../../ipc.ts';
 import { useErrorMessage } from '../../useErrorMessage.ts';
 import { checkUsable } from './CheckStep.tsx';
@@ -33,7 +33,13 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [dataPath, setDataPath] = useState('');
-  const [dataInspection, setDataInspection] = useState<{ picked: string; path: string; inSteam: boolean; confirmed: boolean } | null>(null);
+  const [dataInspection, setDataInspection] = useState<{
+    key: string;
+    path: string;
+    inSteam: boolean;
+    problem: DataFolderProblem | null;
+    confirmed: boolean;
+  } | null>(null);
   const [decalSource, setDecalSource] = useState<string | null>(null);
   const [check, setCheck] = useState<PatchCheck | null>(null);
   const [missingAccepted, setMissingAccepted] = useState(false);
@@ -53,22 +59,38 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
     };
   }, [source, report]);
 
+  const plannedCopyPath = choice.method === 'in-place' || choice.method === 'existing'
+    ? (source?.path ?? null)
+    : (choice.target?.path ?? null);
+  const plannedSourcePath = choice.method === 'copy' || choice.method === 'hardlink'
+    ? (source?.path ?? null)
+    : null;
+  const plannedStockSourcePath = source?.needsStockSource ? (stockSource?.path ?? null) : null;
+  const dataInspectionKey = JSON.stringify([dataPath, plannedCopyPath, plannedSourcePath, plannedStockSourcePath]);
+
   useEffect(() => {
     if (!active || !dataPath) return;
     let current = true;
-    ipcInvoke('install:inspectDataFolder', { path: dataPath })
-      .then(({ path, inSteam }) => {
+    ipcInvoke('install:inspectDataFolder', {
+      path: dataPath,
+      ...(plannedCopyPath ? { copyPath: plannedCopyPath } : {}),
+      ...(plannedSourcePath ? { sourcePath: plannedSourcePath } : {}),
+      ...(plannedStockSourcePath ? { stockSourcePath: plannedStockSourcePath } : {}),
+    })
+      .then(({ path, inSteam, problem }) => {
         if (!current) return;
-        setDataInspection((previous) => previous?.picked === dataPath && previous.path === path && previous.inSteam === inSteam
+        setDataInspection((previous) => previous?.key === dataInspectionKey && previous.path === path &&
+          previous.inSteam === inSteam && previous.problem === problem
           ? previous
-          : { picked: dataPath, path, inSteam, confirmed: false });
+          : { key: dataInspectionKey, path, inSteam, problem, confirmed: false });
       })
       .catch((error: unknown) => current && report(error));
     return () => { current = false; };
-  }, [active, dataPath, report]);
+  }, [active, dataPath, plannedCopyPath, plannedSourcePath, plannedStockSourcePath, dataInspectionKey, report]);
 
-  const dataChecked = dataInspection?.picked === dataPath ? dataInspection : null;
-  const dataReady = dataChecked !== null && (!dataChecked.inSteam || dataChecked.confirmed);
+  const dataChecked = dataInspection?.key === dataInspectionKey ? dataInspection : null;
+  const dataProblem = dataChecked?.problem ?? null;
+  const dataReady = dataChecked !== null && dataProblem === null && (!dataChecked.inSteam || dataChecked.confirmed);
   const setSteamDataConfirmed = (confirmed: boolean): void => {
     setDataInspection((inspection) => inspection ? { ...inspection, confirmed } : null);
   };
@@ -208,7 +230,7 @@ export function useInstallWizard({ onInstalled }: WizardOptions) {
   };
 
   return {
-    active, mode, step, index, source, stockSource, sourceSize, choice, name, dataPath, decalSource, check, missingAccepted, progress, cancelling, message, canGoOn,
+    active, mode, step, index, source, stockSource, sourceSize, choice, name, dataPath, dataProblem, decalSource, check, missingAccepted, progress, cancelling, message, canGoOn,
     steamDataPath: dataChecked?.inSteam ? dataChecked.path : null, steamDataConfirmed: dataChecked?.confirmed ?? false,
     start, back, next, cancel, report, chooseMode, chooseSource, setStockSource, setChoice, setName, setDataPath, setSteamDataConfirmed, setDecalSource, setMissingAccepted,
   };

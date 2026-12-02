@@ -12,7 +12,7 @@ import { measureFolder } from '../services/game-folder/folder-size.ts';
 import { inspectGameFolder, requireFolder } from '../services/game-folder/inspect-game-folder.ts';
 import { inspectPickedTargetFolder } from '../services/game-folder/inspect-target-folder.ts';
 import { changeDecalSource, decalImportInProgress } from '../services/install/decals.ts';
-import { cancelInstall, checkGameFolder, installGame, installationInProgress } from '../services/install/install-game.ts';
+import { cancelInstall, checkGameFolder, dataFolderProblem, installGame, installationInProgress } from '../services/install/install-game.ts';
 import { canonicalCopyPath, copyFolderMissing, createCopyDraft, hydrateCopiesStatus, listCopies, readInstallRecord, renameCopy, setCurrentCopy } from '../services/install/install-record.ts';
 import { readInstalledLab } from '../services/launch/lab-handoff.ts';
 import { getLaunchState, launchInProgress, openServerStatus, startLaunch, stopLaunch } from '../services/launch/launch-controller.ts';
@@ -66,9 +66,18 @@ export function registerIpcHandlers(): void {
   handle('install:inspectGameFolder', ({ path }) => inspectGameFolder(path));
   handle('install:inspectTargetFolder', ({ path, stockPath, version }) =>
     inspectPickedTargetFolder(path, stockPath, version ?? null));
-  handle('install:inspectDataFolder', async ({ path }) => {
-    const resolved = await canonicalCopyPath(path);
-    return { path: resolved, inSteam: isInSteamLibrary(path) || isInSteamLibrary(resolved) };
+  handle('install:inspectDataFolder', async ({ path, copyPath, sourcePath, stockSourcePath }) => {
+    const [resolved, resolvedCopy, resolvedSource, resolvedStock] = await Promise.all([
+      canonicalCopyPath(path),
+      copyPath ? canonicalCopyPath(copyPath) : Promise.resolve(null),
+      sourcePath ? canonicalCopyPath(sourcePath) : Promise.resolve(null),
+      stockSourcePath ? canonicalCopyPath(stockSourcePath) : Promise.resolve(null),
+    ]);
+    return {
+      path: resolved,
+      inSteam: isInSteamLibrary(path) || isInSteamLibrary(resolved),
+      problem: dataFolderProblem(resolved, resolvedCopy, resolvedSource, resolvedStock),
+    };
   });
   handle('install:measureFolder', async ({ path }) => {
     await requireFolder(path);

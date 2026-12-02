@@ -188,7 +188,11 @@
   },
   "data": {
     "body": "选择用于保存存档、缓存和日志的文件夹。",
-    "dialogTitle": "选择数据目录"
+    "dialogTitle": "选择数据目录",
+    "problem": {
+      "overlaps_client": "数据目录不能与客户端目录相同、包含客户端目录，或位于客户端的 wtoffline 目录内。请选择独立文件夹或客户端内的专用子文件夹（例如 data）。",
+      "overlaps_stock": "数据目录不能位于在线版安装目录内。"
+    }
   },
   "check": {
     "running": "正在检查所选游戏版本的补丁。",

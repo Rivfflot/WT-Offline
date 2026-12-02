@@ -5,6 +5,7 @@ import {
   CopiesSchema,
   CopyIdSchema,
   CopyNameSchema,
+  DATA_FOLDER_PROBLEMS,
   FolderSizeSchema,
   GameFolderInspectionSchema,
   InstallProgressSchema,
@@ -85,8 +86,17 @@ export const ipcContract = {
     output: TargetFolderInspectionSchema,
   },
   'install:inspectDataFolder': {
-    input: z.object({ path: z.string().min(1) }),
-    output: z.object({ path: z.string(), inSteam: z.boolean() }),
+    input: z.object({
+      path: z.string().min(1),
+      copyPath: z.string().min(1).optional(),
+      sourcePath: z.string().min(1).optional(),
+      stockSourcePath: z.string().min(1).optional(),
+    }),
+    output: z.object({
+      path: z.string(),
+      inSteam: z.boolean(),
+      problem: z.enum(DATA_FOLDER_PROBLEMS).nullable(),
+    }),
   },
   'install:measureFolder': {
     input: z.object({ path: z.string().min(1), version: z.string().nullable().optional() }),

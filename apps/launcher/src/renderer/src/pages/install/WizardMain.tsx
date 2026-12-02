@@ -39,6 +39,7 @@ export function WizardMain({ wizard, supportedVersions }: { readonly wizard: Ins
       {step === 'data' && (
         <DataStep
           dataPath={wizard.dataPath}
+          dataProblem={wizard.dataProblem}
           steamDataPath={wizard.steamDataPath}
           steamDataConfirmed={wizard.steamDataConfirmed}
           onSteamDataConfirmed={wizard.setSteamDataConfirmed}
