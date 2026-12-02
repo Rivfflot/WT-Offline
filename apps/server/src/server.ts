@@ -69,6 +69,8 @@ export interface ServerOptions {
   readonly port: number;
   /** Start-up progress lines (static data extraction, game modes). */
   readonly report?: (line: string) => void;
+  /** Whether to write traffic logs under `<dataFolder>/logs`; defaults to true. */
+  readonly loggingEnabled?: boolean;
 }
 
 export const LOOPBACK = '127.0.0.1';
@@ -143,7 +145,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     })),
     new DownloadableContentService(),
   ]);
-  const log = new TrafficLog(options.dataFolder);
+  const log = new TrafficLog(options.dataFolder, options.loggingEnabled ?? true);
   const listener = createPortListener(
     router,
     matchingRequests({

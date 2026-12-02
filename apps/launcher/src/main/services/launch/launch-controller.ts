@@ -109,7 +109,7 @@ async function launch(job: LaunchJob): Promise<void> {
   const plan = await planLaunch(job, record, settings);
   if (plan === null) return;
   const { lab, copyPath, stockPath, dataPath, port } = plan;
-  await buildForLaunch(job, record, plan, settings.autoSaveBackups);
+  await buildForLaunch(job, record, plan, settings);
 
   const publish = (phase: LaunchState['phase'], gameExit?: GameExit): void => {
     if (signal.aborted) return;
@@ -187,10 +187,10 @@ async function planLaunch(job: LaunchJob, record: InstallRecord, settings: Setti
   return { lab, copyPath, stockPath, dataPath, steamLibraryConfirmed, port };
 }
 
-async function buildForLaunch(job: LaunchJob, record: InstallRecord, plan: LaunchPlan, autoSaveBackups: boolean): Promise<void> {
+async function buildForLaunch(job: LaunchJob, record: InstallRecord, plan: LaunchPlan, settings: Settings): Promise<void> {
   const signal = job.stop.signal;
   const { lab, copyPath, stockPath, dataPath, port, steamLibraryConfirmed } = plan;
-  if (autoSaveBackups) {
+  if (settings.autoSaveBackups) {
     for (const { userId } of new AccountStore(dataPath).all()) {
       signal.throwIfAborted();
       await saveBackup({ ...record, dataPath }, userId, 'launch');
@@ -209,6 +209,7 @@ async function buildForLaunch(job: LaunchJob, record: InstallRecord, plan: Launc
     steamLibraryConfirmed,
     ...resourcePaths(),
     ...(record.decalCacheId ? { decalCache: decalCachePath(lab ? record.dataPath : dataPath, record.decalCacheId) } : {}),
+    hookLogging: settings.loggingEnabled,
     acceptedUnavailable: record.unavailablePatches.map(({ patchId }) => patchId),
   }, signal, (filesWritten, filesTotal, file) => {
     writtenFiles = filesWritten;

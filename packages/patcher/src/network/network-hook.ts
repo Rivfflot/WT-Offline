@@ -17,7 +17,12 @@ export function networkHookSettings(
   endpoint: LocalEndpoint,
   stock: PeImage,
   nativeValues: ReadonlyMap<string, number>,
+  options?: { readonly loggingEnabled?: boolean },
 ): { name: string; content: Uint8Array } {
-  const lines = [`port=${endpoint.port}`, ...nativeSettingsLines(stock, nativeValues)];
+  const lines = [
+    `port=${endpoint.port}`,
+    ...(options?.loggingEnabled === false ? ['log=0'] : []),
+    ...nativeSettingsLines(stock, nativeValues),
+  ];
   return { name: SETTINGS, content: new TextEncoder().encode(`${lines.join('\n')}\n`) };
 }

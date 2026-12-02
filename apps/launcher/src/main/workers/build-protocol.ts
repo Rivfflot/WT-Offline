@@ -10,6 +10,7 @@ export interface BuildRequest {
   readonly patches: string;
   readonly networkHookLibrary: string;
   readonly decalCache?: string;
+  readonly hookLogging: boolean;
   readonly acceptedUnavailable: readonly string[];
 }
 

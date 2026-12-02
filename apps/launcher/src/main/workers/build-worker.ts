@@ -41,6 +41,7 @@ function build(request: BuildRequest): void {
     port: request.port,
     multiVehiclePackIds: multiVehiclePackIds(request.dataPath, console.info),
     placeholderDecals: decalCache === undefined,
+    hookLogging: request.hookLogging,
   });
   const unavailable = [...result.exePatches.failures, ...result.guiPatches.failures, ...result.nativeModules.failures];
   const accepted = new Set(request.acceptedUnavailable);

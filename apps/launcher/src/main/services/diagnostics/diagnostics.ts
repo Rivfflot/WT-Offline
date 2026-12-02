@@ -61,7 +61,7 @@ export async function exportDiagnostics(window: BrowserWindow | null): Promise<{
     const [record, settings] = await Promise.all([readInstallRecord(), getSettings()]);
     const dataPath = (settings.developerMode ? settings.labDataPath : null) ?? record?.dataPath;
     if (dataPath) await addServerLogs(files, dataPath);
-    if (record) await addClientLogs(files, record);
+    if (record) await addClientLogs(files, record, settings.loggingEnabled);
 
     const temporary = `${result.filePath}.${randomUUID()}.tmp`;
     try {
@@ -91,10 +91,11 @@ async function addServerLogs(files: ArchiveFiles, dataPath: string): Promise<voi
 }
 
 /**
- * Include the hook library log, the latest game .clog and a small metadata summary for the active
- * client so startup crashes can be diagnosed without touching player saves.
+ * Include the hook library log, the latest game .clog and embedded browser log, and a small
+ * metadata summary for the active client so crashes and web-UI issues can be diagnosed without
+ * touching player saves.
  */
-async function addClientLogs(files: ArchiveFiles, record: InstallRecord): Promise<void> {
+async function addClientLogs(files: ArchiveFiles, record: InstallRecord, loggingEnabled: boolean): Promise<void> {
   const exeFolder = join(record.copyPath, dirname(GAME_FILES.executable));
   const hookLogPath = join(exeFolder, HOOK_LOG_FILENAME);
   const hookConfigPath = join(exeFolder, HOOK_CONFIG_FILENAME);
@@ -117,6 +118,9 @@ async function addClientLogs(files: ArchiveFiles, record: InstallRecord): Promis
   let latestClog: ListedFile | null = null;
   let latestClogIncluded = false;
   let latestClogOmittedReason: string | null = null;
+  let latestBrowserLog: ListedFile | null = null;
+  let latestBrowserLogIncluded = false;
+  let latestBrowserLogOmittedReason: string | null = null;
 
   const gameLogsDirStat = await safeStat(gameLogsFolder);
   if (gameLogsDirStat?.isDirectory()) {
@@ -149,11 +153,28 @@ async function addClientLogs(files: ArchiveFiles, record: InstallRecord): Promis
       latestClogIncluded = added.included;
       latestClogOmittedReason = added.omittedReason;
     }
+    const newestBrowserLog = inspected.find((item) => item.name.toLowerCase().endsWith('-browser.log')) ?? null;
+    if (newestBrowserLog) {
+      latestBrowserLog = {
+        name: newestBrowserLog.name,
+        size: newestBrowserLog.size,
+        modifiedAt: newestBrowserLog.modifiedAt,
+      };
+      const added = await addBoundedClientFile(
+        files,
+        `client-logs/game-logs/${newestBrowserLog.name}`,
+        join(gameLogsFolder, newestBrowserLog.name),
+        newestBrowserLog.size,
+      );
+      latestBrowserLogIncluded = added.included;
+      latestBrowserLogOmittedReason = added.omittedReason;
+    }
   }
 
   const summary = {
     exportedAt: new Date().toISOString(),
     launcherVersion: app.getVersion(),
+    loggingEnabled,
     platform: process.platform,
     arch: process.arch,
     osRelease: release(),
@@ -178,6 +199,13 @@ async function addClientLogs(files: ArchiveFiles, record: InstallRecord): Promis
           ...latestClog,
           included: latestClogIncluded,
           ...(latestClogOmittedReason ? { omittedReason: latestClogOmittedReason } : {}),
+        }
+      : null,
+    latestBrowserLog: latestBrowserLog
+      ? {
+          ...latestBrowserLog,
+          included: latestBrowserLogIncluded,
+          ...(latestBrowserLogOmittedReason ? { omittedReason: latestBrowserLogOmittedReason } : {}),
         }
       : null,
   };

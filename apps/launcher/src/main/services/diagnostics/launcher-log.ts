@@ -1,5 +1,5 @@
 import { Console } from 'node:console';
-import { appendFileSync, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { app } from 'electron';
@@ -12,13 +12,26 @@ export const LAUNCHER_LOG_FILES = [
   'launcher.4.log',
 ] as const;
 
+let loggingEnabled = true;
+let activeLogPath: string | null = null;
+let fileFailed = false;
+let originalConsole = console;
+
 export function launcherLogFolder(): string {
   return join(app.getPath('userData'), 'logs');
 }
 
-/** Rotate after taking the single-instance lock and keep the original console destinations. */
-export function startLauncherLogging(): void {
-  const originalConsole = console;
+function readInitialLoggingEnabled(): boolean {
+  try {
+    const raw = JSON.parse(readFileSync(join(app.getPath('userData'), 'settings.json'), 'utf8')) as { loggingEnabled?: unknown };
+    return raw?.loggingEnabled !== false;
+  } catch {
+    return true;
+  }
+}
+
+function ensureLogFileReady(): boolean {
+  if (activeLogPath) return !fileFailed;
   const folder = launcherLogFolder();
   const active = join(folder, LAUNCHER_LOG_FILES[0]);
   try {
@@ -28,17 +41,37 @@ export function startLauncherLogging(): void {
       if (existsSync(previous)) renameSync(previous, join(folder, LAUNCHER_LOG_FILES[index]!));
     }
     writeFileSync(active, '', { flag: 'wx' });
+    activeLogPath = active;
+    fileFailed = false;
+    return true;
   } catch (error) {
+    fileFailed = true;
     originalConsole.error('[logs] opening the launcher log failed:', error);
-    return;
+    return false;
   }
+}
 
-  let fileFailed = false;
+/** Enable or disable writing launcher console output to launcher.log at runtime. */
+export function setLauncherLoggingEnabled(enabled: boolean): void {
+  loggingEnabled = enabled;
+  if (enabled && !activeLogPath && !fileFailed) {
+    if (ensureLogFileReady()) {
+      console.info(`WTOffline Launcher ${app.getVersion()} logging enabled.`);
+    }
+  }
+}
+
+/** Rotate after taking the single-instance lock and keep the original console destinations. */
+export function startLauncherLogging(): void {
+  originalConsole = console;
+  loggingEnabled = readInitialLoggingEnabled();
+  if (loggingEnabled) ensureLogFileReady();
+
   const mirror = (destination: NodeJS.WriteStream, stream: string): Writable => new Writable({
     write(chunk: Buffer, _encoding, done) {
-      if (!fileFailed) {
+      if (loggingEnabled && activeLogPath && !fileFailed) {
         try {
-          appendFileSync(active, `${new Date().toISOString()} [${stream}] ${chunk.toString('utf8')}`);
+          appendFileSync(activeLogPath, `${new Date().toISOString()} [${stream}] ${chunk.toString('utf8')}`);
         } catch (error) {
           fileFailed = true;
           originalConsole.error('[logs] writing the launcher log failed:', error);

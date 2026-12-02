@@ -34,13 +34,17 @@ export async function localServerReady(port: number, pid?: number, signal?: Abor
 }
 
 export async function startLocalServer(
-  { gameFolder, dataFolder, port }: Omit<ServerOptions, 'report'>, signal: AbortSignal,
+  { gameFolder, dataFolder, port, loggingEnabled = true }: Omit<ServerOptions, 'report'>, signal: AbortSignal,
 ): Promise<LocalServer> {
   signal.throwIfAborted();
-  const worker = utilityProcess.fork(join(import.meta.dirname, 'server-worker.js'), [gameFolder, dataFolder, String(port)], {
-    serviceName: 'WTOffline local server',
-    stdio: 'pipe',
-  });
+  const worker = utilityProcess.fork(
+    join(import.meta.dirname, 'server-worker.js'),
+    [gameFolder, dataFolder, String(port), loggingEnabled ? '1' : '0'],
+    {
+      serviceName: 'WTOffline local server',
+      stdio: 'pipe',
+    },
+  );
   forwardProcessOutput(worker.stdout, 'server', 'info');
   forwardProcessOutput(worker.stderr, 'server', 'error');
 

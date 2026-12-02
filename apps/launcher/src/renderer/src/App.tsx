@@ -149,13 +149,26 @@ export function App({ info, initialSettings, initialCopies }: AppProps) {
           bar: home,
         };
       case 'about':
-        return { side: homeSide, main: <AboutPage launcherVersion={info.version} supportedVersions={supported} patchPack={patchPack} appUpdate={appUpdate} />, bar: home };
+        return {
+          side: homeSide,
+          main: (
+            <AboutPage
+              launcherVersion={info.version}
+              supportedVersions={supported}
+              patchPack={patchPack}
+              appUpdate={appUpdate}
+              loggingEnabled={settings.loggingEnabled}
+              onError={report}
+            />
+          ),
+          bar: home,
+        };
       case 'settings': {
         const sections = SETTINGS_SECTIONS.filter((section) => info.development || section !== 'dev');
         const content = {
           general: <GeneralSettings settings={settings} appUpdatesSupported={info.appUpdatesSupported} pictures={backgrounds.pictures} onError={report} />,
           launch: <LaunchSettings settings={settings} development={info.development} onError={report} />,
-          diag: <DiagnosticsSettings onError={report} serverRunning={launch.phase === 'running' || launch.phase === 'server-running'} />,
+          diag: <DiagnosticsSettings settings={settings} onError={report} serverRunning={launch.phase === 'running' || launch.phase === 'server-running'} />,
           dev: <DeveloperSettings settings={settings} onError={report} />,
         };
         return {

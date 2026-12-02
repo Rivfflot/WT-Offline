@@ -20,11 +20,19 @@ export interface MatchingLogEntry {
 
 export class TrafficLog {
   readonly folder: string;
+  readonly #enabled: boolean;
   readonly #linesPath: string;
   readonly #bodiesFolder: string;
   #sequence = 0;
 
-  constructor(dataFolder: string) {
+  constructor(dataFolder: string, enabled = true) {
+    this.#enabled = enabled;
+    if (!enabled) {
+      this.folder = '';
+      this.#linesPath = '';
+      this.#bodiesFolder = '';
+      return;
+    }
     this.folder = join(dataFolder, 'logs', new Date().toISOString().replace(/[:.]/g, '-'));
     this.#linesPath = join(this.folder, 'requests.jsonl');
     this.#bodiesFolder = join(this.folder, 'bodies');
@@ -96,11 +104,12 @@ export class TrafficLog {
   }
 
   #append(line: object): void {
+    if (!this.#enabled) return;
     appendFileSync(this.#linesPath, JSON.stringify(line) + '\n');
   }
 
   #writeBody(id: number, suffix: string, content: Uint8Array | string | undefined): string | null {
-    if (content === undefined || byteLength(content) === 0) return null;
+    if (!this.#enabled || content === undefined || byteLength(content) === 0) return null;
     const name = `${String(id).padStart(6, '0')}.${suffix}`;
     writeFileSync(join(this.#bodiesFolder, name), content);
     return name;

@@ -529,11 +529,15 @@
       "reset": "恢复默认"
     },
     "diagnostics": {
+      "recordLogs": "生成运行日志",
+      "recordLogsToggle": "记录启动器、本地服务器和钩子日志",
+      "recordLogsHint": "关闭后停止写入启动器日志、本地服务器流量日志和 wto_ws.log（不影响游戏引擎原生的 .game_logs）。导出日志排查问题前建议重新开启。",
+      "loggingDisabledNotice": "当前已关闭运行日志记录，导出的压缩包仅包含已有历史日志和配置。",
       "logs": "日志",
       "logsHint": "启动器运行日志",
       "openLogs": "打开日志文件夹",
       "export": "导出诊断信息",
-      "exportHint": "导出包含日志、设置和安装记录的 ZIP 文件",
+      "exportHint": "导出包含启动器、本地服务器与游戏日志、设置和安装记录的 ZIP 文件（不含存档）",
       "save": "导出…",
       "saved": "诊断信息已保存到 {{path}}。",
       "serverStatus": "本地服务器状态页",
@@ -571,6 +575,12 @@
   "about": {
     "launcher": "启动器 {{version}}",
     "supported": "支持的游戏版本：{{versions}}",
+    "feedback": {
+      "title": "问题反馈",
+      "export": "保存全部日志",
+      "exportHint": "打包启动器、本地服务器及游戏日志为 ZIP 文件以便反馈问题（不含存档）。",
+      "exportButton": "保存日志 ZIP…"
+    },
     "pack": {
       "title": "适配数据",
       "current": "当前使用",

@@ -44,6 +44,8 @@ export interface GameCopyInputs {
   readonly multiVehiclePackIds: readonly string[];
   /** Store the placeholder decal index; false when the player's own web cache is copied. */
   readonly placeholderDecals: boolean;
+  /** Whether wto_ws.dll writes win64/wto_ws.log; defaults to true. */
+  readonly hookLogging?: boolean;
 }
 
 /** One file of the game copy, by its path relative to the copy folder. */
@@ -96,7 +98,9 @@ export function buildGameCopy(inputs: GameCopyInputs): GameCopyBuild {
   const mainPack = rebuildMainPack(inputs.stock.mainPack, endpoint, bundles);
 
   const executableFolder = dirname(GAME_FILES.executable);
-  const hookSettings = networkHookSettings(endpoint, stockImage, native.values);
+  const hookSettings = networkHookSettings(endpoint, stockImage, native.values, {
+    loggingEnabled: inputs.hookLogging ?? true,
+  });
   const files: GameCopyFile[] = [
     { path: GAME_FILES.charPack, content: charPack },
     { path: GAME_FILES.mainPack, content: mainPack.pack },

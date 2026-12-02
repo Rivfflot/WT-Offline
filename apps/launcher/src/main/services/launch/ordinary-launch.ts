@@ -49,7 +49,10 @@ export async function runOrdinaryLaunch(
   const args = parseLaunchArguments(settings.launchArguments);
   if (!args) throw new AppError('launch_game_failed');
   publish('starting-server');
-  const server = await startLocalServer({ gameFolder: copyPath, dataFolder: dataPath, port }, signal);
+  const server = await startLocalServer(
+    { gameFolder: copyPath, dataFolder: dataPath, port, loggingEnabled: settings.loggingEnabled },
+    signal,
+  );
   const stop = new AbortController();
   const runSignal = AbortSignal.any([signal, stop.signal]);
   const serverExited = server.exited.then(() => { throw new AppError('launch_server_exited'); });

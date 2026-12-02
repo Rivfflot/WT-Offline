@@ -529,11 +529,15 @@
       "reset": "Restore default"
     },
     "diagnostics": {
+      "recordLogs": "Record runtime logs",
+      "recordLogsToggle": "Write launcher, local server, and hook logs",
+      "recordLogsHint": "When disabled, stops writing launcher logs, local server traffic logs, and wto_ws.log (the game engine's own .game_logs are unaffected). Re-enable before exporting logs for troubleshooting.",
+      "loggingDisabledNotice": "Runtime logging is currently disabled; exported archives include only existing logs and configuration.",
       "logs": "Logs",
       "logsHint": "Logs recorded by the launcher",
       "openLogs": "Open log folder",
       "export": "Export diagnostics",
-      "exportHint": "Save logs, settings and the installation record to a ZIP file",
+      "exportHint": "Save launcher, local server, and game logs, settings, and the installation record to a ZIP file (excludes saves)",
       "save": "Export…",
       "saved": "Diagnostics saved to {{path}}.",
       "serverStatus": "Local server status",
@@ -571,6 +575,12 @@
   "about": {
     "launcher": "Launcher {{version}}",
     "supported": "Supported game versions: {{versions}}",
+    "feedback": {
+      "title": "Feedback and logs",
+      "export": "Save all logs",
+      "exportHint": "Pack launcher, local server, and game logs into a ZIP file for issue reports (excludes saves).",
+      "exportButton": "Save log ZIP…"
+    },
     "pack": {
       "title": "Adaptation data",
       "current": "In use",

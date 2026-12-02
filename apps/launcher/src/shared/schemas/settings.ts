@@ -28,6 +28,8 @@ export const SettingsSchema = z.object({
   windowClose: WindowCloseSchema.default('quit'),
   afterGameStarts: AfterGameStartsSchema.default('minimize'),
   autoSaveBackups: z.boolean().default(true),
+  /** Write launcher, local server traffic, and wto_ws.log files; does not affect game .game_logs. */
+  loggingEnabled: z.boolean().default(true),
   launchPortMode: PortModeSchema.default('auto'),
   launchPort: PortSchema.default(27015),
   closeServerOnGameExit: z.boolean().default(true),
@@ -50,6 +52,7 @@ export const SettingsPatchSchema = z.object({
   windowClose: WindowCloseSchema.optional(),
   afterGameStarts: AfterGameStartsSchema.optional(),
   autoSaveBackups: z.boolean().optional(),
+  loggingEnabled: z.boolean().optional(),
   launchPortMode: PortModeSchema.optional(),
   launchPort: PortSchema.optional(),
   closeServerOnGameExit: z.boolean().optional(),

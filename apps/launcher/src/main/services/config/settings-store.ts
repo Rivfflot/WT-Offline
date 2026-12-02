@@ -4,6 +4,7 @@ import { app } from 'electron';
 import { AppError } from '@shared/errors.ts';
 import { defaultSettings, SettingsSchema, type Settings, type SettingsPatch } from '@shared/schemas/settings.ts';
 import { readJsonOr, writeJsonAtomic } from '../../util/atomic-json.ts';
+import { setLauncherLoggingEnabled } from '../diagnostics/launcher-log.ts';
 
 /**
  * The launcher's settings file, `<user data>/settings.json`. Read once and cached; every change is
@@ -47,6 +48,7 @@ export function updateSettings(patch: SettingsPatch): Promise<Settings> {
       throw new AppError('settings_write_failed');
     }
     cached = merged;
+    setLauncherLoggingEnabled(merged.loggingEnabled);
     return merged;
   });
   pending = operation.then(() => undefined, () => undefined);

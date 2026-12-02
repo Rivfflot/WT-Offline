@@ -3,13 +3,14 @@ import { startServer } from '@wto/server';
 export type ServerWorkerStatus = 'listening' | 'port-busy' | 'failed';
 
 async function serve(): Promise<void> {
-  const [gameFolder, dataFolder, portText] = process.argv.slice(2);
+  const [gameFolder, dataFolder, portText, loggingFlag] = process.argv.slice(2);
   const port = Number(portText);
   if (!gameFolder || !dataFolder || !Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('Invalid local server arguments.');
   }
-  const server = await startServer({ gameFolder, dataFolder, port, report: console.info });
-  console.info('Traffic log:', server.logFolder);
+  const loggingEnabled = loggingFlag !== '0';
+  const server = await startServer({ gameFolder, dataFolder, port, loggingEnabled, report: console.info });
+  if (server.logFolder) console.info('Traffic log:', server.logFolder);
   process.parentPort.once('message', () => {
     void server.close().then(() => process.exit(0)).catch((error: unknown) => {
       console.error('Could not close the local server:', error);
