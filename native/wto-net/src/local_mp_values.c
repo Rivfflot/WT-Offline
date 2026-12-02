@@ -76,7 +76,6 @@ static const LmpValueSpec SPECS[] = {
     A(LOADOUT, "datablock_dtor", datablock_dtor), A(LOADOUT, "bullet_vec_assign", bullet_vec_assign),
     A(LOADOUT, "get_decals_blk", get_decals_blk), A(LOADOUT, "get_attachables_blk", get_attachables_blk),
     A(LOADOUT, "str_hash_fnv1", str_hash_fnv1), A(LOADOUT, "namemap_add_name_id", namemap_add_name_id),
-    A(LOADOUT, "crew_skills_init", crew_skills_init),
     O(LOADOUT, "refl_objects.bullets", refl_bullets), O(LOADOUT, "refl_objects.disabled_mods", refl_disabled_mods),
     O(LOADOUT, "refl_objects.enabled_mods", refl_enabled_mods), O(LOADOUT, "refl_objects.custom_preset", refl_custom_preset),
     O(LOADOUT, "refl_objects.attachables", refl_attachables), O(LOADOUT, "refl_objects.decals", refl_decals),
@@ -91,7 +90,6 @@ static const LmpValueSpec SPECS[] = {
     O(LOADOUT, "change_req_slot.slot_id", econ_req_slot_id),
     O(LOADOUT, "change_req_bullets.bullets_begin", econ_req_bullets_begin),
     O(LOADOUT, "change_req_bullets.bullets_end", econ_req_bullets_end),
-    O(LOADOUT, "unit_crew_skills.crew_skills", unit_crew_skills),
 
     A(ACTIONS, "mp_init_chat", mp_init_chat), O(ACTIONS, "mp_chat.mp_chat", mp_chat),
     O(ACTIONS, "mp_team_countries.team1_countries", mp_team1_countries),

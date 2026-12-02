@@ -125,7 +125,6 @@
 #define LMP_UNIT_OFF_INFO               (g_lmp.unit_info)
 #define LMP_UNIT_INFO_OFF_NAME          (g_lmp.unit_info_name)
 #define LMP_UNIT_INFO_OFF_EXP_CLASS     (g_lmp.unit_info_exp_class)
-#define LMP_UNIT_OFF_CREW_SKILLS        (g_lmp.unit_crew_skills)
 #define LMP_UNIT_VTF_CHOOSE_OFFENDER    (g_lmp.unit_vtf_choose_offender)
 #define LMP_UNIT_OFF_SKIP_KILL          (g_lmp.unit_skip_kill)
 #define LMP_IGM_OFF_OFFENDERS_PTR       (g_lmp.igm_offenders)

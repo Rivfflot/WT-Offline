@@ -117,7 +117,7 @@
         }
       ]
     },
-    // UnitCrewSkills::initFromSave.
+    // UnitCrewSkills::initFromSave, required by hook DLLs bundled in 0.1.2.
     // 2.61.0.37: 0x1032130
     "crew_skills_init": {
       "variants": [
@@ -408,6 +408,7 @@
     },
     // A Unit method that starts by reading the unit crew skills.
     // 2.61.0.37: 0x485850 (push r15; push r14; push r12; ...)
+    // Also required by the 0.1.2 hook DLLs.
     "unit_crew_skills": {
       "variants": [
         {

@@ -1,10 +1,10 @@
 /*
- * LocalMP vehicle loadout, modification map, decals, 3D attachables, and crew-skill bridge.
+ * LocalMP vehicle loadout, modification map, decals, and 3D attachables.
  *
  * The 2.61.0.37 client has no receiver for its own vehicle change request (0xb01d,
  * SemChangeAircraftRequest) on a host; hook_sem_change_aircraft_send builds the
  * ChangeUnitReflection from the request (weapon, modifications, bullets, skin, decals,
- * attachables, crew skills, spawn base) and calls Unit::changeAircraft itself.
+ * attachables, spawn base) and calls Unit::changeAircraft itself.
  */
 #include "hooks.h"
 #include "hook_config.h"
@@ -37,7 +37,6 @@ typedef const void *(__fastcall *GetAttachablesBlkFn)(
 );
 typedef uint64_t (__fastcall *StrHashFnv1Fn)(const char *str, size_t len);
 typedef int32_t (__fastcall *NameMapAddNameIdFn)(void *map, const char *str, size_t len, uint64_t hash);
-typedef void (__fastcall *CrewSkillsInitFn)(void *crew_skills, void *econ_state, const char *unit_name, float mult);
 
 static SemChangeAircraftSendFn orig_sem_send;
 static ReflCtorFn fn_refl_ctor;
@@ -50,7 +49,6 @@ static GetDecalsBlkFn fn_get_decals_blk;
 static GetAttachablesBlkFn fn_get_attachables_blk;
 static StrHashFnv1Fn fn_str_hash;
 static NameMapAddNameIdFn fn_namemap_add;
-static CrewSkillsInitFn fn_crew_skills_init;
 
 static void populate_namemap_csv(void *map, const char *csv)
 {
@@ -133,7 +131,6 @@ static void __fastcall hook_sem_change_aircraft_send(
 {
     uint8_t *hero, *mplayer, *econ_state, *req;
     const void *bullets_begin, *bullets_end;
-    void *crew_skills;
     int32_t req_slot_id, req_base_id, req_spare_type;
     int is_silent;
     __declspec(align(16)) uint8_t refl[LMP_REFL_SIZE];
@@ -188,9 +185,6 @@ static void __fastcall hook_sem_change_aircraft_send(
     fn_unit_change_aircraft(hero, refl, 1);
     fn_refl_dtor(refl);
 
-    crew_skills = *(void **)(hero + LMP_UNIT_OFF_CREW_SKILLS);
-    if (crew_skills != NULL && unit_name != NULL && unit_name[0] != '\0')
-        fn_crew_skills_init(crew_skills, econ_state, unit_name, 1.0f);
     if (mplayer[LMP_MP_OFF_GUI_STATE] != LMP_GUI_STATE_PILOT_CONTROL &&
         mplayer[LMP_MP_OFF_GUI_STATE] != LMP_GUI_STATE_CA_READY)
         g_lmp_set_player_gui_state((int32_t)mplayer[LMP_MP_OFF_PID], LMP_GUI_STATE_CA_READY);
@@ -222,7 +216,6 @@ int install_local_mp_loadout_hooks(void)
     fn_get_attachables_blk = (GetAttachablesBlkFn)g_lmp.get_attachables_blk;
     fn_str_hash = (StrHashFnv1Fn)g_lmp.str_hash_fnv1;
     fn_namemap_add = (NameMapAddNameIdFn)g_lmp.namemap_add_name_id;
-    fn_crew_skills_init = (CrewSkillsInitFn)g_lmp.crew_skills_init;
 
     return local_mp_queue_hooks("local_mp_loadout", hooks, sizeof(hooks) / sizeof(hooks[0]));
 }

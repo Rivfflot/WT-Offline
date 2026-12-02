@@ -29,7 +29,7 @@ typedef struct LmpValues {
 
     /* local_mp_loadout */
     uint8_t *sem_change_aircraft_send, *refl_ctor, *datablock_dtor, *bullet_vec_assign, *get_decals_blk;
-    uint8_t *get_attachables_blk, *str_hash_fnv1, *namemap_add_name_id, *crew_skills_init;
+    uint8_t *get_attachables_blk, *str_hash_fnv1, *namemap_add_name_id;
     size_t refl_bullets, refl_disabled_mods, refl_enabled_mods, refl_custom_preset, refl_attachables, refl_decals;
     size_t refl_custom_skin, refl_skin, refl_weapon, refl_unit, refl_flags, refl_gun_convergence;
     size_t refl_vertical_targeting, refl_bomb_fuse, refl_fuel;
@@ -37,7 +37,6 @@ typedef struct LmpValues {
     /* Change request members: captured as offsets in the economic state, used relative to the request. */
     size_t econ_req_slot_id, econ_req_bullets_begin, econ_req_bullets_end;
     size_t req_slot_id, req_bullets_begin, req_bullets_end;
-    size_t unit_crew_skills;
 
     /* local_mp_actions */
     uint8_t *mp_init_chat;
