@@ -255,6 +255,9 @@ export function ModsPage({ copy, section, readOnly, onError }: Props) {
             <button type="button" className="button" onClick={() => ipcInvoke('mods:openFolder').catch(onError)}>
               {t('mods.openFolder')}
             </button>
+            <button type="button" className="button" onClick={() => ipcInvoke('mods:openDocs', { language: i18n.language }).catch(onError)}>
+              {t('mods.openDocs')}
+            </button>
           </div>
 
           {state.discoveryErrors.length > 0 && (

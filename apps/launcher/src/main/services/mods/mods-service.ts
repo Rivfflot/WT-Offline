@@ -118,6 +118,20 @@ export async function openModsFolder(): Promise<void> {
   if (failure) console.warn('[mods] opening the mods folder failed:', modsDir, failure);
 }
 
+export async function openModDocs(language?: string): Promise<void> {
+  const docsRoot = resourcePaths().modDocs;
+  const preferred = language && language.toLowerCase().startsWith('zh') ? 'zh-CN.html' : 'en.html';
+  const fallback = preferred === 'zh-CN.html' ? 'en.html' : 'zh-CN.html';
+  const target = (await pathExists(join(docsRoot, preferred)))
+    ? join(docsRoot, preferred)
+    : join(docsRoot, fallback);
+  if (!(await pathExists(target))) {
+    throw new AppError('folder_unreadable', { path: docsRoot });
+  }
+  const failure = await shell.openPath(target);
+  if (failure) console.warn('[mods] opening the mod docs failed:', target, failure);
+}
+
 export async function getModsState(copyId: string): Promise<ModsStateView> {
   const copy = await requireCopy(copyId);
   return buildModsStateView(copy);

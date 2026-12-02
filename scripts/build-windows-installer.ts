@@ -5,6 +5,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { Arch, build, Platform } from 'electron-builder';
 import { launcherReleaseFiles, portableLauncherReleaseFiles } from '../apps/launcher/src/shared/schemas/app-update.ts';
 import { formatManifest, MANIFEST_FILE, PATCH_PACK_FORMAT, recordedGameVersions } from '../packages/patcher/src/index.ts';
+import { buildOfflineModDocs } from './build-mod-docs-html.ts';
 
 const repository = resolve(import.meta.dirname, '..');
 const launcher = join(repository, 'apps', 'launcher');
@@ -71,6 +72,7 @@ async function stageInstaller(stage: string, manifest: LauncherManifest): Promis
   await cp(join(repository, 'LICENSE'), join(resources, 'LICENSE-WTOffline'));
   await cp(join(native, 'wto_ws.dll'), join(resources, 'native', 'wto_ws.dll'));
   await cp(join(repository, 'dev-docs', 'templates', 'mods'), join(resources, 'mod-templates'), { recursive: true });
+  buildOfflineModDocs(join(repository, 'mod-dev-docs'), join(resources, 'mod-dev-docs'));
   for (const folder of ['exe', 'gui', 'native', 'versions']) {
     await cp(join(repository, 'patches', folder), join(resources, 'patches', folder), { recursive: true });
   }

@@ -303,6 +303,10 @@ export const ipcContract = {
     input: z.void(),
     output: z.void(),
   },
+  'mods:openDocs': {
+    input: z.object({ language: z.string().optional() }).optional(),
+    output: z.void(),
+  },
   'mods:setFolder': {
     input: z.object({ copyId: CopyIdSchema, path: z.string().min(1).nullable() }),
     output: ModsStateViewSchema,

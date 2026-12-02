@@ -12,7 +12,7 @@
 | 改游戏规则、档案或本地服务 | [apps/server](../apps/server) |
 | 改游戏副本的构建或补丁检查 | [packages/patcher](../packages/patcher)、[scripts](../scripts)、[tools](../tools) |
 | 写客户端补丁或适配新的游戏版本 | [补丁指南](patches.md#zh-cn)和[补丁集](../patches) |
-| 制作添加式模组（实验期） | [模组开发指南](mods.md#zh-cn)和[示例模组](templates/mods) |
+| 制作添加式模组（实验期） | [模组开发文档（mod-dev-docs）](../mod-dev-docs/README.md) |
 
 提交前按[自查清单](contributing.md#zh-cn)整理依据、运行适用的[检查命令](contributing.md#checks)，并把检查结果和实机步骤写进 [PR 模板](templates/pull-request.md)。
 
@@ -28,6 +28,6 @@ Start with a stock client you own and use it as a read-only source. Install the 
 | Change game rules, saves, or local services | [apps/server](../apps/server) |
 | Change the game copy build or patch checks | [packages/patcher](../packages/patcher), [scripts](../scripts), [tools](../tools) |
 | Write a client patch or adapt a new game build | [Patch guide](patches.md#english) and the [patch set](../patches) |
-| Author additive mods (experimental) | [Mod authoring guide](mods.md#english) and [mod templates](templates/mods) |
+| Author additive mods (experimental) | [Mod development docs (mod-dev-docs)](../mod-dev-docs/README.md#english) |
 
 Before submitting, follow the [review checklist](contributing.md#english), run the applicable [checks](contributing.md#checks), and record the results and in-game steps in the [PR template](templates/pull-request.md).

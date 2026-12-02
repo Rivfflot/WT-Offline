@@ -702,6 +702,7 @@
     "autoSorted": "已按前置与排序建议重新排列模组顺序。",
     "refresh": "刷新",
     "openFolder": "打开模组目录",
+    "openDocs": "开发文档",
     "discoveryErrorsTitle": "有 {{count}} 个模组目录读取失败：",
     "blockingIssuesTitle": "存在 {{count}} 项阻塞性模组错误（处理前无法启动）：",
     "issuesTitle": "检测到 {{count}} 项模组提示或冲突：",

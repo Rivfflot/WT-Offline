@@ -702,6 +702,7 @@
     "autoSorted": "Reordered mods based on dependencies and load-order hints.",
     "refresh": "Refresh",
     "openFolder": "Open mods folder",
+    "openDocs": "Mod docs",
     "discoveryErrorsTitle": "{{count}} mod folder(s) could not be loaded:",
     "blockingIssuesTitle": "{{count}} blocking mod error(s) prevent launching:",
     "issuesTitle": "{{count}} mod notice(s) or overlap(s):",
