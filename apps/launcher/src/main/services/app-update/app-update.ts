@@ -22,7 +22,9 @@ import {
   FeedUnreachableError, readReleaseAsset, releaseAssetChunks, RELEASE_MANIFEST_MAX_BYTES, RELEASE_SIGNATURE_MAX_BYTES, requestReleaseAsset,
 } from '../patch-pack/release-assets.ts';
 import { installerDigest, launcherSignaturePayload, portableSignaturePayload } from './installer-integrity.ts';
-import { isPortableLauncher, launchPortableUpdater, preparePortableInstall } from './portable-update.ts';
+import {
+  cleanupPreparedPortableInstall, isPortableLauncher, launchPortableUpdater, preparePortableInstall,
+} from './portable-update.ts';
 
 type UpdateMode = 'installer' | 'portable';
 
@@ -215,7 +217,12 @@ export function installAppUpdate(version: string, launcherBusy: () => boolean): 
     try {
       if (offer.mode === 'portable') {
         const prepared = await preparePortableInstall(path, offer.manifest.version, updatesRoot());
-        launchPortableUpdater(prepared);
+        try {
+          await launchPortableUpdater(prepared);
+        } catch (launchError) {
+          await cleanupPreparedPortableInstall(prepared);
+          throw launchError;
+        }
         app.quit();
         return;
       }
