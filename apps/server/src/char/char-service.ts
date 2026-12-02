@@ -13,6 +13,8 @@
  * default lets the client continue and reveal what it asks for next.
  */
 import { emptyBlock } from '@wto/blk';
+import type { ModCharRequest, ModCharResponse } from '@wto/mods';
+import type { ServerModRuntime } from '../mods/server-mod-runtime.ts';
 import type { Service, ServiceRequest, ServiceResponse } from '../transport/exchange.ts';
 import type { CharActionHandler } from './char-action.ts';
 import { toResponse, type CharAnswer } from './char-answers.ts';
@@ -23,17 +25,26 @@ const CHAR_HOST = /^char-[a-z0-9-]+\.warthunder\.com$/;
 export class CharService implements Service {
   readonly name = 'char';
   readonly #actions: ReadonlyMap<string, CharActionHandler>;
+  readonly #modRuntime: ServerModRuntime | undefined;
 
-  constructor(actions: ReadonlyMap<string, CharActionHandler>) {
+  constructor(actions: ReadonlyMap<string, CharActionHandler>, modRuntime?: ServerModRuntime) {
     this.#actions = actions;
+    this.#modRuntime = modRuntime;
   }
 
   accepts(request: ServiceRequest): boolean {
     return request.originalHost !== undefined && CHAR_HOST.test(request.originalHost);
   }
 
-  handle(request: ServiceRequest): ServiceResponse {
+  handle(request: ServiceRequest): ServiceResponse | Promise<ServiceResponse> {
     const action = header(request, 'action') ?? '(no action header)';
+    if (this.#modRuntime?.hasCharOverride(action)) {
+      return this.#handleWithModOverride(action, request);
+    }
+    return this.#handleCore(action, request);
+  }
+
+  #handleCore(action: string, request: ServiceRequest): ServiceResponse {
     const payload = decodeRequestPayload(request.body);
     const handler = this.#actions.get(action);
     const answer: CharAnswer = handler
@@ -53,6 +64,46 @@ export class CharService implements Service {
         summary: `${action} [request body: ${payload.form}] -> ${answer.kind}${answer.kind === 'error' ? ` ${answer.code}` : ''}`,
         unhandled: !handler,
         requestText: payload.text,
+      },
+    };
+  }
+
+  async #handleWithModOverride(action: string, request: ServiceRequest): Promise<ServiceResponse> {
+    const headers: Record<string, string | undefined> = {};
+    for (const [key, value] of Object.entries(request.headers)) {
+      headers[key] = Array.isArray(value) ? value[0] : value;
+    }
+    const query: Record<string, string> = {};
+    for (const [key, value] of request.query.entries()) query[key] = value;
+
+    const modReq: ModCharRequest = {
+      action,
+      userId: header(request, 'uidhint') ?? '',
+      headers,
+      body: request.body,
+      query,
+    };
+
+    const result = await this.#modRuntime!.dispatchCharOverride(action, modReq, async (nextReq): Promise<ModCharResponse> => {
+      const forwarded: ServiceRequest = { ...request, body: nextReq.body };
+      const coreResp = this.#handleCore(nextReq.action, forwarded);
+      return {
+        status: coreResp.status,
+        ...(coreResp.headers ? { headers: coreResp.headers } : {}),
+        body: coreResp.body ?? '',
+      };
+    });
+
+    const responseHeaders: Record<string, string> = { ...(result.headers ?? {}) };
+    if (result.contentType && !responseHeaders['content-type'] && !responseHeaders['Content-Type']) {
+      responseHeaders['content-type'] = result.contentType;
+    }
+    return {
+      status: result.status ?? 200,
+      headers: responseHeaders,
+      body: result.body,
+      logNotes: {
+        summary: `${action} [mod handler] -> ${result.status ?? 200}`,
       },
     };
   }

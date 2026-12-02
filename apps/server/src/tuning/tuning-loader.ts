@@ -1,16 +1,21 @@
 /**
- * Load one tuning file: the defaults shipped in
- * apps/server/tuning/<name>.jsonc, with <data folder>/tuning/<name>.jsonc laid
- * over them field by field when the player or a developer put one there. Objects merge key
- * by key; any other value (numbers, texts, lists) in the override replaces the default.
+ * Load one tuning file with multi-layer overrides:
+ *   shipped defaults (`apps/server/tuning/<name>.jsonc`)
+ *     -> each enabled mod's `<server.tuning>/<name>.jsonc` in load order
+ *     -> player overrides (`<dataFolder>/tuning/<name>.jsonc`).
+ *
+ * Objects merge key by key; plain lists replace the base list; `{ "$listOps": [...] }`
+ * performs additive append/prepend/upsertBy/removeBy operations across layers.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseJsonc } from '@wto/jsonc';
+import { mergeTuningLayer, type DiscoveredMod } from '@wto/mods';
 import { TuningError, TuningReader } from './tuning-reader.ts';
 
 const DEFAULTS_FOLDER = fileURLToPath(new URL('../../tuning/', import.meta.url));
+const DEFAULT_MOD_TUNING_DIR = 'server/tuning';
 
 export interface TuningFiles {
   /** The merged content of <name>.jsonc, ready for typed reads. */
@@ -21,19 +26,35 @@ export function tuningFiles(
   dataFolder: string | null,
   report: (line: string) => void,
   proposed?: ReadonlyMap<string, Record<string, unknown>>,
+  mods: readonly DiscoveredMod[] = [],
 ): TuningFiles {
   const overridesFolder = dataFolder === null ? null : join(dataFolder, 'tuning');
   return {
     read(name: string): TuningReader {
       const fileName = `${name}.jsonc`;
-      const defaults = parseFile(join(DEFAULTS_FOLDER, fileName));
+      let merged = parseFile(join(DEFAULTS_FOLDER, fileName));
+
+      for (const mod of mods) {
+        const modTuningDir = mod.manifest.server?.tuning ?? DEFAULT_MOD_TUNING_DIR;
+        const modFilePath = join(mod.rootDir, ...modTuningDir.split('/'), fileName);
+        if (!existsSync(modFilePath)) continue;
+        report(`tuning ${fileName}: applying mod "${mod.manifest.id}" overrides`);
+        try {
+          merged = mergeTuningLayer(merged, parseFile(modFilePath));
+        } catch (error) {
+          throw new TuningError(
+            `mod "${mod.manifest.id}" tuning ${fileName} merge failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
+
       const candidate = proposed?.get(name);
-      if (candidate) return new TuningReader(fileName, mergeOverride(defaults, candidate));
-      if (overridesFolder === null) return new TuningReader(fileName, defaults);
+      if (candidate) return new TuningReader(fileName, mergeTuningLayer(merged, candidate));
+      if (overridesFolder === null) return new TuningReader(fileName, merged);
       const overridePath = join(overridesFolder, fileName);
-      if (!existsSync(overridePath)) return new TuningReader(fileName, defaults);
+      if (!existsSync(overridePath)) return new TuningReader(fileName, merged);
       report(`tuning ${fileName}: using overrides from ${overridePath}`);
-      return new TuningReader(fileName, mergeOverride(defaults, parseFile(overridePath)));
+      return new TuningReader(fileName, mergeTuningLayer(merged, parseFile(overridePath)));
     },
   };
 }
@@ -44,15 +65,4 @@ function parseFile(path: string): unknown {
   } catch (error) {
     throw new TuningError(`tuning file ${path} cannot be read: ${error instanceof Error ? error.message : String(error)}`);
   }
-}
-
-function mergeOverride(base: unknown, override: unknown): unknown {
-  if (!isObject(base) || !isObject(override)) return override;
-  const merged: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(override)) merged[key] = key in base ? mergeOverride(base[key], value) : value;
-  return merged;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

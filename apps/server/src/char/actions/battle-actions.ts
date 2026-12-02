@@ -3,6 +3,7 @@
  * settles them into the player's save (battle-settlement.ts) and answers the updated profile,
  * whose new `EULT_SESSION_RESULT` log carries the debriefing table.
  */
+import type { BattleSettlementContext } from '@wto/mods';
 import type { AccountStore } from '../../accounts/account-store.ts';
 import { parseBattleReport } from '../../battle/battle-report.ts';
 import type { BattleSessionStore } from '../../battle/battle-session-store.ts';
@@ -28,6 +29,7 @@ export interface BattleActionDependencies {
   readonly streaks: BattleStreaks;
   /** Units whose lives and events are not settled (battle-support-planes.ts). */
   readonly supportPlanes: ReadonlySet<string>;
+  readonly onAfterSettle?: (ctx: BattleSettlementContext) => void;
 }
 
 export interface FinishBattleContext {
@@ -62,6 +64,11 @@ export function finishBattleAction(ctx: FinishBattleContext, battle: BattleActio
     }
     const updated = ctx.profiles.update(account.userId, (profile) => {
       settleBattle(profile, report, session, settlementDeps);
+      battle.onAfterSettle?.({
+        userId: account.userId,
+        roomId: session.sessionId,
+        summary: { profile, report, session },
+      });
     });
     battle.sessions.markSettled(session.sessionId);
     return { kind: 'data', blk: clientProfile(updated, account) };

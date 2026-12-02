@@ -5,6 +5,7 @@
  * - `match.leave_queue` (scripts/queue/queuestate.nut:28)
  * - `match.check_reconnect`
  */
+import type { BattleMatchmakeContext } from '@wto/mods';
 import { MAX_BATTLE_CREW_SLOTS } from '../battle/battle-extra-slots.ts';
 import { economyDifficulty, type BattleEconomy } from '../battle/battle-economy.ts';
 import type { BattleMatchmaker } from '../battle/battle-matchmaker.ts';
@@ -24,6 +25,7 @@ export interface BattleQueueDependencies {
   readonly sessions: BattleSessionStore;
   readonly economy: BattleEconomy;
   readonly notifyLaunch: (userId: string, payload: BattleLaunchNotify) => void;
+  readonly onBeforeMatchmake?: (ctx: BattleMatchmakeContext) => void;
 }
 
 export function battleQueueRequests(deps: BattleQueueDependencies): Array<[string, MatchingRequestHandler]> {
@@ -85,6 +87,11 @@ function handleEnqueue(
   const slotVehicles = crewVehiclesOfCountry(profile, playerEntry.country);
   const idInCountry = playerEntry.selectedSlot;
   const selectedSlotVehicle = idInCountry === undefined ? undefined : crewSlotVehicleOfCountry(profile, playerEntry.country, idInCountry);
+  deps.onBeforeMatchmake?.({
+    userId,
+    eventName: modes[0]!.declaration.name,
+    request: params as Record<string, unknown>,
+  });
   const outcome = deps.matchmaker.enqueue({
     userId,
     mode: modes[0]!,

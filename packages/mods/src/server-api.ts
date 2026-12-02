@@ -34,7 +34,7 @@ export interface ServerModDatasetsView {
   readonly vehicles: unknown[];
   readonly battleEconomy: Record<string, unknown>;
   readonly battleSpawnRules: unknown;
-  readonly multiplayerMissions: unknown[];
+  readonly multiplayerMissions: Record<string, unknown>;
   readonly uiLabels: Record<string, unknown>;
   readonly unitNames: Record<string, unknown>;
   /** Escape hatch: read or replace any dataset object by its dataset id. */

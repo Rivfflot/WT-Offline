@@ -13,6 +13,7 @@ import { readNewProfileTuning, type NewProfileTuning } from '../profile/new-prof
 import { readResearchTuning, type ResearchTuning } from '../research/research-tuning.ts';
 import { readRedeemTuning, type RedeemTuning } from '../store/redeem-tuning.ts';
 import { readStoreTuning, type StoreTuning } from '../store/store-tuning.ts';
+import type { DiscoveredMod } from '@wto/mods';
 import { readLimitsTuning, type LimitsTuning } from './limits-tuning.ts';
 import { tuningFiles } from './tuning-loader.ts';
 
@@ -31,8 +32,12 @@ export interface Tuning {
   readonly limits: LimitsTuning;
 }
 
-export function loadTuning(dataFolder: string, report: (line: string) => void): Tuning {
-  const files = tuningFiles(dataFolder, report);
+export function loadTuning(
+  dataFolder: string,
+  report: (line: string) => void,
+  mods: readonly DiscoveredMod[] = [],
+): Tuning {
+  const files = tuningFiles(dataFolder, report, undefined, mods);
   return {
     store: readStoreTuning(files.read('store')),
     redeemCodes: readRedeemTuning(files.read('redeem-codes')),

@@ -11,6 +11,7 @@
  *     "strike": time:f                                   the local player's nuclear bomb exploded
  *   answer: { streaks: [{ id:s stage:i (-1 = single-stage) stageParam:i wp:i exp:i }] }
  */
+import type { BattleLiveFactContext } from '@wto/mods';
 import type { BattleLiveLogs } from '../battle/battle-live-log.ts';
 import type { BattleSessionStore } from '../battle/battle-session-store.ts';
 import type { BattleStreaks } from '../battle/battle-streaks.ts';
@@ -23,6 +24,7 @@ export interface BattleLiveDependencies {
   readonly streaks: BattleStreaks;
   /** Units whose lives and events earn no awards (battle-support-planes.ts). */
   readonly supportPlanes: ReadonlySet<string>;
+  readonly onLiveFact?: (ctx: BattleLiveFactContext) => void;
 }
 
 export function battleLiveRequests(deps: BattleLiveDependencies): Array<[string, MatchingRequestHandler]> {
@@ -34,6 +36,11 @@ export function battleLiveRequests(deps: BattleLiveDependencies): Array<[string,
     if (!session || session.settled) return { streaks: [] };
     const log = deps.liveLogs.of(session.sessionId);
     if (!recordFact(log, p)) return { streaks: [] };
+    deps.onLiveFact?.({
+      userId: userId!,
+      roomId: session.sessionId,
+      fact: p as Record<string, unknown>,
+    });
     const awarded = deps.streaks.evaluate({
       ...withoutSupportPlanes({ events: log.events, lives: log.lives }, deps.supportPlanes),
       feed: log.feed,
