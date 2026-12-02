@@ -1,11 +1,11 @@
 /*
- * Bind the stock damage and control-loss HUD notices to the unit they describe on a LocalMP host.
- * The native damage and firing handlers retain their normal effects.
+ * Bind self damage, avionics failure and hit-parts feedback to the local player on a LocalMP host.
+ * All native damage, avionics failure and firing effects remain unchanged for every unit.
  */
 #include "local_mp_internal.h"
+#include "local_mp_offsets.h"
 #include "local_mp_values.h"
 #include "hook_config.h"
-#include "MinHook.h"
 
 typedef uint8_t (__fastcall *BarrelDamageFn)(void *damage, const uint8_t *impact);
 typedef void (__fastcall *FireUpdateFn)(
@@ -15,18 +15,15 @@ typedef void (__fastcall *DeliverHudFn)(
     int32_t type, int32_t id, int32_t arg3, int32_t arg4, int32_t arg5,
     float arg6, float arg7, uint8_t arg8);
 typedef void (__fastcall *DeliverDamageHudFn)(int32_t type, int32_t text_id, int32_t id);
+typedef void (__fastcall *AvionicsDamageFn)(const uint8_t *component, uint32_t kind);
+typedef uint64_t (__fastcall *ExitOpticViewFn)(void *camera, int32_t arg2, uint8_t arg3);
+typedef uint64_t (__fastcall *UnitOnEventFn)(void *unit, const uint8_t *event, void *arg3, void *arg4);
+typedef void (__fastcall *HitPartsFeedbackFn)(void *hud, const uint8_t *victim, const void *info);
 typedef const uint8_t *(__fastcall *ControlledUnitFn)(const uint8_t *mplayer);
 
 /* HUD message types, registered in the stock hudMessages module. */
 enum { HUD_MSG_DAMAGE = 4, HUD_MSG_EVENT = 9 };
 
-/*
- * Control-loss hints of aircraft and helicopters: indices 261..283 in the stock HUD text table
- * (tail, wing and flight controls, weapon and guided-weapon control, sensors, radar, RWR, TWS,
- * optics, targeting pod, countermeasures, laser designator, night vision, indicators, snapped-off
- * surfaces). The stock code emits them from the current hero unit's module state.
- */
-enum { CONTROL_HINT_FIRST = 261, CONTROL_HINT_LAST = 283 };
 /* Diagnostics are bounded so a long battle cannot flood the run log. */
 enum { SUPPRESSED_LOG_LIMIT = 12 };
 
@@ -37,13 +34,77 @@ typedef struct DamageNotice {
     int32_t id;
 } DamageNotice;
 
-/* Both producers deliver synchronously. Keep nested events and simulation threads independent. */
+/* All hooked producers deliver synchronously; thread-local slots keep nested calls isolated. */
 static __declspec(thread) const DamageNotice *active_notice;
+static __declspec(thread) const uint8_t *active_avionics_unit;
+static __declspec(thread) const uint8_t *active_hit_event;
+
 static BarrelDamageFn original_barrel_damage;
 static FireUpdateFn original_fire_update;
 static DeliverHudFn original_deliver_hud;
 static DeliverDamageHudFn original_damage_deliver_hud;
-static int suppressed_logged;
+static AvionicsDamageFn original_avionics_damage;
+static ExitOpticViewFn original_exit_optic_view;
+static UnitOnEventFn original_unit_on_event;
+static HitPartsFeedbackFn original_enqueue_enemy_parts;
+static HitPartsFeedbackFn original_hit_cam_important;
+static HitPartsFeedbackFn original_naval_hit_state;
+
+static int suppressed_avionics_logged;
+static int suppressed_optic_logged;
+static int suppressed_parts_logged;
+
+/* The unit the local player's MPlayer controls, falling back to g_hero when MPlayer is absent. */
+static const uint8_t *local_controlled_unit(void)
+{
+    const uint8_t *mplayer = g_local_mp_mplayer ? *g_local_mp_mplayer : NULL;
+    const uint8_t *unit = mplayer != NULL ? (const uint8_t *)((ControlledUnitFn)g_lmp.mplayer_controlled_unit)(mplayer) : NULL;
+
+    if (unit != NULL)
+        return unit;
+    return g_local_mp_hero != NULL ? *g_local_mp_hero : NULL;
+}
+
+static int is_local_controlled_unit(const uint8_t *unit)
+{
+    const uint8_t *controlled;
+
+    if (unit == NULL)
+        return 0;
+    controlled = local_controlled_unit();
+    return controlled != NULL && unit == controlled;
+}
+
+static int is_controlled_damage(const DamageNotice *notice)
+{
+    uintptr_t unit;
+
+    if (notice->context == NULL)
+        return 0;
+    unit = *(const uintptr_t *)(notice->context + notice->unit_offset) & ~notice->unit_tag;
+    return is_local_controlled_unit((const uint8_t *)unit);
+}
+
+/*
+ * Enemy parts-list and hit-camera special-event feedback belong to the local player's own attacks
+ * (including in-flight munitions fired before switching to a drone or support plane) or to the
+ * watched unit while spectating.
+ */
+static int is_local_or_watched_attacker(const uint8_t *offender)
+{
+    const uint8_t *owner_mp;
+    const uint8_t *watched;
+
+    if (offender == NULL)
+        return 0;
+    if (is_local_controlled_unit(offender))
+        return 1;
+    owner_mp = *(const uint8_t *const *)(offender + LMP_UNIT_OFF_MPLAYER);
+    if (local_mp_is_local_mplayer(owner_mp))
+        return 1;
+    watched = g_lmp.watched_hero != NULL ? *(const uint8_t *const *)g_lmp.watched_hero : NULL;
+    return watched != NULL && offender == watched;
+}
 
 static uint8_t __fastcall hook_barrel_damage(void *damage, const uint8_t *impact)
 {
@@ -72,24 +133,6 @@ static void __fastcall hook_fire_update(
     active_notice = previous;
 }
 
-/* The unit the local player's MPlayer controls, as the stock lookup resolves it. */
-static const uint8_t *local_controlled_unit(void)
-{
-    const uint8_t *mplayer = g_local_mp_mplayer ? *g_local_mp_mplayer : NULL;
-
-    return mplayer != NULL ? (const uint8_t *)((ControlledUnitFn)g_lmp.mplayer_controlled_unit)(mplayer) : NULL;
-}
-
-static int is_controlled_damage(const DamageNotice *notice)
-{
-    uintptr_t unit;
-
-    if (notice->context == NULL)
-        return 0;
-    unit = *(const uintptr_t *)(notice->context + notice->unit_offset) & ~notice->unit_tag;
-    return unit != 0 && (const uint8_t *)unit == local_controlled_unit();
-}
-
 static void __fastcall hook_deliver_hud(
     int32_t type, int32_t id, int32_t arg3, int32_t arg4, int32_t arg5,
     float arg6, float arg7, uint8_t arg8)
@@ -103,28 +146,97 @@ static void __fastcall hook_deliver_hud(
 }
 
 /*
- * The control-loss hints describe the unit in the stock hero manager's current-hero cell. That cell
- * is one process-wide slot, and on a LocalMP host the local HUD can be handed another unit's hints.
- * Drop a hint whose described unit is not the one the local player controls; the local player's own
- * hints stay untouched.
+ * Track the unit whose avionics/electronics component is failing. The stock dispatcher checks the
+ * unit's hero flag only for night-vision failure and emits HUD_MSG_DAMAGE (and optic-view exits)
+ * unconditionally for all other cases (guidance, sensors, radar, RWR, TWS, optics, targeting pod,
+ * laser designator, indicators).
  */
+static void __fastcall hook_avionics_damage(const uint8_t *component, uint32_t kind)
+{
+    const uint8_t *previous = active_avionics_unit;
+
+    if (component != NULL && local_mp_is_host())
+        active_avionics_unit = *(const uint8_t *const *)(component + g_lmp.avionics_unit);
+    original_avionics_damage(component, kind);
+    active_avionics_unit = previous;
+}
+
 static void __fastcall hook_deliver_damage_hud(int32_t type, int32_t text_id, int32_t id)
 {
-    if (type == HUD_MSG_DAMAGE && text_id >= CONTROL_HINT_FIRST && text_id <= CONTROL_HINT_LAST
-        && local_mp_is_host()) {
-        const uint8_t *described = g_lmp.hero_unit != NULL ? *(const uint8_t *const *)g_lmp.hero_unit : NULL;
-        const uint8_t *controlled = local_controlled_unit();
+    const uint8_t *unit = active_avionics_unit;
 
-        if (described != NULL && controlled != NULL && described != controlled) {
-            if (suppressed_logged < SUPPRESSED_LOG_LIMIT) {
-                ++suppressed_logged;
-                log_line("local_mp: dropped control hint %d of a unit the local player does not control",
-                         (int)text_id);
-            }
-            return;
+    if (unit != NULL && type == HUD_MSG_DAMAGE && local_mp_is_host() && !is_local_controlled_unit(unit)) {
+        if (suppressed_avionics_logged < SUPPRESSED_LOG_LIMIT) {
+            ++suppressed_avionics_logged;
+            log_line("local_mp: dropped avionics damage notice %d of a non-local unit", (int)text_id);
         }
+        return;
     }
     original_damage_deliver_hud(type, text_id, id);
+}
+
+static uint64_t __fastcall hook_exit_optic_view(void *camera, int32_t arg2, uint8_t arg3)
+{
+    const uint8_t *unit = active_avionics_unit;
+
+    if (unit != NULL && local_mp_is_host() && !is_local_controlled_unit(unit)) {
+        if (suppressed_optic_logged < 4) {
+            ++suppressed_optic_logged;
+            log_line("local_mp: prevented optic view exit triggered by a non-local unit");
+        }
+        return 0;
+    }
+    return original_exit_optic_view(camera, arg2, arg3);
+}
+
+static uint64_t __fastcall hook_unit_on_event(void *unit, const uint8_t *event, void *arg3, void *arg4)
+{
+    const uint8_t *previous = active_hit_event;
+    uint64_t result;
+
+    if (event != NULL && local_mp_is_host())
+        active_hit_event = event;
+    result = original_unit_on_event(unit, event, arg3, arg4);
+    active_hit_event = previous;
+    return result;
+}
+
+static int should_drop_hit_parts_feedback(void)
+{
+    const uint8_t *event = active_hit_event;
+    const uint8_t *offender;
+
+    if (event == NULL || !local_mp_is_host())
+        return 0;
+    offender = *(const uint8_t *const *)(event + g_lmp.hit_event_offender);
+    if (is_local_or_watched_attacker(offender))
+        return 0;
+    if (suppressed_parts_logged < SUPPRESSED_LOG_LIMIT) {
+        ++suppressed_parts_logged;
+        log_line("local_mp: dropped enemy parts feedback from a non-local attacker");
+    }
+    return 1;
+}
+
+static void __fastcall hook_enqueue_enemy_parts(void *hud, const uint8_t *victim, const void *info)
+{
+    if (should_drop_hit_parts_feedback())
+        return;
+    original_enqueue_enemy_parts(hud, victim, info);
+}
+
+static void __fastcall hook_hit_cam_important(void *hud, const uint8_t *victim, const void *info)
+{
+    if (should_drop_hit_parts_feedback())
+        return;
+    original_hit_cam_important(hud, victim, info);
+}
+
+static void __fastcall hook_naval_hit_state(void *hud, const uint8_t *victim, const void *info)
+{
+    if (should_drop_hit_parts_feedback())
+        return;
+    original_naval_hit_state(hud, victim, info);
 }
 
 int install_local_mp_damage_notification_hooks(void)
@@ -134,6 +246,12 @@ int install_local_mp_damage_notification_hooks(void)
         { "barrel_damage", g_lmp.barrel_damage, (void *)&hook_barrel_damage, (void **)&original_barrel_damage },
         { "breech_fire_update", g_lmp.breech_fire_update, (void *)&hook_fire_update, (void **)&original_fire_update },
         { "hud_damage_deliver", g_lmp.hud_damage_deliver, (void *)&hook_deliver_damage_hud, (void **)&original_damage_deliver_hud },
+        { "avionics_damage", g_lmp.avionics_damage, (void *)&hook_avionics_damage, (void **)&original_avionics_damage },
+        { "avionics_exit_optic", g_lmp.avionics_exit_optic, (void *)&hook_exit_optic_view, (void **)&original_exit_optic_view },
+        { "unit_on_event", g_lmp.unit_on_event, (void *)&hook_unit_on_event, (void **)&original_unit_on_event },
+        { "enqueue_enemy_parts", g_lmp.enqueue_enemy_parts, (void *)&hook_enqueue_enemy_parts, (void **)&original_enqueue_enemy_parts },
+        { "hit_cam_important", g_lmp.hit_cam_important, (void *)&hook_hit_cam_important, (void **)&original_hit_cam_important },
+        { "naval_hit_state", g_lmp.naval_hit_state, (void *)&hook_naval_hit_state, (void **)&original_naval_hit_state },
     };
 
     if (g_lmp.barrel_notice_deliver != g_lmp.breech_notice_deliver) {

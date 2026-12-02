@@ -151,7 +151,13 @@ static const LmpValueSpec SPECS[] = {
     O(DAMAGE_NOTICES, "breech_damage_notice.id", breech_notice_id),
     A(DAMAGE_NOTICES, "mplayer_controlled_unit", mplayer_controlled_unit),
     A(DAMAGE_NOTICES, "hud_damage_deliver", hud_damage_deliver),
-    A(DAMAGE_NOTICES, "hero_unit.cell", hero_unit),
+    A(DAMAGE_NOTICES, "avionics_damage", avionics_damage), O(DAMAGE_NOTICES, "avionics_damage.unit", avionics_unit),
+    A(DAMAGE_NOTICES, "avionics_exit_optic.call", avionics_exit_optic),
+    A(DAMAGE_NOTICES, "unit_on_event", unit_on_event), O(DAMAGE_NOTICES, "hit_event_offender.offender", hit_event_offender),
+    A(DAMAGE_NOTICES, "hit_watched_hero.watched_hero", watched_hero),
+    A(DAMAGE_NOTICES, "hit_parts_feedback.enqueue_enemy_parts", enqueue_enemy_parts),
+    A(DAMAGE_NOTICES, "hit_parts_feedback.hit_cam_important", hit_cam_important),
+    A(DAMAGE_NOTICES, "hit_parts_feedback.naval_hit_state", naval_hit_state),
 };
 
 static void store(const LmpValueSpec *spec, int64_t value, uint8_t *base)

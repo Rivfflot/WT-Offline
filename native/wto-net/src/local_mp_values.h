@@ -77,8 +77,9 @@ typedef struct LmpValues {
 
     /* local_mp_damage_notifications */
     uint8_t *barrel_damage, *breech_fire_update, *barrel_notice_deliver, *breech_notice_deliver, *mplayer_controlled_unit;
-    uint8_t *hud_damage_deliver, *hero_unit;
-    size_t barrel_unit_ref, breech_unit, barrel_notice_id, breech_notice_id;
+    uint8_t *hud_damage_deliver, *avionics_damage, *avionics_exit_optic;
+    uint8_t *unit_on_event, *watched_hero, *enqueue_enemy_parts, *hit_cam_important, *naval_hit_state;
+    size_t barrel_unit_ref, breech_unit, barrel_notice_id, breech_notice_id, avionics_unit, hit_event_offender;
 } LmpValues;
 
 extern LmpValues g_lmp;
