@@ -57,6 +57,7 @@ export function battleLaunchNotify(
     battle: {
       sessionId: plan.sessionId,
       modeName: plan.modeName,
+      ...(plan.modeTag ? { modeTag: plan.modeTag } : {}),
       economicName: plan.economicName,
       country: plan.country,
       missionName: plan.missionName,

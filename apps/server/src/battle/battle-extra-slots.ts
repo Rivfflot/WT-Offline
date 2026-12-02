@@ -22,6 +22,7 @@
 import { randomInt } from 'node:crypto';
 import type {
   BattleSpawnRulesData,
+  NuclearCarrierUnit,
   RandomSpawnGroup,
   RandomSpawnUnit,
   SupportPlanePreset,
@@ -43,6 +44,8 @@ export interface ExtraBattleSlot {
   /** The modifications enabled when not `allModifications`; the unit is otherwise stock. */
   readonly modifications: readonly string[];
   readonly forceWeapon?: string;
+  /** Restricts the respawn weapon dropdown to these presets when multiple mode presets exist. */
+  readonly allowedWeapons?: readonly string[];
   /** The RandomSpawnUnits group the vehicle was drawn from. */
   readonly groupName?: string;
 }
@@ -56,7 +59,10 @@ export interface ExtraBattleSlotsInput {
   readonly sessionMaxMrank: number;
   readonly vehiclesByName: ReadonlyMap<string, CatalogueVehicle>;
   readonly rules: BattleSpawnRulesData;
-  readonly tuning: Pick<BattleTuning, 'strikeUcavModes' | 'strikeUcavSessionMrankAllowance' | 'strikeUcavSpawnScore'>;
+  readonly tuning: Pick<
+    BattleTuning,
+    'strikeUcavModes' | 'strikeUcavSessionMrankAllowance' | 'strikeUcavSpawnScore' | 'nuclearEscalationStrategicBombers'
+  >;
 }
 
 export function selectExtraBattleSlots(input: ExtraBattleSlotsInput): readonly ExtraBattleSlot[] {
@@ -68,6 +74,7 @@ export function selectExtraBattleSlots(input: ExtraBattleSlotsInput): readonly E
   if (supportPlane) supportSlots.push(supportPlane);
   const ucav = strikeUcavSlot(input);
   if (ucav) supportSlots.push(ucav);
+  supportSlots.push(...nuclearEscalationSlots(input));
 
   // Keep room for fixed support vehicles while displaying random vehicle groups first.
   const slots: ExtraBattleSlot[] = [];
@@ -116,6 +123,72 @@ function strikeUcavSlot(input: ExtraBattleSlotsInput): ExtraBattleSlot | undefin
     allModifications: true,
     modifications: [],
   };
+}
+
+const NUCLEAR_ESCALATION_TAG_PREFIX = 'nuclear_escalation_';
+const GROUND_RB_SUPPORT_MODE = 'tank_event_in_random_battles_historical';
+const EASTERN_STRATEGIC_BOMBER_COUNTRIES = new Set(['country_ussr', 'country_china']);
+
+function nuclearEscalationSlots(input: ExtraBattleSlotsInput): ExtraBattleSlot[] {
+  if (!input.declaration.tag?.startsWith(NUCLEAR_ESCALATION_TAG_PREFIX)) return [];
+  const slots: ExtraBattleSlot[] = [];
+  const tactical = selectTacticalNuclearCarrier(input);
+  if (tactical) {
+    const weaponNames = tactical.weapons.map((weapon) => weapon.name);
+    slots.push({
+      unitName: tactical.unitName,
+      allModifications: true,
+      modifications: [],
+      ...(weaponNames.length === 1 ? { forceWeapon: weaponNames[0]! } : { allowedWeapons: weaponNames }),
+    });
+  }
+  if (input.tuning.nuclearEscalationStrategicBombers) {
+    const strategic = selectStrategicNuclearBomber(input.country, input.rules.nuclearEscalationStrategicBombers);
+    if (strategic) {
+      const weapon = strategic.weapons[0];
+      slots.push({
+        unitName: strategic.unitName,
+        allModifications: true,
+        modifications: [],
+        ...(weapon ? { forceWeapon: weapon.name } : {}),
+      });
+    }
+  }
+  return slots;
+}
+
+function selectTacticalNuclearCarrier(input: ExtraBattleSlotsInput): NuclearCarrierUnit | undefined {
+  const byCountry = input.rules.nuclearEscalationTacticalCarriers.filter((entry) => entry.country === input.country);
+  if (byCountry.length === 0) return undefined;
+
+  // Prefer the stock Ground RB nuclear carrier for the matching rank bracket when it carries
+  // Nuclear Escalation 5 kt / 30 kt presets; otherwise pick the country's closest-mrank carrier.
+  const groundPresets = input.rules.supportPlanes[GROUND_RB_SUPPORT_MODE] ?? [];
+  const bracket = groundPresets.find((p) => input.sessionMaxMrank >= p.minMrank && input.sessionMaxMrank <= p.maxMrank);
+  const preferredUnit = bracket?.units[input.country]?.unitName;
+  if (preferredUnit) {
+    const matched = byCountry.find((entry) => entry.unitName === preferredUnit);
+    if (matched) return matched;
+  }
+
+  return [...byCountry].sort((a, b) => {
+    const distA = Math.abs(a.mrank - input.sessionMaxMrank);
+    const distB = Math.abs(b.mrank - input.sessionMaxMrank);
+    if (distA !== distB) return distA - distB;
+    const underA = a.mrank <= input.sessionMaxMrank ? 0 : 1;
+    const underB = b.mrank <= input.sessionMaxMrank ? 0 : 1;
+    if (underA !== underB) return underA - underB;
+    return a.mrank - b.mrank || a.unitName.localeCompare(b.unitName);
+  })[0];
+}
+
+function selectStrategicNuclearBomber(
+  country: string,
+  bombers: readonly NuclearCarrierUnit[],
+): NuclearCarrierUnit | undefined {
+  if (bombers.length === 0) return undefined;
+  const preferredCountry = EASTERN_STRATEGIC_BOMBER_COUNTRIES.has(country) ? 'country_ussr' : 'country_usa';
+  return bombers.find((entry) => entry.country === preferredCountry) ?? bombers[0];
 }
 
 /**

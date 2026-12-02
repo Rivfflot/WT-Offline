@@ -463,6 +463,7 @@
       "tankBotRespawns": "AI 坦克重生次数",
       "airBotRespawns": "AI 飞机重生次数",
       "strikeUcavSpawnScore": "打击无人机所需出生点数",
+      "nuclearEscalationStrategicBombers": "核战冲突启用第 3 阶段战略核轰炸机（B-52H / Tu-95M）",
       "silverLions": "初始银狮",
       "goldenEagles": "初始金鹰",
       "preferLineSuccessor": "优先研发同系载具",

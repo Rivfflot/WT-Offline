@@ -47,5 +47,10 @@
 
   // AI bot respawn limits per battle in multi-slot versus modes.
   "tankBotRespawns": 3,
-  "airBotRespawns": 2
+  "airBotRespawns": 2,
+
+  // Offer a stage-3 megaton strategic bomber (B-52H / Tu-95M) alongside the tactical nuclear
+  // carrier in Air RB Nuclear Escalation (sub-mode 103). Disable to use tactical 5 kt / 30 kt
+  // carriers only, matching the regular live rotation.
+  "nuclearEscalationStrategicBombers": true
 }

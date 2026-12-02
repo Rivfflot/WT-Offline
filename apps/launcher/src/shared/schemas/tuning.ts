@@ -12,6 +12,7 @@ export const TuningValuesSchema = z.object({
   tankBotRespawns: z.number().int().min(1).max(10),
   airBotRespawns: z.number().int().min(1).max(10),
   strikeUcavSpawnScore: z.number().int().min(1).max(10000),
+  nuclearEscalationStrategicBombers: z.boolean(),
   silverLions: z.number().int().nonnegative(),
   goldenEagles: z.number().int().min(0).max(0x7fffffff),
   preferLineSuccessor: z.boolean(),

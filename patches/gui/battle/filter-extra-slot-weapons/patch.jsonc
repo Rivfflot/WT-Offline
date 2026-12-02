@@ -1,0 +1,23 @@
+// Restrict extra LocalMP battle slots to the weapon presets chosen for the active mode,
+// and fall back to LocalMP launch metadata for GameModeRestrictions when mission custom state is empty.
+// Why the client: online the battle server filters slot presets and fills mission custom state;
+// on a LocalMP host, killstreak nuclear carriers carry both Ground RB and Nuclear Escalation presets.
+// Without it: Nuclear Escalation carriers expose Ground RB presets with zero nuclear yield at stage 0.
+{
+  "id": "battle/filter-extra-slot-weapons",
+  "title": "Filter weapon presets of LocalMP extra battle slots and mode restrictions",
+  "features": [
+    "K-Additional vehicles"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/weaponry/weaponryinfo.nut",
+      "edits": [
+        { "find": "find-visible.nut", "replace": "replace-visible.nut" },
+        { "find": "find-min-rank.nut", "replace": "replace-min-rank.nut" },
+        { "find": "find-allowed-modes.nut", "replace": "replace-allowed-modes.nut" }
+      ]
+    }
+  ]
+}

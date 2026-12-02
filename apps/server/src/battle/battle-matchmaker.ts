@@ -47,6 +47,7 @@ export interface BattleLaunchPlan {
   readonly sessionId: string;
   readonly modeId: number;
   readonly modeName: string;
+  readonly modeTag?: string;
   readonly economicName: string;
   readonly missionName: string;
   /** The mission as the game describes it, including the parameters copied into the mission settings. */
@@ -198,6 +199,7 @@ export class BattleMatchmaker {
       userId: input.userId,
       modeId: declaration.gameModeId,
       modeName: declaration.name,
+      ...(declaration.tag !== undefined ? { modeTag: declaration.tag } : {}),
       economicName: declaration.economicName,
       difficulty: declaration.difficulty,
       requiredClass: declaration.requiredClass,
@@ -224,6 +226,7 @@ export class BattleMatchmaker {
       sessionId: session.sessionId,
       modeId: declaration.gameModeId,
       modeName: declaration.name,
+      ...(declaration.tag !== undefined ? { modeTag: declaration.tag } : {}),
       economicName: declaration.economicName,
       missionName: mission.name,
       mission,

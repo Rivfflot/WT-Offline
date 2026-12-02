@@ -463,6 +463,7 @@
       "tankBotRespawns": "AI tank respawns",
       "airBotRespawns": "AI aircraft respawns",
       "strikeUcavSpawnScore": "Strike UCAV spawn points",
+      "nuclearEscalationStrategicBombers": "Nuclear Escalation stage-3 strategic bombers (B-52H / Tu-95M)",
       "silverLions": "Starting Silver Lions",
       "goldenEagles": "Starting Golden Eagles",
       "preferLineSuccessor": "Prefer the next vehicle in the line",

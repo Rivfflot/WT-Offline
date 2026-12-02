@@ -31,7 +31,10 @@ export interface SupportUnitEquipmentGrants {
 }
 
 export function supportPlaneModifications(
-  rules: Pick<BattleSpawnRulesData, 'supportPlanes' | 'strikeUcavs'>,
+  rules: Pick<
+    BattleSpawnRulesData,
+    'supportPlanes' | 'strikeUcavs' | 'nuclearEscalationTacticalCarriers' | 'nuclearEscalationStrategicBombers'
+  >,
   catalogue: EquipmentCatalogue,
 ): SupportUnitEquipmentGrants {
   const seenMods = new Set<string>();
@@ -53,18 +56,31 @@ export function supportPlaneModifications(
     weapons.push({ vehicle, weapon, count: Math.max(1, count) });
   };
 
+  const grantWeaponPreset = (unitName: string, weapon: string): void => {
+    const facts = catalogue.weapon(unitName, weapon);
+    addWeapon(unitName, weapon, facts?.maxCount ?? 1);
+    for (const modification of facts?.requires ?? []) addMod(unitName, modification);
+    for (const container of facts?.sumWeapons ?? []) {
+      const containerFacts = catalogue.weapon(unitName, container);
+      addWeapon(unitName, container, containerFacts?.maxCount ?? 1);
+      for (const modification of containerFacts?.requires ?? []) addMod(unitName, modification);
+    }
+  };
+
   for (const presets of Object.values(rules.supportPlanes)) {
     for (const preset of presets) {
       for (const { unitName, weapon } of Object.values(preset.units)) {
-        const facts = catalogue.weapon(unitName, weapon);
-        addWeapon(unitName, weapon, facts?.maxCount ?? 1);
-        for (const modification of facts?.requires ?? []) addMod(unitName, modification);
-        for (const container of facts?.sumWeapons ?? []) {
-          const containerFacts = catalogue.weapon(unitName, container);
-          addWeapon(unitName, container, containerFacts?.maxCount ?? 1);
-          for (const modification of containerFacts?.requires ?? []) addMod(unitName, modification);
-        }
+        grantWeaponPreset(unitName, weapon);
       }
+    }
+  }
+
+  for (const carrier of [
+    ...rules.nuclearEscalationTacticalCarriers,
+    ...rules.nuclearEscalationStrategicBombers,
+  ]) {
+    for (const weapon of carrier.weapons) {
+      grantWeaponPreset(carrier.unitName, weapon.name);
     }
   }
 

@@ -26,6 +26,7 @@ export interface BattleTuning {
   readonly strikeUcavSpawnScore: number;
   readonly tankBotRespawns: number;
   readonly airBotRespawns: number;
+  readonly nuclearEscalationStrategicBombers: boolean;
 }
 
 export function readBattleTuning(reader: TuningReader): BattleTuning {
@@ -66,5 +67,6 @@ export function readBattleTuning(reader: TuningReader): BattleTuning {
     strikeUcavSpawnScore: reader.int('strikeUcavSpawnScore', { min: 1, max: 10000 }),
     tankBotRespawns: reader.int('tankBotRespawns', { min: 1, max: 10 }),
     airBotRespawns: reader.int('airBotRespawns', { min: 1, max: 10 }),
+    nuclearEscalationStrategicBombers: reader.bool('nuclearEscalationStrategicBombers'),
   };
 }

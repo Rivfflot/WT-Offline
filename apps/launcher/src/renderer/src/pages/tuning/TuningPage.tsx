@@ -11,7 +11,7 @@ type Field = keyof TuningValues;
 type Draft = Partial<Record<Field, string | boolean>>;
 const fields = {
   rewards: ['rewardMultiplierSilverLions', 'rewardMultiplierResearchPoints', 'friendlyKillPenaltyMul'],
-  battle: ['maxPlayers', 'smallTeamsMaxPlayers', 'brSpreadMrank', 'subModeChance', 'tankBotRespawns', 'airBotRespawns', 'strikeUcavSpawnScore'],
+  battle: ['maxPlayers', 'smallTeamsMaxPlayers', 'brSpreadMrank', 'subModeChance', 'tankBotRespawns', 'airBotRespawns', 'strikeUcavSpawnScore', 'nuclearEscalationStrategicBombers'],
   newProfile: ['silverLions', 'goldenEagles'],
   research: ['preferLineSuccessor', 'autoTargetPick'],
 } as const satisfies Record<TuningSection, readonly Field[]>;
@@ -70,7 +70,7 @@ export function TuningPage({ copy, section, onError }: Props) {
   const editor = (field: Field): ReactNode => {
     const active = draft[field] ?? inputValue(field, loaded.effective[field]);
     const label = t(`tuning.fields.${field}`);
-    if (field === 'preferLineSuccessor') {
+    if (typeof loaded.defaults[field] === 'boolean') {
       return <input type="checkbox" aria-label={label} disabled={saving} checked={active === true} onChange={(event) => set(field, event.target.checked)} />;
     }
     if (field === 'autoTargetPick') {
