@@ -76,9 +76,11 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
   if (plan.maxRespawns !== undefined) setParam(settings, 'maxRespawns', integer(plan.maxRespawns));
   if (plan.selectedSlot) {
     setParam(settings, 'ctaInstantDecreaseTicketsWhenNoRespawn', flag(true));
-    // The native mission loader reads the AI limit at the top level, after its bots.blk default.
-    setParam(settings, 'numBotRespawns', integer(plan.airBotRespawns));
   }
+  // MissionSettings::load (2.61.0.37 0x126b1f4..0x126b2e6) reads global config/bots.blk defaults
+  // first, then overrides aircraft and tank AI respawn limits from the mission root, not customBots.
+  setParam(settings, 'numBotRespawns', integer(plan.airBotRespawns));
+  setParam(settings, 'numTankBotRespawns', integer(plan.tankBotRespawns));
   setParam(settings, 'useSpawnScore', flag(plan.useSpawnScore));
   setParam(settings, 'useTankBots', flag(plan.useTankBots));
   setParam(settings, 'useShipBots', flag(plan.useShipBots));
