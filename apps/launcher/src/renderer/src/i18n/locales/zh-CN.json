@@ -706,6 +706,7 @@
     "launch_steam_confirmation_required": "请在客户端维护中确认 Steam 目录后再启动。",
     "launch_location": "客户端、原版文件备份或数据目录的位置无效。",
     "launch_stock_version": "原版文件备份的版本与客户端不一致。",
+    "launch_stock_missing": "缺少或无法读取原版文件备份（wtoffline\\stock）。请检查安全软件拦截记录，或移除此客户端登记后重新添加。",
     "launch_build_failed": "无法生成游戏文件。",
     "launch_build_unavailable": "生成游戏文件时发现需要重新确认的不可用补丁。",
     "launch_port_busy": "本地服务器端口已被占用。",

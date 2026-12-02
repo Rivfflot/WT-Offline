@@ -12,7 +12,7 @@ import { discardDecalCache, importDecalCache } from './decals.ts';
 import { hardlinkResource, hasHardlinkEvidence, verifyHardlinkResource } from './hardlink-files.ts';
 import { canonicalCopyPath, copyPathContains, requireAvailableCopy, writeInstallRecord } from './install-record.ts';
 import { checkPatches } from './patch-check.ts';
-import { backUpStockFiles, backUpStockFilesFrom, installStockSource, refreshStockBackup, requireStockBackupLocation, stockBackupPath } from './stock-backup.ts';
+import { backUpStockFiles, installStockSource, refreshStockBackup, refreshStockBackupFrom, requireStockBackupLocation, stockBackupPath } from './stock-backup.ts';
 
 /**
  * Install the offline version: check the patches against the player's game,
@@ -95,7 +95,7 @@ async function install(request: InstallRequest, signal: AbortSignal, report: (pr
 
     report({ phase: 'backing-up', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
     const stockBackup = externalStockPath
-      ? await backUpStockFilesFrom(copyPath, externalStockPath)
+      ? await refreshStockBackupFrom(copyPath, externalStockPath)
       : (request.method === 'in-place' || request.method === 'existing') && stock.refresh
         ? await refreshStockBackup(copyPath)
         : await backUpStockFiles(copyPath);

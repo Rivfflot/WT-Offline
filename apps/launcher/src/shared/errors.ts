@@ -59,6 +59,8 @@ export const APP_ERROR_CODES = [
   'launch_steam_confirmation_required',
   'launch_location',
   'launch_stock_version',
+  /** The wtoffline/stock backup executable is missing or unreadable before launch. */
+  'launch_stock_missing',
   'launch_build_failed',
   'launch_build_unavailable',
   'launch_port_busy',

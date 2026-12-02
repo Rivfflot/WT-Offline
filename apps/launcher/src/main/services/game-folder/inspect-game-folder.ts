@@ -23,28 +23,43 @@ export async function inspectGameFolder(path: string): Promise<GameFolderInspect
     if (!(await exists(join(resolved, file)))) missingFiles.push(file);
   }
   const stockRoot = join(resolved, STOCK_BACKUP_FOLDER);
-  let hasOfflineBackup = true;
+  let hasStockFiles = true;
   for (const file of required) {
     if (!(await exists(join(stockRoot, file)))) {
-      hasOfflineBackup = false;
+      hasStockFiles = false;
       break;
     }
   }
   const resources = resourcePaths();
-  const executablePath = hasOfflineBackup
-    ? join(stockRoot, GAME_FILES.executable)
-    : join(resolved, GAME_FILES.executable);
-  const executableBytes = (!hasOfflineBackup && missingFiles.includes(GAME_FILES.executable))
+  const liveExeBytes = missingFiles.includes(GAME_FILES.executable)
     ? null
-    : await readBytes(executablePath);
-  const version = executableBytes ? readVersionFromBytes(executableBytes) : null;
+    : await readBytes(join(resolved, GAME_FILES.executable));
+  const liveVersion = liveExeBytes ? readVersionFromBytes(liveExeBytes) : null;
+  const backupExeBytes = hasStockFiles
+    ? await readBytes(join(stockRoot, GAME_FILES.executable))
+    : null;
+  const backupVersion = backupExeBytes ? readVersionFromBytes(backupExeBytes) : null;
+
+  // Always report the live executable's version when readable so an externally updated client
+  // (for example, an in-place folder updated by the official launcher) is never masked by a stale
+  // wtoffline/stock backup.
+  const version = liveVersion ?? backupVersion;
+  const hasOfflineBackup = hasStockFiles && backupVersion !== null && (liveVersion === null || backupVersion === liveVersion);
+  const liveExePatched = liveExeBytes !== null && liveExeBytes.includes(PATCHED_EXE_MARKER);
+
   let needsStockSource = false;
   if (!hasOfflineBackup && missingFiles.length === 0) {
-    const exeDir = join(resolved, dirname(GAME_FILES.executable));
-    const hasMarkerFile = (await Promise.all(
-      PATCH_MARKER_FILES.map((file) => exists(join(exeDir, file))),
-    )).some(Boolean);
-    needsStockSource = hasMarkerFile || (executableBytes !== null && executableBytes.includes(PATCHED_EXE_MARKER));
+    if (hasStockFiles && backupVersion !== null && liveVersion !== null && backupVersion !== liveVersion) {
+      // A stale stock backup only needs an external stock source if the live executable is already
+      // patched; an unpatched live executable can refresh wtoffline/stock directly during install.
+      needsStockSource = liveExePatched;
+    } else {
+      const exeDir = join(resolved, dirname(GAME_FILES.executable));
+      const hasMarkerFile = (await Promise.all(
+        PATCH_MARKER_FILES.map((file) => exists(join(exeDir, file))),
+      )).some(Boolean);
+      needsStockSource = hasMarkerFile || liveExePatched;
+    }
   }
   return {
     path,

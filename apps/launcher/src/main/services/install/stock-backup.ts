@@ -50,22 +50,36 @@ export async function backUpStockFilesFrom(copyFolder: string, sourceFolder: str
   return backup;
 }
 
-/** A new game version must pass the patch checks before replacing an existing stock backup. */
+/** A new game version or damaged backup must pass the patch checks before replacing wtoffline/stock. */
 export async function installStockSource(copyFolder: string, version: string | null) {
   const backup = await requireStockBackupLocation(copyFolder);
-  if (!await exists(join(backup, GAME_FILES.executable))) return { path: copyFolder, refresh: await exists(backup) };
-  const backedUpVersion = executableVersion(await readFile(join(backup, GAME_FILES.executable)));
-  return version !== null && backedUpVersion !== version ? { path: copyFolder, refresh: true } : { path: backup, refresh: false };
+  const backupExe = join(backup, GAME_FILES.executable);
+  if (!await exists(backupExe)) return { path: copyFolder, refresh: await exists(backup) };
+  let backedUpVersion: string | null = null;
+  try {
+    backedUpVersion = executableVersion(await readFile(backupExe));
+  } catch (error) {
+    console.warn('[stock-backup] unreadable backed-up executable, will refresh:', backupExe, error);
+    return { path: copyFolder, refresh: true };
+  }
+  return backedUpVersion === null || (version !== null && backedUpVersion !== version)
+    ? { path: copyFolder, refresh: true }
+    : { path: backup, refresh: false };
 }
 
 export async function refreshStockBackup(copyFolder: string): Promise<string> {
+  return refreshStockBackupFrom(copyFolder, copyFolder);
+}
+
+/** Replace wtoffline/stock atomically with the four stock files from `sourceFolder`. */
+export async function refreshStockBackupFrom(copyFolder: string, sourceFolder: string): Promise<string> {
   const backup = await requireStockBackupLocation(copyFolder);
   return await changeCopyFiles(copyFolder, async (incoming) => {
     const replace = Object.values(GAME_FILES).map((file) => join(STOCK_BACKUP_FOLDER, file));
     for (const file of Object.values(GAME_FILES)) {
       const target = join(incoming, STOCK_BACKUP_FOLDER, file);
       await mkdir(dirname(target), { recursive: true });
-      await copyFile(join(copyFolder, file), target);
+      await copyFile(join(sourceFolder, file), target);
     }
     return { replace, remove: [] };
   }, async () => backup);

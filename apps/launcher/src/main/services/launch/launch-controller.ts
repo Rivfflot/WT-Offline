@@ -144,6 +144,10 @@ async function planLaunch(job: LaunchJob, record: InstallRecord, settings: Setti
   }
   const currentVersion = await readVersion(record.copyPath, signal);
   if (!currentVersion || currentVersion !== record.gameVersion) {
+    console.warn(
+      `[launch] client version changed: recorded=${record.gameVersion ?? 'unknown'}, ` +
+      `actual=${currentVersion ?? 'missing'} (${record.copyPath})`,
+    );
     update(job, { phase: 'version-changed', actualVersion: currentVersion });
     return null;
   }
@@ -171,6 +175,11 @@ async function planLaunch(job: LaunchJob, record: InstallRecord, settings: Setti
   ]);
   signal.throwIfAborted();
   if (!copyVersion || copyVersion !== stockVersion) {
+    console.warn(
+      `[launch] copy/stock version mismatch: copy=${copyVersion ?? 'missing'} (${copyPath}), ` +
+      `stock=${stockVersion ?? 'missing'} (${stockPath})`,
+    );
+    if (!lab && !stockVersion) throw new AppError('launch_stock_missing');
     throw new AppError(lab ? 'launch_lab_version' : 'launch_stock_version');
   }
   if (games) throw new AppError('launch_game_running');

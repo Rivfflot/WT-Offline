@@ -706,6 +706,7 @@
     "launch_steam_confirmation_required": "Confirm the Steam locations in Client Maintenance before launching.",
     "launch_location": "The client, stock backup, or data folder location is invalid.",
     "launch_stock_version": "The stock backup and client versions do not match.",
+    "launch_stock_missing": "The original file backup (wtoffline\\stock) is missing or unreadable. Check your security software, or remove this client entry and add it again.",
     "launch_build_failed": "The game files could not be generated.",
     "launch_build_unavailable": "The build found unavailable patches that require review.",
     "launch_port_busy": "The local server port is already in use.",
