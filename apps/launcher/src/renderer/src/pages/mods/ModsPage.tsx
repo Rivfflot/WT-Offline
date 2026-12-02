@@ -175,12 +175,26 @@ export function ModsPage({ copy, section, readOnly, onError }: Props) {
   const canDrag = !disabled && normalizedQuery.length === 0;
 
   return (
-    <Sheet title={title} aside={`${copy.name} · ${t('mods.enabledSummary', { enabled: enabledCount, total: state.mods.length })}`}>
-      <div className="mods-banner mods-banner-experimental" role="note">
-        <strong>{t('mods.experimentalTitle')}</strong>
-        <span>{t('mods.experimentalBody', { api: state.apiVersion })}</span>
-      </div>
-
+    <Sheet
+      title={title}
+      aside={(
+        <span className="mods-aside">
+          <span>{copy.name} · {t('mods.enabledSummary', { enabled: enabledCount, total: state.mods.length })}</span>
+          <span
+            className="mods-exp-chip"
+            tabIndex={0}
+            aria-label={t('mods.experimentalBody', { api: state.apiVersion })}
+          >
+            <span>{t('mods.experimentalChip')}</span>
+            <span className="mods-exp-icon" aria-hidden="true">i</span>
+            <span className="mods-exp-popover" role="tooltip">
+              <strong>{t('mods.experimentalTitle')}</strong>
+              <span>{t('mods.experimentalBody', { api: state.apiVersion })}</span>
+            </span>
+          </span>
+        </span>
+      )}
+    >
       {readOnly && (
         <div className="mods-banner mods-banner-warn" role="status">
           {t('mods.readOnlyNotice')}
