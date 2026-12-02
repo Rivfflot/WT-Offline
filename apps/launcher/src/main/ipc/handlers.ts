@@ -24,7 +24,6 @@ import {
   exportModPreset,
   getModsState,
   importModPreset,
-  openModDocs,
   openModsFolder,
   saveModPreset,
   setModEnabled,
@@ -224,7 +223,6 @@ export function registerIpcHandlers(): void {
     return importModPreset(copyId, BrowserWindow.fromWebContents(sender));
   });
   handle('mods:openFolder', () => openModsFolder());
-  handle('mods:openDocs', (input) => openModDocs(input?.language));
   handle('mods:setFolder', async ({ copyId, path }) => {
     requireModsWritable();
     const state = await setModsFolder(copyId, path);

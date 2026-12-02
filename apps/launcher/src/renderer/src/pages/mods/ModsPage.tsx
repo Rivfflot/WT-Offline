@@ -7,6 +7,8 @@ import { Sheet } from '../../components/Sheet.tsx';
 import { ipcInvoke } from '../../ipc.ts';
 import type { ModsSection } from '../../shell/navigation.ts';
 
+const MOD_DOCS_URL = 'https://wto-project.net/mod-docs';
+
 interface Props {
   readonly copy: InstallRecord;
   readonly section: ModsSection;
@@ -255,9 +257,9 @@ export function ModsPage({ copy, section, readOnly, onError }: Props) {
             <button type="button" className="button" onClick={() => ipcInvoke('mods:openFolder').catch(onError)}>
               {t('mods.openFolder')}
             </button>
-            <button type="button" className="button" onClick={() => ipcInvoke('mods:openDocs', { language: i18n.language }).catch(onError)}>
+            <a className="button" href={MOD_DOCS_URL} target="_blank" rel="noreferrer">
               {t('mods.openDocs')}
-            </button>
+            </a>
           </div>
 
           {state.discoveryErrors.length > 0 && (
