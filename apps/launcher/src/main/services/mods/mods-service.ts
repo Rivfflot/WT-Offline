@@ -23,6 +23,7 @@ import { resourcePaths } from '../resources/resource-paths.ts';
 
 const CLIENT_MODS_CONFIG_FILE = 'mods-config.json';
 const EXAMPLES_SEEDED_MARKER = '.wto-examples-seeded';
+const inFlightSeeds = new Map<string, Promise<void>>();
 
 export function defaultModsFolder(): string {
   return join(app.getPath('userData'), 'mods');
@@ -40,30 +41,43 @@ export async function resolveModsFolder(): Promise<{ readonly modsDir: string; r
 
 /**
  * Copy the bundled example mod templates into a fresh mods folder once so players and authors
- * have ready-to-inspect templates (disabled by default). Writing a marker ensures deleting the
- * examples later does not re-create them.
+ * have ready-to-inspect templates (disabled by default). Serialized per directory so concurrent
+ * startup calls (such as React StrictMode double mounts) wait for the copy to finish before
+ * scanning mods.
  */
 async function seedBundledExampleModsOnce(modsDir: string): Promise<void> {
-  const markerPath = join(modsDir, EXAMPLES_SEEDED_MARKER);
-  if (await pathExists(markerPath)) return;
-  try {
-    const existingEntries = await readdir(modsDir);
-    if (existingEntries.length === 0) {
-      const templatesRoot = resourcePaths().modTemplates;
-      if (await pathExists(templatesRoot)) {
-        const templates = await readdir(templatesRoot, { withFileTypes: true });
-        for (const entry of templates) {
-          if (!entry.isDirectory()) continue;
-          const dest = join(modsDir, entry.name);
-          if (await pathExists(dest)) continue;
-          await cp(join(templatesRoot, entry.name), dest, { recursive: true });
+  const key = modsDir.toLowerCase();
+  const pending = inFlightSeeds.get(key);
+  if (pending) {
+    await pending;
+    return;
+  }
+  const task = (async () => {
+    const markerPath = join(modsDir, EXAMPLES_SEEDED_MARKER);
+    if (await pathExists(markerPath)) return;
+    try {
+      const existingEntries = await readdir(modsDir);
+      if (existingEntries.length === 0) {
+        const templatesRoot = resourcePaths().modTemplates;
+        if (await pathExists(templatesRoot)) {
+          const templates = await readdir(templatesRoot, { withFileTypes: true });
+          for (const entry of templates) {
+            if (!entry.isDirectory()) continue;
+            const dest = join(modsDir, entry.name);
+            if (await pathExists(dest)) continue;
+            await cp(join(templatesRoot, entry.name), dest, { recursive: true });
+          }
         }
       }
+      await writeFile(markerPath, '1\n', 'utf8');
+    } catch (error) {
+      console.warn('[mods] seeding bundled example mods skipped:', error);
     }
-    await writeFile(markerPath, '1\n', 'utf8');
-  } catch (error) {
-    console.warn('[mods] seeding bundled example mods skipped:', error);
-  }
+  })().finally(() => {
+    inFlightSeeds.delete(key);
+  });
+  inFlightSeeds.set(key, task);
+  await task;
 }
 
 async function pathExists(path: string): Promise<boolean> {

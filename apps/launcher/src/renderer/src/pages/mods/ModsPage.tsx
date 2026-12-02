@@ -47,10 +47,17 @@ export function ModsPage({ copy, section, readOnly, onError }: Props) {
 
   useEffect(() => {
     let mounted = true;
-    ipcInvoke('mods:getState', { copyId: copy.id })
-      .then((result) => { if (mounted) setState(result); })
-      .catch(onError);
-    return () => { mounted = false; };
+    const sync = (): void => {
+      ipcInvoke('mods:getState', { copyId: copy.id })
+        .then((result) => { if (mounted) setState(result); })
+        .catch(onError);
+    };
+    sync();
+    window.addEventListener('focus', sync);
+    return () => {
+      mounted = false;
+      window.removeEventListener('focus', sync);
+    };
   }, [copy.id, onError]);
 
   const runAction = (action: Promise<ModsStateView>, successNotice?: string): void => {
