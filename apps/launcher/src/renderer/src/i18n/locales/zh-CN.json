@@ -854,6 +854,7 @@
     "essential_patches_unavailable": "此游戏版本缺少离线版运行所必需的补丁，无法安装：{{patches}}",
     "missing_features_not_accepted": "部分补丁不适用，请先确认是否在缺少相应功能的情况下继续。",
     "patch_check_failed": "检查补丁时出错。",
+    "launcher_inside_source": "启动器当前位于所选的战争雷霆游戏目录内。请先把启动器移动到游戏目录之外的独立文件夹，然后再试。",
     "copy_failed": "复制游戏文件失败，已复制的文件已删除。",
     "hardlink_unavailable": "省空间复制要求目标与原版位于同一磁盘卷，转换已有客户端还要求版本一致。",
     "hardlink_no_match": "未找到可共用的只读资源包，或文件内容与原版不一致。",

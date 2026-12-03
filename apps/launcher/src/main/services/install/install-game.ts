@@ -1,6 +1,7 @@
 import type { BigIntStats } from 'node:fs';
 import { access, mkdir } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative } from 'node:path';
+import { app } from 'electron';
 import { isHardlinkableResource, isInSteamLibrary } from '@wto/patcher';
 import { AppError } from '@shared/errors.ts';
 import type { DataFolderProblem, InstallProgress, InstallRecord, InstallRequest, PatchCheck } from '@shared/schemas/install.ts';
@@ -140,6 +141,12 @@ async function inspectInstallation(request: InstallRequest) {
   const [copyPath, dataPath, sourcePath] = await Promise.all([
     canonicalCopyPath(requestedCopyPath), canonicalCopyPath(request.dataPath), canonicalCopyPath(gameFolder),
   ]);
+  if (request.method === 'copy' && app.isPackaged) {
+    const launcherDir = await canonicalCopyPath(dirname(process.execPath));
+    if (copyPathContains(sourcePath, launcherDir)) {
+      throw new AppError('launcher_inside_source');
+    }
+  }
   await requireAvailableCopy(request.id, copyPath, dataPath);
   const dataProblem = dataFolderProblem(
     dataPath,

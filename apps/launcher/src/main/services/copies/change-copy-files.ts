@@ -1,10 +1,11 @@
-import { lstat, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import { dirname, isAbsolute, join, normalize, relative, sep } from 'node:path';
+import { rawFs } from '../../util/raw-fs.ts';
 import { canonicalCopyPath, copyPathContains } from '../install/install-record.ts';
 
 export async function fileInfo(path: string) {
+  const fsPromises = rawFs().promises;
   try {
-    return await lstat(path);
+    return await fsPromises.lstat(path);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     return null;
@@ -28,7 +29,8 @@ export async function changeCopyFiles<T>(
   prepare: (folder: string) => Promise<{ replace: readonly string[]; remove: readonly string[] }>,
   recordChange: () => Promise<T>,
 ): Promise<T> {
-  const work = await mkdtemp(join(dirname(root), '.wto-copy-'));
+  const fsPromises = rawFs().promises;
+  const work = await fsPromises.mkdtemp(join(dirname(root), '.wto-copy-'));
   const incoming = join(work, 'new');
   const backups = join(work, 'old');
   const changes: Array<{ target: string; saved: string | null; replaced: boolean }> = [];
@@ -44,14 +46,14 @@ export async function changeCopyFiles<T>(
         const entry = { target, saved: null as string | null, replaced: false };
         if (old) {
           const saved = join(backups, path);
-          await mkdir(dirname(saved), { recursive: true });
-          await rename(target, saved);
+          await fsPromises.mkdir(dirname(saved), { recursive: true });
+          await fsPromises.rename(target, saved);
           entry.saved = saved;
         }
         changes.push(entry);
         if (add) {
-          await mkdir(dirname(target), { recursive: true });
-          await rename(join(incoming, path), target);
+          await fsPromises.mkdir(dirname(target), { recursive: true });
+          await fsPromises.rename(join(incoming, path), target);
           entry.replaced = true;
         }
       }
@@ -60,8 +62,8 @@ export async function changeCopyFiles<T>(
   } catch (error) {
     for (const { target, saved, replaced } of changes.reverse()) {
       try {
-        if (replaced) await rm(target, { force: true });
-        if (saved) await rename(saved, target);
+        if (replaced) await fsPromises.rm(target, { force: true });
+        if (saved) await fsPromises.rename(saved, target);
       } catch (rollbackError) {
         keepBackups = true;
         console.error('[copies] could not restore a file, recovery folder:', work, target, rollbackError);
@@ -70,7 +72,7 @@ export async function changeCopyFiles<T>(
     throw error;
   } finally {
     if (!keepBackups && relative(dirname(root), dirname(work)) === '') {
-      await rm(work, { recursive: true, force: true }).catch((error) => console.warn('[copies] could not clear temporary files:', work, error));
+      await fsPromises.rm(work, { recursive: true, force: true }).catch((error) => console.warn('[copies] could not clear temporary files:', work, error));
     }
   }
 }

@@ -854,6 +854,7 @@
     "essential_patches_unavailable": "Patches required by the offline edition do not apply to this game version. Installation is not possible: {{patches}}",
     "missing_features_not_accepted": "Some patches do not apply. Confirm whether to continue without the affected features.",
     "patch_check_failed": "An error occurred while checking patches.",
+    "launcher_inside_source": "WTOffline Launcher is currently inside the selected War Thunder folder. Move the launcher to a separate folder outside the game directory, then retry.",
     "copy_failed": "Copying the game files failed. The copied files have been deleted.",
     "hardlink_unavailable": "Space-saving copying requires the destination and source to be on the same volume, and converting an existing client also requires matching versions.",
     "hardlink_no_match": "No matching read-only resource archives were found, or their contents differ from the source.",

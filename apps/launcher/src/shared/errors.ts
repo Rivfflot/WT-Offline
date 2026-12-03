@@ -94,6 +94,8 @@ export const APP_ERROR_CODES = [
   'missing_features_not_accepted',
   /** Working out which patches fit failed; the details are in the log. */
   'patch_check_failed',
+  /** The packaged launcher itself sits inside the selected stock War Thunder folder. */
+  'launcher_inside_source',
   /** Copying the game failed; what was copied has been removed. */
   'copy_failed',
   'hardlink_unavailable',

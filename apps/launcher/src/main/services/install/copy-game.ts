@@ -1,9 +1,9 @@
-import { createReadStream, createWriteStream, type BigIntStats } from 'node:fs';
-import { lstat, mkdir, readdir, rm, utimes } from 'node:fs/promises';
+import type { BigIntStats, Dirent } from 'node:fs';
 import { join, relative } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { AppError } from '@shared/errors.ts';
+import { rawFs } from '../../util/raw-fs.ts';
 import { linkVerifiedResource, sameResource } from './hardlink-files.ts';
 
 /**
@@ -40,6 +40,11 @@ const SKIPPED_SOURCE_FOLDERS = new Set([
   'warthundercdk',
   'wtoffline',
 ]);
+const LAUNCHER_EXECUTABLE_LOWER = 'wtoffline launcher.exe';
+
+function isLauncherFolder(entries: readonly Dirent[]): boolean {
+  return entries.some((entry) => entry.isFile() && entry.name.toLowerCase() === LAUNCHER_EXECUTABLE_LOWER);
+}
 
 interface CopyEntry {
   readonly relativePath: string;
@@ -60,20 +65,26 @@ export interface CopyProgress {
 
 /** Every file and folder to copy, relative to `source`. Links and junctions are not followed. */
 export async function planCopy(source: string): Promise<CopyPlan> {
+  const fsPromises = rawFs().promises;
   const files: CopyEntry[] = [];
   const folders: string[] = [];
   let totalBytes = 0;
   const pending = [source];
   while (pending.length) {
     const folder = pending.pop()!;
-    for (const entry of await readdir(folder, { withFileTypes: true })) {
+    const entries = await fsPromises.readdir(folder, { withFileTypes: true });
+    if (folder !== source) {
+      // Skip any WTOffline Launcher folder that was previously extracted inside the game directory.
+      if (isLauncherFolder(entries)) continue;
+      folders.push(relative(source, folder));
+    }
+    for (const entry of entries) {
       const path = join(folder, entry.name);
       if (folder === source && SKIPPED_SOURCE_FOLDERS.has(entry.name.toLowerCase())) continue;
       if (entry.isDirectory()) {
-        folders.push(relative(source, path));
         pending.push(path);
       } else if (entry.isFile()) {
-        const { size, mtimeMs } = await lstat(path);
+        const { size, mtimeMs } = await fsPromises.lstat(path);
         files.push({ relativePath: relative(source, path), bytes: size, modifiedAt: mtimeMs });
         totalBytes += size;
       }
@@ -98,8 +109,10 @@ export async function copyPlannedFiles(
   onProgress: (progress: CopyProgress) => void,
   hardlinks?: ReadonlyMap<string, BigIntStats>,
 ): Promise<void> {
-  await mkdir(target, { recursive: true });
-  for (const folder of plan.folders) await mkdir(join(target, folder), { recursive: true });
+  const fs = rawFs();
+  const fsPromises = fs.promises;
+  await fsPromises.mkdir(target, { recursive: true });
+  for (const folder of plan.folders) await fsPromises.mkdir(join(target, folder), { recursive: true });
   const linkedTargets = hardlinks ? new Map<string, BigIntStats>() : undefined;
   let next = 0;
   let doneBytes = 0;
@@ -115,6 +128,8 @@ export async function copyPlannedFiles(
   // caller cleaning up after an error never races a copy still writing.
   const stop = new AbortController();
   const stopSignal = AbortSignal.any([signal, stop.signal]);
+  let firstError: unknown = null;
+  let hasError = false;
   const copyNext = async (): Promise<void> => {
     try {
       while (next < plan.files.length) {
@@ -129,30 +144,35 @@ export async function copyPlannedFiles(
           doneBytes += file.bytes;
         } else {
           await pipeline(
-            createReadStream(from),
+            fs.createReadStream(from),
             countBytes(),
             // 'wx': fail instead of overwriting a file that is already there.
-            createWriteStream(to, { flags: 'wx' }),
+            fs.createWriteStream(to, { flags: 'wx' }),
             { signal: stopSignal },
           );
           const modified = new Date(file.modifiedAt);
-          await utimes(to, modified, modified);
+          await fsPromises.utimes(to, modified, modified);
         }
         doneFiles += 1;
         onProgress({ doneBytes, doneFiles });
       }
     } catch (error) {
+      if (!hasError && !stop.signal.aborted && !signal.aborted) {
+        hasError = true;
+        firstError = error;
+      }
       stop.abort(error);
       throw error;
     }
   };
   const results = await Promise.allSettled(Array.from({ length: PARALLEL_COPIES }, copyNext));
+  if (hasError) throw firstError;
   const failed = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
   if (failed) throw failed.reason;
   if (linkedTargets) {
     for (const [path, stamp] of linkedTargets) {
       signal.throwIfAborted();
-      if (!sameResource(stamp, await lstat(path, { bigint: true }))) throw new AppError('hardlink_file_changed');
+      if (!sameResource(stamp, await fsPromises.lstat(path, { bigint: true }))) throw new AppError('hardlink_file_changed');
     }
   }
 }
@@ -162,9 +182,10 @@ export async function copyPlannedFiles(
  * when the copy started, so everything in it came from the copy.
  */
 export async function removeInterruptedCopy(target: string, targetExisted: boolean): Promise<void> {
+  const fsPromises = rawFs().promises;
   if (!targetExisted) {
-    await rm(target, { recursive: true, force: true });
+    await fsPromises.rm(target, { recursive: true, force: true });
     return;
   }
-  for (const entry of await readdir(target)) await rm(join(target, entry), { recursive: true, force: true });
+  for (const entry of await fsPromises.readdir(target)) await fsPromises.rm(join(target, entry), { recursive: true, force: true });
 }
